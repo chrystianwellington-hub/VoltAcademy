@@ -217,6 +217,39 @@ Ao abrir, o circuito "Partida direta com selo" já vem carregado. Aperte **SIMUL
 - Modelos educacionais: portão e emergência não são sistemas de segurança certificados; velocidade e corrente do
   estrela-triângulo são estimadas.
 
+## V7.1: CLP configurável, Ladder tipado e editor da HMI
+- **CLP configurável** (categoria CLP, um único componente): presets 8/6, 16/6, 24/6 e personalizado (até 64 ED / 48 SD).
+  O modal de inserção define TAG, fabricante/modelo (genérico por padrão; modelo comercial fica "pendente"), alimentação
+  da CPU, tensão das entradas, tipo de saída (relé, transistor PNP ou NPN), tensão do circuito de saída, entradas e saídas
+  por comum, endereçamento (I0.0/Q0.0 ou aliases I_00/Q_00) e descrição. As opções em CA seguem a rede do projeto.
+  Símbolo, bornes (blocos X1 entradas / X2 saídas, numeração física, endereço lógico, comuns, PWR/RUN/FLT e LED por canal),
+  vista 2D realista e modelo 3D saem do mesmo perfil. Reconfigurar preserva os vínculos válidos e pede confirmação antes de
+  remover canais ligados ou programados. Projetos da V6 são migrados automaticamente.
+- **Integração elétrica**: saída a relé = contato seco alimentado pelo comum; transistor exige alimentação de campo 24 Vcc
+  com a polaridade do perfil (PNP/NPN); diagnósticos de comum sem alimentação, polaridade invertida, CA em entrada CC,
+  bobina incompatível, carga acima da capacidade da saída (relé de interface) e motor ligado direto na saída.
+- **Ladder** (aba "Programação" na faixa de folhas ou botão "Programar" nas Propriedades): biblioteca por categoria (clique
+  ou arraste), degraus numerados, ramos série/paralelo em vários níveis, jumper gráfico, + linha acima/abaixo, duplicar,
+  copiar/colar, mover, remover segmento, desfazer/refazer, zoom, busca e navegação por degrau; propriedades com ajuda de
+  cada instrução; tabela de variáveis (BOOL, SINT, INT, DINT, UINT, UDINT, REAL, LREAL, TIME; inicial, retenção, constante,
+  unidade) e de E/S com forçamento só nas entradas. Instruções: NA/NF, bordas P/N, R_TRIG/F_TRIG, bobina, negada, SET,
+  RESET, SR, RS, TON/TOF/TP, CTU/CTD/CTUD, RES, MOV, SEL, MUX, LIMIT, EQ/NE/GT/GE/LT/LE, faixa, ADD/SUB/MUL/DIV/MOD/ABS/MIN/MAX,
+  AND/OR/XOR/NOT, SHL/SHR/ROL/ROR, conversões explícitas (REAL→inteiro arredonda ao par mais próximo), JMP/LBL com proteção
+  contra laço infinito. Constantes 10, -20, 2,5 e T#5s. Estouro e divisão por zero: não escrevem e geram diagnóstico.
+  Validação antes do RUN; inventário das famílias de instruções Micro800 (suportado/planejado/fora do escopo).
+- **Runtime**: varredura fixa de 10 ms (independe do FPS): entradas → degraus em ordem → saídas → circuito; RUN, Pausa,
+  STOP (saídas no estado seguro), ciclo único e Reset; queda de energia preserva só os dados retentivos; instâncias
+  independentes. Um toque curto num botão dura ao menos 30 ms de simulação para ser visto pelo CLP.
+- **HMI**: sem placas internas expostas (os estados vão para o painel lateral); CLP em bancada com LEDs PWR/RUN/FAULT e de
+  cada canal identificados ao passar o mouse. **Editar HMI** (simulação parada): selecionar (Ctrl para vários), arrastar no
+  piso, Shift para altura, girar 15°, alinhar, snap, ocultar sem apagar o componente elétrico, excluir do diagrama só com
+  confirmação, desfazer/refazer e restaurar o padrão; posições salvas por projeto e cena.
+- **12 aplicações CLP** (exemplo resolvido + exercício com o Ladder vazio, avaliado por comportamento): partida direta,
+  reversão de esteira, esteira com contagem (CTUD/CTU), estação de aquecimento (processo e cenas novos), exaustor TON/TOF,
+  pulso TP, seleção de receitas, caixa d'água, portão, semáforo de 2 grupos, estrela-triângulo e esteira com sensor.
+- **Folhas e PDF**: botão "+" depois das abas das folhas (cancelar não cria nada); seções opcionais do PDF com dados do
+  CLP, mapa de E/S (borne físico, endereço, comum, nome e dispositivo ligado), variáveis e listagem Ladder.
+
 ## V6: órbita, HMI expandida, semáforo de 2 grupos, condutores e CLP
 - **Vista 3D do editor**: órbita por quatérnios em incrementos de tela (arrastar segue o gesto sobre a folha), sem
   rolagem involuntária, inversão ou virada; inclinação limitada a 70° deslizando pela borda, também após mover/aproximar.
@@ -247,7 +280,7 @@ Ao abrir, o circuito "Partida direta com selo" já vem carregado. Aperte **SIMUL
   estado observado e resultado (`MATRIZ …` na saída dos testes).
 
 ## O que o simulador faz
-- **Biblioteca IEC 60617 com 60 componentes**, desenhados na posição de repouso:
+- **Biblioteca IEC 60617 com 58 componentes**, desenhados na posição de repouso:
   - Alimentação: fase (L1/L2/L3), neutro, fonte trifásica + N + PE, fonte CA/CC configurável (12/24/48 VCC), transformadores monofásico, de comando e trifásico, autotransformador de tensão,
     autotransformador de partida, setas de continuação, segmentos de cabo IN/OUT, ponto de conexão.
   - Comando: botões NA/NF, pulsador NA+NF, pulsador comutador, emergência NA/NF (cogumelo com
