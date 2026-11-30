@@ -612,6 +612,9 @@ textarea.json { font-family: var(--font-mono); font-size: 12px; min-height: 200p
 .stab.stlad { border-style: dashed; } .stab.stadd { min-width: 34px; justify-content: center; font-weight: 700; }
 @media (max-width: 1100px) { .lad-body { grid-template-columns: 1fr; } .lad-lib, .lad-side, .lad-main { max-height: none; } }
 svg text.xs { font-size: 7.5px; }
+html.native body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+@media (pointer: coarse) { .btn, .stab, .lad-ins, .seg button { min-height: 38px; } .lad-svg .lad-hit { stroke: transparent; stroke-width: 14; } }
+.hp-ver { margin: 6px 0 0; color: var(--muted); }
 .i3-cv { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .i3-lbls { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .i3-lbl { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 11.5px var(--font-mono); color: #1B1E23; background: rgba(255,255,255,.86); border: 1px solid rgba(20,30,45,.18); padding: 1px 6px; border-radius: 6px; }
@@ -1009,7 +1012,7 @@ body.just-active .stage { animation: actPulse 1.1s ease-out; } @keyframes actPul
           </svg>
           <div class="hint"><span id="hint"></span></div>
           <div class="alignbar" id="alignBar" hidden role="status"></div>
-          <div class="helppop" id="helpPop" hidden role="dialog" aria-label="Ajuda da ferramenta"><div class="hp-h"><b id="hpTitle"></b><button class="x" id="hpClose" aria-label="Fechar ajuda">×</button></div><p id="hpNow" class="muted small"></p><ul id="hpKeys"></ul><p class="muted small" style="margin:0">Atalhos gerais: Espaço simula · Ctrl+Z/Y desfaz/refaz · Ctrl+S salva · ⛶ enquadra a folha.</p></div>
+          <div class="helppop" id="helpPop" hidden role="dialog" aria-label="Ajuda da ferramenta"><div class="hp-h"><b id="hpTitle"></b><button class="x" id="hpClose" aria-label="Fechar ajuda">×</button></div><p id="hpNow" class="muted small"></p><ul id="hpKeys"></ul><p class="muted small" style="margin:0">Atalhos gerais: Espaço simula · Ctrl+Z/Y desfaz/refaz · Ctrl+S salva · ⛶ enquadra a folha.</p><p class="hp-ver mono small" id="hpVer"></p></div>
           <div class="view3d" id="view3d" hidden aria-label="Vista 3D de inspeção"><div class="v3-scene" id="v3Scene"></div>
             <div class="v3-bar"><button class="btn" id="v3Back">Vista 2D</button><button class="btn act" id="v3Orbit" aria-pressed="true">Orbitar</button><button class="btn" id="v3Front">Frontal</button><span class="muted small">Arraste para orbitar · botão do meio move · roda aproxima · edição só na vista 2D</span></div></div>
           <div class="waitboard" id="waitDiagram" hidden role="status"><div class="wb-paper"><div class="wb-msg"><p class="wb-k">AGUARDANDO INICIALIZAÇÃO DO PROJETO</p><p>Selecione Novo projeto, Continuar projeto, Abrir projeto, Exemplos ou Exercícios na tela inicial.</p><button class="btn pri" type="button" data-gohome>Ir para o início</button></div></div></div>
@@ -4358,6 +4361,7 @@ const I3D = (() => {
     const items = S.labels.filter(l => !/\bcap\b/.test(l.el.className) && l.text).map(l => [/^\d+(\.\d+)?\s*%$/.test(l.text.trim()) ? 'Nível ' + l.text : l.text, /\bval\b/.test(l.el.className) ? 'val' : /\bwarn\b/.test(l.el.className) ? 'warn' : /\bmuted\b/.test(l.el.className) ? 'muted' : 'tag']);
     const k = JSON.stringify(items); if (k === legKey) return; legKey = k; legUl.innerHTML = items.map(([t, c]) => `<li class="${c}">${esc(t)}</li>`).join(''); }
   let gl = null; try { gl = cv.getContext('webgl2', { antialias: true, stencil: true, alpha: false, preserveDrawingBuffer: true }); } catch (e) { gl = null; }
+  cv.addEventListener('webglcontextlost', ev => { ev.preventDefault(); if (typeof onGlLost === 'function') onGlLost(); });
   if (!gl) return API;
   // ---------- math ----------
   const M = {
@@ -4478,7 +4482,7 @@ const I3D = (() => {
   function drawObj(p, o) { gl.uniformMatrix4fv(p.u.uM, false, worldM(o)); gl.uniform3fv(p.u.uC, o.color); gl.uniform1f(p.u.uE, o.emissive); gl.uniform1f(p.u.uA, o.alpha); gl.bindVertexArray(geos[o.geo].v); gl.drawElements(gl.TRIANGLES, geos[o.geo].n, gl.UNSIGNED_SHORT, 0); }
   // ---------- picking ----------
   function rayAt(ev) { const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 2 - 1, y = 1 - (ev.clientY - r.top) / r.height * 2, iv = M.inv(VP()); const a = M.xf(iv, [x, y, -1]), b = M.xf(iv, [x, y, 1]); const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d); return { o: a, d: d.map(v => v / l) }; }
-  let editHook = null;
+  let editHook = null; const tp = new Map(); let pinch3 = null;
   function pickAny(ev) {   // any visible solid → its root group (used by the HMI editor)
     const R = rayAt(ev); let best = null, bt = Infinity;
     for (const o of S.objs) { if (!o.geo || !vis(o)) continue; const iv = M.inv(worldM(o)), ro = M.xf(iv, R.o), rd0 = M.xf(iv, [R.o[0] + R.d[0], R.o[1] + R.d[1], R.o[2] + R.d[2]]), rd = [rd0[0] - ro[0], rd0[1] - ro[1], rd0[2] - ro[2]];
@@ -4496,13 +4500,17 @@ const I3D = (() => {
   }
   // ---------- interaction: camera vs. device clicks ----------
   cv.addEventListener('pointerdown', ev => {
-    ev.preventDefault(); cv.setPointerCapture(ev.pointerId);
+    ev.preventDefault(); try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
+    tp.set(ev.pointerId, [ev.clientX, ev.clientY]); if (tp.size === 2) { const [a, b] = [...tp.values()]; pinch3 = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), dist: cam.dist, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2, t: cam.t.slice() }; drag = null; if (pressed) { pressed.pick.up && pressed.pick.up(); pressed = null; } return; }
     if (editHook && S && editHook.down(ev)) { dirty = true; return; }
     const hit = ev.button === 0 && !ev.shiftKey ? pickAt(ev) : null;
     if (hit && hit.pick && hit.pick.down) { pressed = hit; hit.pick.down(); dirty = true; return; }
     drag = { x: ev.clientX, y: ev.clientY, b: ev.button === 1 || ev.shiftKey || ev.button === 2 ? 'pan' : 'orbit', yaw: cam.yaw, pitch: cam.pitch, t: cam.t.slice(), hit, moved: false };
   });
   cv.addEventListener('pointermove', ev => {
+    if (tp.has(ev.pointerId)) tp.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    if (pinch3 && tp.size === 2) { const [a, b] = [...tp.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, k = cam.dist / 600, cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+      if (d > 0 && pinch3.d > 0) cam.dist = Math.max(2.5, Math.min(40, pinch3.dist * pinch3.d / d)); const dx = mx - pinch3.mx, dy = my - pinch3.my; cam.t = [pinch3.t[0] - dx * cy * k, Math.max(0, pinch3.t[1] + dy * k), pinch3.t[2] + dx * sy * k]; camFresh = false; dirty = true; saveCam(); return; }
     if (editHook && S && editHook.move(ev)) { dirty = true; return; }
     if (!drag) { const h = S && pickAt(ev); cv.style.cursor = h && h.pick ? 'pointer' : 'grab'; if (h && h.pick) { const r = cv.getBoundingClientRect(), L = S.labels.find(l => l.text && l.text.startsWith(h.pick.tag)); tipEl.hidden = false; tipEl.textContent = h.pick.info ? h.pick.tag + (h.pick.state ? ' · ' + h.pick.state() : '') : L ? L.text : h.pick.tag + ' · clique para operar'; tipEl.style.transform = `translate(${ev.clientX - r.left + 14}px, ${ev.clientY - r.top + 12}px)`; } else tipEl.hidden = true; return; }
     const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y; if (Math.hypot(dx, dy) > 4) drag.moved = true; if (!drag.moved) return;
@@ -4511,7 +4519,7 @@ const I3D = (() => {
     else { const k = cam.dist / 600, cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw); cam.t = [drag.t[0] - (dx * cy) * k, Math.max(0, drag.t[1] + dy * k), drag.t[2] + (dx * sy) * k]; }
     dirty = true; saveCam();
   });
-  const up = ev => { if (editHook && S && editHook.up(ev)) { dirty = true; return; } if (pressed) { pressed.pick.up && pressed.pick.up(); pressed = null; dirty = true; } else if (drag && !drag.moved && drag.hit && drag.hit.pick && drag.hit.pick.click) { drag.hit.pick.click(); dirty = true; } drag = null; };
+  const up = ev => { if (ev && tp.delete(ev.pointerId) && tp.size < 2 && pinch3) { pinch3 = null; drag = null; return; } if (editHook && S && editHook.up(ev)) { dirty = true; return; } if (pressed) { pressed.pick.up && pressed.pick.up(); pressed = null; dirty = true; } else if (drag && !drag.moved && drag.hit && drag.hit.pick && drag.hit.pick.click) { drag.hit.pick.click(); dirty = true; } drag = null; };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', () => { tipEl.hidden = true; }); cv.addEventListener('contextmenu', ev => ev.preventDefault());
   cv.addEventListener('wheel', ev => { ev.preventDefault(); camFresh = false; cam.dist = Math.max(2.5, Math.min(40, cam.dist * (ev.deltaY < 0 ? .9 : 1.1))); dirty = true; saveCam(); }, { passive: false });
   let camT = 0; function saveCam() { clearTimeout(camT); camT = setTimeout(() => { if (doc && doc.hmi) { doc.hmi.camera = { scene: scKey.slice(0, 40), yaw: +cam.yaw.toFixed(3), pitch: +cam.pitch.toFixed(3), dist: +cam.dist.toFixed(2), t: cam.t.map(v => +v.toFixed(2)) }; saveLocal(); } }, 400); }
@@ -4550,6 +4558,7 @@ const I3D = (() => {
     },
     invalidate() { scKey = ''; },
     message(t) { msgEl.hidden = !t; msgEl.textContent = t || ''; },
+    contextLost: () => !!(gl && gl.isContextLost && gl.isContextLost()), redrawNow() { dirty = true; if (!raf && root.isConnected) raf = requestAnimationFrame(loop); },
     rayAt: ev => rayAt(ev), pickAny: ev => S ? pickAny(ev) : null, setEditHook(h) { editHook = h; }, movables: () => (S && S.movables) || [], sidePanel(html) { const sp = root.querySelector('.i3-edit'); if (sp) { sp.innerHTML = html || ''; sp.hidden = !html; legUl.hidden = !!html; } },
     view: setView, toggleLabels() { const on = !root.classList.contains('lbl-on'); root.classList.toggle('lbl-on', on); dirty = true; return on; }, labelsOn: () => root.classList.contains('lbl-on'), legendNow() { legKey = ''; legend(); },
     redraw() { dirty = true; },
@@ -5186,6 +5195,8 @@ function hxpSet(on) {
 }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && HXP.on && HXP.native) { HXP.native = false; hxpSet(false); } });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && HXP.on && $('#modal').hidden && !(typeof HED !== 'undefined' && HED.on)) { ev.preventDefault(); ev.stopImmediatePropagation(); hxpSet(false); } }, true);
+// 3D context lost (GPU reset, background on low-memory phones): the simulation keeps running and the HMI switches to 2D
+function onGlLost() { if (!ui.hmi3d) return; ui.hmi3d = false; flashInfo('A vista 3D perdeu o contexto gráfico do aparelho: a HMI passou para 2D sem interromper a simulação. Recarregue para voltar ao 3D.'); I3D.ok = false; try { render(); } catch (e) {} }
 function hmi3dCmd(k) {
   if (k === '2d' || k === '3d') { if ((k === '3d') === !!ui.hmi3d) return; k = 'mode'; }
   if (k === 'mode') { ui.hmi3d = !ui.hmi3d; try { localStorage.setItem('voltacademy.hmi3d', ui.hmi3d ? '1' : '0'); } catch (e) {} if (!ui.hmi3d) I3D.unmount && I3D.unmount(); $('#vOperate')._key = null; render(); return; }
@@ -5338,7 +5349,41 @@ function projectFile() {
 }
 // In the claude.ai viewer files go through the platform's `downloads` capability (the viewer confirms the save).
 let dlNS = null; const dlReady = (window.claude && window.claude.use) ? window.claude.use('downloads').then(ns => (dlNS = ns), () => null) : Promise.resolve(null);
+// ---------- Plataforma: Web ou Android (Capacitor) ----------
+const BUILD = Object.assign({ version: 'dev', versionCode: 0, commit: '', build: '' }, window.__VOLT_BUILD || {});
+const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const NP = name => NATIVE && window.Capacitor.Plugins ? window.Capacitor.Plugins[name] : null;
+function aboutText() { return `VoltAcademy v${BUILD.version}${BUILD.versionCode ? ` (${BUILD.versionCode})` : ''} · ${NATIVE ? 'Android' : 'Web'}${BUILD.commit ? ` · build ${BUILD.commit.slice(0, 7)}` : ''}${BUILD.build ? ` · ${BUILD.build}` : ''}`; }
+const blobB64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
+// Android: the WebView cannot download blobs, so the file is written to the app's storage and handed to the share sheet
+// (Salvar no Drive/Arquivos, enviar…). Formats are byte-identical to the Web version.
+async function nativeSave(blob, name) {
+  const FS = NP('Filesystem'), SH = NP('Share'); if (!FS) return null;
+  const data = await blobB64(blob), path = 'exportados/' + name.replace(/[\\/:*?"<>|]+/g, '_');
+  const w = await FS.writeFile({ path, data, directory: 'DOCUMENTS', recursive: true }).catch(() => FS.writeFile({ path, data, directory: 'DATA', recursive: true }));
+  if (SH) { try { await SH.share({ title: name, text: name, url: w.uri, dialogTitle: 'Salvar ou enviar ' + name }); } catch (e) { if (e && /cancel/i.test(String(e.message || e))) return 'saved'; } }
+  flashInfo(`Arquivo salvo no aparelho: ${path}`); return 'saved';
+}
+if (NATIVE) {
+  document.documentElement.classList.add('native');
+  const AppP = NP('App');
+  // Back button: close what is open first (modal, help, expanded HMI, HMI editor, Ladder), then go back home, then leave
+  if (AppP) AppP.addListener('backButton', () => {
+    if (!$('#modal').hidden) { closeModal(); return; }
+    const hp = $('#helpPop'); if (hp && !hp.hidden) { hp.hidden = true; return; }
+    if (typeof HXP !== 'undefined' && HXP.on) { hxpSet(false); return; }
+    if (typeof HED !== 'undefined' && HED.on) { hedSet(false); return; }
+    if (ui.view === 'ladder') { ui.view = 'diagram'; render(); return; }
+    if (ui.view !== 'home') { if (sim.running) stopSim(); ui.view = 'home'; render(); return; }
+    AppP.exitApp();
+  });
+  // Background: rendering stops by itself (hidden document); state is kept and the 3D view redraws on return
+  if (AppP) AppP.addListener('appStateChange', st => { if (st.isActive && I3D.redraw) setTimeout(() => I3D.redrawNow && I3D.redrawNow(), 60); else try { saveLocal(); } catch (e) {} });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && I3D.redrawNow) I3D.redrawNow(); });
+{ const hv = document.getElementById('hpVer'); if (hv) hv.textContent = aboutText(); }
 async function saveBlob(blob, name, types) {
+  if (NATIVE) { try { const r = await nativeSave(blob, name); if (r) return r; } catch (e) { flashInfo('Não foi possível salvar no aparelho: ' + (e && e.message || e)); return 'cancel'; } }
   if (window.claude && window.claude.use) {
     const ns = dlNS || await Promise.race([dlReady, new Promise(r => setTimeout(() => r(null), 2500))]);
     if (ns) {
@@ -9336,6 +9381,6 @@ if (matchMedia('(max-width: 1100px)').matches) ui.inspOpen = false;
 render();
 requestAnimationFrame(fit);
 window.addEventListener('resize', () => fit());
-window.__va = { undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
+window.__va = { BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
 })();
 </script>

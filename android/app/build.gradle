@@ -1,0 +1,78 @@
+apply plugin: 'com.android.application'
+
+// Version and signing come from outside the source tree (scripts/release.mjs / CI):
+//   VOLT_VERSION_NAME, VOLT_VERSION_CODE  → defaults read from ../../package.json
+//   VOLT_KEYSTORE_PROPERTIES → path to a properties file (storeFile, storePassword, keyAlias, keyPassword), kept out of Git
+def rootPkg = new groovy.json.JsonSlurper().parse(file('../../package.json'))
+def voltVersionName = System.getenv('VOLT_VERSION_NAME') ?: rootPkg.version
+def voltVersionCode = (System.getenv('VOLT_VERSION_CODE') ?: String.valueOf(rootPkg.androidVersionCode ?: 1)) as Integer
+def keystorePropsPath = System.getenv('VOLT_KEYSTORE_PROPERTIES') ?: "${System.getProperty('user.home')}/.voltacademy/keystore.properties"
+def keystoreProps = new Properties()
+def keystorePropsFile = file(keystorePropsPath)
+if (keystorePropsFile.exists()) keystorePropsFile.withInputStream { keystoreProps.load(it) }
+
+android {
+    namespace "com.voltacademy.app"
+    compileSdk rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.voltacademy.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode voltVersionCode
+        versionName voltVersionName
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        release {
+            if (keystoreProps['storeFile']) {
+                storeFile file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            // Never produce an "installable" unsigned APK: without the persistent key the release build fails.
+            if (!keystoreProps['storeFile']) throw new GradleException("Chave de assinatura não encontrada: defina VOLT_KEYSTORE_PROPERTIES (veja docs/RELEASE.md).")
+            signingConfig signingConfigs.release
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

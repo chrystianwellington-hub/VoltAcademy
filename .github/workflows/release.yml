@@ -1,0 +1,76 @@
+name: Web + Android
+
+# PRs: lint, testes e build Web. Push em main/tags v* ou execução manual: pipeline completo (Web + APK assinado).
+# GitHub Release só é criado em tags v* (a tag é a autorização do proprietário para publicar).
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run lint
+      - run: npm test
+      - run: node scripts/build-web.mjs
+
+  release:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write   # only used by the GitHub Release step on v* tags
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: gradle }
+      - uses: android-actions/setup-android@v3
+        with: { packages: 'platforms;android-35 build-tools;35.0.0 platform-tools' }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Chave de assinatura persistente (secrets)
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KS_B64" ]; then echo "::error::Secrets de assinatura ausentes: o APK não pode ser gerado como instalável."; exit 1; fi
+          mkdir -p "$RUNNER_TEMP/ks" && echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/ks/release.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$RUNNER_TEMP/ks/release.jks" "$KS_PASS" "$KS_ALIAS" "$KEY_PASS" > "$RUNNER_TEMP/ks/keystore.properties"
+      - name: Release Web + Android
+        env:
+          VOLT_KEYSTORE_PROPERTIES: ${{ runner.temp }}/ks/keystore.properties
+          VOLT_PREVIOUS_VERSION_CODE: ${{ vars.VOLT_PREVIOUS_VERSION_CODE }}
+        run: npm run release:all
+      - name: Remover chave do runner
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/ks"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voltacademy-release
+          path: release/*/
+          retention-days: 30
+      - name: GitHub Release (somente tags v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          V=$(node -p "require('./package.json').version")
+          gh release create "$GITHUB_REF_NAME" release/$V/VoltAcademy-* release/$V/SHA256SUMS.txt release/$V/build-info.json --title "VoltAcademy $V" --notes-file release/$V/CHANGELOG.md

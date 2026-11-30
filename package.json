@@ -1,13 +1,26 @@
 {
   "name": "voltacademy",
-  "version": "0.1.0",
+  "version": "0.7.1",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node scripts/build-standalone.mjs",
-    "test": "node scripts/build-standalone.mjs && node tests/simulacao.test.mjs"
+    "test": "node scripts/build-standalone.mjs && node tests/simulacao.test.mjs",
+    "lint": "node scripts/lint.mjs",
+    "build:web": "node scripts/build-web.mjs",
+    "android:sync": "node scripts/build-web.mjs && npx cap sync android",
+    "release:all": "node scripts/release.mjs"
   },
   "devDependencies": {
-    "playwright": "^1.50.0"
-  }
+    "@capacitor/cli": "7.6.11",
+    "playwright": "1.63.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/app": "7.1.2",
+    "@capacitor/core": "7.6.11",
+    "@capacitor/filesystem": "7.1.9",
+    "@capacitor/share": "7.0.4"
+  },
+  "androidVersionCode": 1
 }

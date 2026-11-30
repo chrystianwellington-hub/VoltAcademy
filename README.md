@@ -217,6 +217,14 @@ Ao abrir, o circuito "Partida direta com selo" já vem carregado. Aperte **SIMUL
 - Modelos educacionais: portão e emergência não são sistemas de segurança certificados; velocidade e corrente do
   estrela-triângulo são estimadas.
 
+## Web + Android (APK)
+- A mesma fonte gera o site (arquivo único) e o aplicativo Android (Capacitor, assets dentro do APK, funciona offline).
+- `npm run release:all -- --bump` executa lint, testes, build Web validado, sincronização, APK assinado com a chave
+  persistente e gera `release/<versão>/` com o ZIP Web, o APK, `CHANGELOG.md`, `build-info.json` e `SHA256SUMS.txt`.
+  Detalhes, chave de assinatura e secrets do CI em `docs/RELEASE.md`; workflow em `.github/workflows/release.yml`.
+- No Android: salvar/exportar abre o compartilhamento do sistema; botão Voltar fecha modal/expansão antes de navegar;
+  pinça e dois dedos no 3D; versão e build em Ajuda (?).
+
 ## V7.1: CLP configurável, Ladder tipado e editor da HMI
 - **CLP configurável** (categoria CLP, um único componente): presets 8/6, 16/6, 24/6 e personalizado (até 64 ED / 48 SD).
   O modal de inserção define TAG, fabricante/modelo (genérico por padrão; modelo comercial fica "pendente"), alimentação

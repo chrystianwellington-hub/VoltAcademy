@@ -1649,6 +1649,40 @@ await jr.close();
   await c.close();
 }
 
+// ---- Plataforma móvel/Android: ponte nativa simulada (Capacitor), botão Voltar, arquivos, toque e telas pequenas ----
+{
+  const ctx = await browser.newContext({ viewport: { width: 915, height: 412 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+  const a = await ctx.newPage(); a.on('pageerror', e => errors.push(e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 4).join(' | ')));
+  // stub of the native bridge: records Filesystem/Share calls and exposes the back-button listener
+  await a.addInitScript(() => { const L = {}, calls = []; window.__nat = { L, calls };
+    window.Capacitor = { isNativePlatform: () => true, Plugins: { App: { addListener: (n, f) => { L[n] = f; return { remove() {} }; }, exitApp: () => calls.push(['exit']) },
+      Filesystem: { writeFile: async o => { calls.push(['write', o.path, o.directory, o.data.length]); return { uri: 'file:///docs/' + o.path }; } }, Share: { share: async o => { calls.push(['share', o.url]); return {}; } } } }; });
+  await a.goto(page); await a.waitForTimeout(600);
+  const nat = await a.evaluate(() => ({ cls: document.documentElement.classList.contains('native'), about: window.__va.aboutText(), back: typeof window.__nat.L.backButton === 'function', ver: document.getElementById('hpVer').textContent }));
+  results.push(['Android: ponte nativa detectada, versão e build exibidos em Ajuda/Sobre', nat.cls && nat.back && /Android/.test(nat.about) && /v\d+\.\d+\.\d+/.test(nat.ver)]);
+  const back = await a.evaluate(async () => { const va = window.__va, B = window.__nat.L.backButton; va.load(va.EXAMPLES[13].build()); va.setView('operate'); await new Promise(r => setTimeout(r, 150));
+    va.hxpSet(true); B(); const xp = !va.HXP.on && va.ui.view === 'operate'; va.openPlcConfig && document.getElementById('modal') && (document.getElementById('modal').hidden = false); B(); const modal = document.getElementById('modal').hidden;
+    B(); const home = va.ui.view === 'home'; B(); const exit = window.__nat.calls.some(c => c[0] === 'exit'); return { xp, modal, home, exit }; });
+  results.push(['Android: Voltar fecha a HMI expandida e o modal antes de navegar; volta ao início e só então sai', back.xp && back.modal && back.home && back.exit]);
+  const files = await a.evaluate(async () => { const va = window.__va; va.load(va.EXAMPLES[0].build()); const r = await va.projectFile ? 'ok' : 'x'; const res = await (async () => { const blob = new Blob([va.serialize()], { type: 'application/json' }); return window.__va.nativeSave(blob, 'Teste: partida/direta.json'); })(); return { res, calls: window.__nat.calls.slice(), r }; });
+  results.push(['Android: salvar/exportar grava o arquivo no aparelho e abre o compartilhamento (formato idêntico)', files.res === 'saved' && files.calls.some(c => c[0] === 'write' && /exportados\/Teste_ partida_direta\.json/.test(c[1]) && c[3] > 100) && files.calls.some(c => c[0] === 'share' && /exportados/.test(c[1]))]);
+  // touch: pinch in the 3D HMI changes the camera distance; one finger still orbits
+  await a.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[13].build()); va.setView('operate'); va.hmi3dCmd('3d'); }); await a.waitForTimeout(300);
+  const pin = await a.evaluate(() => { const va = window.__va, cv = document.querySelector('#vOperate .i3 canvas'), r = cv.getBoundingClientRect(), d0 = va.I3D.state().cam.dist, y0 = va.I3D.state().cam.yaw;
+    const ev = (t, id, x, y) => cv.dispatchEvent(new PointerEvent(t, { pointerId: id, pointerType: 'touch', clientX: r.left + x, clientY: r.top + y, bubbles: true, isPrimary: id === 1 }));
+    ev('pointerdown', 1, 150, 150); ev('pointerdown', 2, 250, 150); ev('pointermove', 1, 100, 150); ev('pointermove', 2, 300, 150); ev('pointerup', 2, 300, 150); ev('pointerup', 1, 100, 150); const d1 = va.I3D.state().cam.dist;
+    ev('pointerdown', 3, 150, 150); ev('pointermove', 3, 220, 150); ev('pointermove', 3, 260, 160); ev('pointerup', 3, 260, 160); return { zoom: d1 < d0, orbit: va.I3D.state().cam.yaw !== y0 }; });
+  results.push(['Toque 3D: pinça aproxima a câmera e um dedo continua orbitando', pin.zoom && pin.orbit]);
+  // WebGL context loss: HMI falls back to 2D and the simulation keeps running
+  const gl = await a.evaluate(async () => { const va = window.__va; va.startSim(); const t0 = va.sim.t; va.onGlLost(); await new Promise(r => setTimeout(r, 300)); const r = { two: !!document.querySelector('#hmiStage svg.hmi-svg'), run: va.sim.running && va.sim.t > t0 }; va.stopSim(); return r; });
+  results.push(['Perda do contexto WebGL: HMI passa para 2D sem interromper a simulação', gl.two && gl.run]);
+  // phones: landscape and portrait without horizontal scroll in diagram, HMI and Ladder
+  const fit = []; for (const [w, h] of [[915, 412], [412, 915]]) { await a.setViewportSize({ width: w, height: h });
+    for (const v of ['diagram', 'operate', 'ladder']) { await a.evaluate(vv => { const va = window.__va; if (vv === 'ladder') va.load(va.ApplicationRegistry.get('clp_selo').exampleProjectReference()); va.setView(vv); }, v); await a.waitForTimeout(200); fit.push(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); } }
+  results.push(['Celular retrato e paisagem: Diagrama, HMI e Ladder sem rolagem horizontal', fit.every(Boolean)]);
+  await ctx.close();
+}
+
 const m = await browser.newPage({ viewport: { width: 390, height: 844 } });
 await m.goto(page); await m.waitForTimeout(500);
 results.push(['Celular: sem rolagem horizontal', !(await m.evaluate(() => document.documentElement.scrollWidth > innerWidth))]);

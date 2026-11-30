@@ -2,3 +2,8 @@ node_modules/
 .env
 .env.*
 *.log
+/www/
+/release/
+*.jks
+*.keystore
+keystore.properties
