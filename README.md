@@ -105,6 +105,14 @@ Ao abrir, o circuito "Partida direta com selo" já vem carregado. Aperte **SIMUL
   tripolares ligam 2→1, 4→3, 6→5; curto entre potenciais conhecidos, polos incompatíveis, bornes ocupados e rotas que
   atravessam componentes são bloqueados com motivo) · botão **Auto-conexão** (desligado por padrão). Cada operação é um
   único desfazer; Esc/botão direito cancelam sem fios parciais.
+- **Exemplos e exercícios em 2D e 3D:** a Operação/HMI tem um seletor explícito **2D | 3D** para todos os 15 exemplos e
+  11 exercícios; os dois modos usam a mesma simulação e a troca preserva o estado. Os exemplos 01–04 ganharam cena 2D própria
+  (painel com botoeiras operáveis, contatores com indicação de selo, temporizadores com barra, carga/esteira com sentido e
+  intertravamento). Os temporizadores viraram aplicações reais em 2D e 3D (exaustor TON/TOF, cilindro de pulso, torre
+  pisca-pisca, alarme com torre, buzina e sensor clicável), a caixa d'água mostra consumo, transbordamento e piso alagado, o
+  semáforo indica cruzamento e modos, e a esteira mostra rearme pendente / pronta / parada segura. Todos os cards da
+  biblioteca têm número, ícone representativo, categoria, nível e contagens; cada exercício traz uma ficha com objetivo,
+  aplicação real, entradas, saídas, critério de funcionamento e falhas.
 - **Operação/HMI 3D (V5):** a cena de cada aplicação é um ambiente industrial 3D (WebGL2 próprio, geometria procedural,
   sem assets externos): piso quadriculado, luz suave, sombras, rótulos de TAG, câmera orbital (arrastar), pan (botão do meio
   ou Shift), zoom (roda), Frontal / Isométrica / Reset / Expandir e alternativa 2D (a cena SVG original). Os 15 exemplos e os

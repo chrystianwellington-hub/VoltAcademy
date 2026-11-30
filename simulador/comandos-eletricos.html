@@ -373,7 +373,7 @@ body.warp::after { content: ''; position: fixed; inset: 0; z-index: 90; pointer-
 .pmacts.two { grid-template-columns: 1fr 1fr; }
 .lab-meta { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; } .lab-meta li { display: flex; justify-content: space-between; gap: 10px; } .lab-meta span { color: #6E8A99; }
 /* Practical Exercise Lab */
-.exlab .lab-item.ex-item { grid-template-columns: 30px minmax(0, 1fr) auto; }
+.exlab .lab-item.ex-item { grid-template-columns: 30px 24px minmax(0, 1fr) auto; }
 .ex-name { font: 600 13.5px var(--font-body); line-height: 1.25; } .ex-name small { display: block; margin-top: 3px; font: 500 11px var(--font-mono); color: #6E8A99; }
 .lvl { font-style: normal; } .lvl.l-basico { color: #2BD96B; } .lvl.l-intermediario { color: #FFB800; } .lvl.l-avancado { color: #FF6B6B; }
 .ex-prog { display: block; height: 4px; margin-top: 6px; border-radius: 2px; background: rgba(101,228,255,.15); overflow: hidden; } .ex-prog span { display: block; height: 100%; background: #FFD600; }
@@ -560,6 +560,15 @@ textarea.json { font-family: var(--font-mono); font-size: 12px; min-height: 200p
 .bst { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; } .bst.verified { background: #DCF5E6; color: #146C3B; } .bst.pending { background: #FDF0D5; color: #8A5A00; } .bst.generic { background: #EAEDF1; color: #4B5563; }
 .bomiss { display: grid; gap: 6px; margin-top: 8px; } #dCover .coverpv { max-width: 420px; }
 #cv .sguides { pointer-events: none; }
+.viewseg { display: inline-flex; } .viewseg button { min-width: 46px; font-weight: 700; }
+.op3dstage.is2d { height: auto; } .op3dstage.is2d .hmi-svg { width: 100%; height: auto; display: block; border-radius: 12px; }
+.g2d-in { cursor: pointer; }
+.exficha { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid rgba(101,228,255,.25); border-radius: 10px; background: rgba(10,25,40,.35); font-size: 13px; }
+.hmi-card .exficha { background: var(--surface-2); border-color: var(--line); }
+.exficha .ef-k { display: block; font: 700 10.5px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: #8FB4D6; margin-bottom: 2px; }
+.hmi-card .exficha .ef-k { color: var(--accent-ink); }
+.exficha ul, .exficha ol { margin: 2px 0 0; padding-left: 18px; } .exficha .ef-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.exficha.compact { font-size: 12.5px; } .lab-name small + small { display: block; }
 .i3 { position: relative; width: 100%; height: 100%; min-height: 360px; border-radius: 12px; overflow: hidden; background: #D6DBE1; }
 .i3.full { position: fixed; inset: 8px; z-index: 60; height: auto; box-shadow: 0 10px 50px rgba(0,0,0,.45); }
 .i3-cv { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
@@ -2536,7 +2545,7 @@ function readoutsHTML() {
   const sc = ui.sel && ui.sel.kind === 'comp' && sim.running ? compById(ui.sel.id) : null, ap = sc && sim.applied ? sim.applied[sc.id] : null;
   return `<span class="readouts"><span class="ro net" title="Tensão nominal configurada no projeto">Rede ${esc(ElectricalNetwork.label())}</span>${ap && ap.v >= 1 ? `<span class="ro selv" title="Tensão efetiva no componente selecionado">${esc(sc.tag || TYPES[sc.type].name)}: ${fmtV(ap.v, ap.kind)}</span>` : ''}<span class="ro">${bolt}${fmtN(m.v1, 0)} V</span>${m.v3 ? `<span class="ro v3">${fmtN(m.v3, 0)} V F-F</span>` : ''}<span class="ro">${wave}${fmtN(totalCurrent(), totalCurrent() >= 100 ? 0 : 2)} A</span><span class="ro hz">${m.hz || 0} Hz</span><span class="ro ${cls}">Estado: ${st}</span></span>`;
 }
-function updateReadoutsOnly() { const r = document.querySelector('#vOperate .readouts'); if (r) r.outerHTML = readoutsHTML(); }
+function updateReadoutsOnly() { const r = document.querySelector('#vOperate .readouts'); if (r) r.outerHTML = readoutsHTML(); if (typeof refreshG2D === 'function') refreshG2D(); }
 
 function problems() {
   const out = [];
@@ -2830,10 +2839,10 @@ function renderOperate() {
     motors.map(c => { const m = sim.motors[c.id] || {}; return `<div class="lamp wide"><span class="motorind ${m.run ? (m.dir === 'horário' ? 'cw' : 'ccw') : ''}">M</span><b class="mono">${esc(c.tag)}</b><small>${esc(m.msg || 'Parado')}</small></div>`; }).join('') + `</div></section>`;
   const vo2 = $('#vOperate');
   if (!vo2.querySelector('#opWrap')) vo2.innerHTML = '<div id="opWrap"><div class="op3d"><div id="opBar"></div><div class="op3dstage" id="op3dStage"></div></div><div id="opCfg"></div><div id="opHtml"></div></div>';
-  $('#opBar').innerHTML = I3BAR(); $('#op3dStage').classList.toggle('is3d', !!(ui.hmi3d && I3D.ok)); $('#op3dStage').hidden = !(ui.hmi3d && I3D.ok);
-  if (ui.hmi3d && I3D.ok) mountInto($('#op3dStage'));
+  $('#opBar').innerHTML = I3BAR(); const st3 = $('#op3dStage'), on3 = !!(ui.hmi3d && I3D.ok); st3.classList.toggle('is3d', on3); st3.classList.toggle('is2d', !on3); st3.hidden = false;
+  if (on3) mountInto(st3); else { if (I3D.root && I3D.root.parentNode === st3) I3D.root.remove(); st3.innerHTML = genScene2D(); bindG2D(st3); }
   const cfgH = hmiCfgHTML(); if ($('#opCfg')._h !== cfgH) { $('#opCfg').innerHTML = cfgH; $('#opCfg')._h = cfgH; bindHmiCfg($('#opCfg')); }
-  $('#opHtml').innerHTML = h; $('#opHtml').hidden = hmiCfg().showIO === false && ui.hmi3d && I3D.ok;
+  $('#opHtml').innerHTML = h; $('#opHtml').hidden = hmiCfg().showIO === false;
   $('#opRun').addEventListener('click', () => sim.running ? stopSim() : startSim());
   $$('#vOperate [data-op]').forEach(b => {
     const c = compById(b.dataset.op), T0 = TYPES[c.type];
@@ -3714,6 +3723,7 @@ function renderOperateHMI(app) {
           <section class="hmi-card"><p class="h">6 · Diagnósticos e alarmes</p><div id="hmiDiag"></div></section>
           <section class="hmi-card"><p class="h">Falhas simuladas</p><div id="hmiFaults"></div></section>
           ${app.testMode ? '<section class="hmi-card"><p class="h">Modo de teste</p><div id="hmiTest"></div></section>' : ''}
+          ${ex ? `<section class="hmi-card"><p class="h">Ficha do exercício</p>${exerciseCardHTML(app, true)}</section>` : ''}
           ${ex ? `<section class="hmi-card"><p class="h">Requisitos do exercício</p><div id="hmiReq"></div><button class="btn" id="hmiGoVal">Validar no Painel do projeto</button></section>` : ''}
         </div></div>
       <aside class="hmi-io">
@@ -4223,8 +4233,9 @@ function genericBuild(S, skin) {
     else { const s = MDL.sensorBox(S, [x, 0, z], f.kind === 'sensor' ? 'ind' : f.kind); const pick = { tag: f.tag, click: () => { if (sim.running && compById(f.id)) interact(compById(f.id)); } }; s.led.pick = pick; S.objs.filter(o => o.parent === s.g).forEach(o => { o.pick = pick; });
       sensors.push({ f, s, lbl: S.label(s.g, f.tag, { off: [0, 1.05, 0], cls: 'tag sm' }) }); }
   });
-  let din = null;
-  if (H.inner || skin === 'panel_motor') { const mods = inv.inner.filter(i => !i.hidden).map(i => ({ id: i.id, tag: i.tag })); if (mods.length) din = MDL.din(S, [-4.1, 0, -.4], mods, { ry: .5 }); }
+  let din = null, tbars = [];
+  if (H.inner || skin === 'panel_motor') { const mods = inv.inner.filter(i => !i.hidden).map(i => ({ id: i.id, tag: i.tag })); if (mods.length) { din = MDL.din(S, [-4.1, 0, -.4], mods, { ry: .5 }); for (const [id, P] of Object.entries(din.parts)) { const c = compById(id); if (c && TIMER_T.has(c.type)) { const b = S.add('box', '#FFD600', { parent: din.g, pos: [P.b.pos[0], .87, .18], scl: [.001, .04, .01] }); b.cast = false; tbars.push({ c, b, x0: P.b.pos[0], l: S.label(din.g, '', { off: [P.b.pos[0], .7, .2], cls: 'val sm' }) }); } } } }
+  const seal = cab ? S.label(cab.g, '', { off: [0, cab.base + cab.h + .55, 0], cls: 'val sm' }) : null;
   // process objects added by the user (linked to a real motor) or by an example skin
   const objs = [];
   const procs = (H.objects || []).slice(), coils = inv.inner.filter(i => i.type === 'bobina');
@@ -4256,6 +4267,10 @@ function genericBuild(S, skin) {
       if (x.mdl.b) { x.mdl.b.base = x.mdl.b.base || x.mdl.b.color.slice(); const lit = lk && sim.running && (sim.lamps[lk.id] || run); dimLamp(x.mdl.b, !!lit); }
       if (x.mdl.tk) x.mdl.tk.set(.5);
       x.info = { run, dir: s.dir, conflict: s.conflict, off: x.off }; }
+    for (const tb of tbars) { const acc = (sim.timerAcc || {})[tb.c.tag] || 0, pre = +tb.c.preset || 0, f = sim.running && pre ? Math.min(1, acc / pre) : 0; tb.b.scl[0] = Math.max(.001, .16 * f); tb.b.pos[0] = tb.x0 - .08 + .08 * f; tb.l.text = pre ? `${Math.min(acc, pre).toFixed(1)}/${pre.toFixed(1)} s` : ''; }
+    if (seal) { const on = doc.comps.filter(c => c.type === 'bobina' && sim.running && sim.coils[c.tag]).map(c => c.tag); seal.text = on.length ? `${on.join(', ')} energizado${on.length > 1 ? 's' : ''}${sim.pressed.size ? ' (comando)' : ' · retenção (selo) mantendo'}` : sim.running ? 'contatores desligados' : 'simulação parada'; }
+    for (const x of objs) if (x.o.kind === 'conveyor' && x.info) { const l1 = compById(x.o.link), l2 = x.o.link2 && compById(x.o.link2); x.dirL = x.dirL || S.label(x.mdl.cv.g, '', { off: [0, 1.5, 0], cls: 'val sm' }); x.dirL.text = x.info.conflict ? 'CONFLITO: dois sentidos' : x.info.run ? (x.info.dir === 'anti-horário' ? `◀ RETORNO${l2 ? ' (' + l2.tag + ')' : ''}${l1 ? ' · ' + l1.tag + ' intertravado' : ''}` : `AVANÇO ▶${l1 ? ' (' + l1.tag + ')' : ''}${l2 ? ' · ' + l2.tag + ' intertravado' : ''}`) : 'parada'; }
+    S.info.seal = seal ? seal.text : ''; S.info.dirText = objs.map(x => x.dirL ? x.dirL.text : '');
     S.info.objectsLive = objs.map(x => x.info);
     S.info.motors = motors.map(M0 => ({ tag: M0.f.tag, rotor: M0.m.rotor.rot[0] }));
     S.info.lamps = cab ? Object.values(cab.parts).filter(P => P.dome && P.it.kind === 'lamp').map(P => ({ tag: P.it.tag, on: P.dome.emissive > .5 })) : [];
@@ -4287,10 +4302,185 @@ function mount3D(container) {
   return I3D.mount(container);
 }
 
+// =====================================================================
+// Biblioteca 2D/3D: ícones padronizados, ficha didática dos exercícios, cena 2D do painel genérico,
+// aplicações reais nos temporizadores e melhorias das cenas 3D. Tudo ligado às saídas reais.
+// =====================================================================
+const LIB_ICONS = {
+  emergencia: '<circle cx="12" cy="11" r="7"/><path d="M8.5 11h7"/><path d="M7 20h10"/>',
+  temp_energizacao: '<circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M9 3h6"/><path d="M19 4l2 2"/>',
+  temp_desenergizacao: '<circle cx="12" cy="13" r="7"/><path d="M12 9v4l-3 2M9 3h6"/><path d="M3 20h4"/>',
+  temp_pulso: '<path d="M3 17h5V7h6v10h7"/><path d="M8 4h6" stroke-dasharray="2 2"/>',
+  temp_ciclico: '<path d="M2 16h3V8h4v8h4V8h4v8h5"/>',
+  temp_alarme: '<path d="M6 17V11a6 6 0 0 1 12 0v6"/><path d="M4 17h16M10 20h4"/><path d="M2 8l2 1M22 8l-2 1"/>',
+  estrela_triangulo: '<path d="M6 5v5M6 10l-3 4M6 10l3 4"/><path d="M18 5l-4 9h8z"/><path d="M10 19h4"/>',
+  flip_flop: '<rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="15" cy="12" r="2.6"/>',
+  semaforo: '<rect x="8" y="2" width="8" height="17" rx="2"/><circle cx="12" cy="6" r="1.6"/><circle cx="12" cy="10.5" r="1.6"/><circle cx="12" cy="15" r="1.6"/><path d="M12 19v3"/>',
+  caixa_dagua: '<path d="M5 4h14v11H5z"/><path d="M5 10c3 1.5 4-1 7 0s4 1.5 7 0"/><path d="M12 15v6M8 21h8"/>',
+  portao: '<path d="M3 20V6M21 20V6M3 9h11M3 18h11"/><path d="M6 9v9M9 9v9M12 9v9"/><path d="M16 13h4M18 11l2 2-2 2"/>',
+};
+const APP_REAL = {
+  emergencia: 'Esteira de expedição com botoeira de emergência retentiva, rearme e parada segura.',
+  temp_energizacao: 'Exaustor que só parte após o tempo programado (atraso na energização).',
+  temp_desenergizacao: 'Exaustor que continua ventilando por alguns segundos depois que o comando é desligado.',
+  temp_pulso: 'Cilindro/carga acionado por um pulso único de duração controlada.',
+  temp_ciclico: 'Torre de sinalização com luz intermitente (pisca-pisca).',
+  temp_alarme: 'Alarme de processo com filtro de tempo: sinalizador e buzina só atuam se a falha persistir.',
+  estrela_triangulo: 'Partida de motor trifásico de maior potência reduzindo a corrente de partida.',
+  flip_flop: 'Iluminação ou carga ligada e desligada pelo mesmo botão (toque alternado).',
+  semaforo: 'Cruzamento com semáforo automático, modo manual (amarelo piscante) e emergência.',
+  caixa_dagua: 'Bombeamento automático da cisterna para o reservatório superior com boias de nível.',
+  portao: 'Portão deslizante automático com fins de curso, fotocélula de segurança e parada.',
+};
+const IN_KINDS = new Set(['push', 'selector', 'emergency', 'sensor', 'level', 'limit', 'photo']), OUT_KINDS = new Set(['motor', 'contactor', 'relay', 'timer', 'lamp', 'alarm', 'overload']);
+function exerciseCardHTML(app, compact = false) {   // what is simulated, what to solve, what is expected
+  const ins = app.devices.filter(d => IN_KINDS.has(d.kind)), outs = app.devices.filter(d => OUT_KINDS.has(d.kind));
+  const faults = [...(app.controls || []).filter(c => c.kind !== 'param').map(c => c.label), ...(app.testMode || []).filter(m => /falha|conflit|emerg/i.test(m.label)).map(m => m.label)];
+  const li = ds => ds.map(d => `<li><b class="mono">${esc(d.tag)}</b> ${esc(d.name)}</li>`).join('');
+  return `<div class="exficha${compact ? ' compact' : ''}">
+    <div class="ef-row"><span class="ef-k">Exercício</span><b>${esc(app.title)}</b></div>
+    <div class="ef-row"><span class="ef-k">Objetivo didático</span><span>${esc(app.objective || '')}</span></div>
+    <div class="ef-row"><span class="ef-k">Aplicação real</span><span>${esc(APP_REAL[app.applicationId] || app.description || '')}</span></div>
+    <div class="ef-cols"><div><span class="ef-k">Entradas disponíveis</span><ul>${li(ins)}</ul></div><div><span class="ef-k">Saídas esperadas</span><ul>${li(outs)}</ul></div></div>
+    <div class="ef-row"><span class="ef-k">Funcionamento correto</span><ol>${app.exerciseRequirements.map(r => `<li>${esc(r.text)}</li>`).join('')}</ol></div>
+    ${faults.length ? `<div class="ef-row"><span class="ef-k">Falhas e condições anormais</span><span>${esc([...new Set(faults)].join(' · '))}</span></div>` : ''}
+  </div>`;
+}
+// ---------- 2D scene for projects without a process template (examples 01–04, new projects) ----------
+const G2D = { t: 0, conv: 0, last: 0 };
+function genScene2D() {
+  const H = hmiCfg(), inv = hmiInventory(), front = inv.front.filter(i => !i.hidden), field = inv.field.filter(i => !i.hidden), skin = H.template || 'generic';
+  const coils = doc.comps.filter(c => c.type === 'bobina'), timers = doc.comps.filter(c => TIMER_T.has(c.type)), motors = field.filter(f => f.kind === 'motor');
+  const now = performance.now() / 1000, dt = Math.min(.1, now - (G2D.last || now)); G2D.last = now; G2D.t += dt;
+  const live = sim.running, cols = Math.max(2, Math.min(4, front.length || 2));
+  let s = `<rect width="760" height="420" fill="url(#hsGrid)"/>`;
+  // operator panel (real inputs and lamps from the diagram)
+  const pw = cols * 78 + 30, ph = Math.max(150, Math.ceil(front.length / cols) * 92 + 50);
+  s += `<g transform="translate(24 24)"><rect width="${pw}" height="${ph}" rx="12" class="hs-panel"/><text x="${pw / 2}" y="20" class="hs-lbl">Painel frontal</text>`;
+  if (!front.length) s += `<text x="${pw / 2}" y="${ph / 2}" class="hs-sub">Adicione componentes ao diagrama</text>`;
+  front.forEach((f, i) => { const x = 50 + (i % cols) * 78, y = 64 + Math.floor(i / cols) * 92, on = f.kind === 'lamp' ? live && !!sim.lamps[f.id] : f.kind === 'push' ? sim.pressed.has(f.id) : sim.toggled && sim.toggled.has(f.id);
+    if (f.kind === 'lamp') s += HS.lamp(x, y, 18, LAMP_HEX[f.color] || '#FFD600', on, '');
+    else if (f.kind === 'sound') s += `<g transform="translate(${x} ${y})"><circle r="18" fill="#22272E" stroke="#4A5563"/><path d="M-8 -6h5l7 -6v24l-7 -6h-5z" fill="${live && sim.lamps[f.id] ? '#FFD600' : '#5B6675'}"/></g>`;
+    else if (f.kind === 'emergency') s += `<g transform="translate(${x} ${y})" data-g2d="${f.id}" data-gk="toggle" class="g2d-in"><circle r="22" fill="#E7C51C" stroke="#8A7410"/><circle r="${on ? 14 : 16}" fill="#C21F1F" stroke="#FF6B6B" stroke-width="2"/></g>`;
+    else if (f.kind === 'selector') s += `<g transform="translate(${x} ${y})" data-g2d="${f.id}" data-gk="toggle" class="g2d-in"><circle r="18" fill="#2A3240" stroke="#0E131A" stroke-width="3"/><rect x="-3" y="-16" width="6" height="22" rx="3" fill="#E9EDF3" transform="rotate(${on ? 40 : -40})"/></g>`;
+    else s += `<g transform="translate(${x} ${y})" data-g2d="${f.id}" data-gk="push" class="g2d-in"><circle r="20" fill="#2A3240" stroke="#0E131A" stroke-width="3"/><circle r="${on ? 12 : 14}" fill="${f.nf ? '#C62828' : '#1E8E4A'}" stroke="${f.nf ? '#FF8A80' : '#7CF0A6'}" stroke-width="2"/></g>`;
+    s += HS.tag(x, y + 34, f.tag, on);
+  });
+  s += '</g>';
+  // contactors, seal-in, interlock and timers (states from the electrical engine)
+  const cx = 24, cy = 24 + ph + 16;
+  s += `<g transform="translate(${cx} ${cy})"><rect width="${pw}" height="${Math.max(80, 50 + coils.length * 26 + timers.length * 34)}" rx="12" class="hs-panel"/><text x="${pw / 2}" y="20" class="hs-lbl">Contatores e temporizadores</text>`;
+  const anyPressed = sim.pressed.size > 0;
+  coils.forEach((c, i) => { const on = live && !!sim.coils[c.tag]; s += `<g transform="translate(16 ${44 + i * 26})">${HS.chip(30, 0, c.tag, on)}<text x="72" y="5" class="hs-sub l">${on ? (anyPressed ? 'energizado (comando)' : 'energizado · retenção (selo) mantendo') : 'desligado'}</text></g>`; });
+  timers.forEach((c, i) => { const acc = sim.timerAcc ? sim.timerAcc[c.tag] || 0 : 0, pre = +c.preset || 0, done = live && sim.timerDone && sim.timerDone[c.tag], on = live && sim.timerOn && sim.timerOn[c.tag];
+    const y = 44 + coils.length * 26 + i * 34; s += `<g transform="translate(16 ${y})">${HS.tag(28, 0, c.tag, done)}<text x="60" y="4" class="hs-sub l">${pre ? `${Math.min(acc, pre).toFixed(1)} / ${pre.toFixed(1)} s · ${done ? 'tempo atingido' : on ? 'contando' : 'parado'}` : 'sem tempo'}</text>${HS.bar(60, 12, pw - 90, pre ? Math.min(1, acc / pre) : 0, done ? '#2BD96B' : '#FFD600')}</g>`; });
+  s += '</g>';
+  // load / process (real motor, or representative load linked to the real coil)
+  const lx = Math.max(pw + 60, 380), objs = (H.objects || []).slice();
+  if (!objs.length && skin === 'conveyor_rev') objs.push(motors[0] ? { kind: 'conveyor', link: motors[0].id } : coils.length >= 2 ? { kind: 'conveyor', link: coils[0].id, link2: coils[1].id, rep: 1 } : null);
+  if (!objs.length && (skin === 'fan' || skin === 'panel_motor') && !motors.length && coils[0]) objs.push({ kind: 'fan', link: coils[0].id, rep: 1 });
+  const loads = objs.filter(Boolean);
+  let y = 60;
+  motors.forEach(m => { const st = motorOf(m.id), run = live && st.run; s += `<g transform="translate(${lx + 80} ${y + 40})">${HS.motor(0, 0, run, run ? (G2D.t * (st.dir === 'anti-horário' ? -700 : 700)) % 360 : 0, m.tag, run ? (st.dir === 'anti-horário' ? 'girando ↺' : 'girando ↻') : (live && st.msg) || 'parado')}</g>`; y += 130; });
+  loads.forEach(o => { const ls = linkState(o.link, o.link2), lk = compById(o.link), l2 = o.link2 && compById(o.link2);
+    if (o.kind === 'conveyor') { G2D.conv += (ls.run ? (ls.dir === 'anti-horário' ? -1 : 1) : 0) * dt * 80; const off = ((G2D.conv % 330) + 330) % 330;
+      s += `<g transform="translate(${lx} ${y + 30})"><rect width="330" height="26" rx="13" fill="#1B222C" stroke="#4A5563" stroke-width="2"/>${[0, 1, 2].map(i => `<rect x="${((i * 110 + off) % 330) - 4}" y="-34" width="44" height="34" rx="4" fill="#B67A2A" stroke="#E7B36A"/>`).join('')}
+        <text x="165" y="60" class="hs-big sm${ls.conflict ? ' warnt' : ''}">${ls.conflict ? 'CONFLITO K1+K2' : ls.run ? (ls.dir === 'anti-horário' ? '◀ RETORNO' : 'AVANÇO ▶') : 'PARADA'}</text>
+        <text x="165" y="80" class="hs-sub">${lk ? `${lk.tag} avanço${l2 ? ' · ' + l2.tag + ' retorno' : ''}` : ''} · ${ls.run ? `intertravamento: ${ls.dir === 'anti-horário' ? (lk ? lk.tag : '') : (l2 ? l2.tag : '')} bloqueado` : 'aguardando comando'}</text>${o.rep ? '<text x="165" y="98" class="hs-sub">carga representativa (não desenhada no diagrama)</text>' : ''}</g>`; y += 140; }
+    else { s += `<g transform="translate(${lx + 80} ${y + 50})">${HS.fan(0, 0, 40, ls.run ? (G2D.t * 900) % 360 : 0, ls.run)}<text y="66" class="hs-lbl">${lk ? 'Carga acionada por ' + lk.tag : 'Carga sem vínculo (inoperante)'}</text>${o.rep ? '<text y="84" class="hs-sub">representativa (não desenhada no diagrama)</text>' : ''}</g>`; y += 150; }
+  });
+  if (!motors.length && !loads.length) s += `<text x="${lx + 160}" y="200" class="hs-sub">Sem cargas no diagrama</text>`;
+  const mode = live ? ['SIMULAÇÃO AO VIVO · saídas reais do seu circuito', 'live', '#3B3000', '#FFD600'] : ['SIMULAÇÃO PARADA', '', '#0B3B52', '#65E4FF'], w = Math.round(mode[0].length * 7.3 + 30);
+  return `<svg viewBox="0 0 760 452" class="hmi-svg g2d" role="img" aria-label="Painel e cargas em 2D">${HS.defs}<rect width="760" height="452" fill="#070C13"/><g transform="translate(0 32)">${s}</g><g transform="translate(12 6)"><rect width="${w}" height="22" rx="7" fill="${mode[2]}" stroke="${mode[3]}"/><text x="${w / 2}" y="15" class="hs-badge ${mode[1]}">${mode[0]}</text></g></svg>`;
+}
+function bindG2D(el) {
+  if (el._g2d) return; el._g2d = 1;
+  el.addEventListener('pointerdown', ev => { const g = ev.target.closest('[data-g2d]'); if (!g || !sim.running) return; const c = compById(g.dataset.g2d); if (!c) return;
+    if (g.dataset.gk === 'push') { Sfx.play('click'); sim.pressed.add(c.id); resolve(); if (sim.short) stopSim(shortMsg()); el._held = c.id; } else interact(c); refreshG2D(); });
+  const up = () => { if (el._held) { sim.pressed.delete(el._held); el._held = null; resolve(); refreshG2D(); } };
+  el.addEventListener('pointerup', up); el.addEventListener('pointerleave', up);
+}
+function refreshG2D() { const el = $('#op3dStage'); if (el && el.classList.contains('is2d')) el.innerHTML = genScene2D(); }
+// ---------- 3D: timers as real applications (each model follows one real output) ----------
+const TIMER_APP3D = {
+  temp_energizacao: { kind: 'fan', out: 'H2', label: 'Exaustor (saída H2: liga só após KT1)' },
+  temp_desenergizacao: { kind: 'fan', out: 'H1', label: 'Exaustor (saída H1: continua após desligar S1)' },
+  temp_pulso: { kind: 'cylinder', out: 'H1', label: 'Cilindro (carga H1: pulso de duração controlada)' },
+  temp_ciclico: { kind: 'tower', out: 'H1', label: 'Torre de sinalização (H1 intermitente)' },
+  temp_alarme: { kind: 'alarm', out: 'H1', horn: 'HA1', sensor: 'B1', label: 'Alarme de processo (H1 visual · HA1 buzina)' },
+};
+const OLD_TIMERS = PROC3D.timers;
+PROC3D.timers = function (S, app) {
+  const cam = OLD_TIMERS(S, app), base = S.update, A = TIMER_APP3D[app.applicationId]; if (!A) return cam;
+  let m = null, rod = null, lamp = null, horn = null, sens = null, rodL = 0;
+  if (A.kind === 'fan') m = MDL.motor(S, [3.2, 0, .4], { k: 1, fan: true, ry: -.5 });
+  if (A.kind === 'cylinder') { const g = S.group({ pos: [3, 0, .4] }); S.add('box', C3.dark, { parent: g, pos: [0, .5, 0], scl: [.5, 1, .5] }); S.add('cyl', C3.steel, { parent: g, pos: [0, 1.05, 0], rot: [0, 0, PI / 2], scl: [.32, 1.1, .32] }); rod = S.add('cyl', '#D9DEE4', { parent: g, pos: [.55, 1.05, 0], rot: [0, 0, PI / 2], scl: [.1, .01, .1] }); lamp = S.add('box', C3.orange, { parent: g, pos: [.6, 1.05, 0], scl: [.12, .3, .3] }); rodL = 0; m = { g }; }
+  if (A.kind === 'tower' || A.kind === 'alarm') { const g = S.group({ pos: [3, 0, .4] }); S.add('cyl', C3.dark, { parent: g, pos: [0, .9, 0], scl: [.08, 1.8, .08] }); lamp = S.add('cyl', '#FF3B3B', { parent: g, pos: [0, 1.95, 0], scl: [.34, .3, .34] }); lamp.cast = false; if (A.kind === 'tower') lamp.color = I3D.hex('#FFB800');
+    S.add('cyl', '#2BD96B', { parent: g, pos: [0, 1.65, 0], scl: [.34, .3, .34], a: .5 }).cast = false; m = { g }; }
+  if (A.horn) { horn = S.add('cyl', C3.black, { pos: [3.7, 1.7, .4], rot: [0, 0, PI / 2], scl: [.4, .35, .4] }); S.label([3.7, 2.1, .4], A.horn + ' buzina', { cls: 'tag sm' }); }
+  if (A.sensor) { const d = app.devices.find(x => x.id === A.sensor); sens = MDL.sensorBox(S, [2.2, 0, 1.6], 'ind'); const pick = { tag: d.tag, click: () => { if (sim.running) { const st = Proc.st; HMIBindingEngine.control({ kind: 'manual', dev: d.id }, !(st && st.manual && st.manual[d.id])); updateHMI(); } } }; S.objs.filter(o => o.parent === sens.g).forEach(o => { o.pick = pick; }); S.label(sens.g, d.tag + ' sensor (clique para simular falha)', { off: [0, 1.05, 0], cls: 'tag sm' }); }
+  const lbl = S.label(m && m.top ? m.top : [3, 2.6, .4], A.label, { off: m && m.top ? [0, .5, 0] : [0, 0, 0], cls: 'val sm' });
+  S.update = (S, dt) => { base(S, dt); const { v } = appView(app), on = isActive(v.out[A.out]), burnt = v.st && v.st.burnt && v.st.burnt[A.out];
+    if (A.kind === 'fan') MDL.spin(m, on, 'horário', dt, 14);
+    if (rod) { rodL += ((on ? 1 : 0) - rodL) * Math.min(1, dt * 6); rod.scl[1] = .01 + .9 * rodL; rod.pos[0] = .55 + .45 * rodL; lamp.pos[0] = .62 + .9 * rodL; }
+    if (lamp && A.kind !== 'cylinder') { lamp.base = lamp.base || lamp.color.slice(); dimLamp(lamp, on && !burnt); }
+    if (horn) horn.emissive = isActive(v.out[A.horn]) ? .5 + .4 * Math.sin(v.t * 14) : 0;
+    if (sens) { sens.led.base = sens.led.base || I3D.hex('#FF3B3B'); dimLamp(sens.led, !!v.sens[A.sensor]); }
+    lbl.text = `${A.label} · ${on ? 'ATUANDO' : 'desligado'}`; S.info = { ...S.info, appOn: on, rod: rodL, horn: horn ? horn.emissive > 0 : undefined };
+  };
+  return { ...cam, yaw: -.25 };
+};
+// ---------- 3D: water — consumption, overflow stream and floor flooding ----------
+const OLD_WATER = PROC3D.water;
+PROC3D.water = function (S, app) {
+  const cam = OLD_WATER(S, app), base = S.update;
+  const cons = [...Array(8)].map(() => { const s = S.add('sph', '#7CC4FF', { scl: [.06, .06, .06] }); s.cast = false; return s; });
+  S.add('box', '#8A939C', { pos: [2.75, 2.6, -1], scl: [.6, .07, .07] }); S.add('box', '#8A939C', { pos: [3.05, 1.35, -1], scl: [.07, 2.5, .07] });
+  const tap = S.group({ pos: [3.4, 0, -1] }); S.add('box', '#B7BEC6', { parent: tap, pos: [0, .45, 0], scl: [.7, .9, .5] }); S.label(tap, 'Consumo (residência)', { off: [0, 1.15, 0], cls: 'sm' });
+  const puddle = S.add('cyl', C3.water, { pos: [2.2, .012, -.4], scl: [.01, .01, .01], a: .75 }); puddle.cast = false;
+  const fall = S.add('box', C3.water, { pos: [2.2, 1.4, -1.72], scl: [.05, 2.6, .05], a: .7 }); fall.cast = false;
+  const warn = S.label([2.2, 4.6, -1], '', { cls: 'warn' });
+  let ph = 0, flood = 0;
+  S.update = (S, dt) => { base(S, dt); const { v } = appView(app), st = v.st || {}, consuming = (st.cons || 0) > 0 && (st.lvl || 0) > 0.5 && sim.running;
+    ph = (ph + dt * .9) % 1; cons.forEach((s, i) => { const u = (i / cons.length + ph) % 1; s.visible = consuming; s.pos = u < .3 ? [2.5 + .55 * (u / .3), 2.6, -1] : [3.05, 2.6 - 2.1 * ((u - .3) / .7), -1]; });
+    flood = Math.max(flood * (sim.running ? 1 : 0), st.spill || 0); const r = 2.6 * Math.sqrt(flood);
+    puddle.visible = flood > .01; puddle.scl = [Math.max(.01, r), .01, Math.max(.01, r * .8)];
+    fall.visible = !!st.over; warn.text = st.over ? 'TRANSBORDAMENTO: bomba ligada com reservatório cheio' : flood > .02 ? `Piso alagado (${Math.round(flood * 100)}%)` : (st.lvl || 0) <= 3 && sim.running ? 'Reservatório vazio' : ''; warn.el.style.visibility = warn.text ? '' : 'hidden';
+    S.info = { ...S.info, consuming, flood, overflow: !!st.over };
+  };
+  return cam;
+};
+// ---------- 3D: traffic — intersection and operating mode ----------
+const OLD_TRAFFIC = PROC3D.traffic;
+PROC3D.traffic = function (S, app) {
+  const cam = OLD_TRAFFIC(S, app), base = S.update;
+  S.add('box', C3.road, { pos: [1.4, .011, 0], scl: [3.2, .02, 14] }); for (let i = 0; i < 6; i++) S.add('box', C3.white, { pos: [1.4 + (i - 2.5) * .45, .03, 2.3], scl: [.3, .01, .9] }).cast = false;
+  S.label([1.4, .3, -5], 'via transversal (cenográfica)', { cls: 'sm muted' });
+  const mode = S.label([-3.4, 3, 1.6], '', { cls: 'val' });
+  S.update = (S, dt) => { base(S, dt); const { v } = appView(app), out = v.out; mode.text = !out.K1 ? (out.SE1 ? 'EMERGÊNCIA: tudo apagado' : 'Semáforo desligado') : out.SA1 ? 'Modo AUTOMÁTICO' : 'Modo MANUAL (amarelo piscante)'; S.info = { ...S.info, mode: mode.text }; };
+  return cam;
+};
+// ---------- 3D: conveyor with emergency — safe-stop / reset states ----------
+const OLD_EMER = PROC3D.emergency;
+PROC3D.emergency = function (S, app) {
+  const cam = OLD_EMER(S, app), base = S.update, st = S.label([.6, 2.4, -.3], '', { cls: 'val' });
+  S.update = (S, dt) => { base(S, dt); const { v } = appView(app), o = v.out, run = !!(o.M1 && o.M1.run);
+    st.text = o.SE1 ? 'EMERGÊNCIA ACIONADA · parada segura (retida)' : !o.KA1 ? 'Rearme pendente: pressione S2' : run ? 'Operação normal' : 'Pronta: S1 dá partida (retorno controlado)'; S.info = { ...S.info, state: st.text }; };
+  return cam;
+};
+function timerApp2D(v) {
+  const A = TIMER_APP3D[v.app.applicationId]; if (!A) return '';
+  const on = isActive(v.out[A.out]), t = v.t || 0; let g = '';
+  if (A.kind === 'fan') g = HS.fan(0, 0, 38, on ? (t * 900) % 360 : 0, on);
+  else if (A.kind === 'cylinder') g = `<rect x="-60" y="-16" width="70" height="32" rx="5" class="hs-metal"/><rect x="10" y="-6" width="${on ? 56 : 6}" height="12" fill="#D9DEE4"/><rect x="${on ? 64 : 14}" y="-18" width="12" height="36" rx="3" fill="#D9792B"/>`;
+  else g = `<rect x="-4" y="-10" width="8" height="70" fill="#3A4452"/><rect x="-18" y="-46" width="36" height="34" rx="6" fill="${on ? (A.kind === 'tower' ? '#FFB800' : '#FF3B3B') : '#3A4452'}" ${on ? 'filter="url(#hsBlur)"' : ''}/><rect x="-18" y="-46" width="36" height="34" rx="6" fill="none" stroke="#5B6675"/>${A.horn ? `<g transform="translate(40 -30)"><path d="M-10 -8h8l12 -10v36l-12 -10h-8z" fill="${isActive(v.out[A.horn]) ? '#FFD600' : '#3A4452'}"/>${isActive(v.out[A.horn]) ? `<path d="M14 -6 q8 8 0 16 M20 -12 q14 14 0 28" fill="none" stroke="#FFD600" stroke-width="2.5" opacity="${.5 + .5 * Math.sin(t * 12)}"/>` : ''}</g>` : ''}`;
+  return `<g transform="translate(680 320)"><rect x="-80" y="-80" width="160" height="150" rx="12" class="hs-panel"/>${g}<text y="58" class="hs-sub">${esc(A.label.split(' (')[0])}</text><text y="-62" class="hs-lbl">${on ? 'ATUANDO' : 'desligado'}</text></g>`;
+}
 // ---------- HMI 3D: shared toolbar, view toggle and HMI configuration ----------
 try { ui.hmi3d = localStorage.getItem('voltacademy.hmi3d') !== '0'; } catch (e) { ui.hmi3d = true; }
-const I3BAR = () => `<div class="i3bar" role="toolbar" aria-label="Câmera da cena 3D">${I3D.ok ? `<button class="btn" data-i3="front">Frontal</button><button class="btn" data-i3="iso">Isométrica</button><button class="btn" data-i3="reset">Reset</button><button class="btn" data-i3="full">Expandir</button>` : ''}<button class="btn" data-i3="mode">${ui.hmi3d && I3D.ok ? 'Vista 2D' : 'Vista 3D'}</button><span class="muted small">${ui.hmi3d && I3D.ok ? 'Arraste: orbitar · botão do meio ou Shift: mover · roda: zoom · clique nos dispositivos para operar' : I3D.ok ? 'Vista 2D (alternativa)' : 'WebGL2 indisponível: vista 2D'}</span></div>`;
+const I3BAR = () => { const on3 = ui.hmi3d && I3D.ok; return `<div class="i3bar" role="toolbar" aria-label="Simulação 2D ou 3D"><div class="seg viewseg" role="group" aria-label="Modo de simulação"><button data-i3="2d" class="${on3 ? '' : 'act'}" aria-pressed="${!on3}">2D</button><button data-i3="3d" class="${on3 ? 'act' : ''}" aria-pressed="${on3}" ${I3D.ok ? '' : 'disabled title="WebGL2 indisponível neste navegador"'}>3D</button></div>${on3 ? `<button class="btn" data-i3="front">Frontal</button><button class="btn" data-i3="iso">Isométrica</button><button class="btn" data-i3="reset">Reset</button><button class="btn" data-i3="full">Expandir</button>` : ''}<span class="muted small">${on3 ? 'Arraste: orbitar · botão do meio ou Shift: mover · roda: zoom · clique nos dispositivos para operar' : 'Modo 2D: mesma simulação, vista leve e didática'}</span></div>`; };
 function hmi3dCmd(k) {
+  if (k === '2d' || k === '3d') { if ((k === '3d') === !!ui.hmi3d) return; k = 'mode'; }
   if (k === 'mode') { ui.hmi3d = !ui.hmi3d; try { localStorage.setItem('voltacademy.hmi3d', ui.hmi3d ? '1' : '0'); } catch (e) {} if (!ui.hmi3d) I3D.unmount && I3D.unmount(); $('#vOperate')._key = null; render(); return; }
   if (k === 'full') { I3D.toggleFull(); return; }
   I3D.view(k);
@@ -4331,15 +4521,16 @@ function bindHmiCfg(root) {
 }
 // ---------- Practical Exercise Lab ----------
 const EX = { sel: 0, raf: 0, last: 0, playing: true, lastDraw: 0 };
+const EXC = {};
+function exCounts(a) { if (!EXC[a.applicationId]) { try { const d = normalize(a.exampleProjectReference()); EXC[a.applicationId] = `${d.comps.length} componentes · ${d.sheets.length} folha${d.sheets.length > 1 ? 's' : ''} (gabarito)`; } catch (e) { EXC[a.applicationId] = ''; } } return EXC[a.applicationId]; }
 function renderExLab() {
   const apps = ExerciseLibraryRegistry.list(), idx = ExerciseProgressManager.index(), app = apps[EX.sel] || apps[0];
   $('#exCount').textContent = `${apps.length} exercícios · 7 famílias de aplicação`;
-  $('#exList').innerHTML = apps.map((a, i) => { const p = idx[a.applicationId]; return `<button class="lab-item ex-item${i === EX.sel ? ' act' : ''}" data-ex="${i}"><span class="lab-id">${String(i + 1).padStart(2, '0')}</span><span class="ex-name">${esc(a.title)}<small>${esc(a.category)} · <i class="lvl l-${a.difficulty.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '')}">${esc(a.difficulty)}</i></small>${p ? `<span class="ex-prog"><span style="width:${p.pct}%"></span></span>` : ''}</span>${p ? `<b class="ex-pct">${p.pct}%</b>` : ''}</button>`; }).join('');
+  $('#exList').innerHTML = apps.map((a, i) => { const p = idx[a.applicationId]; return `<button class="lab-item ex-item${i === EX.sel ? ' act' : ''}" data-ex="${i}"><span class="lab-id">${String(i + 1).padStart(2, '0')}</span><svg class="lab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LIB_ICONS[a.applicationId] || ''}</svg><span class="ex-name">${esc(a.title)}<small>${esc(a.category)} · <i class="lvl l-${a.difficulty.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '')}">${esc(a.difficulty)}</i></small><small>${exCounts(a)}</small>${p ? `<span class="ex-prog"><span style="width:${p.pct}%"></span></span>` : ''}</span>${p ? `<b class="ex-pct">${p.pct}%</b>` : ''}</button>`; }).join('');
   const saved = idx[app.applicationId] && ExerciseProgressManager.load(app.applicationId);
   $('#exInfo').innerHTML = `<p class="lab-k">${esc(app.family)}</p><h2>${esc(app.title)}</h2><p class="lab-desc">${esc(app.description)}</p>
     <div class="lab-stats"><div><b>${app.exerciseRequirements.length}</b><span>requisitos</span></div><div><b>${app.testScenarios.length}</b><span>testes</span></div><div><b>${app.devices.length}</b><span>TAGs</span></div></div>
-    <p class="lab-k">Objetivo</p><p>${esc(app.objective)}</p>
-    <p class="lab-k">Requisitos de funcionamento</p><ol class="ex-reqs">${app.exerciseRequirements.map(r => `<li>${esc(r.text)}</li>`).join('')}</ol>
+    <p class="lab-k">Ficha do exercício</p>${exerciseCardHTML(app)}
     <p class="lab-k">TAGs e dispositivos disponíveis</p><table class="ex-tags">${app.devices.map(d => `<tr><td class="mono">${esc(d.tag)}</td><td>${esc(d.name)}</td><td>${esc(KIND_LABEL(d.kind))}</td></tr>`).join('')}</table>
     <p class="lab-k">Critérios de avaliação</p><ul class="ex-crit">${app.criteria.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
     <p class="lab-k">Alimentação prevista</p><p class="mono">${esc(ElectricalNetwork.label(app.electricalConfig))} · folhas ${esc(app.sheets.join(' e '))} em branco</p>
@@ -5901,7 +6092,7 @@ const SCENES = {
       ${tms.map((d, i) => { const x = timerOf(out[d.id]), f = x.preset ? (x.tof ? (x.done ? 1 - x.acc / x.preset : 0) : x.acc / x.preset) : 0; return `<g transform="translate(0 ${24 + i * 64})">${HS.tag(26, 0, d.tag, x.done)}<text x="60" y="5" class="hs-sub l">${x.tof ? 'TOF' : 'TON'} · ${x.preset ? (x.tof ? (x.done && !x.on ? `desliga em ${Math.max(0, x.preset - x.acc).toFixed(1)} s` : x.on ? 'energizado' : 'repouso') : `${Math.min(x.acc, x.preset).toFixed(1)} / ${x.preset.toFixed(1)} s`) : 'não encontrado no diagrama'}</text>${HS.bar(60, 16, 220, f, x.done ? '#2BD96B' : '#FFD600')}</g>`; }).join('')}</g>
       <g transform="translate(420 40)"><rect x="-20" y="-24" width="320" height="150" rx="12" class="hs-panel"/><text x="140" y="-4" class="hs-lbl">Sinalização</text>
       ${lamps.map((d, i) => d.kind === 'alarm' ? `<g transform="translate(${30 + i * 90} 50)"><path d="M-16 -12 h10 l14 -12 v48 l-14 -12 h-10z" fill="${out[d.id] ? '#FFD600' : '#3A4452'}"/>${out[d.id] ? `<path d="M14 -10 q10 10 0 20 M20 -16 q16 16 0 32" fill="none" stroke="#FFD600" stroke-width="2.5" opacity="${.5 + .5 * Math.sin(t * 12)}"/>` : ''}${HS.tag(0, 58, d.tag, out[d.id])}</g>` : HS.lamp(30 + i * 90, 46, 16, d.color || '#FFD600', out[d.id], d.tag)).join('')}</g>
-      <g transform="translate(420 230)"><rect x="-20" y="-24" width="320" height="${ins.length * 40 + 30}" rx="12" class="hs-panel"/><text x="140" y="-4" class="hs-lbl">Entradas</text>${ins.map((d, i) => `<g transform="translate(0 ${20 + i * 40})">${HS.tag(30, 0, d.tag, out[d.id])}<text x="70" y="5" class="hs-sub l">${esc(d.name)} · ${out[d.id] ? 'acionado' : 'repouso'}</text></g>`).join('')}</g>
+      <g transform="translate(420 230)"><rect x="-20" y="-24" width="170" height="${ins.length * 40 + 30}" rx="12" class="hs-panel"/><text x="65" y="-4" class="hs-lbl">Entradas</text>${ins.map((d, i) => `<g transform="translate(0 ${20 + i * 40})">${HS.tag(30, 0, d.tag, out[d.id])}<text x="64" y="5" class="hs-sub l">${out[d.id] ? 'acionado' : 'repouso'}</text></g>`).join('')}</g>${timerApp2D(v)}
       <g transform="translate(40 ${70 + Math.max(1, tms.length) * 64})"><text x="0" y="0" class="hs-lbl l">Linha do tempo das saídas (últimos 10 s)</text>
       ${lamps.map((d, i) => { const y = 16 + i * 26, pts = hist.map((h, k) => `${k * 1.5},${y + (String(h.v).split(',').includes(d.id) ? 0 : 14)}`).join(' '); return `<text x="-6" y="${y + 12}" class="hs-sub r">${d.tag}</text><polyline points="${pts}" fill="none" stroke="#FFD600" stroke-width="2"/>`; }).join('')}</g>`;
   },
@@ -7649,8 +7840,8 @@ function labOpen() {
 function renderLabUI() {
   // ProjectSelector
   $('#labList').innerHTML = EXAMPLES.map((e, i) => { const d = normalize(e.build()); return `<button class="lab-item${i === Lab.sel ? ' act' : ''}" data-lab="${i}">
-    <span class="lab-id">${String(i + 1).padStart(2, '0')}</span><svg class="lab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${EXAMPLE_ICONS[e.title.split(' em ')[0]] || EXAMPLE_ICONS[e.title] || '<rect x="4" y="4" width="16" height="16" rx="2"/>'}</svg>
-    <span class="lab-name">${esc(e.title)}<small>${d.comps.length} componentes · ${d.sheets.length} folha${d.sheets.length > 1 ? 's' : ''}</small></span></button>`; }).join('');
+    <span class="lab-id">${String(i + 1).padStart(2, '0')}</span><svg class="lab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${EXAMPLE_ICONS[e.title.split(' em ')[0]] || EXAMPLE_ICONS[e.title] || LIB_ICONS[e.app] || '<path d="M5 4v16M5 8h8M13 6v4M13 12v6M9 12h8"/>'}</svg>
+    <span class="lab-name">${esc(e.title)}<small>${esc(e.category || (i < 4 ? 'Partida de motores' : ''))}${e.difficulty ? ` · <i class="lvl l-${e.difficulty.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '')}">${esc(e.difficulty)}</i>` : i < 4 ? ' · <i class="lvl l-basico">Básico</i>' : ''}</small><small>${d.comps.length} componentes · ${d.sheets.length} folha${d.sheets.length > 1 ? 's' : ''}</small></span></button>`; }).join('');
   $('#labCount').textContent = `${String(EXAMPLES.length).padStart(2, '0')} projetos disponíveis`;
   const has = Lab.sel >= 0, { e, d } = has ? labExample(Lab.sel) : {};
   // VisualizationModeSelector
@@ -7823,6 +8014,6 @@ if (matchMedia('(max-width: 1100px)').matches) ui.inspOpen = false;
 render();
 requestAnimationFrame(fit);
 window.addEventListener('resize', () => fit());
-window.__va = { I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
+window.__va = { updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
 })();
 </script>
