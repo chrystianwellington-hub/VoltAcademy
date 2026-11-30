@@ -200,7 +200,7 @@ results.push(['Corrente animada nos fios energizados', cross.flow > 0]);
 await nav(p, 'monitor');
 results.push(['Monitoramento: registro de eventos preenchido', await p.locator('.events li').count() > 1]);
 await p.click('#moRun'); await nav(p, 'operate'); await p.click('#opRun');
-const op = p.locator('.opbtn.push').filter({ hasText: 'S1' }).first();
+const op = p.locator('.opbtn.push').filter({ hasText: 'S1' }).first(); await op.scrollIntoViewIfNeeded();
 const ob = await op.boundingBox();
 await p.mouse.move(ob.x + ob.width / 2, ob.y + ob.height / 2); await p.mouse.down(); await p.waitForTimeout(80); await p.mouse.up(); await p.waitForTimeout(80);
 results.push(['Operação: botão do painel aciona K1 com selo', await p.evaluate(() => !!window.__va.sim.coils.K1)]);
@@ -610,12 +610,12 @@ results.push(['Continuar exercício: retoma a mesma sessão', await hx.evaluate(
 // Operation / HMI with a solved example
 await hx.evaluate(() => { const va = window.__va; va.load(va.ApplicationRegistry.get('caixa_dagua').exampleProjectReference()); va.setView('operate'); });
 await hx.waitForTimeout(200);
-results.push(['Operação / HMI: aplicação carregada automaticamente e modo identificado', await hx.evaluate(() => /Operação \/ HMI/.test(document.querySelector('[data-nav="operate"]').textContent) && !!document.querySelector('#hmiStage svg') && /SIMULAÇÃO PARADA/.test(document.getElementById('hmiStage').textContent) && document.querySelectorAll('#vOperate [data-hdev]').length === 2 && !!document.querySelector('#hmiSens'))]);
+results.push(['Operação / HMI: aplicação carregada automaticamente e modo identificado', await hx.evaluate(() => /Operação \/ HMI/.test(document.querySelector('[data-nav="operate"]').textContent) && !!document.querySelector('#hmiStage svg, #hmiStage .i3 canvas') && /SIMULAÇÃO PARADA/.test(document.getElementById('hmiMode').textContent) && document.querySelectorAll('#vOperate [data-hdev]').length === 2 && !!document.querySelector('#hmiSens'))]);
 await hx.click('#bRun'); await hx.waitForTimeout(300);
 await hx.evaluate(() => { const va = window.__va; va.Proc.st.lvl = 50; va.Proc.st.cons = 0; });
 const s1 = await hx.locator('#vOperate [data-hdev="S1"]').boundingBox();
 await hx.mouse.move(s1.x + s1.width / 2, s1.y + s1.height / 2); await hx.mouse.down(); await hx.waitForTimeout(250); await hx.mouse.up(); await hx.waitForTimeout(600);
-results.push(['Operação / HMI: botoeira S1 da IHM opera o circuito e a bomba gira ao vivo', await hx.evaluate(() => { const va = window.__va; return /SIMULAÇÃO AO VIVO/.test(document.getElementById('hmiStage').textContent) && va.VirtualActuatorEngine.read(va.ApplicationRegistry.get('caixa_dagua')).out.M1.run && /girando/.test(document.getElementById('hmiOut').textContent); })]);
+results.push(['Operação / HMI: botoeira S1 da IHM opera o circuito e a bomba gira ao vivo', await hx.evaluate(() => { const va = window.__va; return /SIMULAÇÃO AO VIVO/.test(document.getElementById('hmiMode').textContent) && va.VirtualActuatorEngine.read(va.ApplicationRegistry.get('caixa_dagua')).out.M1.run && /girando/.test(document.getElementById('hmiOut').textContent); })]);
 await hx.evaluate(() => window.__va.stopSim());
 await hx.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[0].build()); va.setView('operate'); }); await hx.waitForTimeout(150);
 results.push(['Operação / HMI: sem aplicação preserva o painel genérico', await hx.evaluate(() => !!document.querySelector('#vOperate .opgrid') && !document.getElementById('hmiStage'))]);
@@ -756,7 +756,7 @@ results.push(...await io.evaluate(() => {
   va.HMIBindingEngine.forceSensor('B2', '1'); va.simStep(.05);
   out.push(['Sensores: forçar B2 em 1 é enviado ao circuito, que decide desligar a bomba', ran && va.sim.toggled.has(b2.id) && !va.VirtualActuatorEngine.read(app).out.M1.run && va.Proc.st.lvl < 60]);
   va.updateHMI();
-  out.push(['Sensores: forçamento identificado (IHM, cena e monitoramento)', /FORÇADO 1/.test(document.getElementById('hmiSens').textContent) && /B2 F/.test(document.getElementById('hmiStage').textContent) && /SENSOR FORÇADO/.test(document.getElementById('hmiDiag').textContent) && /B2/.test(va.monitorIOHTML().split('Sensores forçados')[1])]);
+  out.push(['Sensores: forçamento identificado (IHM, cena e monitoramento)', /FORÇADO 1/.test(document.getElementById('hmiSens').textContent) && /B2[^\n]*FORÇADO 1|B2 F/.test(document.getElementById('hmiStage').textContent) && /SENSOR FORÇADO/.test(document.getElementById('hmiDiag').textContent) && /B2/.test(va.monitorIOHTML().split('Sensores forçados')[1])]);
   va.HMIBindingEngine.forceSensor('B2', 'auto'); va.simStep(.05);
   out.push(['Sensores: voltar ao automático usa o estado físico', !va.sim.toggled.has(b2.id) && !('B2' in va.Proc.st.force)]);
   va.Proc.st.lvl = 10; va.HMIBindingEngine.forceSensor('B1', 'fail'); for (let i = 0; i < 6; i++) va.simStep(.05);
@@ -1157,6 +1157,86 @@ await jh.close();
   results.push(['Vista 2D: Esc/Vista 2D retorna com zoom, pan, geometria e simulação preservados', await v.evaluate(() => !window.__va.ui.v3on && document.getElementById('view3d').hidden && getComputedStyle(document.getElementById('cv')).visibility !== 'hidden' && window.__va.sim.running && !!window.__va.sim.coils.K1) && (await geo()) === g0]);
   await v.evaluate(() => window.__va.stopSim());
   await v.close();
+}
+// ---- Operação/HMI 3D: inventário, migração, cenas, painel genérico ----
+{
+  const h = await browser.newPage({ viewport: { width: 1280, height: 820 } });
+  h.on('pageerror', e => errors.push(e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 4).join(' | ')));
+  await h.goto(page); await h.waitForTimeout(500);
+  const inv = await h.evaluate(() => window.__va.hmi3DInventory());
+  results.push(['HMI 3D: inventário — 15 exemplos e 11 exercícios, todos com cena 3D (sem pendências)', inv.examples.length === 15 && inv.exercises.length === 11 && inv.pending.length === 0 && inv.examples.every(e => e.template)]);
+  const scenes = [];
+  for (let i = 0; i < 15; i++) {
+    const r = await h.evaluate(async i => { const va = window.__va; va.load(va.EXAMPLES[i].build()); va.setView('operate'); await new Promise(r => setTimeout(r, 120)); const s = va.I3D.state(); return { ok: !!s && s.objs > 8 && !!document.querySelector('#vOperate .i3 canvas'), key: s && s.key.slice(0, 24), sim: va.sim.running }; }, i);
+    scenes.push(r);
+  }
+  results.push(['HMI 3D: cada exemplo abre a sua cena 3D em repouso, sem iniciar a simulação', scenes.every(s => s.ok && !s.sim) && new Set(scenes.map(s => s.key)).size >= 10]);
+  const exs = await h.evaluate(async () => { const va = window.__va, out = []; for (const a of va.ExerciseLibraryRegistry.list()) { va.load(va.EXAMPLES.find(e => e.app === a.applicationId).build()); va.doc().app.mode = 'exercise'; va.setView('operate'); await new Promise(r => setTimeout(r, 80)); const s = va.I3D.state(); out.push(!!s && s.key === 'app:' + a.applicationId && !/K1:A1|fio|wire/i.test(s.labels.join(' '))); } return out; });
+  results.push(['HMI 3D: os 11 exercícios usam a mesma cena (pele) sem mostrar ligações da solução', exs.length === 11 && exs.every(Boolean)]);
+  // water: level, pump and flow follow the process model + motor output
+  const water = await h.evaluate(async () => { const va = window.__va; va.load(va.EXAMPLES[13].build()); va.setView('operate'); va.startSim(); const s0 = va.I3D.state().info;
+    va.I3D.pickTag('S1', 'down'); await new Promise(r => setTimeout(r, 300)); va.I3D.pickTag('S1', 'up'); await new Promise(r => setTimeout(r, 1500));
+    const S = va.I3D.scene(); S.update(S, .05); const a = S.info, lv = va.Proc.st.lvl; va.I3D.pickTag('S0', 'down'); await new Promise(r => setTimeout(r, 300)); va.I3D.pickTag('S0', 'up'); await new Promise(r => setTimeout(r, 600)); S.update(S, .05); const r1 = S.info.rotor; await new Promise(r => setTimeout(r, 400)); S.update(S, .05); const b = S.info; va.stopSim();
+    return { pumpOn: a.pumpRun, flow: a.flow, lvlOk: Math.abs(a.waterH - 1.3 * Math.min(1, lv / 100)) < .08, stopped: !b.pumpRun && !b.flow && b.rotor === r1, k1: true }; });
+  results.push(['Caixa d’água 3D: S1 pela cena liga a bomba do circuito; nível e fluxo seguem o modelo; S0 para', water.pumpOn && water.flow && water.lvlOk && water.stopped]);
+  const gate = await h.evaluate(async () => { const va = window.__va; va.load(va.EXAMPLES[14].build()); va.setView('operate'); va.startSim(); va.I3D.pickTag('S1', 'down'); await new Promise(r => setTimeout(r, 250)); va.I3D.pickTag('S1', 'up'); await new Promise(r => setTimeout(r, 1200)); const S = va.I3D.scene(); S.update(S, .02); const a = { ...S.info }; va.stopSim(); return a; });
+  results.push(['Portão 3D: posição da folha acompanha o modelo de processo (sem conflito K1+K2)', gate.pos > 1 && Math.abs(gate.gateX - gate.pos / 100 * 5.6) < .01 && !gate.conflict]);
+  const traffic = await h.evaluate(async () => { const va = window.__va; va.load(va.EXAMPLES[12].build()); va.setView('operate'); const S0 = va.I3D.scene(); S0.update(S0, .02); const idle = { ...S0.info };
+    va.startSim(); va.I3D.pickTag('SA1'); await new Promise(r => setTimeout(r, 150)); va.I3D.pickTag('S1', 'down'); await new Promise(r => setTimeout(r, 250)); va.I3D.pickTag('S1', 'up');
+    const smp = []; for (let k = 0; k < 10; k++) { await new Promise(r => setTimeout(r, 250)); const S = va.I3D.scene(); S.update(S, .02); smp.push({ ...S.info }); } va.stopSim(); return { idle, smp }; });
+  results.push(['Semáforo 3D: em repouso apagado; no automático (SA1 pela cena) acende uma cor por vez, sem conflito', !traffic.idle.red && !traffic.idle.yellow && !traffic.idle.green && traffic.smp.every(x => [x.red, x.yellow, x.green].filter(Boolean).length <= 1 && !x.conflict) && traffic.smp.some(x => x.red || x.green)]);
+  const sd = await h.evaluate(async () => { const va = window.__va; va.load(va.EXAMPLES[10].build()); va.setView('operate'); va.startSim(); va.I3D.pickTag('S1', 'down'); await new Promise(r => setTimeout(r, 250)); va.I3D.pickTag('S1', 'up'); await new Promise(r => setTimeout(r, 400)); const S = va.I3D.scene(); S.update(S, .02); const a = { ...S.info }; va.stopSim(); return a; });
+  results.push(['Estrela-triângulo 3D: partida em estrela indicada pelo motor real', sd.run && sd.conn === 'estrela' && !sd.conflict]);
+  const em = await h.evaluate(async () => { const va = window.__va; va.load(va.EXAMPLES[4].build()); va.setView('operate'); va.startSim(); const app = va.ApplicationRegistry.current(); const isOn = () => { const S = va.I3D.scene(); S.update(S, .05); return S.info.run; };
+    for (const t of ['S2', 'S1']) { va.I3D.pickTag(t, 'down'); await new Promise(r => setTimeout(r, 250)); va.I3D.pickTag(t, 'up'); await new Promise(r => setTimeout(r, 250)); }
+    const run1 = isOn(); va.I3D.pickTag('SE1'); await new Promise(r => setTimeout(r, 300)); const run2 = isOn(), emer = va.I3D.scene().info.emer; va.stopSim(); return { run1, run2, emer, app: !!app }; });
+  results.push(['Esteira 3D: emergência clicada na cena retém e para a esteira pelo circuito', em.run1 && !em.run2 && em.emer]);
+  // generic panel from the real diagram (example without process template)
+  const g0 = await h.evaluate(async () => { const va = window.__va; va.load(va.EXAMPLES[0].build()); va.setView('operate'); va.startSim(); const S = va.I3D.scene(); va.I3D.pickTag('S1', 'down'); await new Promise(r => setTimeout(r, 200)); va.I3D.pickTag('S1', 'up'); await new Promise(r => setTimeout(r, 300)); S.update(S, .05); const a = JSON.parse(JSON.stringify(S.info)); const k1 = !!va.sim.coils.K1; va.stopSim(); return { a, k1 }; });
+  results.push(['Painel genérico: botoeira 3D opera o circuito real; sinaleiro e carga representativa seguem K1', g0.k1 && g0.a.front.includes('S1') && g0.a.lamps.find(l => l.tag === 'H1').on && g0.a.objects[0].link === 'K1' && g0.a.objects[0].rep && g0.a.objectsLive[0].run]);
+  const rev = await h.evaluate(async () => { const va = window.__va; va.load(va.EXAMPLES[2].build()); va.setView('operate'); va.startSim(); const S = va.I3D.scene(); const step = async (t) => { va.I3D.pickTag(t, 'down'); await new Promise(r => setTimeout(r, 200)); va.I3D.pickTag(t, 'up'); await new Promise(r => setTimeout(r, 200)); S.update(S, .05); return { ...S.info.objectsLive[0] }; };
+    const f = await step('S1'); await step('S0'); const r = await step('S2'); va.stopSim(); return { f, r }; });
+  results.push(['Reversão 3D: esteira segue K1 (avanço) e K2 (reverso) do circuito', rev.f.run && rev.f.dir === 'horário' && rev.r.run && rev.r.dir === 'anti-horário' && !rev.r.conflict]);
+  // camera controls and view toggles
+  const cam = await h.evaluate(async () => { const va = window.__va; va.load(va.EXAMPLES[13].build()); va.setView('operate'); await new Promise(r => setTimeout(r, 100)); const c0 = va.I3D.state().cam; va.hmi3dCmd('front'); const f = va.I3D.state().cam; va.hmi3dCmd('iso'); const i = va.I3D.state().cam; va.hmi3dCmd('reset'); const r = va.I3D.state().cam; va.hmi3dCmd('full'); const full = va.I3D.state().full && !!document.querySelector('.i3.full'); va.hmi3dCmd('full'); return { c0, f, i, r, full }; });
+  results.push(['Câmera: frontal, isométrica, reset e expandir', Math.abs(cam.f.yaw) < .01 && Math.abs(cam.i.yaw + .785) < .01 && Math.abs(cam.r.yaw - cam.c0.yaw) < .01 && cam.full]);
+  const box = await h.evaluate(() => { const r = document.querySelector('#vOperate .i3 canvas').getBoundingClientRect(); return [r.left + r.width * .85, r.top + r.height * .2]; });
+  const y0 = await h.evaluate(() => window.__va.I3D.state().cam.yaw);
+  await h.mouse.move(box[0], box[1]); await h.mouse.down(); await h.mouse.move(box[0] - 150, box[1] + 40, { steps: 6 }); await h.mouse.up(); await h.mouse.wheel(0, -400); await h.waitForTimeout(100);
+  const cam2 = await h.evaluate(() => window.__va.I3D.state().cam);
+  results.push(['Câmera: arrastar orbita e a roda aproxima, separado dos cliques nos dispositivos', cam2.yaw !== y0 && cam2.dist < cam.r.dist && await h.evaluate(() => !window.__va.sim.running)]);
+  await h.evaluate(() => window.__va.hmi3dCmd('mode')); await h.waitForTimeout(150);
+  results.push(['Alternativa 2D: a cena SVG original continua disponível e volta ao 3D', await h.evaluate(() => !!document.querySelector('#hmiStage svg.hmi-svg') && !document.querySelector('#hmiStage .i3'))]);
+  await h.evaluate(() => window.__va.hmi3dCmd('mode')); await h.waitForTimeout(150);
+  results.push(['Alternar telas preserva a simulação e a cena 3D volta ao estado real', await h.evaluate(async () => { const va = window.__va; va.startSim(); va.I3D.pickTag('S1', 'down'); await new Promise(r => setTimeout(r, 200)); va.I3D.pickTag('S1', 'up'); va.setView('diagram'); await new Promise(r => setTimeout(r, 300)); va.setView('operate'); await new Promise(r => setTimeout(r, 150)); const S = va.I3D.scene(); S.update(S, .02); const ok = va.sim.running && S.info.pumpRun && !!document.querySelector('#hmiStage .i3'); va.stopSim(); return ok; })]);
+  // new project: empty base, auto panel from inserted components, links, undo, persistence
+  await h.evaluate(() => { const va = window.__va; va.setView('home'); va.homeSelect(2); }); await h.waitForTimeout(950); await h.click('#opGo'); await h.waitForTimeout(900);
+  results.push(['Novo projeto: seção HMI opcional (modos e opções) mantendo Pular', await h.evaluate(() => !!document.getElementById('dHmiMode') && [...document.querySelectorAll('#dHmiMode option')].map(o => o.value).join() === 'painel,processo,hibrido,depois' && document.querySelectorAll('[data-dhmi]').length === 5 && !!document.getElementById('dSkip'))]);
+  await h.click('#dSave'); await h.waitForTimeout(600);
+  await h.evaluate(() => window.__va.setView('operate')); await h.waitForTimeout(200);
+  results.push(['Projeto novo: base 3D com painel vazio e mensagem, sem processo inventado', await h.evaluate(() => { const s = window.__va.I3D.state(); const msg = document.querySelector('.i3-msg'); return s.info.front.length === 0 && s.info.field.length === 0 && !msg.hidden && /Adicione componentes ao diagrama para configurar a operação/.test(msg.textContent) && !s.info.objects.length && window.__va.hmiCfg().mode === 'painel'; })]);
+  await h.evaluate(() => { const va = window.__va, sid = va.doc().sheets[1].id; va.ui.sheet = sid; va.addComp('botao_na', 200, 200); va.addComp('botao_nf', 320, 200); va.addComp('sinaleiro', 440, 200, { color: 'vermelho' }); va.addComp('motor_3f', 200, 500); va.addComp('sensor', 560, 200); va.addComp('bobina', 680, 300); va.commitNow(); va.render(); });
+  await h.waitForTimeout(200);
+  let gi = await h.evaluate(() => window.__va.I3D.state().info);
+  results.push(['Painel automático: botoeiras e sinaleiro na face; motor e sensor na área externa; contator fora da face', gi.front.length === 3 && gi.field.length === 2 && !gi.front.some(t => /^K/.test(t)) && gi.field.some(t => /^M/.test(t)) && await h.evaluate(() => document.querySelector('.i3-msg').hidden)]);
+  await h.evaluate(() => { const va = window.__va, c = va.doc().comps.find(c => c.type === 'sinaleiro'); c.tag = 'H9'; va.commitNow(); va.render(); }); await h.waitForTimeout(100);
+  gi = await h.evaluate(() => window.__va.I3D.state().info);
+  const afterTag = gi.front.includes('H9');
+  await h.evaluate(() => document.getElementById('bUndo').click()); await h.waitForTimeout(100);
+  gi = await h.evaluate(() => window.__va.I3D.state().info);
+  results.push(['Inventário HMI sincroniza mudança de TAG e desfazer', afterTag && !gi.front.includes('H9')]);
+  // configure: hide, add unlinked and linked objects
+  await h.evaluate(() => document.querySelector('details.hmicfg').open = true);
+  await h.evaluate(() => { const va = window.__va, s = va.doc().comps.find(c => c.type === 'sensor'); document.querySelector(`[data-hvis="${s.id}"]`).click(); }); await h.waitForTimeout(150);
+  await h.selectOption('#hmAddK', 'conveyor'); await h.click('#hmAdd'); await h.waitForTimeout(150);
+  await h.selectOption('#hmAddK', 'fan'); await h.evaluate(() => { const va = window.__va, m = va.doc().comps.find(c => c.type === 'motor_3f'); document.getElementById('hmAddL').value = m.id; }); await h.click('#hmAdd'); await h.waitForTimeout(150);
+  gi = await h.evaluate(() => window.__va.I3D.state().info);
+  results.push(['Configurar HMI: ocultar dispositivo e adicionar objetos (sem vínculo = inoperante)', gi.field.length === 1 && gi.objects.length === 2 && !gi.objects[0].linked && gi.objects[1].linked && await h.evaluate(() => { const B = window.__va.bomOf(); return !B.rows.some(r => /Esteira|Ventilador/.test(r.kindLabel)) && window.__va.doc().comps.some(c => c.type === 'sensor'); })]);
+  const saved = await h.evaluate(() => window.__va.serialize());
+  results.push(['HMI persistida e restaurada (layout, objetos, vínculos) sem duplicar dispositivos', await h.evaluate(s => { const va = window.__va; va.load(s); va.load(s); const H = va.hmiCfg(), d = JSON.parse(s); return H.objects.length === 2 && H.objects[1].link === d.hmi.objects[1].link && Object.values(H.layout).some(l => l.hidden) && va.doc().comps.length === d.comps.length; }, saved)]);
+  results.push(['Projeto antigo sem HMI migra para painel genérico compatível', await h.evaluate(() => { const va = window.__va, d = JSON.parse(va.serialize()); delete d.hmi; va.load(d); const H = va.hmiCfg(); return H.mode === 'painel' && H.auto && Array.isArray(H.objects) && H.objects.length === 0; })]);
+  results.push(['Sem projeto ativo: VOLT CORE em espera, sem cena 3D operável', await h.evaluate(async () => { const va = window.__va; va.Session.status = 'idle'; va.setView('operate'); await new Promise(r => setTimeout(r, 100)); const ok = !!document.querySelector('#vOperate .hmiwait') && !document.querySelector('#vOperate .i3'); va.Session.status = 'active'; return ok; })]);
+  await h.close();
 }
 // ---- Interface global e sessão (VOLT CORE em todas as telas, sem ativação automática) ----
 {

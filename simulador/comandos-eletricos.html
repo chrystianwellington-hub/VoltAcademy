@@ -560,6 +560,19 @@ textarea.json { font-family: var(--font-mono); font-size: 12px; min-height: 200p
 .bst { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; } .bst.verified { background: #DCF5E6; color: #146C3B; } .bst.pending { background: #FDF0D5; color: #8A5A00; } .bst.generic { background: #EAEDF1; color: #4B5563; }
 .bomiss { display: grid; gap: 6px; margin-top: 8px; } #dCover .coverpv { max-width: 420px; }
 #cv .sguides { pointer-events: none; }
+.i3 { position: relative; width: 100%; height: 100%; min-height: 360px; border-radius: 12px; overflow: hidden; background: #D6DBE1; }
+.i3.full { position: fixed; inset: 8px; z-index: 60; height: auto; box-shadow: 0 10px 50px rgba(0,0,0,.45); }
+.i3-cv { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.i3-lbls { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.i3-lbl { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 11.5px var(--font-mono); color: #1B1E23; background: rgba(255,255,255,.86); border: 1px solid rgba(20,30,45,.18); padding: 1px 6px; border-radius: 6px; }
+.i3-lbl.tag { background: #10161F; color: #EAF2FA; border-color: #2F6FB5; } .i3-lbl.sm { font-size: 10.5px; } .i3-lbl.cap { font: 700 11px var(--font-body); letter-spacing: .06em; text-transform: uppercase; background: rgba(255,255,255,.7); }
+.i3-lbl.val { background: #FFD600; color: #1A1400; border-color: #B89A00; } .i3-lbl.warn { background: #FFF1D6; color: #8A4B00; border-color: #E0A800; } .i3-lbl.muted { color: #5B6675; }
+.i3-msg { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); padding: 8px 14px; border-radius: 10px; background: rgba(16,22,31,.88); color: #EAF2FA; font-size: 13px; pointer-events: none; text-align: center; max-width: calc(100% - 30px); }
+.i3bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 0 0 8px; } .i3bar .btn { padding: 5px 10px; font-size: 12.5px; }
+.hmi-stage.is3d { height: min(62vh, 560px); padding: 0; background: none; }
+.op3d { margin-bottom: 14px; } .op3dstage { height: min(58vh, 520px); }
+.hmicfg { margin: 0 0 16px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); } .hmicfg summary { cursor: pointer; } .hmicfg-in { display: grid; gap: 10px; margin-top: 10px; }
+.hmitab td, .hmitab th { padding: 4px 8px; } .btn.sm { padding: 2px 8px; font-size: 12px; } .row.wrap { flex-wrap: wrap; gap: 10px; } .hmobj { align-items: center; gap: 8px; }
 .tools .v3t b { font: 800 13px var(--font-mono); } #tHelp b { font-size: 16px; }
 .helppop { position: absolute; right: 10px; top: 10px; z-index: 8; width: min(330px, calc(100% - 20px)); max-height: calc(100% - 70px); overflow: auto; padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); font-size: 13px; }
 .helppop .hp-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; } .helppop ul { margin: 6px 0 8px; padding-left: 18px; display: grid; gap: 4px; }
@@ -1498,7 +1511,7 @@ function normalizeWireNumbers() {
 const netOfWire = w => wireNets().find(n => n.includes(w)) || [w];
 function endLabel(e) { const c = compById(e.c); if (!c) return '?'; const T0 = TYPES[c.type], n = T0.nums[e.t] || (Object.keys(T0.terms).length > 1 ? e.t.toUpperCase() : ''); return `${c.tag || T0.name}${n ? ':' + n : ''}`; }
 // ---------- History & persistence ----------
-function serialize() { return JSON.stringify({ app: PLATFORM, kind: 'comandos-eletricos', version: 6, elec: doc.elec || undefined, app: doc.app || undefined, project: doc.project, author: doc.author, company: doc.company || '', pdesc: doc.pdesc || '', pdfFmt: doc.pdfFmt || undefined, logoSize: doc.logo && doc.logoSize ? doc.logoSize : undefined, logo: doc.logo || '', dateAuto: doc.dateAuto !== false, date: doc.date || '', dateIso: doc.dateIso || '', sheets: doc.sheets, comps: doc.comps, wires: doc.wires }); }
+function serialize() { return JSON.stringify({ app: PLATFORM, kind: 'comandos-eletricos', version: 6, elec: doc.elec || undefined, app: doc.app || undefined, project: doc.project, author: doc.author, company: doc.company || '', pdesc: doc.pdesc || '', pdfFmt: doc.pdfFmt || undefined, hmi: doc.hmi ? { ...doc.hmi, _open: undefined } : undefined, logoSize: doc.logo && doc.logoSize ? doc.logoSize : undefined, logo: doc.logo || '', dateAuto: doc.dateAuto !== false, date: doc.date || '', dateIso: doc.dateIso || '', sheets: doc.sheets, comps: doc.comps, wires: doc.wires }); }
 // ---------- Global session state (single source of truth) ----------
 // sessionStatus: idle | active · activeProject: name or null · simulationRunning mirrors the engine · lastSavedProject: persisted reference only
 const Session = { status: 'idle', activeProject: null, lastSavedProject: null, get active() { return this.status === 'active'; }, get simulationRunning() { return !!sim.running; } };
@@ -1519,6 +1532,18 @@ function commit() {
   saveLocal(); updateTop();
   if (doc.app && doc.app.mode === 'exercise') ExerciseProgressManager.save();
 }
+function sanitizeHmi(h, project) {   // projects without HMI migrate to the generic panel
+  const D = { mode: 'painel', auto: true, showIO: true, group: true, external: true, manual: false, inner: false, layout: {}, objects: [], template: '', camera: null };
+  if (!h || typeof h !== 'object') return { ...D, template: (typeof EXAMPLE_SKIN !== 'undefined' && EXAMPLE_SKIN[project]) || '' };
+  const o = { ...D };
+  if (['painel', 'processo', 'hibrido', 'depois'].includes(h.mode)) o.mode = h.mode;
+  for (const k of ['auto', 'showIO', 'group', 'external', 'manual', 'inner']) if (typeof h[k] === 'boolean') o[k] = h[k];
+  if (h.layout && typeof h.layout === 'object') for (const [k, v] of Object.entries(h.layout)) if (v && typeof v === 'object') o.layout[k] = { order: Number.isFinite(v.order) ? v.order : undefined, hidden: !!v.hidden, model: v.model === 'fan' ? 'fan' : '' };
+  if (Array.isArray(h.objects)) o.objects = h.objects.filter(x => x && ['conveyor', 'fan', 'pump', 'tank', 'beacon'].includes(x.kind)).map(x => ({ id: String(x.id || ''), kind: x.kind, link: typeof x.link === 'string' ? x.link : '' }));
+  if (typeof h.template === 'string') o.template = h.template.slice(0, 40);
+  if (h.camera && typeof h.camera === 'object' && Array.isArray(h.camera.t)) o.camera = h.camera;
+  return o;
+}
 function load(json, { keepHistory = false, activate = true } = {}) {
   const d = typeof json === 'string' ? JSON.parse(json) : json;
   if (!d || !Array.isArray(d.comps) || !Array.isArray(d.wires)) throw new Error('Arquivo sem componentes ou fios.');
@@ -1526,7 +1551,7 @@ function load(json, { keepHistory = false, activate = true } = {}) {
   const sheets = (Array.isArray(d.sheets) && d.sheets.length ? d.sheets : [{ id: 's1', name: 'Folha 1' }]).map(s => ({ id: s.id, name: s.name || 'Folha', desc: s.desc || '', size: SIZES[s.size] ? s.size : 'A3', orient: s.orient === 'retrato' ? 'retrato' : 'paisagem', cols: Math.min(40, Math.max(2, +s.cols || 12)), rows: Math.min(26, Math.max(2, +s.rows || 6)) }));
   const ids = new Set(sheets.map(s => s.id));
   const ap = d.app && typeof d.app === 'object' && ApplicationRegistry.get(d.app.id) ? { id: d.app.id, mode: d.app.mode === 'exercise' ? 'exercise' : 'example', session: d.app.session || '', started: d.app.started || '', results: d.app.results && typeof d.app.results === 'object' ? d.app.results : {}, hints: d.app.hints && typeof d.app.hints === 'object' ? d.app.hints : {}, validatedAt: d.app.validatedAt || '' } : null;
-  doc = { app: ap, elec: ProjectElectricalConfig.sanitize(d.elec), project: d.project || 'Projeto sem nome', author: d.author || '', logoSize: Array.isArray(d.logoSize) && d.logoSize.length === 2 && d.logoSize.every(v => v > 0 && v < 10000) ? d.logoSize.map(Math.round) : undefined, company: String(d.company || '').slice(0, 60), pdesc: String(d.pdesc || '').slice(0, 160), pdfFmt: d.pdfFmt && SIZES[d.pdfFmt.size] ? { size: d.pdfFmt.size, orient: d.pdfFmt.orient === 'retrato' ? 'retrato' : 'paisagem' } : undefined, logo: typeof d.logo === 'string' && d.logo.startsWith('data:image/') ? d.logo : '', dateAuto: d.dateAuto !== false, date: d.date || '', dateIso: d.dateIso || '', sheets,
+  doc = { app: ap, elec: ProjectElectricalConfig.sanitize(d.elec), project: d.project || 'Projeto sem nome', author: d.author || '', hmi: sanitizeHmi(d.hmi, d.project), logoSize: Array.isArray(d.logoSize) && d.logoSize.length === 2 && d.logoSize.every(v => v > 0 && v < 10000) ? d.logoSize.map(Math.round) : undefined, company: String(d.company || '').slice(0, 60), pdesc: String(d.pdesc || '').slice(0, 160), pdfFmt: d.pdfFmt && SIZES[d.pdfFmt.size] ? { size: d.pdfFmt.size, orient: d.pdfFmt.orient === 'retrato' ? 'retrato' : 'paisagem' } : undefined, logo: typeof d.logo === 'string' && d.logo.startsWith('data:image/') ? d.logo : '', dateAuto: d.dateAuto !== false, date: d.date || '', dateIso: d.dateIso || '', sheets,
     comps: d.comps.map(c => { const o = { ...c, sheet: ids.has(c.sheet) ? c.sheet : sheets[0].id }; if (o.spec !== undefined) { const sp = o.type === 'bobina' ? DeviceCatalog.sanitize(o.spec) : null; if (sp) o.spec = sp; else delete o.spec; } return o; }),
     wires: d.wires.map(w => ({ ...w, pts: w.pts ? w.pts.map(p => [...p]) : [] })) };
   const num = x => +String(x).replace(/\D/g, '') || 0;
@@ -2803,7 +2828,12 @@ function renderOperate() {
     doc.comps.filter(c => TYPES[c.type].sound).map(c => { const on = !!sim.lamps[c.id]; return `<div class="lamp"><span class="sndind ${on ? 'on' : ''}">🔊</span><b class="mono">${esc(c.tag)}</b><small>${on ? 'Tocando · ' + SOUND_MODES[soundOf(c).mode].split(' (')[0] : TYPES[c.type].name + ' · silenciosa'}</small></div>`; }).join('') +
     coils.map(t => `<div class="lamp"><span class="coilind ${sim.coils[t] ? 'on' : ''}"></span><b class="mono">${esc(t)}</b><small>${sim.coils[t] ? 'Energizado' : 'Desligado'}</small></div>`).join('') +
     motors.map(c => { const m = sim.motors[c.id] || {}; return `<div class="lamp wide"><span class="motorind ${m.run ? (m.dir === 'horário' ? 'cw' : 'ccw') : ''}">M</span><b class="mono">${esc(c.tag)}</b><small>${esc(m.msg || 'Parado')}</small></div>`; }).join('') + `</div></section>`;
-  $('#vOperate').innerHTML = h;
+  const vo2 = $('#vOperate');
+  if (!vo2.querySelector('#opWrap')) vo2.innerHTML = '<div id="opWrap"><div class="op3d"><div id="opBar"></div><div class="op3dstage" id="op3dStage"></div></div><div id="opCfg"></div><div id="opHtml"></div></div>';
+  $('#opBar').innerHTML = I3BAR(); $('#op3dStage').classList.toggle('is3d', !!(ui.hmi3d && I3D.ok)); $('#op3dStage').hidden = !(ui.hmi3d && I3D.ok);
+  if (ui.hmi3d && I3D.ok) mountInto($('#op3dStage'));
+  const cfgH = hmiCfgHTML(); if ($('#opCfg')._h !== cfgH) { $('#opCfg').innerHTML = cfgH; $('#opCfg')._h = cfgH; bindHmiCfg($('#opCfg')); }
+  $('#opHtml').innerHTML = h; $('#opHtml').hidden = hmiCfg().showIO === false && ui.hmi3d && I3D.ok;
   $('#opRun').addEventListener('click', () => sim.running ? stopSim() : startSim());
   $$('#vOperate [data-op]').forEach(b => {
     const c = compById(b.dataset.op), T0 = TYPES[c.type];
@@ -3295,7 +3325,7 @@ $('#sDel').addEventListener('click', () => {
     doc.sheets = doc.sheets.filter(x => x.id !== s.id); ui.sheet = doc.sheets[0].id; ui.sel = null; ui.multi.clear(); commit(); closeModal(); render();
   });
 });
-const blankProject = () => ({ project: 'Novo projeto', author: doc.author, company: '', pdesc: '', logo: '', dateAuto: true,
+const blankProject = () => ({ hmi: sanitizeHmi(null, ''), project: 'Novo projeto', author: doc.author, company: '', pdesc: '', logo: '', dateAuto: true,
   sheets: [{ id: 's1', name: 'Força', desc: '', size: 'A3', orient: 'paisagem', cols: 12, rows: 6 }, { id: 's2', name: 'Comando', desc: '', size: 'A3', orient: 'paisagem', cols: 12, rows: 6 }], comps: [], wires: [] });
 function createProject(d) {
   document.body.classList.remove('warp'); void document.body.offsetWidth;
@@ -3338,6 +3368,10 @@ function sheetDialog(mode) {
     <div class="field"><label>Prévia da capa do PDF</label><div id="dCover"></div><p class="muted small" style="margin:2px 0 0">Mesmo layout do PDF: só o logo (ou VoltAcademy, sem logo) e o nome do projeto. Empresa, autor, data e descrição vão para o índice.</p></div>
     <label class="chk"><input type="checkbox" id="dAll" ${isNew ? 'checked' : ''}> Aplicar tamanho, orientação, colunas e linhas a todas as folhas</label>
     ${elecSectionHTML(es.e)}
+    ${isNew ? `<details class="pmsec hmisec" open><summary class="pmt"><span>HMI</span>Operação / HMI (opcional)</summary><div class="cfg">
+      <label for="dHmiMode">Modo</label><select id="dHmiMode"><option value="painel" selected>Painel frontal (sugerido)</option><option value="processo">Processo</option><option value="hibrido">Híbrido</option><option value="depois">Configurar depois</option></select></div>
+      <div class="row wrap">${[['auto', 'Geração automática', 1], ['showIO', 'Exibir entradas/saídas', 1], ['group', 'Agrupar em painel', 1], ['external', 'Área externa', 1], ['manual', 'Edição manual', 0]].map(([k, l, on]) => `<label class="chk"><input type="checkbox" data-dhmi="${k}" ${on ? 'checked' : ''}> ${l}</label>`).join('')}</div>
+      <p class="muted small" style="margin:0">O projeto novo não tem processo predefinido: a cena 3D começa com o painel vazio e é montada a partir dos componentes que você inserir no diagrama. Pode ser alterado depois na Operação/HMI.</p></details>` : ''}
     <p class="muted small" id="dMsg" style="margin:0"></p>
     <div class="row" style="justify-content:flex-end">${isNew ? '<button class="btn" id="dSkip">Pular configuração</button><button class="btn pri" id="dSave">Criar projeto</button>' : '<button class="btn" data-close>Cancelar</button><button class="btn pri" id="dSave">Salvar</button>'}</div>`, isNew ? 'holo' : '');
   bindElecSection(es);
@@ -3370,7 +3404,7 @@ function sheetDialog(mode) {
     D.author = $('#dAuth').value.trim(); D.project = $('#dProj').value.trim() || D.project; D.logo = logo; D.logoSize = logo ? logoSize : undefined; D.company = $('#dCompany').value.trim(); D.pdesc = $('#dPDesc').value.trim(); D.pdfFmt = pdfOf() || undefined;
     D.dateAuto = $('#dAuto').checked;
     if (!D.dateAuto) { D.dateIso = $('#dDate').value; const [y, m, dd] = (D.dateIso || today).split('-'); D.date = `${dd}/${m}/${y}`; }
-    if (isNew) { D.elec = e; createProject(D); return; }
+    if (isNew) { D.elec = e; const hm = sanitizeHmi(null, ''); hm.mode = $('#dHmiMode').value; $$('[data-dhmi]').forEach(x => { hm[x.dataset.dhmi] = x.checked; }); D.hmi = hm; createProject(D); return; }
     if (doc.elec || JSON.stringify(e) !== JSON.stringify(ProjectElectricalConfig.of())) doc.elec = e;
     const out = doc.comps.filter(c => { const [W, H] = sheetDims(sheetOf(c)); return c.x > W - 40 || c.y > H - 40; }).length;
     commit(); closeModal(); render(); requestAnimationFrame(fit);
@@ -3665,7 +3699,7 @@ function hmiTestHTML(app) {
     ${act ? `<div class="tnote"><b>${esc(s.sc.label)}</b> · ${fmtTime(sim.t - s.t0)}<p>${esc(s.sc.expect)}</p>${s.notes.map(n => `<p class="warnt">${esc(n)}</p>`).join('')}<button class="lnk" id="hmiStopTest">Encerrar roteiro (a simulação continua)</button></div>` : '<p class="muted small" style="margin:6px 0 0">Cada roteiro reinicia a simulação e aciona as entradas da IHM numa sequência; quem decide as saídas é sempre o circuito do diagrama.</p>'}`;
 }
 function renderOperateHMI(app) {
-  const el = $('#vOperate'), key = app.applicationId + '|' + sim.running;
+  const el = $('#vOperate'), key = app.applicationId + '|' + sim.running + '|' + (ui.hmi3d && I3D.ok);
   if (el._key === key) return updateHMI();
   el._key = key;
   const ex = doc.app && doc.app.mode === 'exercise';
@@ -3674,7 +3708,7 @@ function renderOperateHMI(app) {
       <div class="hmi-headr"><span class="hmi-mode ${sim.running ? 'live' : ''}" id="hmiMode"></span><span class="mono hmi-clock" id="hmiClock"></span>
       <label class="hmi-audio" title="Efeitos sonoros da simulação"><input type="checkbox" id="hmiSfx" ${Sfx.on ? 'checked' : ''}> Efeitos <input type="range" id="hmiVol" min="0" max="1" step=".05" value="${Sfx.vol}" aria-label="Volume dos efeitos"></label></div></div>
     <div class="hmi-body">
-      <div class="hmi-stagecol"><div class="hmi-stage" id="hmiStage"></div><p class="hmi-cap">${sim.running ? 'As saídas mostradas vêm somente do motor elétrico. Entradas e sensores são enviados ao circuito do diagrama.' : 'Pressione Simular na barra superior para o ambiente responder ao circuito.'}</p>
+      <div class="hmi-stagecol">${I3BAR()}<div class="hmi-stage${ui.hmi3d && I3D.ok ? ' is3d' : ''}" id="hmiStage"></div><p class="hmi-cap">${sim.running ? 'As saídas mostradas vêm somente do motor elétrico. Entradas e sensores são enviados ao circuito do diagrama.' : 'Pressione Simular na barra superior para o ambiente responder ao circuito.'}</p>
         <div class="hmi-lower">
           <section class="hmi-card"><p class="h">5 · Estado do processo</p><div id="hmiProc"></div><div id="hmiElec" style="margin-top:6px"></div></section>
           <section class="hmi-card"><p class="h">6 · Diagnósticos e alarmes</p><div id="hmiDiag"></div></section>
@@ -3708,7 +3742,7 @@ function renderOperateHMI(app) {
 function updateHMI() {
   const app = ApplicationRegistry.current(); if (!app || !$('#hmiStage')) return;
   const { io, view, live } = hmiView(app);
-  $('#hmiStage').innerHTML = sceneSVG(view, live ? 'live' : 'idle');
+  if (ui.hmi3d && I3D.ok) mountInto($('#hmiStage')); else $('#hmiStage').innerHTML = sceneSVG(view, live ? 'live' : 'idle');
   const set = (id, h) => { const e = $(id); if (e && e._h !== h) { e.innerHTML = h; e._h = h; } };
   $('#hmiMode').textContent = live ? 'SIMULAÇÃO AO VIVO' : 'SIMULAÇÃO PARADA'; $('#hmiMode').classList.toggle('live', live); $('#hmiClock').textContent = sim.running ? fmtTime(sim.t) : '';
   const st = live ? Proc.st : null;
@@ -3723,6 +3757,578 @@ function updateHMI() {
     else { const on = c.kind === 'overload' ? TagBindingManager.comps(TagBindingManager.device(app, c.dev), app).some(k => sim.overload.has(k.id)) : c.kind === 'manual' ? !!view.st.manual[c.dev] : !!view.st[c.param]; x.classList.toggle('act', c.invertLabel ? !on : on); } }
 }
 
+// =====================================================================
+// I3D — viewport industrial 3D da Operação/HMI (WebGL2 próprio, geometria procedural, sem assets externos).
+// Piso quadriculado em perspectiva, fundo cinza claro, luz direcional + hemisférica, sombras planares,
+// câmera orbital (arrastar), pan (botão do meio / Shift), zoom (roda), vistas frontal/isométrica, rótulos de TAG.
+// A cena só REPRESENTA estados: entradas chamam as mesmas ações da HMI; saídas vêm do motor elétrico.
+// =====================================================================
+const I3D = (() => {
+  const API = { ok: false, mount() { return false; }, state: () => null, pickTag: () => false, setScene() {}, frame() {} };
+  const root = document.createElement('div'); root.className = 'i3'; root.innerHTML = '<canvas class="i3-cv"></canvas><div class="i3-lbls"></div><div class="i3-msg" hidden></div>';
+  const cv = root.querySelector('canvas'), lblBox = root.querySelector('.i3-lbls'), msgEl = root.querySelector('.i3-msg');
+  let gl = null; try { gl = cv.getContext('webgl2', { antialias: true, stencil: true, alpha: false, preserveDrawingBuffer: true }); } catch (e) { gl = null; }
+  if (!gl) return API;
+  // ---------- math ----------
+  const M = {
+    id: () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
+    mul(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; },
+    persp(f, a, n, fr) { const t = 1 / Math.tan(f / 2), o = new Float32Array(16); o[0] = t / a; o[5] = t; o[10] = (fr + n) / (n - fr); o[11] = -1; o[14] = 2 * fr * n / (n - fr); return o; },
+    look(e, c, u) { let zx = e[0] - c[0], zy = e[1] - c[1], zz = e[2] - c[2], l = Math.hypot(zx, zy, zz); zx /= l; zy /= l; zz /= l;
+      let xx = u[1] * zz - u[2] * zy, xy = u[2] * zx - u[0] * zz, xz = u[0] * zy - u[1] * zx; l = Math.hypot(xx, xy, xz); xx /= l; xy /= l; xz /= l;
+      const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+      return new Float32Array([xx, yx, zx, 0, xy, yy, zy, 0, xz, yz, zz, 0, -(xx * e[0] + xy * e[1] + xz * e[2]), -(yx * e[0] + yy * e[1] + yz * e[2]), -(zx * e[0] + zy * e[1] + zz * e[2]), 1]); },
+    trs(p, r, s) { const [cx, sx] = [Math.cos(r[0]), Math.sin(r[0])], [cy, sy] = [Math.cos(r[1]), Math.sin(r[1])], [cz, sz] = [Math.cos(r[2]), Math.sin(r[2])];
+      // R = Ry * Rx * Rz
+      const m00 = cy * cz + sy * sx * sz, m01 = -cy * sz + sy * sx * cz, m02 = sy * cx, m10 = cx * sz, m11 = cx * cz, m12 = -sx, m20 = -sy * cz + cy * sx * sz, m21 = sy * sz + cy * sx * cz, m22 = cy * cx;
+      return new Float32Array([m00 * s[0], m10 * s[0], m20 * s[0], 0, m01 * s[1], m11 * s[1], m21 * s[1], 0, m02 * s[2], m12 * s[2], m22 * s[2], 0, p[0], p[1], p[2], 1]); },
+    inv(m) { const a = m, o = new Float32Array(16);
+      const b00 = a[0] * a[5] - a[1] * a[4], b01 = a[0] * a[6] - a[2] * a[4], b02 = a[0] * a[7] - a[3] * a[4], b03 = a[1] * a[6] - a[2] * a[5], b04 = a[1] * a[7] - a[3] * a[5], b05 = a[2] * a[7] - a[3] * a[6];
+      const b06 = a[8] * a[13] - a[9] * a[12], b07 = a[8] * a[14] - a[10] * a[12], b08 = a[8] * a[15] - a[11] * a[12], b09 = a[9] * a[14] - a[10] * a[13], b10 = a[9] * a[15] - a[11] * a[13], b11 = a[10] * a[15] - a[11] * a[14];
+      let d = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06; if (!d) return M.id(); d = 1 / d;
+      o[0] = (a[5] * b11 - a[6] * b10 + a[7] * b09) * d; o[1] = (a[2] * b10 - a[1] * b11 - a[3] * b09) * d; o[2] = (a[13] * b05 - a[14] * b04 + a[15] * b03) * d; o[3] = (a[10] * b04 - a[9] * b05 - a[11] * b03) * d;
+      o[4] = (a[6] * b08 - a[4] * b11 - a[7] * b07) * d; o[5] = (a[0] * b11 - a[2] * b08 + a[3] * b07) * d; o[6] = (a[14] * b02 - a[12] * b05 - a[15] * b01) * d; o[7] = (a[8] * b05 - a[10] * b02 + a[11] * b01) * d;
+      o[8] = (a[4] * b10 - a[5] * b08 + a[7] * b06) * d; o[9] = (a[1] * b08 - a[0] * b10 - a[3] * b06) * d; o[10] = (a[12] * b04 - a[13] * b02 + a[15] * b00) * d; o[11] = (a[9] * b02 - a[8] * b04 - a[11] * b00) * d;
+      o[12] = (a[5] * b07 - a[4] * b09 - a[6] * b06) * d; o[13] = (a[0] * b09 - a[1] * b07 + a[2] * b06) * d; o[14] = (a[13] * b01 - a[12] * b03 - a[14] * b00) * d; o[15] = (a[8] * b03 - a[9] * b01 + a[10] * b00) * d; return o; },
+    xf(m, p) { const x = p[0], y = p[1], z = p[2], w = m[3] * x + m[7] * y + m[11] * z + m[15]; return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w, (m[1] * x + m[5] * y + m[9] * z + m[13]) / w, (m[2] * x + m[6] * y + m[10] * z + m[14]) / w, w]; },
+  };
+  // ---------- programs ----------
+  const prog = (vs, fs) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const sh = gl.createShader(t); gl.shaderSource(sh, '#version 300 es\nprecision highp float;\n' + s); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); gl.attachShader(p, sh); }
+    gl.bindAttribLocation(p, 0, 'aP'); gl.bindAttribLocation(p, 1, 'aN'); gl.linkProgram(p); const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return { p, u }; };
+  let P;
+  try {
+    P = {
+      mesh: prog(`layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; uniform mat4 uM, uVP; out vec3 vN; out vec3 vW;
+        void main(){ vec4 w = uM * vec4(aP, 1.); vW = w.xyz; vN = mat3(transpose(inverse(uM))) * aN; gl_Position = uVP * w; }`,
+        `in vec3 vN; in vec3 vW; uniform vec3 uC, uL, uEye; uniform float uE, uA; out vec4 o;
+        void main(){ vec3 n = normalize(vN); float d = max(dot(n, uL), 0.), hemi = .5 + .5 * n.y; vec3 v = normalize(uEye - vW);
+          float s = pow(max(dot(reflect(-uL, n), v), 0.), 28.) * .22; vec3 c = uC * (.30 + .22 * hemi + .62 * d) + s;
+          c = mix(c, uC * 1.25 + vec3(.18), uE); o = vec4(c, uA); }`),
+      shadow: prog(`layout(location=0) in vec3 aP; uniform mat4 uM, uVP, uS; void main(){ gl_Position = uVP * uS * uM * vec4(aP, 1.); }`,
+        `uniform float uA; out vec4 o; void main(){ o = vec4(.08, .1, .14, uA); }`),
+      floor: prog(`layout(location=0) in vec3 aP; uniform mat4 uVP; out vec2 vP; void main(){ vP = aP.xz; gl_Position = uVP * vec4(aP, 1.); }`,
+        `in vec2 vP; uniform vec2 uC; out vec4 o; float ln(vec2 p, float w){ vec2 g = abs(fract(p - .5) - .5) / fwidth(p); return 1. - clamp(min(g.x, g.y) - w, 0., 1.); }
+        void main(){ float r = length(vP - uC); vec3 base = vec3(.86, .88, .9); float g1 = ln(vP, .0), g2 = ln(vP * .2, .4);
+          vec3 c = base - g1 * .07 - g2 * .1; float f = smoothstep(18., 34., r); o = vec4(mix(c, vec3(.82, .84, .87), f), 1.); }`),
+    };
+  } catch (e) { console.warn('[I3D]', e); return API; }
+  // ---------- geometry (unit box / cylinder / sphere) ----------
+  const geos = {};
+  function upload(key, pos, nor, idx) { const v = gl.createVertexArray(); gl.bindVertexArray(v);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    const nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(nor), gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW); gl.bindVertexArray(null); geos[key] = { v, n: idx.length }; }
+  { const pos = [], nor = [], idx = []; const F = [[[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[-1, 0, 0], [0, 1, 0], [0, 0, -1]], [[0, 1, 0], [0, 0, 1], [1, 0, 0]], [[0, -1, 0], [0, 0, -1], [1, 0, 0]], [[0, 0, 1], [0, 1, 0], [-1, 0, 0]], [[0, 0, -1], [0, 1, 0], [1, 0, 0]]];
+    for (const [n, u, v] of F) { const b = pos.length / 3; for (const [a, c] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { pos.push(.5 * (n[0] + a * v[0] + c * u[0]), .5 * (n[1] + a * v[1] + c * u[1]), .5 * (n[2] + a * v[2] + c * u[2])); nor.push(...n); } idx.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+    upload('box', pos, nor, idx); }
+  { const pos = [], nor = [], idx = [], S = 28;
+    for (let i = 0; i <= S; i++) { const a = i / S * Math.PI * 2, x = Math.cos(a), z = Math.sin(a); pos.push(.5 * x, -.5, .5 * z, .5 * x, .5, .5 * z); nor.push(x, 0, z, x, 0, z); }
+    for (let i = 0; i < S; i++) { const k = i * 2; idx.push(k, k + 1, k + 3, k, k + 3, k + 2); }
+    for (const y of [-.5, .5]) { const c = pos.length / 3; pos.push(0, y, 0); nor.push(0, Math.sign(y), 0); for (let i = 0; i <= S; i++) { const a = i / S * Math.PI * 2; pos.push(.5 * Math.cos(a), y, .5 * Math.sin(a)); nor.push(0, Math.sign(y), 0); } for (let i = 0; i < S; i++) idx.push(c, c + 1 + i + (y > 0 ? 1 : 0), c + 1 + i + (y > 0 ? 0 : 1)); }
+    upload('cyl', pos, nor, idx); }
+  { const pos = [], nor = [], idx = [], A = 22, B = 14;
+    for (let j = 0; j <= B; j++) { const t = j / B * Math.PI; for (let i = 0; i <= A; i++) { const p = i / A * Math.PI * 2, x = Math.sin(t) * Math.cos(p), y = Math.cos(t), z = Math.sin(t) * Math.sin(p); pos.push(.5 * x, .5 * y, .5 * z); nor.push(x, y, z); } }
+    for (let j = 0; j < B; j++) for (let i = 0; i < A; i++) { const a = j * (A + 1) + i, b = a + A + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    upload('sph', pos, nor, idx); }
+  upload('floor', [-60, 0, -60, 60, 0, -60, 60, 0, 60, -60, 0, 60], [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], [0, 2, 1, 0, 3, 2]);
+  // ---------- scene ----------
+  const hex = h => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+  let S = null, scKey = '', raf = 0, dirty = true, last = 0, lastDraw = 0, dpr = Math.min(1.5, window.devicePixelRatio || 1), slow = 0, drag = null, pressed = null, full = false;
+  const cam = { yaw: -.55, pitch: .38, dist: 9, t: [0, .9, 0] }, camHome = { yaw: -.55, pitch: .38, dist: 9, t: [0, .9, 0] };
+  function newScene() {
+    const objs = [], labels = [];
+    const add = (geo, color, o = {}) => { const ob = { _f: 0, geo, color: typeof color === 'string' ? hex(color) : color, pos: o.pos || [0, 0, 0], rot: o.rot || [0, 0, 0], scl: o.scl || [1, 1, 1], parent: o.parent || null, emissive: o.e || 0, alpha: o.a ?? 1, cast: o.cast !== false, visible: true, pick: o.pick || null, m: null }; objs.push(ob); return ob; };
+    const group = (o = {}) => add(null, [0, 0, 0], o);
+    const label = (at, text, o = {}) => { const el = document.createElement('div'); el.className = 'i3-lbl' + (o.cls ? ' ' + o.cls : ''); el.textContent = text; lblBox.appendChild(el); let cur = text; const L = { at, off: o.off || [0, 0, 0], el, get text() { return cur; }, set text(v) { if (v !== cur) { cur = v; el.textContent = v; } } }; labels.push(L); return L; };
+    return { _f: 1, objs, labels, add, group, label, hex, update: null, ctx: null, info: {} };
+  }
+  function worldM(o) { if (o._f === S._f) return o.m; o._f = S._f; const l = M.trs(o.pos, o.rot, o.scl); o.m = o.parent ? M.mul(worldM(o.parent), l) : l; return o.m; }
+  function camEye() { const c = Math.cos(cam.pitch); return [cam.t[0] + Math.sin(cam.yaw) * c * cam.dist, cam.t[1] + Math.sin(cam.pitch) * cam.dist, cam.t[2] + Math.cos(cam.yaw) * c * cam.dist]; }
+  function VP() { const W = cv.width, H = cv.height; return M.mul(M.persp(40 * Math.PI / 180, W / Math.max(1, H), .1, 200), M.look(camEye(), cam.t, [0, 1, 0])); }
+  const L = (() => { const v = [.45, .85, .35], l = Math.hypot(...v); return v.map(x => x / l); })();
+  const SH = (() => { const [lx, ly, lz] = L, d = ly, y0 = .004; // projection onto plane y = y0 along L
+    return new Float32Array([d, 0, 0, 0, -lx, 0, -lz, 0, 0, 0, d, 0, lx * y0, y0 * ly, lz * y0, d].map((v, i) => v)); })();
+  function shadowMat() { const [lx, ly, lz] = L, y0 = .004; // P = I*(n·l) - l nᵀ  with plane y=y0 (n=(0,1,0,-y0))
+    const a = new Float32Array(16), n = [0, 1, 0, -y0], l = [lx, ly, lz, 0], dot = n[0] * l[0] + n[1] * l[1] + n[2] * l[2] + n[3] * l[3];
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) a[c * 4 + r] = (r === c ? dot : 0) - l[r] * n[c]; return a; }
+  const SHM = shadowMat(); void SH;
+  function resize() { const r = cv.getBoundingClientRect(), w = Math.max(2, Math.round(r.width * dpr)), h = Math.max(2, Math.round(r.height * dpr)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; dirty = true; } }
+  function draw() {
+    resize(); S._f = (S._f || 0) + 1;
+    const vp = VP(), eye = camEye();
+    gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(.84, .86, .89, 1); gl.clearStencil(0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+    let p = P.floor; gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.uVP, false, vp); gl.uniform2f(p.u.uC, cam.t[0], cam.t[2]); gl.bindVertexArray(geos.floor.v); gl.drawElements(gl.TRIANGLES, geos.floor.n, gl.UNSIGNED_SHORT, 0);
+    // planar shadows (stencil keeps overlapping shadows from darkening twice)
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR); gl.depthMask(false);
+    p = P.shadow; gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.uVP, false, vp); gl.uniformMatrix4fv(p.u.uS, false, SHM); gl.uniform1f(p.u.uA, .2);
+    for (const o of S.objs) { if (!o.geo || !o.cast || !vis(o) || o.alpha < .5) continue; gl.uniformMatrix4fv(p.u.uM, false, worldM(o)); gl.bindVertexArray(geos[o.geo].v); gl.drawElements(gl.TRIANGLES, geos[o.geo].n, gl.UNSIGNED_SHORT, 0); }
+    gl.disable(gl.STENCIL_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
+    p = P.mesh; gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.uVP, false, vp); gl.uniform3fv(p.u.uL, L); gl.uniform3fv(p.u.uEye, eye);
+    const trans = [];
+    for (const o of S.objs) { if (!o.geo || !vis(o)) continue; if (o.alpha < 1) { trans.push(o); continue; } drawObj(p, o); }
+    if (trans.length) { gl.enable(gl.BLEND); gl.depthMask(false); for (const o of trans) drawObj(p, o); gl.depthMask(true); gl.disable(gl.BLEND); }
+    gl.bindVertexArray(null);
+    // labels (crisp DOM text, projected)
+    const r = cv.getBoundingClientRect();
+    for (const l of S.labels) {
+      const at = l.at && l.at.geo !== undefined ? (vis(l.at) ? M.xf(worldM(l.at), [0, 0, 0]) : null) : l.at;
+      if (!at) { l.el.style.display = 'none'; continue; }
+      const q = M.xf(vp, [at[0] + l.off[0], at[1] + l.off[1], at[2] + l.off[2]]);
+      if (q[3] <= 0 || Math.abs(q[0]) > 1.1 || Math.abs(q[1]) > 1.1) { l.el.style.display = 'none'; continue; }
+      l.el.style.display = ''; l.el.style.transform = `translate(${((q[0] + 1) / 2 * r.width).toFixed(1)}px, ${((1 - q[1]) / 2 * r.height).toFixed(1)}px) translate(-50%, -50%)`;
+      if (l.el.textContent !== l.text) l.el.textContent = l.text;
+    }
+  }
+  const vis = o => { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; };
+  function drawObj(p, o) { gl.uniformMatrix4fv(p.u.uM, false, worldM(o)); gl.uniform3fv(p.u.uC, o.color); gl.uniform1f(p.u.uE, o.emissive); gl.uniform1f(p.u.uA, o.alpha); gl.bindVertexArray(geos[o.geo].v); gl.drawElements(gl.TRIANGLES, geos[o.geo].n, gl.UNSIGNED_SHORT, 0); }
+  // ---------- picking ----------
+  function rayAt(ev) { const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 2 - 1, y = 1 - (ev.clientY - r.top) / r.height * 2, iv = M.inv(VP()); const a = M.xf(iv, [x, y, -1]), b = M.xf(iv, [x, y, 1]); const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d); return { o: a, d: d.map(v => v / l) }; }
+  function pickAt(ev) {
+    const R = rayAt(ev); let best = null, bt = Infinity;
+    for (const o of S.objs) { if (!o.pick || !o.geo || !vis(o)) continue;
+      const iv = M.inv(worldM(o)), ro = M.xf(iv, R.o), rd0 = M.xf(iv, [R.o[0] + R.d[0], R.o[1] + R.d[1], R.o[2] + R.d[2]]), rd = [rd0[0] - ro[0], rd0[1] - ro[1], rd0[2] - ro[2]];
+      let t0 = -Infinity, t1 = Infinity; for (let i = 0; i < 3; i++) { if (Math.abs(rd[i]) < 1e-9) { if (ro[i] < -.5 || ro[i] > .5) { t0 = Infinity; break; } continue; } let a = (-.5 - ro[i]) / rd[i], b = (.5 - ro[i]) / rd[i]; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); }
+      if (t0 <= t1 && t1 > 0 && t0 < bt) { bt = t0; best = o; } }
+    return best;
+  }
+  // ---------- interaction: camera vs. device clicks ----------
+  cv.addEventListener('pointerdown', ev => {
+    ev.preventDefault(); cv.setPointerCapture(ev.pointerId);
+    const hit = ev.button === 0 && !ev.shiftKey ? pickAt(ev) : null;
+    if (hit && hit.pick && hit.pick.down) { pressed = hit; hit.pick.down(); dirty = true; return; }
+    drag = { x: ev.clientX, y: ev.clientY, b: ev.button === 1 || ev.shiftKey || ev.button === 2 ? 'pan' : 'orbit', yaw: cam.yaw, pitch: cam.pitch, t: cam.t.slice(), hit, moved: false };
+  });
+  cv.addEventListener('pointermove', ev => {
+    if (!drag) { const h = S && pickAt(ev); cv.style.cursor = h && h.pick ? 'pointer' : 'grab'; return; }
+    const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y; if (Math.hypot(dx, dy) > 4) drag.moved = true; if (!drag.moved) return;
+    if (drag.b === 'orbit') { cam.yaw = drag.yaw - dx * .006; cam.pitch = Math.max(.05, Math.min(1.35, drag.pitch + dy * .005)); }
+    else { const k = cam.dist / 600, cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw); cam.t = [drag.t[0] - (dx * cy) * k, Math.max(0, drag.t[1] + dy * k), drag.t[2] + (dx * sy) * k]; }
+    dirty = true; saveCam();
+  });
+  const up = () => { if (pressed) { pressed.pick.up && pressed.pick.up(); pressed = null; dirty = true; } else if (drag && !drag.moved && drag.hit && drag.hit.pick && drag.hit.pick.click) { drag.hit.pick.click(); dirty = true; } drag = null; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('contextmenu', ev => ev.preventDefault());
+  cv.addEventListener('wheel', ev => { ev.preventDefault(); cam.dist = Math.max(2.5, Math.min(40, cam.dist * (ev.deltaY < 0 ? .9 : 1.1))); dirty = true; saveCam(); }, { passive: false });
+  let camT = 0; function saveCam() { clearTimeout(camT); camT = setTimeout(() => { if (doc && doc.hmi) { doc.hmi.camera = { scene: scKey.slice(0, 40), yaw: +cam.yaw.toFixed(3), pitch: +cam.pitch.toFixed(3), dist: +cam.dist.toFixed(2), t: cam.t.map(v => +v.toFixed(2)) }; saveLocal(); } }, 400); }
+  function setView(k) { const v = k === 'front' ? { yaw: 0, pitch: .12 } : k === 'iso' ? { yaw: -.785, pitch: .62 } : { yaw: camHome.yaw, pitch: camHome.pitch }; Object.assign(cam, v, { dist: camHome.dist, t: camHome.t.slice() }); dirty = true; saveCam(); }
+  // ---------- loop ----------
+  function loop(ts) {
+    raf = 0; if (!root.isConnected || document.hidden) return;
+    const live = sim.running, dt = Math.min(.1, (ts - (last || ts)) / 1000); last = ts;
+    if (S && S.update) { try { S.update(S, dt); } catch (e) { console.warn('[I3D] update', e); } }
+    const minGap = live ? 33 : 16;
+    if ((dirty || live || drag) && ts - lastDraw >= minGap) { const t0 = performance.now(); draw(); dirty = false; lastDraw = ts; const ft = performance.now() - t0;
+      slow = ft > 45 ? slow + 1 : Math.max(0, slow - 1); if (slow > 20 && dpr > .75) { dpr = Math.max(.75, dpr - .25); slow = 0; } }
+    raf = requestAnimationFrame(loop);
+  }
+  Object.assign(API, {
+    ok: true, root, M, hex,
+    mount(container) { if (!container) return false; if (root.parentNode !== container) container.appendChild(root); dirty = true; if (!raf) raf = requestAnimationFrame(loop); return true; },
+    unmount() { if (raf) cancelAnimationFrame(raf); raf = 0; root.remove(); },
+    setScene(key, build) {   // only the active scene is kept; the previous one is released
+      if (key === scKey && S) return S;
+      lblBox.innerHTML = ''; S = newScene(); scKey = key; const camD = build(S) || {};
+      // frame the whole scene: bounds of every visible solid (labels excluded)
+      S._f++; let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+      for (const o of S.objs) { if (!o.geo || !vis(o)) continue; const m = worldM(o); for (const cx of [-.5, .5]) for (const cy of [-.5, .5]) for (const cz of [-.5, .5]) { const q = M.xf(m, [cx, cy, cz]); for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], q[i]); hi[i] = Math.max(hi[i], q[i]); } } }
+      if (lo[0] > hi[0]) { lo = [-2, 0, -2]; hi = [2, 1.5, 2]; }
+      const ext = Math.max(hi[0] - lo[0], hi[2] - lo[2], (hi[1] - lo[1]) * 1.3), fitD = Math.max(4.5, Math.min(30, ext * .5 / Math.tan(20 * Math.PI / 180) * .82 + 1));
+      Object.assign(camHome, { yaw: camD.yaw ?? -.55, pitch: camD.pitch ?? .38, dist: fitD }); camHome.t = [(lo[0] + hi[0]) / 2, Math.min(1.8, (hi[1] - lo[1]) * .38), (lo[2] + hi[2]) / 2];
+      const saved = doc && doc.hmi && doc.hmi.camera, same = saved && saved.scene === key.slice(0, 40);
+      Object.assign(cam, same && saved.dist ? { yaw: saved.yaw, pitch: saved.pitch, dist: saved.dist, t: saved.t.slice() } : { yaw: camHome.yaw, pitch: camHome.pitch, dist: camHome.dist, t: camHome.t.slice() });
+      dirty = true; return S;
+    },
+    invalidate() { scKey = ''; },
+    message(t) { msgEl.hidden = !t; msgEl.textContent = t || ''; },
+    view: setView, toggleFull() { full = !full; root.classList.toggle('full', full); dirty = true; return full; },
+    redraw() { dirty = true; },
+    drawNow() { if (S) { if (S.update) S.update(S, 0); draw(); } },
+    state() { return S ? { key: scKey, objs: S.objs.length, labels: S.labels.map(l => l.text), cam: { ...cam, t: cam.t.slice() }, info: S.info, dpr, full } : null; },
+    scene: () => S,
+    pickTag(tag, phase = 'click') { const o = S && S.objs.find(x => x.pick && x.pick.tag === tag); if (!o) return false; const pk = o.pick; if (phase === 'down') pk.down && pk.down(); else if (phase === 'up') pk.up && pk.up(); else (pk.click || pk.down) && (pk.click ? pk.click() : (pk.down(), pk.up && pk.up())); dirty = true; return true; },
+    screenOf(o) { const r = cv.getBoundingClientRect(), q = M.xf(VP(), M.xf(worldM(o), [0, 0, 0])); return [r.left + (q[0] + 1) / 2 * r.width, r.top + (1 - q[1]) / 2 * r.height]; },
+  });
+  return API;
+})();
+// =====================================================================
+// HMI 3D — biblioteca visual reutilizável + templates por aplicação + painel genérico automático.
+// Regra: entradas chamam as MESMAS ações da HMI (HMIBindingEngine / pressStart / interact);
+// saídas, níveis e posições vêm do motor elétrico e do modelo de processo existentes. Nada é inventado.
+// =====================================================================
+const C3 = { steel: '#A7B0BA', dark: '#3B434E', cab: '#C5CBD2', door: '#D2D7DD', blue: '#2F6FB5', yellow: '#E9C21A', red: '#C9302C', green: '#2E9E52', black: '#22272E', water: '#3D8FD6', card: '#C08A4E', road: '#4A5058', white: '#EEF1F4', amber: '#F2A516', orange: '#D9792B' };
+const LAMP_HEX = { verde: '#2BD96B', vermelho: '#FF3B3B', amarelo: '#FFB800', azul: '#3B8BFF', branco: '#F4F4F4', laranja: '#FF8A1F' };
+const PI = Math.PI;
+// ---------- reusable models ----------
+const MDL = {
+  motor(S, at, o = {}) {   // body along X, rotor group turns around X
+    const g = S.group({ pos: at, rot: [0, o.ry || 0, 0] }), k = o.k || 1;
+    S.add('box', C3.dark, { parent: g, pos: [0, .07 * k, 0], scl: [.95 * k, .14 * k, .5 * k] });
+    const body = S.add('cyl', o.color || C3.blue, { parent: g, pos: [0, .42 * k, 0], rot: [0, 0, PI / 2], scl: [.52 * k, .78 * k, .52 * k] });
+    for (let i = 0; i < 5; i++) S.add('box', o.color || C3.blue, { parent: g, pos: [-.3 * k + i * .15 * k, .42 * k, 0], scl: [.03 * k, .6 * k, .6 * k] });
+    S.add('box', C3.dark, { parent: g, pos: [-.05 * k, .74 * k, 0], scl: [.24 * k, .12 * k, .22 * k] });
+    S.add('cyl', C3.steel, { parent: g, pos: [.48 * k, .42 * k, 0], rot: [0, 0, PI / 2], scl: [.08 * k, .2 * k, .08 * k] });
+    const rotor = S.group({ parent: g, pos: [.6 * k, .42 * k, 0] });
+    if (o.fan) { S.add('cyl', C3.dark, { parent: rotor, rot: [0, 0, PI / 2], scl: [.14 * k, .08 * k, .14 * k] }); for (let i = 0; i < 4; i++) S.add('box', '#7FA6CF', { parent: rotor, rot: [i * PI / 2, 0, 0], pos: [0, 0, 0], scl: [.03 * k, .9 * k, .2 * k] }).pos = [0, 0, 0]; }
+    else { S.add('cyl', C3.steel, { parent: rotor, rot: [0, 0, PI / 2], scl: [.3 * k, .07 * k, .3 * k] }); S.add('box', C3.yellow, { parent: rotor, pos: [.04 * k, .1 * k, 0], scl: [.02 * k, .08 * k, .05 * k] }); }
+    return { g, rotor, body, top: [at[0], at[1] + .95 * k, at[2]] };
+  },
+  spin(m, run, dir, dt, rate = 9) { if (run) m.rotor.rot[0] += (dir === 'anti-horário' ? -1 : 1) * rate * dt; },
+  cabinet(S, at, items, o = {}) {   // front panel face with real operator devices
+    const cols = Math.max(2, Math.min(o.cols || 4, items.length || 2)), rows = Math.max(1, Math.ceil(items.length / cols));
+    const w = Math.max(1.1, cols * .34 + .3), h = Math.max(1.3, rows * .42 + .55), d = .4, base = .25;
+    const g = S.group({ pos: at, rot: [0, o.ry || 0, 0] });
+    S.add('box', C3.dark, { parent: g, pos: [0, base / 2, 0], scl: [w, base, d] });
+    S.add('box', C3.cab, { parent: g, pos: [0, base + h / 2, 0], scl: [w, h, d] });
+    S.add('box', C3.door, { parent: g, pos: [0, base + h / 2, d / 2 + .006], scl: [w - .06, h - .06, .012] });
+    S.add('box', C3.dark, { parent: g, pos: [w / 2 - .08, base + h / 2, d / 2 + .02], scl: [.03, .18, .03] });
+    const parts = {};
+    items.forEach((it, i) => {
+      const c = i % cols, r = Math.floor(i / cols), x = -((cols - 1) * .34) / 2 + c * .34, y = base + h - .32 - r * .42, z = d / 2 + .015;
+      const P = { it, objs: [] }; parts[it.id] = P;
+      const face = (geo, col, oo) => { const ob = S.add(geo, col, { parent: g, ...oo, pick: it.pick || null }); P.objs.push(ob); return ob; };
+      if (it.kind === 'push') { face('cyl', C3.black, { pos: [x, y, z + .01], rot: [PI / 2, 0, 0], scl: [.16, .03, .16] }); P.cap = face('cyl', it.nf ? C3.red : C3.green, { pos: [x, y, z + .045], rot: [PI / 2, 0, 0], scl: [.12, .05, .12] }); P.z0 = z + .045; }
+      else if (it.kind === 'emergency') { face('cyl', C3.yellow, { pos: [x, y, z + .01], rot: [PI / 2, 0, 0], scl: [.25, .02, .25] }); face('cyl', C3.black, { pos: [x, y, z + .035], rot: [PI / 2, 0, 0], scl: [.07, .04, .07] }); P.cap = face('sph', C3.red, { pos: [x, y, z + .08], scl: [.2, .2, .1] }); P.z0 = z + .08; }
+      else if (it.kind === 'selector') { face('cyl', C3.black, { pos: [x, y, z + .02], rot: [PI / 2, 0, 0], scl: [.15, .04, .15] }); P.knob = face('box', C3.white, { pos: [x, y, z + .05], scl: [.035, .13, .03] }); }
+      else if (it.kind === 'lamp') { face('cyl', C3.dark, { pos: [x, y, z + .01], rot: [PI / 2, 0, 0], scl: [.15, .03, .15] }); P.dome = face('sph', LAMP_HEX[it.color] || it.color || '#FFD600', { pos: [x, y, z + .045], scl: [.12, .12, .07] }); P.dome.cast = false; }
+      else if (it.kind === 'sound') { P.dome = face('cyl', C3.black, { pos: [x, y, z + .03], rot: [PI / 2, 0, 0], scl: [.16, .06, .16] }); for (let k = -1; k <= 1; k++) face('box', C3.dark, { pos: [x, y + k * .03, z + .065], scl: [.1, .008, .01] }); }
+      P.lbl = S.label([0, 0, 0], it.tag, { cls: 'tag' }); P.lbl.at = g; P.lbl.off = null; P.lblLocal = [x, y - .17, z + .03];
+    });
+    S.label(g, o.title || 'Painel de comando', { off: [0, base + h + .2, 0], cls: 'cap' });
+    return { g, parts, w, h, d, base };
+  },
+  // positions a label at a local point of a group (labels are projected every frame)
+  pinLabels(cab) { for (const P of Object.values(cab.parts)) if (P.lbl && P.lblLocal) { const m = I3D.M.trs(cab.g.pos, cab.g.rot, cab.g.scl), q = I3D.M.xf(m, P.lblLocal); P.lbl.at = q; P.lbl.off = [0, 0, 0]; } },
+  din(S, at, mods, o = {}) {   // optional internal view: contactors / relays / timers / protections on a DIN rail
+    const n = Math.max(1, mods.length), w = Math.max(1, n * .2 + .25), g = S.group({ pos: at, rot: [0, o.ry || 0, 0] });
+    S.add('box', '#8E979F', { parent: g, pos: [0, .9, 0], scl: [w, 1.1, .05] }); S.add('box', C3.steel, { parent: g, pos: [0, 1.05, .04], scl: [w - .1, .05, .03] });
+    const parts = {};
+    mods.forEach((m, i) => { const x = -((n - 1) * .2) / 2 + i * .2; const b = S.add('box', m.color || '#E8EAEC', { parent: g, pos: [x, 1.05, .1], scl: [.16, .3, .14] }); const led = S.add('box', '#5B636B', { parent: g, pos: [x, 1.17, .175], scl: [.06, .03, .01] }); led.cast = false; parts[m.id] = { b, led, m }; S.label(g, m.tag, { off: [x, .82, .12], cls: 'tag sm' }); });
+    S.label(g, o.title || 'Vista interna (contatores e proteções)', { off: [0, 1.6, 0], cls: 'cap' });
+    return { g, parts };
+  },
+  conveyor(S, at, len, o = {}) {
+    const g = S.group({ pos: at, rot: [0, o.ry || 0, 0] }), y = .75, wd = .7;
+    for (const z of [-wd / 2, wd / 2]) S.add('box', C3.steel, { parent: g, pos: [0, y, z], scl: [len, .12, .05] });
+    for (let x = -len / 2 + .2; x <= len / 2 - .1; x += len / 4) for (const z of [-wd / 2, wd / 2]) S.add('box', C3.dark, { parent: g, pos: [x, y / 2, z], scl: [.06, y, .06] });
+    S.add('box', C3.black, { parent: g, pos: [0, y + .03, 0], scl: [len, .04, wd - .08] });
+    for (const x of [-len / 2, len / 2]) S.add('cyl', C3.steel, { parent: g, pos: [x, y, 0], rot: [PI / 2, 0, 0], scl: [.16, wd - .05, .16] });
+    const cleats = [...Array(10)].map(() => S.add('box', '#5B636B', { parent: g, pos: [0, y + .06, 0], scl: [.03, .02, wd - .12] }));
+    const boxes = [...Array(o.boxes ?? 3)].map(() => S.add('box', C3.card, { parent: g, pos: [0, y + .21, 0], scl: [.36, .32, .36] }));
+    return { g, len, y, cleats, boxes, off: 0 };
+  },
+  moveConveyor(cv, off) { const L = cv.len; cv.off = off; cv.cleats.forEach((c, i) => { c.pos[0] = ((((i * L / cv.cleats.length + off) % L) + L) % L) - L / 2; }); cv.boxes.forEach((b, i) => { b.pos[0] = ((((i * L / cv.boxes.length + off) % L) + L) % L) - L / 2; b.visible = Math.abs(b.pos[0]) < L / 2 - .15; }); },
+  tank(S, at, r, h, o = {}) {
+    const g = S.group({ pos: at }); S.add('cyl', o.shell || '#B9C3CC', { parent: g, pos: [0, h / 2, 0], scl: [r * 2, h, r * 2], a: .28 }).cast = true;
+    S.add('cyl', C3.dark, { parent: g, pos: [0, h + .03, 0], scl: [r * 2 + .04, .06, r * 2 + .04] }); S.add('cyl', C3.dark, { parent: g, pos: [0, .03, 0], scl: [r * 2 + .04, .06, r * 2 + .04] });
+    const water = S.add('cyl', C3.water, { parent: g, pos: [0, 0, 0], scl: [r * 2 - .06, .01, r * 2 - .06], a: .85 }); water.cast = false;
+    return { g, r, h, water, set(f) { const hh = Math.max(.005, h * f); water.scl[1] = hh; water.pos[1] = hh / 2 + .02; water.visible = f > .002; } };
+  },
+  signal(S, at, o = {}) {
+    const g = S.group({ pos: at, rot: [0, o.ry || 0, 0] }); S.add('cyl', C3.dark, { parent: g, pos: [0, 1.4, 0], scl: [.12, 2.8, .12] });
+    S.add('box', C3.black, { parent: g, pos: [0, 3.1, .05], scl: [.42, 1.25, .32] });
+    const L = ['#FF3B3B', '#FFB800', '#2BD96B'].map((c, i) => { const s = S.add('sph', c, { parent: g, pos: [0, 3.5 - i * .38, .22], scl: [.26, .26, .12] }); s.cast = false; S.add('box', C3.black, { parent: g, pos: [0, 3.65 - i * .38, .3], scl: [.32, .03, .16] }); return s; });
+    return { g, L };
+  },
+  sensorBox(S, at, kind, o = {}) {   // field sensors (inductive, limit switch, float, photo-eye)
+    const g = S.group({ pos: at, rot: [0, o.ry || 0, 0] }); let led;
+    if (kind === 'float') { S.add('cyl', C3.steel, { parent: g, pos: [0, .5, 0], scl: [.03, 1, .03] }); led = S.add('sph', '#E0E4E8', { parent: g, pos: [0, .5, 0], scl: [.16, .2, .16] }); }
+    else if (kind === 'limit') { S.add('box', '#5A6A7B', { parent: g, pos: [0, .12, 0], scl: [.16, .24, .12] }); S.add('box', C3.steel, { parent: g, pos: [0, .3, 0], rot: [0, 0, .5], scl: [.03, .2, .03] }); led = S.add('box', '#5B636B', { parent: g, pos: [0, .2, .065], scl: [.05, .05, .01] }); }
+    else if (kind === 'photo') { S.add('box', C3.dark, { parent: g, pos: [0, .35, 0], scl: [.1, .7, .1] }); led = S.add('box', '#5B636B', { parent: g, pos: [0, .55, .06], scl: [.06, .06, .02] }); }
+    else { S.add('cyl', '#5A6A7B', { parent: g, pos: [0, .35, 0], scl: [.05, .7, .05] }); S.add('cyl', C3.steel, { parent: g, pos: [0, .72, 0], rot: [PI / 2, 0, 0], scl: [.12, .22, .12] }); led = S.add('box', '#5B636B', { parent: g, pos: [0, .72, .12], scl: [.05, .05, .02] }); }
+    led.cast = false; return { g, led };
+  },
+};
+const glow = (o, on, col) => { if (!o) return; o.emissive = on ? 1 : 0; if (col) o.color = I3D.hex(col); if (!on && o.base) o.color = o.base; };
+const dimLamp = (o, on) => { if (!o) return; if (!o.base) o.base = o.color.slice(); o.emissive = on ? 1 : 0; o.color = on ? o.base : o.base.map(v => v * .35 + .08); };
+// ---------- app (process) templates: process model + real outputs ----------
+function appPanelItems(app, opts = {}) {
+  const items = [];
+  for (const d of app.devices) {
+    const pk = sim => sim;
+    if (d.kind === 'push') items.push({ id: d.id, tag: d.tag, kind: 'push', nf: isNFPush(app, d), pick: { tag: d.tag, down: () => { if (sim.running) { HMIBindingEngine.press(d.id, true); updateHMI(); } }, up: () => { if (sim.running) { HMIBindingEngine.press(d.id, false); updateHMI(); } } } });
+    else if (d.kind === 'emergency' || d.kind === 'selector') items.push({ id: d.id, tag: d.tag, kind: d.kind, pick: { tag: d.tag, click: () => { if (sim.running) { HMIBindingEngine.toggle(d.id); updateHMI(); } } } });
+    else if ((d.kind === 'lamp' || d.kind === 'alarm') && !opts.noLamps) items.push({ id: d.id, tag: d.tag, kind: d.kind === 'alarm' ? 'sound' : 'lamp', color: d.color });
+    void pk;
+  }
+  return items;
+}
+function appView(app) { const { io, view } = hmiView(app); return { io, v: view }; }
+function updAppPanel(cab, app, v) {
+  for (const [id, P] of Object.entries(cab.parts)) {
+    const on = isActive(v.out[id]), burnt = v.st && v.st.burnt && v.st.burnt[id];
+    if (P.cap) P.cap.pos[2] = P.z0 - (on ? .025 : 0);
+    if (P.knob) P.knob.rot[2] = on ? -.7 : .7;
+    if (P.it.kind === 'lamp') dimLamp(P.dome, on && !burnt && !(P.it.flash && Math.sin(v.t * 9) < 0));
+    if (P.it.kind === 'sound') P.dome.emissive = on ? .4 + .3 * Math.sin(v.t * 14) : 0;
+  }
+}
+const PROC3D = {
+  water(S, app) {
+    const cab = MDL.cabinet(S, [-3.2, 0, 1.4], appPanelItems(app), { ry: .35 }); MDL.pinLabels(cab);
+    const low = MDL.tank(S, [-.6, 0, -1.2], .9, .9), tower = S.group({ pos: [2.2, 0, -1] });
+    for (const [x, z] of [[-.6, -.6], [.6, -.6], [-.6, .6], [.6, .6]]) S.add('box', C3.steel, { parent: tower, pos: [x, 1.25, z], scl: [.08, 2.5, .08] });
+    S.add('box', C3.dark, { parent: tower, pos: [0, 2.5, 0], scl: [1.5, .08, 1.5] });
+    const up = MDL.tank(S, [2.2, 2.54, -1], .7, 1.3);
+    const pump = MDL.motor(S, [.9, 0, .2], { k: .8 });
+    const pipe = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dy, dz); return S.add('box', '#8A939C', { pos: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], scl: [Math.abs(dx) + .07, Math.abs(dy) + .07, Math.abs(dz) + .07] }), l; };
+    pipe([-.6, .2, -.3], [-.6, .2, .2]); pipe([-.6, .2, .2], [.3, .2, .2]); pipe([1.45, .34, .2], [2.2, .34, .2]); pipe([2.2, .34, .2], [2.2, 4.05, .2]); pipe([2.2, 4.05, .2], [2.2, 4.05, -1]);
+    const drops = [...Array(10)].map(() => { const s = S.add('sph', '#7CC4FF', { scl: [.07, .07, .07] }); s.cast = false; return s; });
+    const fl = d => MDL.sensorBox(S, [2.2 + .45, 2.6, -1 + .45], 'float'), bL = fl(), bH = fl(); bL.g.pos = [2.75, 2.58, -.55]; bH.g.pos = [2.75, 2.58, -.55];
+    const p = app.physicalParameters, devL = app.devices.filter(d => d.kind === 'level');
+    const spill = S.add('box', C3.water, { pos: [2.2, 1.9, -.25], scl: [.5, 1.9, .02], a: .6 }); spill.cast = false;
+    S.label(up.g, 'Reservatório superior', { off: [0, 1.6, 0], cls: 'cap' }); S.label(low.g, 'Cisterna (fonte)', { off: [0, 1.15, 0], cls: 'cap' });
+    const lvlL = S.label(up.g, '', { off: [.95, .65, 0], cls: 'val' }), mL = S.label(pump.top, 'M1', { cls: 'tag' });
+    const bLL = S.label(bL.g, devL[0] ? devL[0].tag : 'B1', { off: [.25, .7, 0], cls: 'tag sm' }), bHL = S.label(bH.g, devL[1] ? devL[1].tag : 'B2', { off: [.25, .7, 0], cls: 'tag sm' });
+    let ph = 0;
+    S.update = (S, dt) => { const { v } = appView(app), st = v.st || {}, m = v.out.M1 || {};
+      updAppPanel(cab, app, v); MDL.spin(pump, m.run, m.dir, dt, 14);
+      const f = Math.max(0, Math.min(1, (st.lvl ?? 50) / 100)); up.set(f); low.set(st.src === false ? .03 : .75);
+      bL.g.pos[1] = 2.54 + 1.3 * (p.low / 100) - .5; bH.g.pos[1] = 2.54 + 1.3 * (p.high / 100) - .5;
+      if (devL[0]) dimLamp(bL.led, !!v.sens[devL[0].id]); if (devL[1]) dimLamp(bH.led, !!v.sens[devL[1].id]);
+      ph = (ph + dt * (st.flow > 0 ? .6 : 0)) % 1;
+      drops.forEach((s, i) => { const u = (i / drops.length + ph) % 1, seg = u < .25 ? [[1.45, .34, .2], [2.2, .34, .2], u / .25] : u < .85 ? [[2.2, .34, .2], [2.2, 4.05, .2], (u - .25) / .6] : [[2.2, 4.05, .2], [2.2, 4.05, -1], (u - .85) / .15];
+        s.pos = seg[0].map((a, k) => a + (seg[1][k] - a) * seg[2]); s.visible = st.flow > 0; });
+      spill.visible = (st.spill || 0) > .02; spill.alpha = .3 + .5 * (st.spill || 0);
+      lvlL.text = `${Math.round(st.lvl ?? 0)}%`; mL.text = `M1 · ${st.pumpFail ? 'sem vazão' : m.run ? 'bomba ligada' : 'parada'}`;
+      const fz = d => d && st.force && d.id in st.force ? ` · FORÇADO ${st.force[d.id] ? 1 : 0}` : d && st.sfail && st.sfail[d.id] ? ' · FALHA' : ''; bLL.text = `${devL[0] ? devL[0].tag : 'B1'} ${v.sens[devL[0] && devL[0].id] ? '● atuada' : '○'}${fz(devL[0])}`; bHL.text = `${devL[1] ? devL[1].tag : 'B2'} ${v.sens[devL[1] && devL[1].id] ? '● atuada' : '○'}${fz(devL[1])}`;
+      S.info = { lvl: st.lvl, waterH: up.water.scl[1], pumpRun: !!m.run, flow: st.flow > 0, rotor: pump.rotor.rot[0] };
+    };
+    return { yaw: -.5, pitch: .32, dist: 11, t: [0, 1.6, 0] };
+  },
+  gate(S, app) {
+    const cab = MDL.cabinet(S, [-4.6, 0, 1.8], appPanelItems(app), { ry: .5 }); MDL.pinLabels(cab);
+    S.add('box', C3.road, { pos: [0, .01, 1.2], scl: [12, .02, 2.4] }); S.add('box', C3.steel, { pos: [.6, .04, 0], scl: [9, .05, .1] });
+    for (const x of [-3, 3.1]) S.add('box', C3.dark, { pos: [x, 1, -.2], scl: [.22, 2, .22] });
+    S.add('box', '#B7BEC6', { pos: [-4.6, .9, -.2], scl: [3, 1.8, .12] }); S.add('box', '#B7BEC6', { pos: [4.75, .9, -.2], scl: [3.1, 1.8, .12] });
+    const gate = S.group({ pos: [0, 0, 0] }); S.add('box', '#5E6B7A', { parent: gate, pos: [0, 1.75, 0], scl: [5.8, .1, .08] }); S.add('box', '#5E6B7A', { parent: gate, pos: [0, .2, 0], scl: [5.8, .1, .08] });
+    for (let i = 0; i < 14; i++) S.add('box', '#7C8896', { parent: gate, pos: [-2.8 + i * .43, .97, 0], scl: [.06, 1.5, .06] });
+    const mot = MDL.motor(S, [3.6, 0, .55], { k: .7, ry: PI });
+    const fc1 = MDL.sensorBox(S, [5.6, 0, .25], 'limit'), fc2 = MDL.sensorBox(S, [-2.75, 0, .25], 'limit');
+    const ph1 = MDL.sensorBox(S, [-2.7, 0, 1.6], 'photo'), ph2 = MDL.sensorBox(S, [2.9, 0, 1.6], 'photo');
+    const beam = S.add('box', '#FF3B3B', { pos: [.1, .55, 1.6], scl: [5.6, .02, .02] }); beam.cast = false;
+    const obst = S.add('box', C3.orange, { pos: [-.4, .45, 1.6], scl: [.6, .9, .6] });
+    const h1 = S.add('sph', '#FFB800', { pos: [3.1, 2.2, -.2], scl: [.26, .26, .26] }); h1.cast = false;
+    const mL = S.label(mot.top, 'M1', { cls: 'tag' }), pL = S.label([0, 2.3, 0], '', { cls: 'val' });
+    S.label(fc1.g, 'FC1 aberto', { off: [0, .55, 0], cls: 'tag sm' }); S.label(fc2.g, 'FC2 fechado', { off: [0, .55, 0], cls: 'tag sm' }); S.label(ph1.g, 'B1 fotocélula', { off: [0, 1, 0], cls: 'tag sm' });
+    S.update = (S, dt) => { const { v } = appView(app), st = v.st || {}, m = v.out.M1 || {};
+      updAppPanel(cab, app, v); MDL.spin(mot, m.run, m.dir, dt, 12); gate.pos[0] = -2.75 + 5.6 * ((st.pos ?? 0) / 100) + 2.9 - 2.9 + 0;
+      gate.pos[0] = (st.pos ?? 0) / 100 * 5.6 - 0;
+      dimLamp(fc1.led, !!v.sens.FC1); dimLamp(fc2.led, !!v.sens.FC2); dimLamp(ph1.led, !v.sens.B1); dimLamp(ph2.led, !v.sens.B1);
+      obst.visible = !!st.obst; beam.scl[0] = v.sens.B1 ? 2.2 : 5.6; beam.pos[0] = v.sens.B1 ? -1.6 : .1; beam.emissive = 1;
+      dimLamp(h1, !!v.out.H1 && Math.sin(v.t * 9) > 0); if (!h1.base) h1.base = h1.color.slice();
+      const conflict = v.out.K1 && v.out.K2; mL.text = `M1 · ${conflict ? 'CONFLITO K1+K2' : m.run ? (m.dir === 'horário' ? 'abrindo →' : '← fechando') : 'parado'}`; pL.text = `portão ${Math.round(st.pos ?? 0)}% aberto${st.crash ? ' · COLISÃO' : ''}`;
+      S.info = { pos: st.pos, gateX: gate.pos[0], conflict: !!conflict, obst: !!st.obst };
+    };
+    return { yaw: -.35, pitch: .32, dist: 13, t: [0, 1, .6] };
+  },
+  traffic(S, app) {
+    const cab = MDL.cabinet(S, [-3.4, 0, 1.6], appPanelItems(app, { noLamps: true }), { ry: .4, title: 'Painel do semáforo' }); MDL.pinLabels(cab);
+    S.add('box', C3.road, { pos: [1, .01, 0], scl: [12, .02, 3.2] }); for (let i = 0; i < 8; i++) S.add('box', C3.white, { pos: [-4.2 + i * 1.4, .025, 0], scl: [.7, .01, .1] }).cast = false;
+    S.add('box', '#9AA2AB', { pos: [1, .04, 2.1], scl: [12, .08, 1] });
+    const sg = MDL.signal(S, [1.4, 0, 1.9], { ry: 0 }), sL = S.label(sg.g, '', { off: [.9, 3.1, 0], cls: 'val' });
+    const car = S.group({ pos: [-2.5, 0, -.6] }); S.add('box', '#5876A8', { parent: car, pos: [0, .42, 0], scl: [1.6, .45, .8] }); S.add('box', '#5876A8', { parent: car, pos: [-.1, .78, 0], scl: [.9, .34, .74] });
+    for (const x of [-.55, .55]) for (const z of [-.4, .4]) S.add('cyl', C3.black, { parent: car, pos: [x, .2, z], rot: [PI / 2, 0, 0], scl: [.36, .12, .36] });
+    S.label(car, 'cenográfico (sem vínculo)', { off: [0, 1.25, 0], cls: 'sm muted' });
+    S.update = (S, dt) => { const { v } = appView(app), out = v.out, n = ['H1', 'H2', 'H3'].filter(k => out[k]).length, b = v.st && v.st.burnt || {};
+      updAppPanel(cab, app, v); sg.L.forEach((l, i) => dimLamp(l, !!out['H' + (i + 1)] && !b['H' + (i + 1)]));
+      sL.text = n > 1 ? 'CONFLITO: mais de uma cor' : out.H3 ? 'VERDE' : out.H2 ? 'AMARELO' : out.H1 ? 'VERMELHO' : 'apagado';
+      S.info = { red: !!out.H1, yellow: !!out.H2, green: !!out.H3, conflict: n > 1 };
+    };
+    return { yaw: -.3, pitch: .25, dist: 11, t: [0, 1.6, .8] };
+  },
+  flipflop(S, app) {
+    const cab = MDL.cabinet(S, [-1.4, 0, .4], appPanelItems(app, { noLamps: true }), { ry: .25 }); MDL.pinLabels(cab);
+    const post = S.group({ pos: [1.4, 0, 0] }); S.add('cyl', C3.dark, { parent: post, pos: [0, .9, 0], scl: [.08, 1.8, .08] }); const bulb = S.add('sph', '#FFB800', { parent: post, pos: [0, 2, 0], scl: [.5, .55, .5] }); bulb.cast = false;
+    const kl = S.label(post, '', { off: [0, 2.6, 0], cls: 'val' });
+    S.update = (S, dt) => { const { v } = appView(app); updAppPanel(cab, app, v); dimLamp(bulb, !!v.out.H1); kl.text = `H1 carga · memória K1 = ${v.out.K1 ? 1 : 0}`; S.info = { load: !!v.out.H1, mem: !!v.out.K1 }; };
+    return { yaw: -.35, pitch: .3, dist: 7, t: [0, 1.1, 0] };
+  },
+  stardelta(S, app) {
+    const cab = MDL.cabinet(S, [-2.6, 0, 1.2], appPanelItems(app), { ry: .35 }); MDL.pinLabels(cab);
+    const mods = app.devices.filter(d => ['contactor', 'timer', 'overload'].includes(d.kind)).map(d => ({ id: d.id, tag: d.tag, color: d.kind === 'overload' ? '#D5D9DE' : '#E8EAEC' }));
+    const din = MDL.din(S, [-.4, 0, -1.4], mods);
+    const mot = MDL.motor(S, [1.9, 0, .4], { k: 1.5, fan: false });
+    const tb = S.group({ pos: [1.9, 1.45, .4] }); const Y = S.add('box', '#5B636B', { parent: tb, pos: [-.18, 0, 0], scl: [.25, .1, .1] }), D = S.add('box', '#5B636B', { parent: tb, pos: [.18, 0, 0], scl: [.25, .1, .1] });
+    S.label(tb, 'Y', { off: [-.18, .2, 0], cls: 'sm' }); S.label(tb, 'Δ', { off: [.18, .2, 0], cls: 'sm' }); const st = S.label(mot.top, '', { off: [0, .7, 0], cls: 'val' });
+    S.update = (S, dt) => { const { v } = appView(app), m = v.out.M1 || {}, conflict = v.out.K2 && v.out.K3;
+      updAppPanel(cab, app, v); MDL.spin(mot, m.run, m.dir, dt, 18 * Math.max(.15, (v.st && v.st.speed) || 0));
+      for (const [id, P] of Object.entries(din.parts)) { const on = isActive(v.out[id]); dimLamp(P.led, on); P.led.color = I3D.hex(conflict && (id === 'K2' || id === 'K3') ? '#FF3B3B' : id === 'FT1' ? '#FF8A1F' : '#2BD96B'); P.led.base = P.led.color.slice(); dimLamp(P.led, on); }
+      dimLamp(Y, m.conn === 'estrela'); dimLamp(D, m.conn === 'triângulo'); Y.base = Y.base || I3D.hex('#FFD600'); D.base = D.base || I3D.hex('#FFD600');
+      st.text = conflict ? 'CONFLITO K2 + K3' : m.run ? (m.conn === 'estrela' ? 'ESTRELA (Y)' : m.conn === 'triângulo' ? 'TRIÂNGULO (Δ)' : 'LIGADO') : 'PARADO';
+      S.info = { run: !!m.run, conn: m.conn || '', conflict: !!conflict };
+    };
+    return { yaw: -.45, pitch: .3, dist: 9, t: [0, 1.1, 0] };
+  },
+  emergency(S, app) {
+    const cab = MDL.cabinet(S, [-3.3, 0, 1.4], appPanelItems(app), { ry: .4 }); MDL.pinLabels(cab);
+    const cv = MDL.conveyor(S, [.6, 0, -.3], 5.2), mot = MDL.motor(S, [3.75, 0, -.3], { k: .8 }), ml = S.label(mot.top, 'M1', { cls: 'tag' });
+    S.update = (S, dt) => { const { v } = appView(app), st = v.st || {}, m = v.out.M1 || {};
+      updAppPanel(cab, app, v); MDL.spin(mot, m.run, m.dir, dt, 12); MDL.moveConveyor(cv, (st.x || 0) / 60);
+      for (const P of Object.values(cab.parts)) if (P.it.id === 'H2') dimLamp(P.dome, !!v.out.H2 && Math.sin(v.t * 10) > 0);
+      ml.text = `M1 · ${m.run ? 'esteira em movimento' : v.out.SE1 ? 'EMERGÊNCIA' : 'parada'}`; S.info = { run: !!m.run, belt: cv.off, emer: !!v.out.SE1 };
+    };
+    return { yaw: -.45, pitch: .32, dist: 10, t: [0, 1, 0] };
+  },
+  timers(S, app) {
+    const cab = MDL.cabinet(S, [-1.2, 0, .6], appPanelItems(app), { ry: .2 }); MDL.pinLabels(cab);
+    const tms = app.devices.filter(d => d.kind === 'timer' || d.kind === 'contactor' || d.kind === 'relay');
+    const din = MDL.din(S, [1.4, 0, -.6], tms.map(d => ({ id: d.id, tag: d.tag })), { title: 'Temporizadores e relés (estado real)' });
+    const bars = {}; for (const d of tms.filter(d => d.kind === 'timer')) { const P = din.parts[d.id]; bars[d.id] = { bar: S.add('box', '#FFD600', { parent: din.g, pos: [P.b.pos[0], .87, .18], scl: [.001, .04, .01] }), x0: P.b.pos[0], lbl: S.label(din.g, '', { off: [P.b.pos[0], .7, .2], cls: 'val sm' }) }; bars[d.id].bar.cast = false; }
+    S.update = (S, dt) => { const { v } = appView(app); updAppPanel(cab, app, v); const info = {};
+      for (const [id, P] of Object.entries(din.parts)) { const x = v.out[id], on = isActive(x); dimLamp(P.led, on); if (!P.led.base || P.led._c !== 1) { P.led.color = I3D.hex('#2BD96B'); P.led.base = P.led.color.slice(); P.led._c = 1; dimLamp(P.led, on); }
+        if (bars[id]) { const t = timerOf(x), f = t.preset ? Math.min(1, (t.tof ? (t.done ? 1 - t.acc / t.preset : 0) : t.acc / t.preset)) : 0; bars[id].bar.scl[0] = Math.max(.001, .16 * f); bars[id].bar.pos[0] = bars[id].x0 - .08 + .08 * f; bars[id].lbl.text = t.preset ? `${Math.min(t.acc, t.preset).toFixed(1)}/${t.preset.toFixed(1)} s` : '—'; info[id] = f; } }
+      S.info = info; };
+    return { yaw: -.3, pitch: .28, dist: 7, t: [0, 1, 0] };
+  },
+};
+// ---------- generic panel (projects without a process template) ----------
+const FRONT_TYPES = { botao_na: 'push', botao_nf: 'push', pulsador_na_nf: 'push', pulsador_comum: 'push', emergencia: 'emergency', emergencia_na: 'emergency', seletora: 'selector', seletora_nf: 'selector', sinaleiro: 'lamp' };
+const FIELD_TYPES = { motor_3f: 'motor', motor_6p: 'motor', sensor: 'sensor', sensor_ind_nf: 'sensor', sensor_cap_na: 'sensor', sensor_cap_nf: 'sensor', fim_curso_na: 'limit', fim_curso_nf: 'limit', boia_na: 'float', boia_nf: 'float', fotocelula_na: 'photo', fotocelula_nf: 'photo' };
+const INNER_TYPES = new Set(['bobina', 'temporizador', 'temporizador_off', 'rele_seguranca', 'rff', 'disjuntor', 'disjuntor_bi', 'disjuntor_tm3', 'disjuntor_motor', 'rele_termico', 'fusivel', 'fusiveis_3']);
+const HMI_DEFAULT = () => ({ mode: 'painel', auto: true, showIO: true, group: true, external: true, manual: false, inner: false, layout: {}, objects: [], template: '', camera: null });
+const PROC_OBJECTS = { conveyor: 'Esteira', fan: 'Ventilador', pump: 'Bomba', tank: 'Reservatório', beacon: 'Sinalizador de torre' };
+function hmiCfg() { if (!doc.hmi) doc.hmi = HMI_DEFAULT(); return doc.hmi; }
+// one entry per physical device (TAG), real component ids kept for operation
+function hmiInventory() {
+  const H = hmiCfg(), out = { front: [], field: [], inner: [] }, seen = new Set();
+  for (const c of doc.comps) {
+    const T0 = TYPES[c.type], fk = FRONT_TYPES[c.type] || (T0.sound ? 'sound' : null), fi = FIELD_TYPES[c.type], key = c.type + '|' + c.tag;
+    const area = fk ? 'front' : fi ? 'field' : INNER_TYPES.has(c.type) ? 'inner' : null; if (!area || seen.has(key)) continue; seen.add(key);
+    const L = H.layout[c.id] || {};
+    out[area].push({ id: c.id, tag: c.tag, type: c.type, name: T0.name, kind: fk || fi || 'module', nf: /nf|desliga/i.test(c.type) && c.type !== 'pulsador_na_nf', color: c.color || 'verde', order: L.order ?? 1e3, hidden: !!L.hidden, model: L.model || '' });
+  }
+  for (const k of Object.keys(out)) out[k].sort((a, b) => a.order - b.order || a.tag.localeCompare(b.tag, 'pt', { numeric: true }));
+  return out;
+}
+const motorOf = id => (sim.motors || {})[id] || {};
+function linkState(id, id2) {   // run/dir of a representation linked to a real motor or contactor coil (never invented)
+  const c = id && compById(id), c2 = id2 && compById(id2); if (!c || !sim.running) return { run: false, dir: '', conflict: false };
+  if (FIELD_TYPES[c.type] === 'motor') { const s = motorOf(c.id); return { run: !!s.run, dir: s.dir || '', conflict: false }; }
+  const a = !!sim.coils[c.tag], b = !!(c2 && sim.coils[c2.tag]); return { run: a !== b, dir: b && !a ? 'anti-horário' : 'horário', conflict: a && b };
+}
+function genericBuild(S, skin) {
+  const H = hmiCfg(), inv = hmiInventory(), front = inv.front.filter(i => !i.hidden), field = inv.field.filter(i => !i.hidden);
+  const items = front.map(i => {
+    const c = compById(i.id), it = { id: i.id, tag: i.tag, kind: i.kind, nf: i.nf, color: i.color };
+    if (i.kind === 'push') it.pick = { tag: i.tag, down: () => { if (sim.running && compById(i.id)) { Sfx.play('click'); sim.pressed.add(i.id); resolve(); if (sim.short) stopSim(shortMsg()); } }, up: () => { if (sim.pressed.size) { sim.pressed.delete(i.id); resolve(); } } };
+    else if (i.kind === 'emergency' || i.kind === 'selector') it.pick = { tag: i.tag, click: () => { if (sim.running && compById(i.id)) { interact(compById(i.id)); } } };
+    void c; return it;
+  });
+  const showPanel = H.mode !== 'processo' || !field.length;
+  const cab = showPanel ? MDL.cabinet(S, [-1.8, 0, .6], items, { ry: .3, title: front.length ? 'Painel frontal (gerado do diagrama)' : 'Painel frontal' }) : null; if (cab) MDL.pinLabels(cab);
+  const motors = [], sensors = [];
+  if (H.external !== false) field.forEach((f, i) => {
+    const x = .6 + (i % 4) * 1.6, z = -1.2 - Math.floor(i / 4) * 1.6;
+    if (f.kind === 'motor') { const fan = (f.model || (skin === 'fan' && !motors.length ? 'fan' : '')) === 'fan'; const m = MDL.motor(S, [x, 0, z], { k: .9, fan }); motors.push({ f, m, lbl: S.label(m.top, f.tag, { cls: 'tag' }) }); }
+    else { const s = MDL.sensorBox(S, [x, 0, z], f.kind === 'sensor' ? 'ind' : f.kind); const pick = { tag: f.tag, click: () => { if (sim.running && compById(f.id)) interact(compById(f.id)); } }; s.led.pick = pick; S.objs.filter(o => o.parent === s.g).forEach(o => { o.pick = pick; });
+      sensors.push({ f, s, lbl: S.label(s.g, f.tag, { off: [0, 1.05, 0], cls: 'tag sm' }) }); }
+  });
+  let din = null;
+  if (H.inner || skin === 'panel_motor') { const mods = inv.inner.filter(i => !i.hidden).map(i => ({ id: i.id, tag: i.tag })); if (mods.length) din = MDL.din(S, [-4.1, 0, -.4], mods, { ry: .5 }); }
+  // process objects added by the user (linked to a real motor) or by an example skin
+  const objs = [];
+  const procs = (H.objects || []).slice(), coils = inv.inner.filter(i => i.type === 'bobina');
+  if (!procs.length && skin === 'conveyor_rev') procs.push(motors[0] ? { id: 'skin-conv', kind: 'conveyor', link: motors[0].f.id, skin: true } : coils.length >= 2 ? { id: 'skin-conv', kind: 'conveyor', link: coils[0].id, link2: coils[1].id, skin: 'coil' } : null);
+  if (!procs.length && (skin === 'fan' || skin === 'panel_motor') && !motors.length && coils[0]) procs.push({ id: 'skin-fan', kind: 'fan', link: coils[0].id, skin: 'coil' });
+  for (let i = procs.length - 1; i >= 0; i--) if (!procs[i]) procs.splice(i, 1);
+  procs.forEach((o, i) => { const at = [3.2, 0, 1.6 + i * 1.4], linked = o.link && compById(o.link);
+    let mdl = null; if (o.kind === 'conveyor') mdl = { cv: MDL.conveyor(S, at, 3.6) }; else if (o.kind === 'tank') mdl = { tk: MDL.tank(S, at, .6, 1.4) }; else if (o.kind === 'fan' || o.kind === 'pump') mdl = { m: MDL.motor(S, at, { k: .8, fan: o.kind === 'fan' }) };
+    else if (o.kind === 'beacon') { const g = S.group({ pos: at }); S.add('cyl', C3.dark, { parent: g, pos: [0, .6, 0], scl: [.06, 1.2, .06] }); const b = S.add('sph', '#FFB800', { parent: g, pos: [0, 1.3, 0], scl: [.3, .3, .3] }); b.cast = false; mdl = { b, g }; }
+    const l2 = o.link2 && compById(o.link2), lb = S.label(at, `${PROC_OBJECTS[o.kind]}${linked ? ' → ' + linked.tag + (l2 ? ' / ' + l2.tag + ' (reverso)' : '') + (o.skin === 'coil' ? ' · carga representativa (não desenhada no diagrama)' : '') : ' · não vinculado (inoperante)'}`, { off: [0, 2, 0], cls: linked ? 'sm' : 'sm warn' });
+    objs.push({ o, mdl, lb, off: 0 }); });
+  let msg = '';
+  if (!front.length && !field.length) msg = 'Adicione componentes ao diagrama para configurar a operação';
+  S.info = { front: front.map(i => i.tag), field: field.map(i => i.tag), inner: din ? Object.values(din.parts).map(p => p.m.tag) : [], objects: objs.map(x => ({ kind: x.o.kind, linked: !!(x.o.link && compById(x.o.link)), link: x.o.link ? (compById(x.o.link) || {}).tag : '', rep: x.o.skin === 'coil' })), msg };
+  S.update = (S, dt) => {
+    if (cab) for (const [id, P] of Object.entries(cab.parts)) {
+      const c = compById(id); if (!c) continue; const st = compState(c, true);
+      if (P.cap) P.cap.pos[2] = P.z0 - (sim.pressed.has(id) || (P.it.kind === 'emergency' && sim.toggled && sim.toggled.has(id)) ? .025 : 0);
+      if (P.knob) P.knob.rot[2] = sim.toggled && sim.toggled.has(id) ? -.7 : .7;
+      if (P.it.kind === 'lamp') dimLamp(P.dome, !!(sim.running && sim.lamps[id]));
+      if (P.it.kind === 'sound') P.dome.emissive = sim.running && sim.lamps[id] ? .5 : 0; void st;
+    }
+    for (const M0 of motors) { const s = motorOf(M0.f.id); MDL.spin(M0.m, sim.running && s.run, s.dir, dt, 12); M0.lbl.text = `${M0.f.tag} · ${sim.running && s.run ? (s.dir === 'anti-horário' ? 'girando ↺' : 'girando ↻') : s.msg && sim.running ? s.msg : 'parado'}`; }
+    for (const Sx of sensors) { const on = sim.running && sim.toggled && sim.toggled.has(Sx.f.id); dimLamp(Sx.s.led, on); Sx.s.led.base = Sx.s.led.base || I3D.hex('#2BD96B'); Sx.lbl.text = `${Sx.f.tag}${on ? ' · atuado (manual)' : ''}`; }
+    if (din) for (const [id, P] of Object.entries(din.parts)) { const c = compById(id); if (!c) continue; let on = false; if (sim.running) { if (c.type === 'bobina') on = !!sim.coils[c.tag]; else if (TIMER_T.has(c.type)) on = !!(sim.timerOn || {})[c.tag]; else if (TYPES[c.type].inter) on = !sim.toggled.has(c.id); } P.led.base = P.led.base || I3D.hex('#2BD96B'); dimLamp(P.led, on); }
+    for (const x of objs) { const lk = x.o.link && compById(x.o.link), s = linkState(x.o.link, x.o.link2), run = s.run; if (s.conflict) x.lb.text = 'CONFLITO: ' + x.lb.text.replace(/^CONFLITO: /, ''); else x.lb.text = x.lb.text.replace(/^CONFLITO: /, '');
+      if (x.mdl.cv) { x.off += (run ? (s.dir === 'anti-horário' ? -1 : 1) : 0) * dt * .8; MDL.moveConveyor(x.mdl.cv, x.off); }
+      if (x.mdl.m) MDL.spin(x.mdl.m, run, s.dir, dt, 14);
+      if (x.mdl.b) { x.mdl.b.base = x.mdl.b.base || x.mdl.b.color.slice(); const lit = lk && sim.running && (sim.lamps[lk.id] || run); dimLamp(x.mdl.b, !!lit); }
+      if (x.mdl.tk) x.mdl.tk.set(.5);
+      x.info = { run, dir: s.dir, conflict: s.conflict, off: x.off }; }
+    S.info.objectsLive = objs.map(x => x.info);
+    S.info.motors = motors.map(M0 => ({ tag: M0.f.tag, rotor: M0.m.rotor.rot[0] }));
+    S.info.lamps = cab ? Object.values(cab.parts).filter(P => P.dome && P.it.kind === 'lamp').map(P => ({ tag: P.it.tag, on: P.dome.emissive > .5 })) : [];
+  };
+  I3D.message(msg);
+  return { yaw: -.5, pitch: .36, dist: 9.5, t: [.6, 1, -.3] };
+}
+// ---------- template registry: examples and exercises (same scenes reused) ----------
+const EXAMPLE_SKIN = { 'Partida direta com selo': 'fan', 'Partida direta: força e comando em 2 folhas': 'panel_motor', 'Partida direta: força e comando': 'panel_motor', 'Reversão com intertravamento': 'conveyor_rev', 'Partida com sinalização temporizada': 'panel_motor' };
+const SKIN_LABEL = { fan: 'Motor acionando ventilador + painel liga/desliga', panel_motor: 'Painel com vista interna + motor externo', conveyor_rev: 'Esteira reversível acionada pelo motor real', generic: 'Painel genérico gerado do diagrama' };
+function hmiTemplateOf() {
+  const app = ApplicationRegistry.current(); if (app) return { kind: 'app', id: app.sceneTemplate, app };
+  const H = hmiCfg(); return { kind: 'generic', id: H.template || 'generic' };
+}
+function hmi3DInventory() {
+  const ex = EXAMPLES.map((e, i) => { const app = e.app ? ApplicationRegistry.get(e.app) : null, t = app ? app.sceneTemplate : EXAMPLE_SKIN[e.title] || null; return { kind: 'exemplo', idx: i, title: e.title, template: t, ok: !!(t && (PROC3D[t] || SKIN_LABEL[t])) }; });
+  const exs = ExerciseLibraryRegistry.list().map(a => ({ kind: 'exercício', id: a.applicationId, title: a.title, template: a.sceneTemplate, ok: !!PROC3D[a.sceneTemplate] }));
+  return { examples: ex, exercises: exs, pending: [...ex, ...exs].filter(x => !x.ok) };
+}
+function hmi3DKey() {
+  const T = hmiTemplateOf(); if (T.kind === 'app') return 'app:' + T.app.applicationId;
+  const H = hmiCfg(), inv = hmiInventory();
+  return 'gen:' + JSON.stringify([H.mode, H.external, H.inner, H.template, H.objects, [...inv.front, ...inv.field, ...inv.inner].map(i => [i.id, i.tag, i.kind, i.hidden, i.order, i.model, i.color])]);
+}
+function mount3D(container) {
+  if (!I3D.ok || !container) return false;
+  const T = hmiTemplateOf();
+  I3D.setScene(hmi3DKey(), S => { const cam = T.kind === 'app' ? PROC3D[T.id](S, T.app) : genericBuild(S, T.id); if (T.kind === 'app') I3D.message(''); return cam; });
+  return I3D.mount(container);
+}
+
+// ---------- HMI 3D: shared toolbar, view toggle and HMI configuration ----------
+try { ui.hmi3d = localStorage.getItem('voltacademy.hmi3d') !== '0'; } catch (e) { ui.hmi3d = true; }
+const I3BAR = () => `<div class="i3bar" role="toolbar" aria-label="Câmera da cena 3D">${I3D.ok ? `<button class="btn" data-i3="front">Frontal</button><button class="btn" data-i3="iso">Isométrica</button><button class="btn" data-i3="reset">Reset</button><button class="btn" data-i3="full">Expandir</button>` : ''}<button class="btn" data-i3="mode">${ui.hmi3d && I3D.ok ? 'Vista 2D' : 'Vista 3D'}</button><span class="muted small">${ui.hmi3d && I3D.ok ? 'Arraste: orbitar · botão do meio ou Shift: mover · roda: zoom · clique nos dispositivos para operar' : I3D.ok ? 'Vista 2D (alternativa)' : 'WebGL2 indisponível: vista 2D'}</span></div>`;
+function hmi3dCmd(k) {
+  if (k === 'mode') { ui.hmi3d = !ui.hmi3d; try { localStorage.setItem('voltacademy.hmi3d', ui.hmi3d ? '1' : '0'); } catch (e) {} if (!ui.hmi3d) I3D.unmount && I3D.unmount(); $('#vOperate')._key = null; render(); return; }
+  if (k === 'full') { I3D.toggleFull(); return; }
+  I3D.view(k);
+}
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-i3]'); if (b && b.closest('#vOperate')) hmi3dCmd(b.dataset.i3); });
+function mountInto(el) { if (!el) return false; [...el.children].forEach(ch => { if (ch !== I3D.root) ch.remove(); }); const ok = mount3D(el), S = I3D.scene(); if (ok && S && S.update) { try { S.update(S, 0); } catch (e) {} } return ok; }
+function hmiCfgHTML() {
+  const H = hmiCfg(), inv = hmiInventory(), dis = sim.running ? 'disabled' : '', motors = [...inv.field.filter(f => f.kind === 'motor'), ...inv.inner.filter(i => i.type === 'bobina')];
+  const row = (i, area) => `<tr data-hid="${i.id}"><td class="mono">${esc(i.tag)}</td><td>${esc(i.name)}</td><td>${area}</td><td><label class="chk"><input type="checkbox" data-hvis="${i.id}" ${i.hidden ? '' : 'checked'} ${dis}> visível</label></td>
+    <td><button class="btn sm" data-hmv="${i.id}|-1" ${dis} aria-label="Mover para cima">↑</button><button class="btn sm" data-hmv="${i.id}|1" ${dis} aria-label="Mover para baixo">↓</button></td>
+    <td>${i.kind === 'motor' ? `<select data-hmodel="${i.id}" ${dis}><option value="">Motor</option><option value="fan" ${i.model === 'fan' ? 'selected' : ''}>Motor + ventilador</option></select>` : '—'}</td></tr>`;
+  const tpl = ApplicationRegistry.list.filter(a => a.sceneTemplate);
+  return `<details class="hmicfg" ${H._open ? 'open' : ''}><summary><b>Configurar HMI</b> <span class="muted small">${sim.running ? '· pare a simulação para editar o layout' : '· modo de edição do layout'}</span></summary>
+    <div class="hmicfg-in"><div class="frow"><div class="field"><label>Modo</label><select id="hmMode" ${dis}>${[['painel', 'Painel frontal'], ['processo', 'Processo'], ['hibrido', 'Híbrido'], ['depois', 'Configurar depois']].map(([k, l]) => `<option value="${k}" ${H.mode === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="field"><label>Template de processo (opcional)</label><select id="hmTpl" ${dis}><option value="">Nenhum (painel genérico)</option>${tpl.map(a => `<option value="${a.applicationId}">${esc(a.title)} · vincula pelas TAGs</option>`).join('')}</select></div></div>
+    <div class="row wrap">${[['auto', 'Geração automática'], ['showIO', 'Exibir entradas/saídas'], ['group', 'Agrupar em painel'], ['external', 'Área externa (campo)'], ['inner', 'Vista interna (contatores)'], ['manual', 'Edição manual']].map(([k, l]) => `<label class="chk"><input type="checkbox" data-hopt="${k}" ${H[k] ? 'checked' : ''} ${dis}> ${l}</label>`).join('')}</div>
+    <div class="tablewrap"><table class="hmitab"><thead><tr><th>TAG</th><th>Dispositivo</th><th>Área</th><th>Exibição</th><th>Ordem</th><th>Modelo visual</th></tr></thead><tbody>
+      ${inv.front.map(i => row(i, 'Face do painel')).join('')}${inv.field.map(i => row(i, 'Área externa')).join('')}${inv.inner.map(i => row(i, 'Vista interna')).join('')}
+      ${!inv.front.length && !inv.field.length && !inv.inner.length ? '<tr><td colspan="6" class="muted">Adicione componentes ao diagrama para configurar a operação.</td></tr>' : ''}</tbody></table></div>
+    <div class="row wrap"><select id="hmAddK" ${dis}>${Object.entries(PROC_OBJECTS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select><select id="hmAddL" ${dis}><option value="">sem vínculo (inoperante)</option>${motors.map(m => `<option value="${m.id}">${esc(m.tag)} · ${esc(m.name)}</option>`).join('')}</select><button class="btn" id="hmAdd" ${dis}>Adicionar objeto de processo</button></div>
+    ${(H.objects || []).map((o, k) => `<div class="row hmobj"><span>${esc(PROC_OBJECTS[o.kind] || o.kind)}</span><select data-hlink="${k}" ${dis}><option value="">sem vínculo (inoperante)</option>${motors.map(m => `<option value="${m.id}" ${o.link === m.id ? 'selected' : ''}>${esc(m.tag)}</option>`).join('')}</select><button class="btn sm" data-hdel="${k}" ${dis}>Remover representação</button></div>`).join('')}
+    <p class="muted small" style="margin:0">Objetos sem vínculo ficam identificados e inoperantes; não entram na lista de materiais nem no circuito. Remover uma representação não apaga o componente do diagrama. Dimensões do painel são visuais (não servem para fabricação ou cálculo de cabos).</p></div></details>`;
+}
+function bindHmiCfg(root) {
+  const H = hmiCfg(), lay = id => (H.layout[id] = H.layout[id] || {}), done = () => { commit(); I3D.invalidate(); render(); };
+  root.querySelector('details.hmicfg').addEventListener('toggle', e => { H._open = e.target.open; });
+  const q = sel => root.querySelector(sel);
+  q('#hmMode') && q('#hmMode').addEventListener('change', e => { H.mode = e.target.value; done(); });
+  q('#hmTpl') && q('#hmTpl').addEventListener('change', e => { const id = e.target.value; if (!id) return; if (sim.running) stopSim(); doc.app = { id, mode: 'example', session: '', started: '', results: {} }; H.template = id; flashInfo('Template aplicado: dispositivos com a mesma TAG ficam vinculados; a lógica continua sendo a do seu diagrama.'); done(); });
+  root.querySelectorAll('[data-hopt]').forEach(x => x.addEventListener('change', () => { H[x.dataset.hopt] = x.checked; done(); }));
+  root.querySelectorAll('[data-hvis]').forEach(x => x.addEventListener('change', () => { lay(x.dataset.hvis).hidden = !x.checked; done(); }));
+  root.querySelectorAll('[data-hmodel]').forEach(x => x.addEventListener('change', () => { lay(x.dataset.hmodel).model = x.value; done(); }));
+  root.querySelectorAll('[data-hmv]').forEach(x => x.addEventListener('click', () => { const [id, d] = x.dataset.hmv.split('|'), inv = hmiInventory(), list = [inv.front, inv.field, inv.inner].find(l => l.some(i => i.id === id)), k = list.findIndex(i => i.id === id), j = k + +d;
+    if (j < 0 || j >= list.length) return; [list[k], list[j]] = [list[j], list[k]]; list.forEach((i, n) => { lay(i.id).order = n; }); done(); }));
+  q('#hmAdd') && q('#hmAdd').addEventListener('click', () => { (H.objects = H.objects || []).push({ id: uid('o'), kind: q('#hmAddK').value, link: q('#hmAddL').value || '' }); done(); });
+  root.querySelectorAll('[data-hlink]').forEach(x => x.addEventListener('change', () => { H.objects[+x.dataset.hlink].link = x.value; done(); }));
+  root.querySelectorAll('[data-hdel]').forEach(x => x.addEventListener('click', () => { H.objects.splice(+x.dataset.hdel, 1); done(); }));
+}
 // ---------- Practical Exercise Lab ----------
 const EX = { sel: 0, raf: 0, last: 0, playing: true, lastDraw: 0 };
 function renderExLab() {
@@ -7217,6 +7823,6 @@ if (matchMedia('(max-width: 1100px)').matches) ui.inspOpen = false;
 render();
 requestAnimationFrame(fit);
 window.addEventListener('resize', () => fit());
-window.__va = { set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
+window.__va = { I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
 })();
 </script>

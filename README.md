@@ -105,6 +105,17 @@ Ao abrir, o circuito "Partida direta com selo" já vem carregado. Aperte **SIMUL
   tripolares ligam 2→1, 4→3, 6→5; curto entre potenciais conhecidos, polos incompatíveis, bornes ocupados e rotas que
   atravessam componentes são bloqueados com motivo) · botão **Auto-conexão** (desligado por padrão). Cada operação é um
   único desfazer; Esc/botão direito cancelam sem fios parciais.
+- **Operação/HMI 3D (V5):** a cena de cada aplicação é um ambiente industrial 3D (WebGL2 próprio, geometria procedural,
+  sem assets externos): piso quadriculado, luz suave, sombras, rótulos de TAG, câmera orbital (arrastar), pan (botão do meio
+  ou Shift), zoom (roda), Frontal / Isométrica / Reset / Expandir e alternativa 2D (a cena SVG original). Os 15 exemplos e os
+  11 exercícios têm cena 3D (caixa d'água, portão, semáforo, esteira com emergência, estrela-triângulo, flip-flop,
+  temporizadores; os 4 exemplos sem aplicação usam o painel gerado do diagrama com motor/ventilador ou esteira reversível
+  representativos, ligados às bobinas reais e identificados como "não desenhados no diagrama"). Botoeiras, emergência e
+  seletores clicados na cena chamam as mesmas ações da HMI; tudo o que se move vem do motor elétrico e do modelo de processo.
+  Projetos novos ganham uma seção HMI opcional (painel frontal, processo, híbrido ou configurar depois) e começam com o painel
+  vazio; a face do painel, a área externa (motores e sensores) e a vista interna (contatores e proteções) são montadas a partir
+  dos componentes do diagrama. "Configurar HMI" permite ocultar, reordenar, escolher modelo, adicionar objetos de processo
+  (sem vínculo = inoperante, fora da lista de materiais) e aplicar um template de processo que vincula pelas TAGs.
 - **Ajuda e vista 3D (V4):** a faixa fixa de instruções saiu da prancheta; o botão **?** na barra de ferramentas abre a
   ajuda e os atalhos da ferramenta ativa. O botão **3D** abre a vista de inspeção: arrastar orbita (inclinação limitada),
   botão do meio move, roda aproxima, **Frontal** reseta e **Vista 2D**/Esc volta à edição com zoom, pan e geometria intactos.
