@@ -217,8 +217,37 @@ Ao abrir, o circuito "Partida direta com selo" já vem carregado. Aperte **SIMUL
 - Modelos educacionais: portão e emergência não são sistemas de segurança certificados; velocidade e corrente do
   estrela-triângulo são estimadas.
 
+## V6: órbita, HMI expandida, semáforo de 2 grupos, condutores e CLP
+- **Vista 3D do editor**: órbita por quatérnios em incrementos de tela (arrastar segue o gesto sobre a folha), sem
+  rolagem involuntária, inversão ou virada; inclinação limitada a 70° deslizando pela borda, também após mover/aproximar.
+- **HMI 2D e 3D expandidas**: botão "Expandir" / "Sair da expansão (Esc)" nos dois modos, com tela cheia quando o navegador
+  permite. Esc volta ao layout da HMI sem ir ao Início nem reiniciar a simulação; um modal aberto mantém o próprio Esc.
+  TAGs e estados ficam num painel lateral fora da cena; rótulos na cena só sob demanda ("Rótulos na cena") e dica ao passar o mouse.
+- **Semáforo com dois grupos reais**: via A (H1–H3) e via B (H4–H6), KT1/KT2/KT3/KT6 (verde 4 s, amarelo 2 s, vermelho 6 s),
+  ruas perpendiculares, postes em L, painel fora da via e veículos com faixa de retenção, fila e regra do amarelo (quem está
+  perto completa a travessia; quem está longe desacelera). Verdes conflitantes são detectados como falha do circuito (sem
+  correção automática). Projetos antigos de um grupo recebem aviso de migração explícita. Controle didático, não certificado.
+- **Caixa d'água**: tubos translúcidos (corte técnico) com o fluxo azul visível só com a bomba ligada.
+- **Condutores**: a paleta de cores abre um painel compacto (seção, material, isolação, método, temperatura, agrupamento,
+  condutores carregados) aplicado aos novos fios ou à seleção explícita (Ctrl/Shift + clique em fios). Capacidade de condução
+  como **referência didática** (NBR 5410 tab. 36, método B1, cobre/PVC, fatores de temperatura e agrupamento); sem dados →
+  "não dimensionado". Corrente por trecho calculada pela conectividade (o tronco soma as cargas; cada ramo leva a sua),
+  modelo térmico de sobrecarga persistente (o pico de partida não gera falha instantânea), proteção inadequada só quando a
+  corrente nominal da proteção é informada, alertas de identificação de PE/neutro. Aparece no fio, no monitoramento, na HMI,
+  em Listas e no relatório do PDF.
+- **CLP didático** (categoria CLP): perfis genéricos 8/6, 16/16 e 24/16 (24 VCC, entradas com comum 1M, saídas a relé com
+  comuns 1L…), sem atribuição a fabricante. Famílias Micro800, S7-1200 e M221 só como referência "pendente" na lista de
+  materiais (nenhum SKU, pinagem ou quantidade inventada). Varredura determinística (entradas → degraus em ordem → saídas),
+  tempo simulado monotônico, queda de energia com dados retentivos, forçamento explícito e cancelável, diagnósticos de CA em
+  entrada CC, polaridade invertida, carga de potência direta e relé de interface. Editor Ladder com trilhos, degraus, ramos
+  paralelos, contatos NA/NF lógicos, bordas, bobina, SET/RESET, TON/TOF/TP, CTU/CTD/RES, comentários, tabela de variáveis e
+  monitoração ao vivo. Modelos 2D/3D com LEDs. Exemplos e exercícios: selo de motor, TON/TOF, contador e esteira com sensor
+  (os 15 exemplos e 11 exercícios originais continuam iguais).
+- **Testes**: matriz de 52 combinações (15 exemplos + 11 exercícios × 2D/3D) registrada por ID com entrada, saída esperada,
+  estado observado e resultado (`MATRIZ …` na saída dos testes).
+
 ## O que o simulador faz
-- **Biblioteca IEC 60617 com 57 componentes**, desenhados na posição de repouso:
+- **Biblioteca IEC 60617 com 60 componentes**, desenhados na posição de repouso:
   - Alimentação: fase (L1/L2/L3), neutro, fonte trifásica + N + PE, fonte CA/CC configurável (12/24/48 VCC), transformadores monofásico, de comando e trifásico, autotransformador de tensão,
     autotransformador de partida, setas de continuação, segmentos de cabo IN/OUT, ponto de conexão.
   - Comando: botões NA/NF, pulsador NA+NF, pulsador comutador, emergência NA/NF (cogumelo com

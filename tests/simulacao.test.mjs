@@ -164,7 +164,7 @@ const results = await p.evaluate(async () => {
   { const d = va.doc(), no = tg => d.wires.find(w => [w.a.c, w.b.c].includes(d.comps.find(c => c.type === tg[0] && c.tag === tg[1]).id)).no;
     check('Números de fio: segmento de cabo leva o mesmo número para a outra folha', no(['cabo_out', 'W1']) === no(['cabo_in', 'W1']) && no(['cabo_out', 'W2']) === no(['cabo_in', 'W2'])); }
 
-  check('Biblioteca com 57 componentes (inclui transformadores, boias, fins de curso, fotocélulas e TOF)', Object.keys(va.TYPES).length === 57);
+  check('Biblioteca com 60 componentes (inclui transformadores, boias, fins de curso, fotocélulas, TOF e 3 perfis de CLP)', Object.keys(va.TYPES).length === 60);
   return out;
 });
 
@@ -211,7 +211,7 @@ await p.keyboard.press('ArrowRight'); await p.waitForTimeout(950);
 results.push(['Início: seta gira o carrossel e o núcleo reage', await p.evaluate(() => { const H = window.__va.Home; return H.sel === 3 && Math.abs(H.rot - 3 * 2 * Math.PI / 5) < 0.05 && /Exemplos/.test(document.getElementById('opTitle').textContent); })]);
 await p.evaluate(() => window.__va.homeSelect(3)); await p.waitForTimeout(950);
 await p.click('#opGo'); await p.waitForTimeout(700);
-results.push(['Início: confirmar Exemplos abre o Project Lab com a biblioteca real', await p.evaluate(() => window.__va.ui.view === 'lab' && document.querySelectorAll('#labList .lab-item').length === window.__va.EXAMPLES.length && window.__va.EXAMPLES.length === 15)]);
+results.push(['Início: confirmar Exemplos abre o Project Lab com a biblioteca real', await p.evaluate(() => window.__va.ui.view === 'lab' && document.querySelectorAll('#labList .lab-item').length === window.__va.EXAMPLES.length && window.__va.EXAMPLES.length === 19)]);
 await p.click('#labList [data-lab="1"]'); await p.waitForTimeout(2900);
 results.push(['Lab: projeto se materializa a partir dos dados reais', await p.evaluate(() => { const L = window.__va.Lab; return L.sel === 1 && L.build > 0.99 && L.geo.segs.filter(s => s.kind === 'wire').length >= 15 && L.geo.labels.some(l => l.text === 'M1') && L.core.state === 'PREVIEW'; })]);
 results.push(['Lab: só o projeto ativo acende', await p.evaluate(() => document.querySelectorAll('#labList .energy-active').length === 1)]);
@@ -437,7 +437,8 @@ results.push(['Novo projeto: Criar projeto abre "Configurar novo projeto" sobre 
 results.push(['Novo projeto: campos da folha e as quatro tensões disponíveis', await ev.evaluate(() => ['dLogo', 'dSize', 'dOrient', 'dCols', 'dRows', 'dName', 'dDesc', 'dAuth', 'dProj', 'dDate', 'dAuto', 'dAll'].every(id => document.getElementById(id)) &&
   [...document.querySelectorAll('[data-ev]')].map(b => +b.dataset.ev).join() === '127,220,380,440' && document.querySelectorAll('[data-enet]').length === 4 && document.querySelectorAll('[data-ehz]').length === 2)]);
 await ev.click('#dCloseCfg'); await ev.waitForTimeout(400);
-results.push(['Novo projeto: Fechar cancela e não sobrescreve o projeto atual', await ev.evaluate(p0 => document.getElementById('modal').hidden && window.__va.ui.view === 'home' && window.__va.serialize() === p0, projBefore)]);
+const npc = await ev.evaluate(p0 => ({ hidden: document.getElementById('modal').hidden, view: window.__va.ui.view, same: window.__va.serialize() === p0 }), projBefore); if (!(npc.hidden && npc.view === 'home' && npc.same)) console.log('DIAG novo projeto', JSON.stringify(npc));
+results.push(['Novo projeto: Fechar cancela e não sobrescreve o projeto atual', npc.hidden && npc.view === 'home' && npc.same]);
 await ev.evaluate(() => window.__va.homeConfirm()); await ev.waitForTimeout(800);
 await ev.click('#dSkip'); await ev.waitForTimeout(500);
 results.push(['Tensão 18: Pular configuração usa os padrões do software', await ev.evaluate(() => { const va = window.__va, d = va.doc(); return va.ui.view === 'diagram' && !d.elec && d.sheets.map(s => s.name).join() === 'Força,Comando' && d.comps.length === 0 && d.sheets[0].size === 'A3' && va.ElectricalNetwork.label() === '220/380 V · 3F + N · 60 Hz'; })]);
@@ -541,7 +542,7 @@ await hx.goto(page); await hx.waitForTimeout(400);
 await hx.evaluate(() => { try { Object.keys(localStorage).filter(k => k.startsWith('voltacademy.ex')).forEach(k => localStorage.removeItem(k)); } catch (e) {} });
 results.push(...await hx.evaluate(() => {
   const va = window.__va, out = [], chk = (n, c) => out.push([n, !!c]), get = id => va.ApplicationRegistry.get(id), apps = va.ApplicationRegistry.list;
-  chk('Aplicações: 11 cadastradas nas 7 famílias iniciais', apps.length === 11 && new Set(apps.map(a => a.family)).size === 7);
+  chk('Aplicações: 11 cadastradas nas 7 famílias iniciais + 4 de CLP (família própria)', apps.length === 15 && new Set(apps.map(a => a.family)).size === 8 && apps.filter(a => a.category === 'CLP').length === 4);
   chk('Aplicações: configuração centralizada completa (dispositivos, exemplo, requisitos, testes, demonstração, rede)', apps.every(a => a.applicationId && a.sceneTemplate && a.devices.length && a.exampleProjectReference && a.exerciseRequirements.length && a.testScenarios.length && a.demonstrationSequence.script.length && a.electricalConfig && a.criteria.length));
   for (const app of apps) { va.load(app.exampleProjectReference()); const r = va.ExerciseValidationEngine.runAllSync(app); chk(`Exemplo resolvido aprovado em todos os testes: ${app.title}`, Object.values(r).every(x => x.status === 'ok')); }
   chk('Exercícios em branco: nenhum teste aprovado', apps.every(app => { va.load(va.ExerciseSession.create(app)); return Object.values(va.ExerciseValidationEngine.runAllSync(app)).every(x => x.status !== 'ok'); }));
@@ -594,7 +595,7 @@ await hx.evaluate(() => { window.__va.setView('home'); window.__va.homeSelect(4)
 await hx.evaluate(() => window.__va.homeConfirm()); await hx.waitForTimeout(900);
 const lab1 = await hx.evaluate(() => document.getElementById('exScene').innerHTML);
 await hx.waitForTimeout(700);
-results.push(['Exercise Lab: 5ª opção do carrossel abre a lista com demonstração animada', await hx.evaluate(s0 => { const va = window.__va; return va.ui.view === 'exlab' && document.querySelectorAll('#exList .ex-item').length === 11 && /DEMONSTRATION MODE/.test(document.getElementById('exMode').textContent) && /MODO DEMONSTRAÇÃO/.test(document.getElementById('exScene').textContent) && va.DemoRunner.s.t > .8 && !!document.querySelector('#exScene svg'); }, lab1)]);
+results.push(['Exercise Lab: 5ª opção do carrossel abre a lista com demonstração animada', await hx.evaluate(s0 => { const va = window.__va; return va.ui.view === 'exlab' && document.querySelectorAll('#exList .ex-item').length === 15 && /DEMONSTRATION MODE/.test(document.getElementById('exMode').textContent) && /MODO DEMONSTRAÇÃO/.test(document.getElementById('exScene').textContent) && va.DemoRunner.s.t > .8 && !!document.querySelector('#exScene svg'); }, lab1)]);
 results.push(['Exercise Lab: requisitos, TAGs e critérios sem diagrama resolvido', await hx.evaluate(() => { const t = document.getElementById('exInfo'); return /Funcionamento correto/i.test(t.textContent) && t.querySelectorAll('.exficha ol li').length > 1 && t.querySelectorAll('.ex-tags tr').length > 3 && !document.querySelector('#vExLab .thumb, #vExLab #world'); })]);
 await hx.click('#exList [data-ex="9"]'); await hx.waitForTimeout(200);
 await hx.click('#exStart'); await hx.waitForTimeout(700);
@@ -741,9 +742,13 @@ results.push(...await io.evaluate(() => {
   let f = run('normal', 12); out.push(['Modo de teste: funcionamento normal sem alarmes e com tempos medidos', !f.length && va.Proc.st.cycles >= 0 && Math.abs(va.Proc.st.durs.G + .05 - 4) < .3 && Math.abs(va.Proc.st.durs.Y + .05 - 2) < .3]);
   f = run('parada', 9); out.push(['Modo de teste: parada por S0 apaga o semáforo', !va.sim.coils.K1 && !['H1', 'H2', 'H3'].some(k => va.VirtualActuatorEngine.read(app).out[k])]);
   f = run('conflito', 6); out.push(['Modo de teste: contato colado gera sinalização conflitante detectada', f.includes('conflict') && va.sim.welded.size === 1]);
-  f = run('falha_seq', 16); out.push(['Modo de teste: falha de sequência detectada pela análise do processo', f.includes('sequence') && va.Proc.faults.find(x => x.code === 'sequence').msg.includes('vermelho → amarelo')]);
+  f = run('falha_seq', 20); out.push(['Modo de teste: falha de sequência detectada pela análise do processo', f.includes('sequence') && va.Proc.faults.find(x => x.code === 'sequence').msg.includes('vermelho → amarelo')]);
   f = run('lampada', 2); out.push(['Modo de teste: lâmpada queimada = comandada mas apagada (falha de sinalização)', f.includes('lampfail:H3') && va.VirtualActuatorEngine.read(app).out.H3 && /H3 queimada/.test(va.sceneSVG(va.hmiView(app).view, 'live'))]);
-  f = run('manual', 3); out.push(['Modo de teste: manual com amarelo intermitente', !f.length && va.Proc.hist.slice(-50).some(h => h.v === 2) && va.Proc.hist.slice(-50).some(h => h.v === 0)]);
+  f = run('manual', 3); out.push(['Modo de teste: manual com amarelo intermitente', !f.length && va.Proc.hist.slice(-50).some(h => h.v === 18) && va.Proc.hist.slice(-50).some(h => h.v === 0)]);
+  f = run('cruzado', 3); out.push(['Semáforo 2 grupos: verdes conflitantes (contato colado) detectados como falha do circuito, sem correção', f.includes('crossconflict') && va.VirtualActuatorEngine.read(app).out.H3 && va.VirtualActuatorEngine.read(app).out.H6]);
+  f = run('normal', 26); const R = va.Proc.st.roads;
+  out.push(['Semáforo 2 grupos: tempos medidos nas duas vias (verde 4 s, amarelo 2 s, vermelho 6 s)', !f.length && [[va.Proc.st.durs, 'G', 4], [va.Proc.st.durs, 'Y', 2], [va.Proc.st.durs, 'R', 6], [va.Proc.st.dursB, 'G', 4], [va.Proc.st.dursB, 'Y', 2], [va.Proc.st.dursB, 'R', 6]].every(([d, k, w]) => Math.abs(d[k] + .05 - w) < .3)]);
+  out.push(['Semáforo 2 grupos: veículos avançam no verde, nenhum entra no vermelho', R.A.crossed >= 3 && R.B.crossed >= 3 && R.A.redRun === 0 && R.B.redRun === 0]);
   va.stopSim(); return out;
 }));
 // sensors: automatic, forced, failed — always sent to the electrical engine, never driving outputs directly
@@ -821,9 +826,9 @@ results.push(['Jarvis: seleção ativa amarela, demais em azul', await jh.evalua
 }
 const box = async i => { const b = await jh.locator(`#jOrbit [data-op="${i}"]`).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
 let [x, y] = await box(3); await jh.mouse.click(x, y); await jh.waitForTimeout(1000);
-results.push(['Jarvis: clicar num módulo leva-o à frente e atualiza as informações', await jh.evaluate(() => { const va = window.__va; return va.Home.sel === 3 && document.querySelector('#jOrbit [data-op="3"]').classList.contains('front') && document.getElementById('opTitle').textContent === 'Exemplos' && /15 circuitos/.test(document.getElementById('opCount').textContent) && /Abrir exemplos/i.test(document.getElementById('opGo').textContent); })]);
+results.push(['Jarvis: clicar num módulo leva-o à frente e atualiza as informações', await jh.evaluate(() => { const va = window.__va; return va.Home.sel === 3 && document.querySelector('#jOrbit [data-op="3"]').classList.contains('front') && document.getElementById('opTitle').textContent === 'Exemplos' && /19 circuitos/.test(document.getElementById('opCount').textContent) && /Abrir exemplos/i.test(document.getElementById('opGo').textContent); })]);
 await jh.click('#opNext'); await jh.waitForTimeout(950);
-results.push(['Jarvis: seta lateral gira para Exercícios com contagem', await jh.evaluate(() => window.__va.Home.sel === 4 && /11 exercícios/.test(document.getElementById('opCount').textContent) && /11 exercícios práticos/.test(document.getElementById('opDesc').textContent))]);
+results.push(['Jarvis: seta lateral gira para Exercícios com contagem', await jh.evaluate(() => window.__va.Home.sel === 4 && /15 exercícios/.test(document.getElementById('opCount').textContent) && /15 exercícios práticos/.test(document.getElementById('opDesc').textContent))]);
 const st = await jh.locator('#jStage').boundingBox();
 await jh.mouse.move(st.x + st.width * .7, st.y + st.height * .2); await jh.mouse.down(); await jh.mouse.move(st.x + st.width * .7 - 230, st.y + st.height * .2, { steps: 8 }); await jh.mouse.up(); await jh.waitForTimeout(1000);
 results.push(['Jarvis: arrastar a órbita troca o módulo da frente', await jh.evaluate(() => { const H = window.__va.Home; return H.sel !== 4 && document.querySelector(`#jOrbit [data-op="${H.sel}"]`).classList.contains('front'); })]);
@@ -1149,9 +1154,19 @@ await jh.close();
   await v.mouse.move(box[0], box[1]); await v.mouse.down({ button: 'middle' }); await v.mouse.move(box[0] + 50, box[1] + 30, { steps: 4 }); await v.mouse.up({ button: 'middle' });
   await v.mouse.wheel(0, -300); await v.waitForTimeout(80);
   const y2 = await v.evaluate(() => ({ ...window.__va.V3 }));
-  results.push(['Órbita: arrastar gira nos dois eixos com limite de inclinação; meio move; roda aproxima', y1.yaw > y0.yaw && y1.pitch <= 65 && y1.pitch >= 0 && y2.tx === 50 && y2.ty === 30 && y2.s > 1]);
+  results.push(['Órbita: arrastar gira nos dois eixos com limite de inclinação; meio move; roda aproxima', y1.yaw > y0.yaw && y1.tilt <= 70.01 && y1.pitch >= 0 && y2.tx === 50 && y2.ty === 30 && y2.s > 1]);
+  // quaternion orbit: gesture direction, continuity, clamp without flip, sliding along the limit after pan/zoom
+  const orbit = async (dx, dy, n) => { await v.click('#v3Front'); await v.mouse.move(box[0], box[1]); await v.mouse.down(); const tr = []; for (let i = 1; i <= n; i++) { await v.mouse.move(box[0] + dx * i / n, box[1] + dy * i / n); tr.push(await v.evaluate(() => ({ ...window.__va.V3 }))); } await v.mouse.up(); return tr; };
+  const oR = await orbit(150, 0, 6), oL = await orbit(-150, 0, 6), oU = await orbit(0, -150, 6), oBig = await orbit(0, -900, 18), oD = await orbit(300, -300, 16);
+  const smooth = tr => tr.every((x, i) => !i || Math.abs(x.tilt - tr[i - 1].tilt) < 20);
+  results.push(['Órbita quaternion: direita/esquerda/cima seguem o gesto sobre a folha, sem rolagem nem inversão', oR.at(-1).yaw > 20 && Math.abs(oR.at(-1).pitch) < .5 && oL.at(-1).yaw < -20 && oU.at(-1).pitch > 20 && Math.abs(oU.at(-1).yaw) < .5]);
+  results.push(['Órbita quaternion: inclinação limitada a 70° sem salto nem virada da folha; diagonal contínua', oBig.every(x => x.tilt <= 70.01 && x.pitch >= 0) && oBig.at(-1).pitch > 69 && smooth(oBig) && smooth(oD) && oD.at(-1).yaw > 0 && oD.at(-1).pitch > 0]);
+  await v.mouse.move(box[0], box[1]); await v.mouse.down({ button: 'middle' }); await v.mouse.move(box[0] + 40, box[1] + 20, { steps: 3 }); await v.mouse.up({ button: 'middle' }); await v.mouse.wheel(0, -200); await v.waitForTimeout(60);
+  const pz0 = await v.evaluate(() => ({ ...window.__va.V3 })); await v.mouse.move(box[0], box[1]); await v.mouse.down(); await v.mouse.move(box[0] + 150, box[1], { steps: 6 }); await v.mouse.up();
+  const pz1 = await v.evaluate(() => ({ ...window.__va.V3 }));
+  results.push(['Órbita quaternion: no limite, arrastar lateral desliza pela borda; vale após mover/aproximar', pz1.tilt <= 70.01 && pz1.yaw > pz0.yaw && pz1.tx === pz0.tx && pz1.s === pz0.s]);
   await v.click('#v3Front'); await v.waitForTimeout(80);
-  results.push(['Órbita: Frontal reseta a câmera; câmera não altera coordenadas nem ligações', await v.evaluate(() => { const V = window.__va.V3; return V.yaw === 0 && V.pitch === 0 && V.s === 1 && V.tx === 0; }) && (await geo()) === g0]);
+  results.push(['Órbita: Frontal reseta a câmera; câmera não altera coordenadas nem ligações', await v.evaluate(() => { const V = window.__va.V3; return V.yaw === 0 && V.pitch === 0 && V.tilt === 0 && V.s === 1 && V.tx === 0; }) && (await geo()) === g0]);
   results.push(['Vista 3D: edição bloqueada e PDF segue na vista técnica 2D', await v.evaluate(() => getComputedStyle(document.getElementById('rail')).pointerEvents === 'none' && getComputedStyle(document.querySelector('.tools [data-mode="wire"]')).pointerEvents === 'none' && !/v3l|rotateX|translateZ/.test(window.__va.exportSheetSVG()))]);
   await v.keyboard.press('Escape'); await v.waitForTimeout(150);
   results.push(['Vista 2D: Esc/Vista 2D retorna com zoom, pan, geometria e simulação preservados', await v.evaluate(() => !window.__va.ui.v3on && document.getElementById('view3d').hidden && getComputedStyle(document.getElementById('cv')).visibility !== 'hidden' && window.__va.sim.running && !!window.__va.sim.coils.K1) && (await geo()) === g0]);
@@ -1164,7 +1179,7 @@ await jh.close();
   h.on('pageerror', e => errors.push(e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 4).join(' | ')));
   await h.goto(page); await h.waitForTimeout(500);
   const inv = await h.evaluate(() => window.__va.hmi3DInventory());
-  results.push(['HMI 3D: inventário — 15 exemplos e 11 exercícios, todos com cena 3D (sem pendências)', inv.examples.length === 15 && inv.exercises.length === 11 && inv.pending.length === 0 && inv.examples.every(e => e.template)]);
+  results.push(['HMI 3D: inventário — 15 exemplos e 11 exercícios (+4 de CLP), todos com cena 3D (sem pendências)', inv.examples.length === 19 && inv.exercises.length === 15 && inv.pending.length === 0 && inv.examples.every(e => e.template)]);
   const scenes = [];
   for (let i = 0; i < 15; i++) {
     const r = await h.evaluate(async i => { const va = window.__va; va.load(va.EXAMPLES[i].build()); va.setView('operate'); await new Promise(r => setTimeout(r, 120)); const s = va.I3D.state(); return { ok: !!s && s.objs > 8 && !!document.querySelector('#vOperate .i3 canvas'), key: s && s.key.slice(0, 24), sim: va.sim.running }; }, i);
@@ -1172,7 +1187,7 @@ await jh.close();
   }
   results.push(['HMI 3D: cada exemplo abre a sua cena 3D em repouso, sem iniciar a simulação', scenes.every(s => s.ok && !s.sim) && new Set(scenes.map(s => s.key)).size >= 10]);
   const exs = await h.evaluate(async () => { const va = window.__va, out = []; for (const a of va.ExerciseLibraryRegistry.list()) { va.load(va.EXAMPLES.find(e => e.app === a.applicationId).build()); va.doc().app.mode = 'exercise'; va.setView('operate'); await new Promise(r => setTimeout(r, 80)); const s = va.I3D.state(); out.push(!!s && s.key === 'app:' + a.applicationId && !/K1:A1|fio|wire/i.test(s.labels.join(' '))); } return out; });
-  results.push(['HMI 3D: os 11 exercícios usam a mesma cena (pele) sem mostrar ligações da solução', exs.length === 11 && exs.every(Boolean)]);
+  results.push(['HMI 3D: os 11 exercícios (+4 de CLP) usam a mesma cena (pele) sem mostrar ligações da solução', exs.length === 15 && exs.every(Boolean)]);
   // water: level, pump and flow follow the process model + motor output
   const water = await h.evaluate(async () => { const va = window.__va; va.load(va.EXAMPLES[13].build()); va.setView('operate'); va.startSim(); const s0 = va.I3D.state().info;
     va.I3D.pickTag('S1', 'down'); await new Promise(r => setTimeout(r, 300)); va.I3D.pickTag('S1', 'up'); await new Promise(r => setTimeout(r, 1500));
@@ -1185,6 +1200,17 @@ await jh.close();
     va.startSim(); va.I3D.pickTag('SA1'); await new Promise(r => setTimeout(r, 150)); va.I3D.pickTag('S1', 'down'); await new Promise(r => setTimeout(r, 250)); va.I3D.pickTag('S1', 'up');
     const smp = []; for (let k = 0; k < 10; k++) { await new Promise(r => setTimeout(r, 250)); const S = va.I3D.scene(); S.update(S, .02); smp.push({ ...S.info }); } va.stopSim(); return { idle, smp }; });
   results.push(['Semáforo 3D: em repouso apagado; no automático (SA1 pela cena) acende uma cor por vez, sem conflito', !traffic.idle.red && !traffic.idle.yellow && !traffic.idle.green && traffic.smp.every(x => [x.red, x.yellow, x.green].filter(Boolean).length <= 1 && !x.conflict) && traffic.smp.some(x => x.red || x.green)]);
+  results.push(...await h.evaluate(() => { const va = window.__va, TV = va.TV, out = [];
+    const sim = (sig, s0, v0, secs) => { const R = va.trafficRoad(); R.next = 1e9; R.cars.push({ id: 0, s: s0, v: v0, go: false }); for (let i = 0; i < secs / .05; i++) va.trafficVehicles(R, typeof sig === 'function' ? sig(i * .05) : sig, .05); return R; };
+    const red = sim('R', 2, TV.vmax, 8), green = sim('G', 2, TV.vmax, 8), yNear = sim(t => t < 2 ? 'Y' : 'R', TV.stop - .6, TV.vmax, 4), yFar = sim('Y', 1, TV.vmax, 6);
+    out.push(['Veículos: no vermelho param antes da faixa (fila), no verde atravessam', red.cars[0].s < TV.stop && red.cars[0].s > TV.stop - .5 && red.queue === 1 && red.crossed === 0 && green.crossed === 1]);
+    out.push(['Veículos: no amarelo, quem está próximo completa a travessia; quem está longe para (sem parada instantânea irreal)', yNear.crossed === 1 && yNear.redRun === 0 && yFar.crossed === 0 && yFar.cars[0].s < TV.stop]);
+    out.push(['Cruzamento: verde em A e B é conflito; manual com os dois amarelos não é', va.trafficCross({ H3: true, H6: true }) && va.trafficCross({ SA1: true, H2: true, H5: true }) && !va.trafficCross({ SA1: false, H2: true, H5: true }) && !va.trafficCross({ SA1: true, H3: true, H4: true })]);
+    return out; }));
+  const tr2 = await h.evaluate(async () => { const va = window.__va; va.load(va.EXAMPLES[12].build()); va.setView('operate'); va.hmi3dCmd('3d'); va.startSim(); va.I3D.pickTag('SA1'); await new Promise(r => setTimeout(r, 100)); va.I3D.pickTag('S1', 'down'); await new Promise(r => setTimeout(r, 200)); va.I3D.pickTag('S1', 'up');
+    const smp = []; for (let k = 0; k < 28; k++) { await new Promise(r => setTimeout(r, 500)); const S = va.I3D.scene(); S.update(S, .02); smp.push({ ...S.info }); } va.stopSim(); return smp; });
+  results.push(['Semáforo 3D 2 grupos: via B acende verde enquanto A está no vermelho; nunca as duas liberadas; veículos atravessam', tr2.some(x => x.greenB && x.red) && tr2.some(x => x.green && x.redB) && tr2.every(x => !x.cross && !((x.green || x.yellow) && (x.greenB || x.yellowB))) && tr2.at(-1).crossed.A > 0 && tr2.at(-1).crossed.B > 0 && tr2.every(x => x.redRun === 0)]);
+  results.push(['Semáforo: projeto antigo de um grupo recebe aviso de migração explícita, sem alteração automática', await h.evaluate(() => { const va = window.__va, app = va.ApplicationRegistry.get('semaforo'); va.load(app.exampleProjectReference()); const d = va.doc(), n0 = d.comps.length; d.comps = d.comps.filter(c => !['H4', 'H5', 'H6'].includes(c.tag)); const n1 = d.comps.length; const html = va.hmiDiagHTML(app); return n1 < n0 && /PROJETO DE UM GRUPO/.test(html) && d.comps.length === n1 && !/PROJETO DE UM GRUPO/.test((va.load(app.exampleProjectReference()), va.hmiDiagHTML(app))); })]);
   const sd = await h.evaluate(async () => { const va = window.__va; va.load(va.EXAMPLES[10].build()); va.setView('operate'); va.startSim(); va.I3D.pickTag('S1', 'down'); await new Promise(r => setTimeout(r, 250)); va.I3D.pickTag('S1', 'up'); await new Promise(r => setTimeout(r, 400)); const S = va.I3D.scene(); S.update(S, .02); const a = { ...S.info }; va.stopSim(); return a; });
   results.push(['Estrela-triângulo 3D: partida em estrela indicada pelo motor real', sd.run && sd.conn === 'estrela' && !sd.conflict]);
   const em = await h.evaluate(async () => { const va = window.__va; va.load(va.EXAMPLES[4].build()); va.setView('operate'); va.startSim(); const app = va.ApplicationRegistry.current(); const isOn = () => { const S = va.I3D.scene(); S.update(S, .05); return S.info.run; };
@@ -1198,8 +1224,21 @@ await jh.close();
     const f = await step('S1'); await step('S0'); const r = await step('S2'); va.stopSim(); return { f, r }; });
   results.push(['Reversão 3D: esteira segue K1 (avanço) e K2 (reverso) do circuito', rev.f.run && rev.f.dir === 'horário' && rev.r.run && rev.r.dir === 'anti-horário' && !rev.r.conflict]);
   // camera controls and view toggles
-  const cam = await h.evaluate(async () => { const va = window.__va; va.load(va.EXAMPLES[13].build()); va.setView('operate'); await new Promise(r => setTimeout(r, 100)); const c0 = va.I3D.state().cam; va.hmi3dCmd('front'); const f = va.I3D.state().cam; va.hmi3dCmd('iso'); const i = va.I3D.state().cam; va.hmi3dCmd('reset'); const r = va.I3D.state().cam; va.hmi3dCmd('full'); const full = va.I3D.state().full && !!document.querySelector('.i3.full'); va.hmi3dCmd('full'); return { c0, f, i, r, full }; });
+  const cam = await h.evaluate(async () => { const va = window.__va; va.load(va.EXAMPLES[13].build()); va.setView('operate'); await new Promise(r => setTimeout(r, 100)); const c0 = va.I3D.state().cam; va.hmi3dCmd('front'); const f = va.I3D.state().cam; va.hmi3dCmd('iso'); const i = va.I3D.state().cam; va.hmi3dCmd('reset'); const r = va.I3D.state().cam; va.hmi3dCmd('full'); const full = va.I3D.state().full && !!document.querySelector('#vOperate .hmi-xp'); va.hmi3dCmd('full'); return { c0, f, i, r, full }; });
   results.push(['Câmera: frontal, isométrica, reset e expandir', Math.abs(cam.f.yaw) < .01 && Math.abs(cam.i.yaw + .785) < .01 && Math.abs(cam.r.yaw - cam.c0.yaw) < .01 && cam.full]);
+  // expanded HMI (2D and 3D): button and Esc return to the HMI layout without leaving Operação or restarting the simulation
+  const xp = async (mode) => { await h.evaluate(m => { const va = window.__va; va.load(va.EXAMPLES[13].build()); va.setView('operate'); if (m === '2d') va.hmi3dCmd('mode'); va.startSim(); }, mode); await h.waitForTimeout(250);
+    const t0 = await h.evaluate(() => window.__va.sim.t || 0); await h.click('#vOperate .xpbtn'); await h.waitForTimeout(200);
+    const on = await h.evaluate(() => ({ xp: !!document.querySelector('#vOperate .hmi-xp'), st: window.__va.HXP.on, btn: document.querySelector('#vOperate .xpbtn').textContent, h: (document.querySelector('#vOperate .hmi-stage') || {}).getBoundingClientRect().height }));
+    await h.keyboard.press('Escape'); await h.waitForTimeout(150);
+    const off = await h.evaluate(() => ({ xp: !!document.querySelector('.hmi-xp'), view: window.__va.ui.view, run: window.__va.sim.running, home: !document.getElementById('vHome') || document.getElementById('vHome').hidden, btn: document.querySelector('#vOperate .xpbtn').textContent }));
+    await h.click('#vOperate .xpbtn'); await h.waitForTimeout(150); await h.click('#vOperate .xpbtn'); await h.waitForTimeout(150);
+    const off2 = await h.evaluate(() => !document.querySelector('.hmi-xp') && !window.__va.HXP.on && window.__va.sim.running);
+    await h.evaluate(() => window.__va.stopSim()); return { on, off, off2 }; };
+  for (const m of ['3d', '2d']) { const r = await xp(m);
+    results.push([`HMI ${m.toUpperCase()} expandida: ocupa a tela; Esc e "Sair da expansão" voltam à HMI sem ir ao Início nem reiniciar`, r.on.xp && r.on.st && /Sair da expansão/.test(r.on.btn) && r.on.h > 700 && !r.off.xp && r.off.view === 'operate' && r.off.run && r.off.home && r.off.btn === 'Expandir' && r.off2]); }
+  results.push(['HMI expandida: Esc não é consumido quando um modal prioritário está aberto', await h.evaluate(() => { const va = window.__va; va.hxpSet(true); const m = document.getElementById('modal'); m.hidden = false; document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); const still = va.HXP.on; m.hidden = true; document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return still && !va.HXP.on; })]);
+  results.push(['HMI 3D: TAGs e estados em painel lateral fora da cena; rótulos na cena só sob demanda', await h.evaluate(async () => { const va = window.__va; va.load(va.EXAMPLES[13].build()); va.setView('operate'); va.hmi3dCmd('3d'); await new Promise(r => setTimeout(r, 300)); va.I3D.legendNow(); const leg = [...document.querySelectorAll('#vOperate .i3-legend li')].map(l => l.textContent); const hidden = getComputedStyle(document.querySelector('#vOperate .i3-lbls')).display === 'none' && !va.I3D.state().labelsInScene; va.hmi3dCmd('labels'); const shown = va.I3D.state().labelsInScene && getComputedStyle(document.querySelector('#vOperate .i3-lbls')).display !== 'none'; va.hmi3dCmd('labels'); return leg.includes('S1') && leg.some(t => /^M1/.test(t)) && leg.some(t => /^Nível \d/.test(t)) && hidden && shown; })]);
   const box = await h.evaluate(() => { const r = document.querySelector('#vOperate .i3 canvas').getBoundingClientRect(); return [r.left + r.width * .85, r.top + r.height * .2]; });
   const y0 = await h.evaluate(() => window.__va.I3D.state().cam.yaw);
   await h.mouse.move(box[0], box[1]); await h.mouse.down(); await h.mouse.move(box[0] - 150, box[1] + 40, { steps: 6 }); await h.mouse.up(); await h.mouse.wheel(0, -400); await h.waitForTimeout(100);
@@ -1249,8 +1288,8 @@ await jh.close();
       va.hmi3dCmd('3d'); await new Promise(r => setTimeout(r, 60)); const s3 = va.I3D.state(); const three = !!document.querySelector('#vOperate .i3 canvas') && s3 && s3.objs > 8;
       const seg = [...document.querySelectorAll('#vOperate .viewseg button')].map(b => b.textContent).join(); out.push({ i, two, three, seg }); }
     return out; });
-  results.push(['Biblioteca: os 15 exemplos têm modo 2D e modo 3D com seletor explícito', both.length === 15 && both.every(x => x.two && x.three && x.seg === '2D,3D')]);
-  results.push(['Biblioteca: os 11 exercícios usam as mesmas cenas 2D e 3D', await q.evaluate(() => window.__va.ExerciseLibraryRegistry.list().every(a => window.__va.PROC3D[a.sceneTemplate] && typeof a.sceneTemplate === 'string'))]);
+  results.push(['Biblioteca: os 15 exemplos + 4 de CLP têm modo 2D e modo 3D com seletor explícito', both.length === 19 && both.every(x => x.two && x.three && x.seg === '2D,3D')]);
+  results.push(['Biblioteca: os 11 exercícios + 4 de CLP usam as mesmas cenas 2D e 3D', await q.evaluate(() => window.__va.ExerciseLibraryRegistry.list().every(a => window.__va.PROC3D[a.sceneTemplate] && typeof a.sceneTemplate === 'string'))]);
   const sw = await q.evaluate(async () => { const va = window.__va; va.load(va.EXAMPLES[0].build()); va.setView('operate'); va.hmi3dCmd('2d'); va.startSim(); await new Promise(r => setTimeout(r, 60));
     const g = document.querySelector('#op3dStage [data-g2d]'); const s1 = va.doc().comps.find(c => c.tag === 'S1'), el = document.querySelector(`#op3dStage [data-g2d="${s1.id}"]`);
     el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); await new Promise(r => setTimeout(r, 120)); document.getElementById('op3dStage').dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); await new Promise(r => setTimeout(r, 120));
@@ -1283,8 +1322,8 @@ await jh.close();
   const lab = await q.evaluate(() => [...document.querySelectorAll('#labList .lab-item')].map(b => ({ id: b.querySelector('.lab-id').textContent, ic: b.querySelector('svg.lab-ic').innerHTML, txt: b.textContent })));
   await q.evaluate(() => window.__va.setView('exlab')); await q.waitForTimeout(400);
   const exl = await q.evaluate(() => [...document.querySelectorAll('#exList .lab-item')].map(b => ({ ic: (b.querySelector('svg.lab-ic') || {}).innerHTML || '', txt: b.textContent })));
-  results.push(['Biblioteca: todos os cards com número, ícone representativo (sem quadrado genérico), categoria, nível e contagens', lab.length === 15 && lab.every((x, i) => x.id === String(i + 1).padStart(2, '0') && x.ic.length > 20 && !/^<rect x="4" y="4" width="16" height="16"/.test(x.ic) && /componentes/.test(x.txt) && /folha/.test(x.txt) && /Básico|Intermediário|Avançado/.test(x.txt)) && new Set(lab.map(x => x.ic)).size >= 13
-    && exl.length === 11 && exl.every(x => x.ic.length > 20 && /componentes/.test(x.txt) && /Básico|Intermediário|Avançado/.test(x.txt))]);
+  results.push(['Biblioteca: todos os cards com número, ícone representativo (sem quadrado genérico), categoria, nível e contagens', lab.length === 19 && lab.every((x, i) => x.id === String(i + 1).padStart(2, '0') && x.ic.length > 20 && !/^<rect x="4" y="4" width="16" height="16"/.test(x.ic) && /componentes/.test(x.txt) && /folha/.test(x.txt) && /Básico|Intermediário|Avançado/.test(x.txt)) && new Set(lab.map(x => x.ic)).size >= 13
+    && exl.length === 15 && exl.every(x => x.ic.length > 20 && /componentes/.test(x.txt) && /Básico|Intermediário|Avançado/.test(x.txt))]);
   results.push(['Exercícios: ficha com objetivo, aplicação real, entradas, saídas, critério e falhas', await q.evaluate(() => { const f = document.querySelector('#exInfo .exficha'); return !!f && ['Objetivo didático', 'Aplicação real', 'Entradas disponíveis', 'Saídas esperadas', 'Funcionamento correto', 'Falhas e condições anormais'].every(k => f.textContent.includes(k)) && /SE1/.test(f.textContent) && /M1/.test(f.textContent); })]);
   results.push(['Exercício aberto: a ficha aparece na Operação/HMI junto com a cena', await q.evaluate(async () => { const va = window.__va, a = va.ApplicationRegistry.get('portao'); va.load(va.EXAMPLES[14].build()); va.doc().app.mode = 'exercise'; va.setView('operate'); await new Promise(r => setTimeout(r, 80)); const f = document.querySelector('#vOperate .exficha'); return !!f && /Portão deslizante automático/.test(f.textContent) && /FC1/.test(f.textContent); })]);
   await q.close();
@@ -1350,6 +1389,174 @@ const jr = await browser.newPage({ viewport: { width: 1280, height: 800 }, reduc
 await jr.goto(page); await jr.waitForTimeout(1200);
 results.push(['Jarvis: respeita redução de movimento', await jr.evaluate(() => window.__va.Orbit.sway === 0 && matchMedia('(prefers-reduced-motion: reduce)').matches)]);
 await jr.close();
+
+// ---- Condutores: propriedades, capacidade didática, corrente por trecho, térmico, identificação, proteção ----
+{
+  const k = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  k.on('pageerror', e => errors.push(e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 4).join(' | ')));
+  await k.goto(page); await k.waitForTimeout(400);
+  results.push(...await k.evaluate(() => {
+    const va = window.__va, out = [], A = w => va.wireAmpacity(w), wb = (o = {}) => ({ a: {}, b: {}, kind: 'comando', color: '#C0392B', ...o });
+    const s1 = A(wb({ section: 1 })), s25 = A(wb({ section: 2.5 })), c1 = A(wb({ section: 1, color: '#22231C' }));
+    out.push(['Condutores: mesma cor com seções diferentes → capacidades diferentes; mesma seção com cores diferentes → mesma capacidade', s1.ok && s25.ok && s1.iz === 14 && s25.iz === 24 && c1.iz === s1.iz]);
+    const t40 = A(wb({ section: 2.5, temp: 40, group: 3 })), al = A(wb({ section: 2.5, material: 'al' })), t55 = A(wb({ section: 2.5, temp: 55 })), e = A(wb({ section: 2.5, method: 'E' }));
+    out.push(['Condutores: fatores de temperatura e agrupamento aplicados; dados incompletos → "referência didática / não dimensionado"', Math.abs(t40.iz - 24 * .87 * .7) < .01 && !al.ok && !t55.ok && !e.ok && /não dimensionado/.test(al.label) && al.why.length >= 1 && /NBR 5410/.test(s1.src)]);
+    // branching: common wires carry the sum, branches carry their own load (connectivity, not a copied total)
+    va.load(va.EXAMPLES[0].build()); va.startSim(); const S1 = va.doc().comps.find(c => c.tag === 'S1'); va.sim.pressed.add(S1.id); va.solve(); for (let i = 0; i < 4; i++) va.simStep(.05); va.sim.pressed.clear(); va.solve(); for (let i = 0; i < 10; i++) va.simStep(.05);
+    const W = Object.values(va.sim.wireI), both = W.filter(x => x.parts.includes('K1') && x.parts.includes('H1')), onlyK = W.filter(x => x.parts.join() === 'K1'), onlyH = W.filter(x => x.parts.join() === 'H1');
+    out.push(['Condutores: corrente por trecho pela conectividade (tronco soma K1 + H1; ramos só a própria carga)', both.length >= 1 && onlyK.length >= 1 && onlyH.length >= 1 && Math.abs(both[0].i - onlyK[0].i - onlyH[0].i) < 1e-9]);
+    // load below / above capacity (persistent overload → thermal alert, short circuit is a separate mechanism)
+    const H1 = va.doc().comps.find(c => c.tag === 'H1'); H1.va = 4400; va.solve(); for (let i = 0; i < 20; i++) va.simStep(.05);
+    const early = (va.sim.wireAlerts || []).some(a => a.lvl === 'crit'); for (let i = 0; i < 1200; i++) va.simStep(.05);
+    const hot = (va.sim.wireAlerts || []).filter(a => a.k === 'wire' && a.lvl === 'crit'), shortSep = !va.sim.short && !Object.keys(va.sim.faults).length;
+    H1.va = 10; va.solve(); for (let i = 0; i < 1200; i++) va.simStep(.05); const cool = !(va.sim.wireAlerts || []).some(a => a.k === 'wire');
+    out.push(['Condutores: carga acima da capacidade aquece até alarme persistente (sem falha instantânea); abaixo da capacidade sem alarme', !early && hot.length >= 1 && /referência didática/.test(hot[0].text) && shortSep && cool && /Sobrecarga persistente no fio/.test(va.elecAlerts().map(a => a.text).join() + hot[0].text)]);
+    // protection coordination only when the rating is informed
+    const Q1 = va.doc().comps.find(c => c.tag === 'Q1'); va.simStep(.05); const noRating = !(va.sim.wireAlerts || []).some(a => a.k === 'wireprot');
+    Q1.inp = 32; va.solve(); va.simStep(.05); const bad = (va.sim.wireAlerts || []).find(a => a.k === 'wireprot');
+    out.push(['Condutores: proteção inadequada sinalizada só com dados (Q1 32 A acima da capacidade do fio)', noRating && !!bad && /Q1 \(32 A\)/.test(bad.text)]);
+    va.stopSim();
+    // identification: PE green, neutral blue
+    const P = va.staticPotentials(); va.load(va.EXAMPLES[13].build()); const P2 = va.staticPotentials(), pe = va.doc().wires.find(w => [...P2.of(w.a), ...P2.of(w.b)].includes('PE'));
+    const before = va.wireColorIssues()[pe.id]; pe.color = '#22231C'; const after = va.wireColorIssues()[pe.id];
+    const ph = va.doc().wires.find(w => [...P2.of(w.a), ...P2.of(w.b)].some(x => /^L\d$/.test(x)) && ![...P2.of(w.a), ...P2.of(w.b)].includes('PE')); ph.color = '#2E8B57'; const green = va.wireColorIssues()[ph.id];
+    out.push(['Condutores: alerta de identificação (PE fora do verde; verde usado em fase)', !before && after && after.some(i => /PE/.test(i.t)) && green && green.some(i => i.lvl === 'crit')]);
+    return out;
+  }));
+  // start peak of a correctly sized motor circuit does not trip; persistent current above capacity does
+  results.push(...await k.evaluate(() => { const va = window.__va, out = [], app = va.ApplicationRegistry.get('caixa_dagua');
+    const run = (kw, sec, secs) => { va.load(app.exampleProjectReference()); const M = va.doc().comps.find(c => c.tag === 'M1'); M.kw = kw; for (const w of va.doc().wires) if (va.wireProps(w).loaded === 3) w.section = sec;
+      va.setView('operate'); va.startSim(); va.Proc.st.cons = 6; va.Proc.st.lvl = 5; va.HMIBindingEngine.press('S1', true); va.simStep(.05); va.HMIBindingEngine.press('S1', false);
+      let peak = 0, critEarly = false; for (let i = 0; i < secs / .05; i++) { va.simStep(.05); const mx = Math.max(0, ...Object.values(va.sim.wireI || {}).map(x => x.i)); peak = Math.max(peak, mx); if (i * .05 < 3 && (va.sim.wireAlerts || []).some(a => a.lvl === 'crit')) critEarly = true; }
+      const r = { peak, critEarly, crit: (va.sim.wireAlerts || []).some(a => a.k === 'wire' && a.lvl === 'crit'), run: !!(va.sim.motors[M.id] || {}).run, ft: !!va.sim.tripped.size, In: va.loadCurrentOf(M, []).nominal }; va.stopSim(); return r; };
+    const ok = run(1.5, .5, 8), over = run(5, .5, 26);
+    out.push(['Condutores: pico de partida acima da capacidade não gera falha instantânea (motor dimensionado)', ok.peak > 8 && ok.In < 8 && !ok.critEarly && !ok.crit && ok.run]);
+    out.push(['Condutores: corrente nominal persistente acima da capacidade gera sobrecarga do condutor, distinta do relé térmico', over.In > 8 && over.crit && !over.ft]);
+    return out; }));
+  // UI: palette shows the compact panel; apply to a selected wire; persistence; dialog; Listas/PDF
+  await k.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[0].build()); va.setView('diagram'); va.ui.sel = { kind: 'wire', id: va.doc().wires[0].id }; va.render(); }); await k.waitForTimeout(150);
+  await k.click('#tColor'); await k.waitForTimeout(100);
+  const pan = await k.evaluate(() => { const p = document.getElementById('colorPop'); return { open: !p.hidden, sw: p.querySelectorAll('[data-color]').length, f: [...p.querySelectorAll('[data-wp]')].map(x => x.dataset.wp).join(), btn: p.querySelector('[data-wpapply]').disabled }; });
+  await k.selectOption('#colorPop [data-wp="section"]', '2.5'); await k.selectOption('#colorPop [data-wp="temp"]', '40'); await k.waitForTimeout(50);
+  await k.click('#colorPop [data-wpapply]'); await k.waitForTimeout(100);
+  const ap = await k.evaluate(() => { const va = window.__va, w = va.doc().wires[0], s = JSON.parse(va.serialize()); const w2 = (s.wires || (s.doc || {}).wires || []).find(x => x.id === w.id) || {}; return { sec: w.section, temp: w.temp, col: w.color, kept: w2.section === 2.5 && w2.temp === 40, z: va.wireAmpacity(w).iz, lists: (va.setView('tags'), document.getElementById('condSec') ? document.getElementById('condSec').textContent : ''), pdf: va.__pages().report.join('') }; });
+  results.push(['Paleta de cores: painel compacto de propriedades do condutor (cor, seção, material, isolação, método, temperatura, agrupamento, capacidade)', pan.open && pan.sw === 8 && pan.f === 'section,material,insul,method,temp,group,loaded' && !pan.btn]);
+  results.push(['Condutores: propriedades aplicadas ao fio selecionado, persistidas e refletidas em Listas e no PDF', ap.sec === 2.5 && ap.temp === 40 && ap.kept && Math.abs(ap.z - 24 * .87) < .01 && /Condutores/.test(ap.lists) && /20,9 A|20,88/.test(ap.lists) && /Condutores — capacidade e identificação/.test(ap.pdf)]);
+  await k.close();
+}
+
+// ---- Matriz 2D/3D: 15 exemplos + 11 exercícios × 2 modos = 52 combinações, registradas por ID ----
+{
+  const mx = await browser.newPage({ viewport: { width: 1280, height: 820 } });
+  mx.on('pageerror', e => errors.push(e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 4).join(' | ')));
+  await mx.goto(page); await mx.waitForTimeout(500);
+  const log = await mx.evaluate(async () => {
+    const va = window.__va, rows = [], wait = ms => new Promise(r => setTimeout(r, ms));
+    const base = va.EXAMPLES.slice(0, 15), exs = va.ExerciseLibraryRegistry.list().filter(a => a.category !== 'CLP').slice(0, 11);
+    const items = [...base.map((e, i) => ({ id: 'EX' + String(i + 1).padStart(2, '0'), kind: 'exemplo', title: e.title, build: () => e.build(), app: e.app ? va.ApplicationRegistry.get(e.app) : null })),
+      ...exs.map((a, i) => ({ id: 'EXR' + String(i + 1).padStart(2, '0'), kind: 'exercício', title: a.title, build: () => va.ExerciseSession.create(a), app: a, exercise: true }))];
+    const keyOuts = (app, out) => app ? app.devices.filter(d => ['contactor', 'relay', 'motor'].includes(d.kind)).map(d => [d.tag, d.kind === 'motor' ? !!(out[d.id] && out[d.id].run) : !!out[d.id]]) : null;
+    for (const it of items) for (const mode of ['2d', '3d']) {
+      va.stopSim(); va.load(it.build()); va.setView('operate'); va.hmi3dCmd(mode); await wait(40);
+      const rendered = mode === '2d' ? !!document.querySelector('#op3dStage svg.g2d, #hmiStage svg.hmi-svg') : !!(va.I3D.state() && va.I3D.state().objs > 8);
+      va.startSim(); const app = it.app, push = app ? app.devices.find(d => d.kind === 'push' && d.tag === 'S1') || app.devices.find(d => d.kind === 'push') : null;
+      const s1 = va.doc().comps.find(c => c.tag === 'S1' && va.TYPES[c.type].inter === 'push');
+      const input = push ? push.tag : s1 ? 'S1' : '—';
+      // reference model (same input timeline) gives the expected output; the electrical engine gives the observed one
+      const mem = {}, dt = .05; let ref = null;
+      for (let k = 0; k < 30; k++) { const t = k * dt, pressed = t >= .2 && t < .6;
+        if (k === 4) { if (push) va.HMIBindingEngine.press(push.id, true); else if (s1) { va.sim.pressed.add(s1.id); va.solve(); } }
+        if (k === 12) { if (push) va.HMIBindingEngine.press(push.id, false); else if (s1) { va.sim.pressed.clear(); va.solve(); } }
+        va.simStep(dt); if (app && !it.exercise) ref = app.reference({ press: push && pressed ? { [push.id]: true } : {}, tog: {} }, va.Proc.sens || {}, mem, dt); }
+      const obs = app ? va.VirtualActuatorEngine.read(app).out : null;
+      let expected, observed, pass;
+      if (it.exercise) { const o = keyOuts(app, obs); expected = 'sem circuito do aluno: nenhuma saída liga e nenhuma ligação da solução aparece'; observed = `${o.map(([t, v]) => `${t}=${v ? 1 : 0}`).join(' ')} · fios=${va.doc().wires.length}`; pass = o.every(([, v]) => !v) && va.doc().wires.length === 0; }
+      else if (app) { const e = keyOuts(app, ref), o = keyOuts(app, obs); expected = e.map(([t, v]) => `${t}=${v ? 1 : 0}`).join(' '); observed = o.map(([t, v]) => `${t}=${v ? 1 : 0}`).join(' '); pass = expected === observed; }
+      else { const k1 = !!va.sim.coils.K1; expected = 'K1=1 (selo após soltar S1)'; observed = `K1=${k1 ? 1 : 0}`; pass = k1; }
+      // switching the view keeps the running simulation and its outputs
+      const t0 = va.sim.t, snap = JSON.stringify(va.sim.coils); va.hmi3dCmd(mode === '2d' ? '3d' : '2d'); await wait(30); va.simStep(.05);
+      const kept = va.sim.running && va.sim.t > t0 && JSON.stringify(va.sim.coils) === snap; va.hmi3dCmd(mode); va.stopSim();
+      rows.push({ id: `${it.id}-${mode.toUpperCase()}`, item: it.title, input, expected, observed, rendered, kept, pass: pass && rendered && kept });
+    }
+    return rows; });
+  for (const r of log) console.log(`MATRIZ ${r.id.padEnd(9)} | ${r.pass ? 'PASSOU' : 'FALHOU'} | entrada: ${r.input} | esperado: ${r.expected} | observado: ${r.observed} | cena: ${r.rendered ? 'ok' : 'sem render'} | troca 2D/3D sem reset: ${r.kept ? 'ok' : 'NÃO'} | ${r.item}`);
+  results.push(['Matriz 2D/3D: 52 combinações (15 exemplos + 11 exercícios × 2D/3D) registradas por ID', log.length === 52 && new Set(log.map(r => r.id)).size === 52]);
+  results.push(['Matriz 2D/3D: entrada → saída esperada = observada, cena renderizada e troca de modo sem reiniciar (52/52)', log.every(r => r.pass)]);
+  await mx.close();
+}
+// ---- CLP didático: perfis, varredura determinística, Ladder, forçamento, diagnósticos, exemplos/exercícios ----
+{
+  const c = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  c.on('pageerror', e => errors.push(e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 4).join(' | ')));
+  await c.goto(page); await c.waitForTimeout(400);
+  results.push(...await c.evaluate(() => { const va = window.__va, out = [];
+    const prof = Object.entries(va.PLC_PROFILES).map(([k, [di, dq]]) => { const T = va.TYPES[k], io = va.plcIO(k); return T.cat === 'CLP' && /genérico/.test(T.name) && io.I.length === di && io.Q.length === dq && Object.keys(T.terms).length === 3 + di + dq + Math.ceil(dq / 4) && io.I[8 % di] && io.Q[0].a === 'Q0.0'; });
+    out.push(['CLP: três perfis didáticos genéricos (8/6, 16/16, 24/16) na categoria CLP, sem atribuir fabricante', prof.length === 3 && prof.every(Boolean) && va.plcIO('clp_16_16').I[8].a === 'I1.0' && Object.values(va.PLC_FAMILIES).every(f => f.maker)]);
+    // all CLP examples pass their own scenarios on the real circuit
+    const apps = ['clp_selo', 'clp_temporizadores', 'clp_contador', 'clp_esteira'].map(id => va.ApplicationRegistry.get(id));
+    const res = apps.map(app => { va.load(app.exampleProjectReference()); const A = va.doc().comps.find(x => va.TYPES[x.type].plc); return !va.plcCheck(A).length && app.testScenarios.every(sc => va.ExerciseTestRunner.run(app, sc).status === 'ok'); });
+    out.push(['CLP: exemplos (selo, TON/TOF, contador, esteira com sensor) passam nos próprios testes no circuito real', res.every(Boolean)]);
+    // deterministic scan: inputs → rungs in order → outputs; one scan per step; same run twice → same history
+    const run = () => { const app = apps[1]; va.load(app.exampleProjectReference()); va.startSim(); const A = va.doc().comps.find(x => va.TYPES[x.type].plc), h = [];
+      va.HMIBindingEngine.press('S1', true); for (let i = 0; i < 4; i++) va.simStep(.05); va.HMIBindingEngine.press('S1', false); for (let i = 0; i < 80; i++) { va.simStep(.05); h.push(JSON.stringify(va.sim.plc[A.id].q)); }
+      const sc = va.sim.plc[A.id].scans; va.stopSim(); return { h: h.join('|'), sc, A }; };
+    const r1 = run(), r2 = run();
+    out.push(['CLP: varredura determinística (mesmo estímulo → mesmo histórico; uma varredura por passo de tempo)', r1.h === r2.h && r1.sc === 84 && /"q0":true/.test(r1.h.split('|')[75]) && !/"q0":true/.test(r1.h.split('|')[40])]);
+    // power loss: non-retentive cleared, retentive kept; outputs off without 24 V
+    const app = apps[2]; va.load(app.exampleProjectReference()); va.startSim(); const A = va.doc().comps.find(x => va.TYPES[x.type].plc), G = va.doc().comps.find(x => x.tag === 'G1');
+    const pulse = () => { va.Proc.st.manual.B1 = true; for (let i = 0; i < 4; i++) va.simStep(.05); va.Proc.st.manual.B1 = false; for (let i = 0; i < 4; i++) va.simStep(.05); };
+    pulse(); pulse(); const c2 = va.sim.plc[A.id].C.C0.acc; const S = va.sim.plc[A.id]; S.img.M5 = true;
+    const gw = va.doc().wires.filter(w => w.a.c === G.id && w.a.t === 'o1' || w.b.c === G.id && w.b.t === 'o1'); const saved = gw.map(w => ({ ...w })); va.doc().wires = va.doc().wires.filter(w => !gw.includes(w)); va.solve(); for (let i = 0; i < 3; i++) va.simStep(.05);
+    const off = !S.powered && !Object.values(S.q).some(Boolean) && !S.img.M5 && S.C.C0 && S.C.C0.acc === c2;
+    va.doc().wires.push(...saved); va.solve(); for (let i = 0; i < 3; i++) va.simStep(.05); pulse(); const kept = S.powered && S.C.C0.acc === c2 + 1;
+    out.push(['CLP: sem 24 V a CPU para e as saídas desligam; queda de energia zera dados não retentivos e preserva os retentivos (C0)', c2 === 2 && off && kept]);
+    // forcing: explicit, visible, cancellable
+    S.force['I0.0'] = true; va.simStep(.05); const fz = S.img['I0.0'] === true; delete S.force['I0.0']; va.simStep(.05); const unf = S.img['I0.0'] === false;
+    out.push(['CLP: forçamento explícito de entrada e cancelamento', fz && unf]);
+    // edges, TP not retriggerable, SET/RST, duplicate-coil warning
+    const t = va.doc().comps.find(x => va.TYPES[x.type].plc); t.plc = { rungs: [{ paths: [[{ op: 'P', ref: 'M0' }]], out: [{ op: 'SET', ref: 'M1' }, { op: 'TP', ref: 'T0', pre: 1 }] }, { paths: [[{ op: 'N', ref: 'M0' }]], out: [{ op: 'RST', ref: 'M1' }] }, { paths: [[{ op: 'NA', ref: 'M2' }]], out: [{ op: 'OUT', ref: 'Q0.0' }] }, { paths: [[{ op: 'NA', ref: 'M3' }]], out: [{ op: 'OUT', ref: 'Q0.0' }] }], vars: {} };
+    const P = va.sim.plc[t.id]; P.img.M0 = true; va.simStep(.05); const set = P.img.M1 && P.T.T0.done; for (let i = 0; i < 10; i++) va.simStep(.05); P.img.M0 = false; va.simStep(.05); P.img.M0 = true; va.simStep(.05); const tpKeep = P.T.T0.done && P.T.T0.acc > .5;
+    P.img.M0 = false; va.simStep(.05); const rst = !P.img.M1; const dup = va.plcCheck(t).some(m => /Q0\.0 escrita em 2 degraus/.test(m));
+    out.push(['CLP: bordas de subida/descida, SET/RESET, TP não redisparável e aviso de bobina duplicada', set && tpKeep && rst && dup]);
+    va.stopSim(); return out; }));
+  // diagnostics: AC on a DC input, reversed polarity, motor directly on a relay output
+  results.push(...await c.evaluate(() => { const va = window.__va, out = [], app = va.ApplicationRegistry.get('clp_selo');
+    va.load(app.exampleProjectReference()); const d = va.doc(), A = d.comps.find(x => va.TYPES[x.type].plc), G = d.comps.find(x => x.tag === 'G1'), L = d.comps.find(x => x.type === 'fase' && x.sheet === A.sheet);
+    const w = d.wires.find(x => (x.b.c === A.id && x.b.t === 'i0') || (x.a.c === A.id && x.a.t === 'i0')); const other = w.a.c === A.id ? w.b : w.a; const Nn = d.comps.find(x => x.type === 'neutro' && x.sheet === A.sheet); d.wires.push({ id: 'wac', a: { c: L.id, t: 'a' }, b: { c: A.id, t: 'i5' }, color: '#C0392B', pts: [] }, { id: 'wac2', a: { c: Nn.id, t: 'a' }, b: { c: A.id, t: 'cm' }, color: '#2D6BB0', pts: [] });
+    va.startSim(); va.simStep(.05); const ac = va.sim.diag.some(x => x.code === 'acdc' && x.comp.id === A.id); va.stopSim(); d.wires = d.wires.filter(x => x.id !== 'wac' && x.id !== 'wac2');
+    const pw = d.wires.filter(x => [x.a, x.b].some(e => e.c === A.id && (e.t === 'l1' || e.t === 'm'))); pw.forEach(x => { for (const e of [x.a, x.b]) if (e.c === A.id) e.t = e.t === 'l1' ? 'm' : 'l1'; });
+    va.startSim(); va.simStep(.05); const pol = va.sim.diag.some(x => x.code === 'pol') && !va.sim.plc[A.id].powered; va.stopSim(); pw.forEach(x => { for (const e of [x.a, x.b]) if (e.c === A.id) e.t = e.t === 'l1' ? 'm' : 'l1'; });
+    out.push(['CLP: diagnóstico de CA em entrada 24 VCC (incompatibilidade CA/CC) e de polaridade invertida na alimentação', ac && pol]);
+    return out; }));
+  // Ladder editor: open from Properties, edit, live monitoring, variables/forcing tab; BOM rows
+  await c.evaluate(() => { const va = window.__va; va.load(va.ApplicationRegistry.get('clp_selo').exampleProjectReference()); va.setView('diagram'); const A = va.doc().comps.find(x => va.TYPES[x.type].plc); va.ui.sheet = A.sheet; va.ui.sel = { kind: 'comp', id: A.id }; va.ui.inspOpen = true; va.render(); });
+  await c.waitForTimeout(200);
+  const hasBtn = await c.evaluate(() => !!document.getElementById('aLadder') && /perfil didático genérico/.test(document.getElementById('insp').textContent));
+  await c.evaluate(() => document.getElementById('aLadder').click()); await c.waitForTimeout(150);
+  const ed1 = await c.evaluate(() => ({ rungs: document.querySelectorAll('#ladRoot .lad-rung').length, svg: document.querySelectorAll('#ladRoot .lad-svg').length, txt: document.getElementById('ladRoot').textContent }));
+  await c.click('#ladRoot [data-la="addRung"]'); await c.waitForTimeout(80);
+  await c.fill('#ladRoot .lad-rung:last-child [data-lf="oref"]', 'q0.4'); await c.press('#ladRoot .lad-rung:last-child [data-lf="oref"]', 'Tab'); await c.waitForTimeout(80);
+  const ed2 = await c.evaluate(() => { const A = window.__va.doc().comps.find(x => window.__va.TYPES[x.type].plc); const r = A.plc.rungs.at(-1); return r.out[0].ref === 'Q0.4' && A.plc.rungs.length === 3; });
+  await c.click('#ladRoot [data-la="delRung"][data-ri="2"]'); await c.waitForTimeout(80);
+  await c.evaluate(() => { const va = window.__va; va.startSim(); const s1 = va.doc().comps.find(x => x.tag === 'S1'); va.sim.pressed.add(s1.id); va.solve(); for (let i = 0; i < 3; i++) va.simStep(.05); va.sim.pressed.clear(); va.solve(); for (let i = 0; i < 3; i++) va.simStep(.05); });
+  await c.waitForTimeout(450);
+  const live = await c.evaluate(() => ({ run: /RUN/.test(document.querySelector('#ladRoot .lad-st').textContent), hot: /#18A957|lad-on/.test(document.querySelector('#ladRoot [data-rsvg="0"]').innerHTML) }));
+  await c.click('#ladRoot [data-ltab="vars"]'); await c.waitForTimeout(80);
+  await c.selectOption('#ladRoot [data-force="I0.2"]', '0'); await c.waitForTimeout(120);
+  const fz = await c.evaluate(() => { const va = window.__va; for (let i = 0; i < 3; i++) va.simStep(.05); const A = va.doc().comps.find(x => va.TYPES[x.type].plc); return { k1: !!va.sim.coils.K1, badge: /FORÇADO/.test(document.getElementById('ladRoot').textContent), ev: va.sim.events.some(e => /forçado 0 em I0\.2/.test(e.msg)) }; });
+  await c.evaluate(() => { document.querySelector('#ladRoot [data-close]').click(); const va = window.__va; va.stopSim(); });
+  const bom = await c.evaluate(() => { const va = window.__va, A = va.doc().comps.find(x => va.TYPES[x.type].plc); const g = va.bomOf().rows.find(r => r.category === 'CLP'); A.plcfam = 'micro800'; const f = va.bomOf().rows.find(r => r.category === 'CLP'); delete A.plcfam; return { g: g && g.status === 'generic' && /Genérico/.test(g.manufacturer), f: f && f.status === 'pending' && /Pendente/.test(f.sku) && /Rockwell/.test(f.manufacturer) && !/\d{4}-/.test(f.sku) }; });
+  results.push(['Editor Ladder: aberto pelas Propriedades do CLP, degraus em SVG, adicionar/editar/excluir degrau', hasBtn && ed1.rungs === 2 && ed1.svg === 2 && /NA\/NF aqui são condições lógicas sobre o bit/.test(ed1.txt) && ed2]);
+  results.push(['Editor Ladder: monitoração ao vivo (RUN, fluxo nos degraus) e forçamento indicado na tabela de variáveis', live.run && live.hot && !fz.k1 && fz.badge && fz.ev]);
+  results.push(['CLP na lista de materiais: genérico sem marca; família real fica "pendente" sem SKU inventado', bom.g && bom.f]);
+  // HMI 2D/3D of a CLP example: CPU, I/O LEDs and the motor follow the real scan
+  const hm = await c.evaluate(async () => { const va = window.__va, i = va.EXAMPLES.findIndex(e => e.app === 'clp_esteira'); va.load(va.EXAMPLES[i].build()); va.setView('operate'); va.hmi3dCmd('3d'); va.startSim(); va.HMIBindingEngine.press('S1', true); await new Promise(r => setTimeout(r, 250)); va.HMIBindingEngine.press('S1', false); await new Promise(r => setTimeout(r, 400));
+    const S = va.I3D.scene(); S.update(S, .05); const a = JSON.parse(JSON.stringify(S.info)); va.hmi3dCmd('2d'); await new Promise(r => setTimeout(r, 80)); const two = /A1 · CLP 8\/6/.test(document.getElementById('hmiStage').textContent) && /RUN/.test(document.getElementById('hmiStage').textContent); va.stopSim(); return { a, two }; });
+  results.push(['CLP na HMI 3D/2D: CPU em RUN, LEDs de E/S e motor seguem a varredura real', hm.a.plc && hm.a.plc.run && hm.a.plc.outputs[0] && hm.a.motors && hm.a.motors[0] && hm.two]);
+  // projects without a PLC keep working (no scan, same results)
+  results.push(['Projetos sem CLP continuam compatíveis (nenhuma varredura, estado do CLP vazio)', await c.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[0].build()); va.startSim(); for (let i = 0; i < 5; i++) va.simStep(.05); const ok = Object.keys(va.sim.plc).length === 0 && va.sim.running; va.stopSim(); return ok; })]);
+  await c.close();
+}
 
 const m = await browser.newPage({ viewport: { width: 390, height: 844 } });
 await m.goto(page); await m.waitForTimeout(500);

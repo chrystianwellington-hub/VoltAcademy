@@ -540,6 +540,7 @@ textarea.json { font-family: var(--font-mono); font-size: 12px; min-height: 200p
 #cv .term.dcp { fill: #D9822B; stroke: #D9822B; } #cv .term.dcn { fill: #22231C; stroke: #22231C; }
 #cv .w, .thumb .w { fill: none; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
 #cv .wsel { stroke-width: 4; stroke-dasharray: 8 5; }
+#cv .wheat { fill: none; stroke-width: 7; stroke-dasharray: 3 6; pointer-events: none; opacity: .85; } #cv .wheat.wovl { stroke: #E11D2E; } #cv .wheat.wwarm { stroke: #F59E0B; }
 #cv .whit { fill: none; stroke: transparent; stroke-width: 14; cursor: pointer; }
 #cv .wglow { fill: none; stroke-width: 9; stroke-linejoin: round; opacity: .25; pointer-events: none; }
 #cv .wglow.live { stroke: var(--live); } #cv .wglow.neu { stroke: var(--neutral); } #cv .wglow.dcp { stroke: #D9822B; } #cv .wglow.dcn { stroke: #22231C; }
@@ -571,6 +572,32 @@ textarea.json { font-family: var(--font-mono); font-size: 12px; min-height: 200p
 .exficha.compact { font-size: 12.5px; } .lab-name small + small { display: block; }
 .i3 { position: relative; width: 100%; height: 100%; min-height: 360px; border-radius: 12px; overflow: hidden; background: #D6DBE1; }
 .i3.full { position: fixed; inset: 8px; z-index: 60; height: auto; box-shadow: 0 10px 50px rgba(0,0,0,.45); }
+#vOperate .i3 { display: grid; grid-template-columns: minmax(0, 1fr) 230px; }
+.i3-view { position: relative; min-width: 0; min-height: 0; } .i3-lbls { display: none; } .i3.lbl-on .i3-lbls { display: block; }
+.i3-legend { overflow: auto; background: #10161F; color: #DCEBF7; padding: 10px 12px; font: 12px var(--font-mono); border-left: 1px solid #2A3442; }
+.i3-legend .i3-lh { margin: 0 0 6px; font: 700 10.5px var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: #8FB4D6; } .i3-legend ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.i3-legend li { padding: 3px 6px; border-radius: 5px; background: #17202C; } .i3-legend li.val { background: #3B3000; color: #FFE14D; } .i3-legend li.warn { background: #3A1E00; color: #FFB27A; } .i3-legend li.muted { opacity: .7; }
+.i3-tip { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; padding: 4px 8px; border-radius: 6px; background: #10161F; color: #EAF2FA; font: 600 12px var(--font-mono); box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+.hmi-xp { position: fixed !important; inset: 0; z-index: 80; margin: 0 !important; padding: 12px; background: var(--bg); display: flex; flex-direction: column; overflow: auto; }
+.hmi-xp .hmi-stage.is3d, .hmi-xp .op3dstage.is3d { height: calc(100vh - 80px) !important; flex: 0 0 auto; } .hmi-xp .hmi-stage:not(.is3d) { height: calc(100vh - 80px); flex: 0 0 auto; display: flex; align-items: center; justify-content: center; } .hmi-xp .hmi-stage:not(.is3d) .hmi-svg { width: 100%; height: 100%; max-height: none; }
+@media (max-width: 760px) { #vOperate .i3 { grid-template-columns: 1fr; grid-template-rows: minmax(300px, 1fr) auto; } .i3-legend { border-left: 0; border-top: 1px solid #2A3442; max-height: 160px; } }
+.colorpop { display: block; width: 352px; max-width: calc(100vw - 90px); max-height: calc(100vh - 140px); overflow: auto; } .colorpop .sws { display: grid; grid-template-columns: repeat(8, 26px); gap: 8px; } .colorpop .sw.act { outline: 2px solid var(--accent); outline-offset: 2px; }
+.colorpop .condp { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; }
+.colorpop .cph { margin: 0 0 6px; font-weight: 700; } .colorpop .cph small { font-weight: 400; color: var(--muted, #6A717C); margin-left: 4px; }
+.colorpop .cpg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; } .colorpop .cpg label { display: grid; gap: 2px; font-size: 11px; color: var(--muted, #6A717C); } .colorpop .cpg select { font-size: 12px; min-width: 0; }
+.colorpop .cpz { margin: 8px 0 2px; } .colorpop .cps { margin: 0 0 6px; font-size: 10.5px; color: var(--muted, #6A717C); } .colorpop .cpa { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted, #6A717C); }
+#condSec .cdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; border: 1px solid rgba(0,0,0,.2); } #condSec tr.crit td { background: rgba(225,29,46,.08); } #condSec tr.warn td { background: rgba(245,158,11,.1); }
+.wcalc { margin: 4px 0; } .wcalc .h { margin: 0 0 4px; }
+.msheet.ladder { width: min(1180px, calc(100vw - 24px)); max-width: none; }
+.lad-tabs { margin: 8px 0 4px; } .lad-list { display: grid; gap: 10px; max-height: 58vh; overflow: auto; margin: 6px 0 8px; padding-right: 4px; }
+.lad-rung { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--surface-2); }
+.lad-rh { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .lad-rh input { flex: 1; min-width: 140px; } .lad-tools { display: flex; gap: 4px; }
+.lad-draw { overflow-x: auto; color: var(--muted); padding: 4px 0; } .lad-svg { display: block; } .lad-svg .lad-a { font: 700 11px var(--font-mono); fill: var(--fg); } .lad-svg .lad-s { font: 10px var(--font-body); fill: var(--muted); } .lad-svg .lad-t { font: 700 10px var(--font-mono); fill: currentColor; } .lad-svg .lad-v { font: 700 10px var(--font-mono); fill: #18A957; }
+.lad-ed { display: grid; gap: 4px; } .lad-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .lad-lbl { font-size: 11px; color: var(--muted); min-width: 64px; }
+.lad-el { display: inline-flex; gap: 2px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: var(--surface); } .lad-el select { max-width: 150px; font-size: 12px; } .lad-el input { width: 70px; font: 12px var(--font-mono); } .lad-el .lad-pre { width: 58px; }
+.lad-st { font: 700 11px var(--font-mono); padding: 3px 8px; border-radius: 6px; background: var(--surface-3); } .lad-st.run { background: #DDF5E6; color: #116B37; } .lad-st.off { background: #FDE7E7; color: #9B1C1C; }
+.lad-vars input[type="text"], .lad-vars input:not([type]) { width: 100%; min-width: 80px; } .lad-vars tr.forced td { background: rgba(245,158,11,.12); }
+svg text.xs { font-size: 7.5px; }
 .i3-cv { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .i3-lbls { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .i3-lbl { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 11.5px var(--font-mono); color: #1B1E23; background: rgba(255,255,255,.86); border: 1px solid rgba(20,30,45,.18); padding: 1px 6px; border-radius: 6px; }
@@ -1381,11 +1408,32 @@ TYPES.buzina = { name: 'Buzina', cat: 'Cargas e sinalização', pre: 'HA', terms
 TYPES.sirene = { name: 'Sirene', cat: 'Cargas e sinalização', pre: 'HA', terms: P2, nums: { a: 'X1', b: 'X2' }, loads: [['a', 'b', 'lamp']],
   sound: { mode: 'varredura', wave: 'triangle', f1: 600, f2: 1150 },
   draw: (c, st) => L(0, -40, 0, -15) + `<circle r="15" fill="${st.on ? 'var(--gold)' : 'none'}"/>` + `<path d="M-9 0 q3 -7 6 0 t6 0 t6 0" fill="none"/>` + L(0, 15, 0, 40) + soundWaves(st) };
+// ===================== CLP: perfis didáticos genéricos (24 VCC, entradas digitais, saídas a relé) =====================
+const PLC_PROFILES = { clp_8_6: [8, 6], clp_16_16: [16, 16], clp_24_16: [24, 16] };
+const plcAddr = (k, pre) => `${pre}${Math.floor(k / 8)}.${k % 8}`;
+function plcIO(type) { const [di, dq] = PLC_PROFILES[type]; return { di, dq, I: [...Array(di)].map((_, k) => ({ t: 'i' + k, a: plcAddr(k, 'I') })), Q: [...Array(dq)].map((_, k) => ({ t: 'q' + k, a: plcAddr(k, 'Q'), com: 'c' + Math.floor(k / 4) })) }; }
+const PLC_RELAY_A = 2;   // didactic per-output relay contact limit (resistive), used only to suggest an interface relay
+function plcType(type) {
+  const io = plcIO(type), top = ['l1', 'm', 'cm', ...io.I.map(x => x.t)], bot = []; io.Q.forEach((q, k) => { if (k % 4 === 0) bot.push(q.com); bot.push(q.t); });
+  const n = Math.max(top.length, bot.length), x0 = -Math.floor((n - 1) / 2) * 20, terms = {}, nums = {};
+  top.forEach((t, i) => { terms[t] = [x0 + i * 20, -60]; }); bot.forEach((t, i) => { terms[t] = [x0 + i * 20, 60]; });
+  Object.assign(nums, { l1: 'L+', m: 'M', cm: '1M' }); io.I.forEach(x => { nums[x.t] = x.a; }); io.Q.forEach(x => { nums[x.t] = x.a; }); bot.filter(t => /^c\d/.test(t)).forEach(t => { nums[t] = (+t.slice(1) + 1) + 'L'; });
+  const xr = x0 + (n - 1) * 20, W = xr - x0 + 28;
+  return { name: `CLP didático genérico ${io.di} ED / ${io.dq} SD (relé)`, cat: 'CLP', pre: 'A', plc: true, terms, nums: {}, plcNums: nums, box: [x0 - 14, -64, W, 128], tagAt: [xr + 18, -40],
+    loads: [['l1', 'm', 'plcpwr'], ...io.I.map(x => [x.t, 'cm', 'plcin'])],
+    pairs: (act, c, ctx) => { const q = ctx.plc && ctx.plc[c.id] && ctx.plc[c.id].powered ? ctx.plc[c.id].q || {} : {}; return io.Q.filter(x => q[x.t]).map(x => [x.com, x.t]); },
+    draw: (c, st) => { const S = st.running && sim.plc ? sim.plc[c.id] : null, inp = st.running && sim.plcin ? sim.plcin[c.id] || {} : {}, q = S && S.powered ? S.q || {} : {};
+      let g = `<rect x="${x0 - 10}" y="-46" width="${W - 8}" height="92" rx="4" fill="${S && S.powered ? 'var(--gold-soft)' : 'none'}"/>` + T((x0 + xr) / 2, 0, `CLP · ${io.di} ED / ${io.dq} SD · perfil genérico`, 'it sm');
+      g += `<circle cx="${x0 - 2}" cy="-2" r="3.5" fill="${S && S.powered ? '#2BD96B' : 'none'}"/>` + T(x0 + 4, 10, 'RUN', 'it xs', 'start');
+      for (const [t, [x, y]] of Object.entries(terms)) { g += L(x, y, x, y < 0 ? -46 : 46); const on = /^i\d/.test(t) ? !!inp[t] : /^q\d/.test(t) ? !!q[t] : false; if (/^[iq]\d/.test(t)) g += `<rect x="${x - 3}" y="${y < 0 ? -42 : 36}" width="6" height="6" rx="1" fill="${on ? '#2BD96B' : 'none'}"/>`; g += `<text transform="translate(${x + 2.5} ${y < 0 ? -25 : 25}) rotate(-90)" class="it xs" text-anchor="middle">${nums[t]}</text>`; }
+      return g; } };
+}
+for (const k of Object.keys(PLC_PROFILES)) TYPES[k] = plcType(k);
 Object.assign(TYPES.fusivel, { prot: 1 }); Object.assign(TYPES.disjuntor, { prot: 2 }); Object.assign(TYPES.disjuntor_bi, { prot: 3 });
 Object.assign(TYPES.fusiveis_3, { prot: 4 }); Object.assign(TYPES.disjuntor_tm3, { prot: 5 }); Object.assign(TYPES.disjuntor_motor, { prot: 6 });
 { const order = Object.keys(TYPES), moved = ['buzzer', 'buzina', 'sirene'], i = order.indexOf('sinaleiro') + 1;
   const keys = order.filter(k => !moved.includes(k)); keys.splice(i, 0, ...moved); const copy = { ...TYPES }; for (const k of order) delete TYPES[k]; for (const k of keys) TYPES[k] = copy[k]; }
-const CATS = ['Alimentação', 'Comando', 'Contatores e relés', 'Proteção', 'Cargas e sinalização'];
+const CATS = ['Alimentação', 'Comando', 'Contatores e relés', 'Proteção', 'Cargas e sinalização', 'CLP'];
 for (const T0 of Object.values(TYPES)) { T0.box = T0.box || BOX2; T0.tagAt = T0.tagAt || [22, 5]; }
 for (const k of ['buzzer', 'buzina', 'sirene']) TYPES[k].box = [-34, -44, 82, 88];
 TYPES.fonte_3f.tdir = [1, 0]; TYPES.seta_3f.tdir = [-1, 0];
@@ -1399,7 +1447,7 @@ let nextId = 1;
 const ui = { view: 'home', sheet: null, mode: 'select', placing: null, wireColor: WIRE_COLORS[0][0], sel: null, zoom: 1, px: 0, py: 0,
   wireStart: null, wirePts: [], cursor: null, folder: null, search: '', inspOpen: false, pmTab: 'proj', pmLastSel: '', multi: new Set(), marquee: null, clip: null, look: 'sym', activeCategory: null };
 const hist = { stack: [], idx: -1 };
-const blankSim = () => ({ running: false, t: 0, pressed: new Set(), toggled: new Set(), tripped: new Set(), coils: {}, timerOn: {}, timerAcc: {}, timerDone: {}, lamps: {},
+const blankSim = () => ({ plc: {}, plcpwr: {}, plcin: {}, running: false, t: 0, pressed: new Set(), toggled: new Set(), tripped: new Set(), coils: {}, timerOn: {}, timerAcc: {}, timerDone: {}, lamps: {},
   injShort: new Set(), overload: new Set(), faults: {}, heat: {}, motorStart: {}, angle: {}, series: [], marks: [], meas: {}, lastSample: -1, spike: null,
   psu: {}, sr: {}, rff: {}, tx: {}, welded: new Set(), lastSnap: null, applied: {}, diag: [], labels: new Map(), rootVec: new Map(), vecOf: null, elecNet: null, motors: {}, srPowerById: {}, potOf: null, uf: null, rootPot: new Map(), flow: new Set(), short: null, osc: false, events: [] });
 const sim = blankSim();
@@ -1750,7 +1798,7 @@ const PowerSupplyModel = {
   },
 };
 // ---- component ratings (educational model; limits configurable per component) ----
-const RATING = { coil: { min: 85, max: 110, what: 'da bobina' }, timer: { min: 85, max: 110, what: 'da bobina' }, sr: { min: 85, max: 110, what: 'do relé' }, lamp: { min: 90, max: 110, what: 'da carga' } };
+const RATING = { plcpwr: { min: 85, max: 120, what: 'da alimentação do CLP' }, plcin: { min: 62, max: 125, what: 'da entrada do CLP' }, coil: { min: 85, max: 110, what: 'da bobina' }, timer: { min: 85, max: 110, what: 'da bobina' }, sr: { min: 85, max: 110, what: 'do relé' }, lamp: { min: 90, max: 110, what: 'da carga' } };
 const RATED_TYPES = new Set(['bobina', 'temporizador', 'temporizador_off', 'rele_seguranca', 'sinaleiro', 'buzzer', 'buzina', 'sirene']);
 const ComponentVoltageValidator = {
   check(c, kind, d, diag) {
@@ -1814,7 +1862,7 @@ function solve(maxIter = 40) {
   const byId = new Map(doc.comps.map(c => [c.id, c]));
   const E = ElectricalNetwork.describe(), GRID = PhaseResolver.grid(E);
   const wired = new Set(); for (const w of doc.wires) { wired.add(key(w.a.c, w.a.t)); wired.add(key(w.b.c, w.b.t)); }
-  let state = { coils: { ...sim.coils }, psu: { ...sim.psu }, sr: { ...sim.sr }, rff: { ...sim.rff }, tx: JSON.parse(JSON.stringify(sim.tx || {})) };
+  let state = { coils: { ...sim.coils }, psu: { ...sim.psu }, sr: { ...sim.sr }, rff: { ...sim.rff }, tx: JSON.parse(JSON.stringify(sim.tx || {})), plcpwr: { ...(sim.plcpwr || {}) }, plcin: JSON.parse(JSON.stringify(sim.plcin || {})) };
   let srPowerById = {}, stable = false, short = null, potOf = () => undefined, vecOf = () => null, timerOn = {}, lamps = {}, rootPot = new Map(), rootVec = new Map(), diag = [], applied = {};
   const loadRoots = [];
   for (let iter = 0; iter < maxIter && !stable; iter++) {
@@ -1854,7 +1902,7 @@ function solve(maxIter = 40) {
         else { fp.set(B.fr, A.fr); fo.set(B.fr, vsub(A.v, B.v)); }
       }
     }
-    if (short) { sim.shortState = JSON.parse(JSON.stringify(state)); state = { coils: {}, psu: {}, sr: {}, rff: {}, tx: {} }; timerOn = {}; lamps = {}; break; }
+    if (short) { sim.shortState = JSON.parse(JSON.stringify(state)); state = { coils: {}, psu: {}, sr: {}, rff: {}, tx: {}, plcpwr: {}, plcin: {} }; timerOn = {}; lamps = {}; break; }
     rootPot = new Map(); rootVec = new Map();
     for (const [r, Ls] of rootLabels) {
       const rep = Ls.find(x => x.live) || Ls.find(x => x.dom === 'R' && !x.pe) || Ls.find(x => !x.pe) || Ls[0], A = abs(rep);
@@ -1868,13 +1916,16 @@ function solve(maxIter = 40) {
       const A = vecOf(cid, a), B = vecOf(cid, b); if (!A || !B || A.fr !== B.fr) return null;
       const d = PotentialDifferenceCalculator.between(A.v, B.v); d.hz = A.hz || B.hz; d.peReturn = (A.pe && B.live) || (B.pe && A.live); return d;
     };
-    const next = { coils: {}, psu: {}, sr: {}, rff: {}, tx: {} }; timerOn = {}; lamps = {}; applied = {};
+    const next = { coils: {}, psu: {}, sr: {}, rff: {}, tx: {}, plcpwr: {}, plcin: {} }; timerOn = {}; lamps = {}; applied = {};
     const srPower = {}; srPowerById = {};
     for (const c of doc.comps) {
       const T0 = TYPES[c.type];
       for (const [a, b, kind] of (T0.loads || [])) {
         const d = across(c.id, a, b); applied[c.id] = d;
-        const on = kind === 'psu' ? PowerSupplyModel.check(c, d, diag) : ComponentVoltageValidator.check(c, kind, d, diag);
+        let on = kind === 'psu' ? PowerSupplyModel.check(c, d, diag) : (kind === 'plcpwr' || kind === 'plcin') ? ComponentVoltageValidator.check({ ...c, vn: c.vn || 24, vk: c.vk || 'CC' }, kind, d, diag) : ComponentVoltageValidator.check(c, kind, d, diag);
+        if (kind === 'plcpwr' && on && d && d.vec && d.vec.dc < 0) { diag.push({ code: 'pol', level: 'crit', comp: c, title: 'POLARIDADE INVERTIDA', rows: [['Componente', c.tag], ['L+ / M', fmtV(d.v, d.kind)]], msg: `${c.tag}: L+ está no potencial negativo e M no positivo. A CPU não liga com a alimentação invertida.`, hint: 'Ligue L+ ao + e M ao − da fonte 24 VCC.' }); on = false; }
+        if (kind === 'plcin') { on = on && d.v >= (+c.vn || 24) * .625; (next.plcin[c.id] = next.plcin[c.id] || {})[a] = on; }
+        if (kind === 'plcpwr') next.plcpwr[c.id] = on;
         if (on) loadRoots.push(f(key(c.id, a)), f(key(c.id, b)));
         if (kind === 'coil') next.coils[c.tag] = next.coils[c.tag] || on;
         if (kind === 'timer') timerOn[c.tag] = timerOn[c.tag] || on;
@@ -1899,6 +1950,7 @@ function solve(maxIter = 40) {
   }
   sim.osc = !stable && !short;
   sim.short = short;
+  if (short) { state.plcpwr = {}; state.plcin = {}; }
   Object.assign(sim, state, { timerOn, lamps, srPowerById, uf: f, rootPot, rootVec, potOf: short ? () => undefined : potOf, vecOf: short ? () => null : vecOf, labels: LBL, applied: short ? {} : applied, elecNet: E });
   sim.motors = {};
   if (!short) for (const c of doc.comps) {
@@ -1919,6 +1971,7 @@ function solve(maxIter = 40) {
   }
   sim.diag = short ? [] : ElectricalDiagnostics.dedupe(diag);
   sim.flow = new Set(short ? [] : loadRoots.filter(r => rootPot.has(r)));
+  try { sim.wirePaths = short ? [] : wirePaths(); } catch (e) { sim.wirePaths = []; }
 }
 // three labels from one balanced reference frame with non-zero voltage between each pair
 function threePhaseSet(ps) {
@@ -2008,7 +2061,98 @@ function motorCurrent(c) {
   }
   return m.msg === 'Falta de fase' ? In * 1.73 : 0;
 }
+// ===================== Condutores: propriedades, capacidade de condução (referência didática), corrente por trecho =====================
+// Table values: NBR 5410:2004 tab. 36 (method B1, copper, PVC 70 °C, 30 °C ambient) with tab. 40 (temperature) and tab. 42 (grouping)
+// factors. Any other combination has no data here → "referência didática / não dimensionado" (never certified).
+const AMPACITY = {
+  src: 'NBR 5410:2004 · tab. 36 (método B1, cobre, PVC 70 °C, ambiente 30 °C) · fatores das tab. 40 (temperatura) e 42 (agrupamento)',
+  B1: { 2: { .5: 9, .75: 11, 1: 14, 1.5: 17.5, 2.5: 24, 4: 32, 6: 41, 10: 57, 16: 76, 25: 101 }, 3: { .5: 8, .75: 10, 1: 12, 1.5: 15.5, 2.5: 21, 4: 28, 6: 36, 10: 50, 16: 68, 25: 89 } },
+  kT: { 25: 1.06, 30: 1, 35: .94, 40: .87, 45: .79, 50: .71 }, kG: { 1: 1, 2: .8, 3: .7, 4: .65, 5: .6, 6: .57 },
+};
+const WIRE_MAT = [['cu', 'Cobre'], ['al', 'Alumínio']], WIRE_INS = [['pvc', 'PVC 70 °C'], ['epr', 'EPR/XLPE 90 °C']];
+const WIRE_MET = [['B1', 'B1 · condutores isolados em eletroduto aparente'], ['B2', 'B2 · cabo multipolar em eletroduto'], ['C', 'C · cabo fixado em parede'], ['E', 'E · cabo multipolar ao ar livre']];
+const WIRE_TEMPS = [25, 30, 35, 40, 45, 50, 55], WIRE_GROUPS = [1, 2, 3, 4, 5, 6, 8];
+const WIRE_TAU = 20;   // didactic thermal time constant (s of simulated time; reduced so the effect is observable)
+function wireProps(w) { const k = wireKind(w); return { sec: +wireSection(w), material: w.material || 'cu', insul: w.insul || 'pvc', method: w.method || 'B1', temp: +(w.temp ?? 30), group: +(w.group ?? 1), loaded: +(w.loaded || (k === 'potencia' ? 3 : 2)) }; }
+function wireAmpacity(w) {
+  const P = wireProps(w), why = [];
+  if (P.material !== 'cu') why.push('material sem dados na tabela didática');
+  if (P.insul !== 'pvc') why.push('isolação sem dados na tabela didática');
+  const tab = (AMPACITY[P.method] || {})[P.loaded]; if (!tab) why.push(`método ${P.method} / ${P.loaded} condutores carregados sem dados`);
+  else if (tab[P.sec] == null) why.push(`seção ${fmtSec(P.sec)} fora da tabela`);
+  const kT = AMPACITY.kT[P.temp], kG = AMPACITY.kG[P.group];
+  if (kT == null) why.push(`sem fator de correção para ${P.temp} °C`); if (kG == null) why.push(`sem fator de agrupamento para ${P.group} circuitos`);
+  if (why.length) return { ok: false, P, why, label: 'referência didática / não dimensionado' };
+  const base = tab[P.sec]; return { ok: true, P, base, kT, kG, iz: Math.round(base * kT * kG * 100) / 100, src: AMPACITY.src, label: 'referência didática (não certificada)' };
+}
+// Identification: PE green (green-yellow), neutral blue; these colors must not be used on other potentials.
+function wireColorIssues(P = staticPotentials()) {
+  const out = {};
+  for (const w of doc.wires) {
+    const ps = [...new Set([...P.of(w.a), ...P.of(w.b)])].filter(x => /^(L\d|N|PE)$/.test(x)), add = (lvl, t) => (out[w.id] = out[w.id] || []).push({ lvl, t });
+    const pe = ps.includes('PE'), n = ps.includes('N'), ph = ps.some(x => /^L\d$/.test(x));
+    if (pe && w.color !== GREEN) add('warn', 'Condutor de proteção (PE) deve ser verde-amarelo (verde no simulador).');
+    if (!pe && ps.length && w.color === GREEN) add('crit', 'Verde/verde-amarelo é reservado ao PE e está num condutor ' + (n ? 'neutro' : 'de fase') + '.');
+    if (n && !pe && w.color !== BLUE) add('warn', 'Neutro deve ser identificado em azul-claro.');
+    if (ph && !n && !pe && w.color === BLUE) add('warn', 'Azul identifica o neutro: este condutor está numa fase.');
+  }
+  return out;
+}
+// Branch paths by connectivity: from each terminal of an energized load to the nearest source terminal, over wires and closed contacts.
+function wirePaths() {
+  const adj = new Map(), key = (c, t) => c + ':' + t, link = (a, b, wid, via) => { if (!adj.has(a)) adj.set(a, []); if (!adj.has(b)) adj.set(b, []); adj.get(a).push([b, wid, via]); adj.get(b).push([a, wid, via]); };
+  for (const w of doc.wires) link(key(w.a.c, w.a.t), key(w.b.c, w.b.t), w.id, null);
+  const groups = {}; for (const c of doc.comps) { const g = TYPES[c.type].linkGroup; if (g && c.tag) (groups[g + '|' + c.tag] = groups[g + '|' + c.tag] || []).push(c); }
+  for (const list of Object.values(groups)) for (let i = 1; i < list.length; i++) for (const t of Object.keys(TYPES[list[i].type].terms)) if (TYPES[list[0].type].terms[t]) link(key(list[0].id, t), key(list[i].id, t), null, null);
+  for (const c of doc.comps) { const T0 = TYPES[c.type]; if (!T0.pairs) continue; let act = false; try { act = (T0.act ? T0.act(c, sim) : false) || !!(sim.welded && sim.welded.has(c.id)); } catch (e) {}
+    let prs = []; try { prs = T0.pairs(act, c, sim); } catch (e) {} for (const [a, b] of prs) link(key(c.id, a), key(c.id, b), null, c.id); }
+  const src = new Set(); for (const c of doc.comps) { const T0 = TYPES[c.type]; if (typeof T0.src !== 'function') continue; let m = {}; try { m = T0.src(c, sim) || {}; } catch (e) {} for (const t of Object.keys(m)) src.add(key(c.id, t)); }
+  const route = start => {   // BFS; equal-length alternatives mark a mesh (current split unknown → estimate by one path)
+    const prev = new Map([[start, null]]), depth = new Map([[start, 0]]), q = [start]; let mesh = false, end = null;
+    while (q.length) { const n = q.shift(); if (n !== start && src.has(n)) { end = n; break; }
+      for (const [m, wid, via] of adj.get(n) || []) { if (!depth.has(m)) { depth.set(m, depth.get(n) + 1); prev.set(m, [n, wid, via]); q.push(m); } else if (depth.get(m) === depth.get(n) + 1 && prev.get(m) && prev.get(m)[0] !== n) mesh = true; } }
+    if (!end) return null; const wires = [], via = []; for (let x = end; prev.get(x); x = prev.get(x)[0]) { const [, wid, v] = prev.get(x); if (wid) wires.push(wid); if (v) via.push(v); } return { wires, via, mesh };
+  };
+  const loads = [];
+  for (const c of doc.comps) {
+    const T0 = TYPES[c.type], terms = (T0.loads || []).length ? [...new Set((T0.loads || []).flatMap(([a, b]) => [a, b]))] : c.type === 'motor_3f' ? ['u', 'v', 'w'] : c.type === 'motor_6p' ? ['u1', 'v1', 'w1', 'u2', 'v2', 'w2'] : null;
+    if (!terms) continue; const r = {}; for (const t of terms) r[t] = route(key(c.id, t)); loads.push({ id: c.id, kinds: (T0.loads || []).map(l => l[2]), terms: r });
+  }
+  return loads;
+}
+function loadCurrentOf(c, kinds) {   // { on, i, nominal, how } — estimated only when the model and its parameters allow it
+  const m = sim.motors && sim.motors[c.id];
+  if (m) { if (!m.run) return { on: false }; const In = motorIn(c); return { on: true, i: motorCurrent(c), nominal: In, how: c.kw ? 'estimada pela potência (cos φ 0,85 · η 0,85)' : 'estimada com potência padrão 1,5 kW (informe a potência do motor)', est: true }; }
+  for (const kind of kinds) {
+    const on = kind === 'coil' ? sim.coils[c.tag] : kind === 'timer' ? sim.timerOn[c.tag] : kind === 'lamp' ? sim.lamps[c.id] : kind === 'psu' ? sim.psu[c.id] : sim.srPowerById[c.id];
+    if (!on) continue; const ap = sim.applied && sim.applied[c.id];
+    if (c.va && ap && ap.v > 1) { const i = c.va / ap.v; return { on: true, i, nominal: i, how: 'calculada pela potência informada' }; }
+    return { on: true, i: LOAD_A[kind], nominal: LOAD_A[kind], how: 'valor típico didático (informe a potência para calcular)', est: true };
+  }
+  return { on: false };
+}
+function wireCurrents(dt) {   // per-branch current by connectivity + persistent-overload thermal model (start peaks do not trip instantly)
+  const WI = {}; sim.wireHeat = sim.wireHeat || {};
+  for (const L of sim.wirePaths || []) { const c = compById(L.id); if (!c) continue; const I = loadCurrentOf(c, L.kinds); if (!I.on) continue;
+    for (const R of Object.values(L.terms)) if (R) for (const wid of R.wires) { const x = WI[wid] = WI[wid] || { i: 0, nominal: 0, parts: [], est: false, mesh: false, via: new Set() };
+      x.i += I.i; x.nominal += I.nominal; if (!x.parts.includes(c.tag)) x.parts.push(c.tag); x.est = x.est || !!I.est; x.mesh = x.mesh || R.mesh; R.via.forEach(v => x.via.add(v)); } }
+  const alerts = [];
+  for (const w of doc.wires) {
+    const A = wireAmpacity(w), x = WI[w.id], h0 = sim.wireHeat[w.id] || 0;
+    if (!A.ok) { delete sim.wireHeat[w.id]; continue; }
+    const r = x ? x.i / A.iz : 0, h = Math.max(0, h0 + (r * r - h0) * Math.min(1, dt / WIRE_TAU)); sim.wireHeat[w.id] = h;
+    if (h >= 1) alerts.push({ lvl: 'crit', k: 'wire', wid: w.id, text: `Sobrecarga persistente no fio ${w.no || ''} (${fmtSec(A.P.sec)}): ${fmtN(x ? x.i : 0, 2)} A > capacidade ${fmtN(A.iz, 1)} A (referência didática)` });
+    else if (h >= .8 && x) alerts.push({ lvl: 'warn', k: 'wire', wid: w.id, text: `Fio ${w.no || ''} aquecendo: ${fmtN(x.i, 2)} A para ${fmtN(A.iz, 1)} A de capacidade (referência didática)` });
+    if (x) for (const pid of x.via) { const pc = compById(pid); if (pc && TYPES[pc.type].prot && +pc.inp > A.iz) { alerts.push({ lvl: 'warn', k: 'wireprot', wid: w.id, text: `Proteção inadequada: ${pc.tag} (${pc.inp} A) acima da capacidade do fio ${w.no || ''} (${fmtN(A.iz, 1)} A, referência didática)` }); break; } }
+  }
+  for (const c of doc.comps) if (TYPES[c.type].plc) { let I = 0; const tags = [];
+    for (const L of sim.wirePaths || []) { const lc = compById(L.id); if (!lc || !Object.values(L.terms).some(R => R && R.via.includes(c.id))) continue; const x = loadCurrentOf(lc, L.kinds); if (!x.on) continue; I += x.i; tags.push(lc.tag);
+      if (sim.motors[lc.id]) alerts.push({ lvl: 'crit', k: 'plc', text: `${c.tag}: o motor ${lc.tag} está ligado direto na saída a relé do CLP. Use contator (e relé de interface quando necessário).` }); }
+    if (I > PLC_RELAY_A) alerts.push({ lvl: 'warn', k: 'plc', text: `${c.tag}: ${fmtN(I, 2)} A nas saídas (${tags.join(', ')}) acima de ${PLC_RELAY_A} A por saída (referência didática): use relé de interface.` }); }
+  sim.wireI = WI; sim.wireAlerts = alerts;
+}
 function updateElectrical(dt) {
+  try { wireCurrents(dt); } catch (e) { sim.wireI = {}; sim.wireAlerts = []; }
   const E = sim.elecNet || ElectricalNetwork.describe(), grid = [...(sim.labels || new Map()).values()].filter(x => x.dom === 'R');
   const phases = new Set(grid.filter(x => x.live).map(x => x.id)).size, hasN = grid.some(x => x.id === 'N');
   let dip = 1; if (sim.spike && sim.t - sim.spike.t < 0.35) dip = 0.25;
@@ -2098,9 +2242,63 @@ function previewSound(c) {
 }
 
 let lastTs = 0, raf = 0, lastFrame = 0;
+// Scan: 1) sample the input image (with explicit forcing) 2) run rungs in order 3) copy the output image to the relay outputs.
+// Executed once per simulation step (monotonic simulated time); the electrical solve only happens after the scan, so a rung
+// can never feed back into itself without time advancing. Power loss clears the non-retentive data.
+function plcProgram(c) { if (!c.plc || !Array.isArray(c.plc.rungs)) c.plc = { rungs: [], vars: {} }; c.plc.vars = c.plc.vars || {}; return c.plc; }
+const PLC_BIT = /^(I|Q)(\d+)\.([0-7])$|^(M)(\d+)$|^(T|C)(\d+)$/;
+function plcCheck(c) {
+  const P = plcProgram(c), io = plcIO(c.type), out = [], writes = {}, timers = {}, ok = ref => { const m = PLC_BIT.exec(ref || ''); if (!m) return false; if (m[1] === 'I') return io.I.some(x => x.a === ref); if (m[1] === 'Q') return io.Q.some(x => x.a === ref); return +(m[5] ?? m[7]) < 64; };
+  P.rungs.forEach((r, i) => { const n = i + 1;
+    if (!r.paths.some(pt => pt.length)) out.push(`Degrau ${n}: sem contatos (a saída fica sempre ligada).`);
+    for (const pt of r.paths) for (const e of pt) if (!ok(e.ref)) out.push(`Degrau ${n}: endereço "${e.ref || '—'}" inválido para este perfil.`);
+    if (!r.out.length) out.push(`Degrau ${n}: sem instrução de saída.`);
+    for (const o of r.out) { if (!ok(o.ref)) { out.push(`Degrau ${n}: endereço de saída "${o.ref || '—'}" inválido.`); continue; }
+      if (/^I/.test(o.ref)) out.push(`Degrau ${n}: escrita na entrada ${o.ref} não é permitida (a imagem das entradas vem do campo).`);
+      if (['TON', 'TOF', 'TP'].includes(o.op)) { if (!/^T/.test(o.ref)) out.push(`Degrau ${n}: ${o.op} precisa de um temporizador T.`); if (!(+o.pre > 0)) out.push(`Degrau ${n}: ${o.ref} sem tempo (preset).`); (timers[o.ref] = timers[o.ref] || []).push(n); }
+      if (['CTU', 'CTD'].includes(o.op)) { if (!/^C/.test(o.ref)) out.push(`Degrau ${n}: ${o.op} precisa de um contador C.`); if (!(+o.pre > 0)) out.push(`Degrau ${n}: ${o.ref} sem valor de preset.`); (timers[o.ref] = timers[o.ref] || []).push(n); }
+      if (o.op === 'OUT') (writes[o.ref] = writes[o.ref] || []).push(n); } });
+  for (const [ref, ns] of Object.entries(writes)) if (ns.length > 1) out.push(`Bobina ${ref} escrita em ${ns.length} degraus (${ns.join(', ')}): o último degrau prevalece. Use um único degrau ou SET/RESET.`);
+  for (const [ref, ns] of Object.entries(timers)) if (ns.length > 1) out.push(`${ref} usado em ${ns.length} degraus (${ns.join(', ')}): cada temporizador/contador deve ter uma única instrução.`);
+  return out;
+}
+function plcState(c) { const S = sim.plc[c.id] = sim.plc[c.id] || { powered: false, q: {}, img: {}, T: {}, C: {}, edge: {}, force: {}, scans: 0, rungOn: [] }; return S; }
+function plcRead(S, ref) { const m = PLC_BIT.exec(ref || ''); if (!m) return false; if (m[6] === 'T') return !!(S.T[ref] && S.T[ref].done); if (m[6] === 'C') return !!(S.C[ref] && S.C[ref].done); return !!S.img[ref]; }
+function plcScan(dt) {
+  let changed = false;
+  for (const c of doc.comps) { if (!TYPES[c.type].plc) continue;
+    const P = plcProgram(c), io = plcIO(c.type), S = plcState(c), powered = !!(sim.plcpwr && sim.plcpwr[c.id]), retain = new Set(Object.entries(P.vars).filter(([, v]) => v && v.retain).map(([k]) => k));
+    if (!powered) { if (S.powered) { for (const k of Object.keys(S.img)) if (!retain.has(k)) delete S.img[k]; for (const k of Object.keys(S.T)) delete S.T[k]; for (const k of Object.keys(S.C)) if (!retain.has(k)) delete S.C[k]; S.edge = {}; S.powerLoss = (S.powerLoss || 0) + 1; }
+      if (S.powered || Object.values(S.q).some(Boolean)) changed = true; S.powered = false; S.q = {}; S.rungOn = []; continue; }
+    if (!S.powered) { S.powered = true; changed = true; }
+    const inp = (sim.plcin && sim.plcin[c.id]) || {};
+    for (const x of io.I) S.img[x.a] = x.a in S.force ? !!S.force[x.a] : !!inp[x.t];
+    S.rungOn = P.rungs.map((r, ri) => {
+      const vals = r.paths.map((pt, pi) => pt.map((e, ei) => { const b = plcRead(S, e.ref), k = ri + '.' + pi + '.' + ei, was = !!S.edge[k]; S.edge[k] = b;
+        return e.op === 'NF' ? !b : e.op === 'P' ? b && !was : e.op === 'N' ? !b && was : b; }));
+      const res = vals.some(v => v.length && v.every(Boolean)) || (!r.paths.some(pt => pt.length));
+      for (const o of r.out) {
+        if (o.op === 'OUT') S.img[o.ref] = res; else if (o.op === 'SET') { if (res) S.img[o.ref] = true; } else if (o.op === 'RST') { if (res) S.img[o.ref] = false; }
+        else if (o.op === 'TON' || o.op === 'TOF' || o.op === 'TP') { const t = S.T[o.ref] = S.T[o.ref] || { acc: 0, done: false, run: false, prev: false }, pre = +o.pre || 0; t.pre = pre; t.op = o.op;
+          if (o.op === 'TON') { t.acc = res ? Math.min(pre, t.acc + dt) : 0; t.done = res && t.acc >= pre - 1e-9; }
+          else if (o.op === 'TOF') { if (res) { t.acc = 0; t.done = true; } else if (t.done) { t.acc += dt; if (t.acc >= pre - 1e-9) { t.done = false; t.acc = pre; } } }
+          else { if (res && !t.prev && !t.run) { t.run = true; t.acc = 0; } if (t.run) { t.acc += dt; if (t.acc >= pre - 1e-9) { t.run = false; t.acc = pre; } } t.done = t.run; }   // TP: not retriggerable
+          t.prev = res; }
+        else if (o.op === 'CTU' || o.op === 'CTD') { const k = S.C[o.ref] = S.C[o.ref] || { acc: o.op === 'CTD' ? +o.pre || 0 : 0, prev: false }, pre = +o.pre || 0; k.pre = pre; k.op = o.op;
+          if (res && !k.prev) k.acc += o.op === 'CTU' ? 1 : -1; k.prev = res; k.done = o.op === 'CTU' ? k.acc >= pre : k.acc <= 0; }
+        else if (o.op === 'RES') { if (res) { if (S.T[o.ref]) Object.assign(S.T[o.ref], { acc: 0, done: false, run: false }); if (S.C[o.ref]) { const k = S.C[o.ref]; k.acc = k.op === 'CTD' ? k.pre || 0 : 0; k.done = k.op === 'CTD' ? k.acc <= 0 : false; } } }
+      }
+      return res; });
+    for (const x of io.Q) if (x.a in S.force) S.img[x.a] = !!S.force[x.a];
+    const q = {}; for (const x of io.Q) q[x.t] = !!S.img[x.a];
+    if (JSON.stringify(q) !== JSON.stringify(S.q)) changed = true; S.q = q; S.scans++;
+  }
+  return changed;
+}
 function simStep(dt) {
   sim.t += dt;
   let changed = false;
+  if (doc.comps.some(c => TYPES[c.type].plc) && plcScan(dt)) changed = true;
   for (const c of doc.comps) if (TIMER_T.has(c.type)) {
     const on = !!sim.timerOn[c.tag], preset = +c.preset || 0, was = !!sim.timerDone[c.tag];
     let acc, done;
@@ -2385,6 +2583,32 @@ function crossRefs(d, c) {
   }
   return '';
 }
+for (const k of Object.keys(PLC_PROFILES)) D2[k] = (c, st) => { const io = plcIO(c.type), T0 = TYPES[c.type], [bx, , bw] = T0.box, S = st.running && sim.plc ? sim.plc[c.id] : null, inp = st.running && sim.plcin ? sim.plcin[c.id] || {} : {}, q = S && S.powered ? S.q || {} : {};
+  let g = `<rect x="${bx + 4}" y="-50" width="${bw - 8}" height="100" rx="6" fill="#E9ECEF" stroke="#7E8590"/><rect x="${bx + 4}" y="-50" width="${bw - 8}" height="16" rx="6" fill="#3A4150"/><rect x="${bx + 4}" y="34" width="${bw - 8}" height="16" rx="6" fill="#3A4150"/>`;
+  g += `<rect x="${bx + 14}" y="-24" width="44" height="22" rx="3" fill="#1D232C"/><circle cx="${bx + 24}" cy="-13" r="4" fill="${S && S.powered ? '#2BD96B' : '#3A4452'}"/><text x="${bx + 32}" y="-10" font-size="7" fill="#C9D1DB">RUN</text>`;
+  g += `<text x="${bx + bw / 2}" y="4" text-anchor="middle" font-size="9" font-weight="700" fill="#262A31">CLP ${io.di}/${io.dq} · genérico</text>`;
+  for (const [t, [x, y]] of Object.entries(T0.terms)) { const on = /^i\d/.test(t) ? !!inp[t] : /^q\d/.test(t) ? !!q[t] : false; g += `<rect x="${x - 6}" y="${y < 0 ? -48 : 36}" width="12" height="12" rx="2" fill="#5B6370"/><circle cx="${x}" cy="${y < 0 ? -42 : 42}" r="2.6" fill="#CDD1D7"/>`; if (/^[iq]\d/.test(t)) g += `<circle cx="${x}" cy="${y < 0 ? -28 : 26}" r="3" fill="${on ? '#2BD96B' : '#AEB5BE'}"/>`; g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y < 0 ? -48 : 48}" stroke="#6E7580"/>`; }
+  return g; };
+function plcBuild3D(S, at) {   // DIN-mounted module with I/O and RUN LEDs fed by the live scan state
+  const c = doc.comps.find(x => TYPES[x.type].plc); if (!c) return null; const io = plcIO(c.type), n = Math.max(io.di, io.dq), w = Math.max(1.4, n * .085 + .5);
+  const g = S.group({ pos: at }); S.add('box', '#C9CED4', { parent: g, pos: [0, .95, -.08], scl: [w + .7, 1.9, .06] }); S.add('box', '#5E6670', { parent: g, pos: [0, .02, -.08], scl: [w + .9, .04, .4] }); S.add('box', '#9AA2AB', { parent: g, pos: [0, .9, -.02], scl: [w + .5, .08, .04] });
+  S.add('box', '#E4E7EA', { parent: g, pos: [0, .9, .12], scl: [w, .9, .26] }); S.add('box', '#3A4150', { parent: g, pos: [0, 1.31, .15], scl: [w, .1, .26] }); S.add('box', '#3A4150', { parent: g, pos: [0, .49, .15], scl: [w, .1, .26] });
+  const run = S.add('sph', '#2BD96B', { parent: g, pos: [-w / 2 + .15, 1.05, .26], scl: [.07, .07, .03] }); run.cast = false;
+  const led = (k, n0, y) => { const o = S.add('sph', '#2BD96B', { parent: g, pos: [-w / 2 + .3 + k * ((w - .5) / Math.max(1, n0 - 1)), y, .26], scl: [.07, .07, .03] }); o.cast = false; return o; };
+  const LI = io.I.map((_, k) => led(k, io.di, 1.2)), LQ = io.Q.map((_, k) => led(k, io.dq, .6));
+  const lb = S.label(g, '', { off: [0, 1.6, .2], cls: 'val' });
+  return () => { const P = sim.running && sim.plc ? sim.plc[c.id] : null, inp = sim.running && sim.plcin ? sim.plcin[c.id] || {} : {}, q = P && P.powered ? P.q || {} : {};
+    dimLamp(run, !!(P && P.powered)); io.I.forEach((x, k) => dimLamp(LI[k], !!inp[x.t])); io.Q.forEach((x, k) => dimLamp(LQ[k], !!q[x.t]));
+    lb.text = `${c.tag} · CLP ${io.di}/${io.dq} · ${!sim.running ? 'parado' : P && P.powered ? 'RUN' : 'sem alimentação'}`;
+    S.info = { ...(S.info || {}), plc: { tag: c.tag, run: !!(P && P.powered), inputs: io.I.map(x => !!inp[x.t]), outputs: io.Q.map(x => !!q[x.t]) } }; };
+}
+function plcScene2D(x, y, w = 330) {
+  const c = doc.comps.find(x => TYPES[x.type].plc); if (!c) return ''; const io = plcIO(c.type), P = sim.running && sim.plc ? sim.plc[c.id] : null, inp = sim.running && sim.plcin ? sim.plcin[c.id] || {} : {}, q = P && P.powered ? P.q || {} : {}, V = plcProgram(c).vars;
+  const n = Math.max(io.di, io.dq), step = Math.min(38, (w - 40) / Math.max(1, Math.min(n, 12))), shown = k => k < 12;
+  const row = (L, img, yy) => L.filter((_, k) => shown(k)).map((xx, k) => `<g transform="translate(${24 + k * step} ${yy})"><circle r="6" fill="${img[xx.t] ? '#2BD96B' : '#2A3240'}" stroke="#0E131A"/><text y="18" class="hs-sub" style="font-size:9px">${xx.a}</text>${V[xx.a] && V[xx.a].tag ? `<text y="29" class="hs-sub" style="font-size:9px">${esc(V[xx.a].tag.slice(0, 6))}</text>` : ''}</g>`).join('');
+  return `<g transform="translate(${x} ${y})"><rect width="${w}" height="140" rx="12" class="hs-panel"/><text x="14" y="20" class="hs-lbl l">${esc(c.tag)} · CLP ${io.di}/${io.dq} (perfil genérico)</text><circle cx="${w - 60}" cy="16" r="6" fill="${P && P.powered ? '#2BD96B' : '#3A4452'}"/><text x="${w - 48}" y="20" class="hs-sub l">${!sim.running ? 'parado' : P && P.powered ? 'RUN' : 'sem 24 V'}</text>
+    <text x="14" y="44" class="hs-sub l">Entradas</text>${row(io.I, inp, 58)}<text x="14" y="98" class="hs-sub l">Saídas</text>${row(io.Q, q, 112)}</g>`;
+}
 function symbolSVG(c, st, d, look = ui.look) {
   const T0 = TYPES[c.type], is2d = look === '2d' && D2[c.type];
   let s = is2d ? `<g class="d2">${D2[c.type](c, st)}</g>` : `<g class="sym">${T0.draw(c, st)}</g>`;
@@ -2407,7 +2631,10 @@ function sheetSVG(d, sheetId, live, look = 'sym') {
     const selw = live && ui.sel && ui.sel.kind === 'wire' && ui.sel.id === w.id;
     if (live) s += `<path d="${path}" class="whit" data-wire="${w.id}"/>`;
     if (ni) s += `<path d="${path}" class="wglow ${ni}"/>`;
-    s += `<path d="${path}" class="w${selw ? ' wsel' : ''}" stroke="${w.color}" ${live ? `data-wire="${w.id}"` : ''}/>`;
+    const hw = live && sim.running && sim.wireHeat ? sim.wireHeat[w.id] || 0 : 0, wst = hw >= 1 ? ' wovl' : hw >= .8 ? ' wwarm' : '';
+ const msel = live && ui.multiWires && ui.multiWires.has(w.id);
+    s += `<path d="${path}" class="w${selw || msel ? ' wsel' : ''}${wst}" stroke="${w.color}" ${live ? `data-wire="${w.id}"` : ''}/>`;
+    if (wst) s += `<path d="${path}" class="wheat${wst}"/>`;
     if (ni.includes('flow')) s += `<path d="${path}" class="wflow" style="stroke-dashoffset:${(-(sim.t * 32) % 16).toFixed(1)}"/>`;
     if (live && ui.newWire === w.id) s += `<path d="${path}" class="wdraw" stroke="${w.color}" pathLength="1"/>`;
     // number tag on the longest segment
@@ -2444,6 +2671,7 @@ function sheetSVG(d, sheetId, live, look = 'sym') {
 }
 
 function render() {
+  if (typeof HXP !== 'undefined' && HXP.on && ui.view !== 'operate') hxpSet(false);
   $$('.view').forEach(v => v.hidden = v.dataset.view !== ui.view);
   $$('[data-nav]').forEach(b => b.classList.toggle('act', b.dataset.nav === ui.view));
   if (ui.view === 'diagram') renderDiagram();
@@ -2774,6 +3002,7 @@ function updateTop() {
 
 // ---------- Folders (palette) ----------
 const CAT_META = {
+  'CLP': { color: '#6C5CE7', icon: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 5v-2M12 5v-2M16 5v-2M8 21v-2M12 21v-2M16 21v-2"/><circle cx="8.5" cy="12" r="1.2"/>' },
   'Alimentação': { color: 'var(--c-power)', icon: '<path d="M13 2 5 13h6l-1 9 8-12h-6z"/>' },
   'Comando': { color: 'var(--c-cmd)', icon: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>' },
   'Contatores e relés': { color: 'var(--c-relay)', icon: '<rect x="5" y="8" width="14" height="8" rx="1"/><path d="M12 3v5M12 16v5"/>' },
@@ -2858,6 +3087,14 @@ function docSectionHTML() {
     ${B.rows.map(r => `<tr data-status="${r.status}"><td class="mono">${r.item}</td><td class="mono">${esc(r.tags.join(', '))}</td><td>${esc(r.kindLabel)}</td><td>${esc(r.manufacturer)}</td><td>${esc(r.model)}</td><td class="mono">${esc(r.sku)}</td><td class="mono">${esc(r.coil)}</td><td class="mono">${esc(r.current)}</td><td class="mono"><b>${r.qty}</b></td><td class="mono small">${esc(r.sheets.join(', '))}</td><td>${st(r.status)}</td></tr>`).join('')}
   </tbody></table></div>${B.issues.length ? `<div class="bomiss">${B.issues.map(t => `<div class="diag warn"><b>VERIFICAR</b><p>${esc(t)}</p></div>`).join('')}</div>` : ''}<p class="muted small">Não informado = dado não cadastrado (nunca estimado). Pendente = família do fabricante sem confirmação por ficha técnica. Bobina, contatos de força e auxiliares do mesmo equipamento contam uma vez.</p></section>`;
 }
+function condSectionHTML() {
+  const B = bomOf(), CI = wireColorIssues(), alerts = sim.running ? sim.wireAlerts || [] : [];
+  const rows = doc.wires.map(w => { const P = wireProps(w), A = wireAmpacity(w), x = sim.running && sim.wireI ? sim.wireI[w.id] : null, al = [...(CI[w.id] || []), ...alerts.filter(a => a.wid === w.id).map(a => ({ lvl: a.lvl, t: a.text }))];
+    return `<tr class="${al.some(a => a.lvl === 'crit') ? 'crit' : al.length ? 'warn' : ''}"><td class="mono">${esc(w.no || '—')}</td><td class="mono">${fmtSec(P.sec)}</td><td><span class="cdot" style="background:${w.color}"></span>${esc(colorName(w.color))}</td><td>${P.material === 'cu' ? 'Cobre' : 'Alumínio'} · ${P.insul.toUpperCase()}</td><td class="mono">${A.ok ? fmtN(A.iz, 1) + ' A' : 'não dimensionado'}</td><td class="mono">${x ? fmtN(x.i, 2) + ' A' + (x.est ? ' (est.)' : '') : sim.running ? '0 A' : '—'}</td><td class="small">${al.map(a => esc(a.t)).join('<br>') || '—'}</td></tr>`; }).join('');
+  return `<section id="condSec"><p class="h">Condutores · seção, cor e capacidade de condução (referência didática)</p><div class="tablewrap"><table class="bom"><thead><tr><th>Seção</th><th>Cor</th><th>Material</th><th>Isolação</th><th>Ligações</th><th>Capacidade</th></tr></thead><tbody>${(B.cables || []).map(c => `<tr><td class="mono">${esc(c.sec)}</td><td>${esc(c.color)}</td><td>${esc(c.material)}</td><td>${esc(c.insul)}</td><td class="mono">${c.links}</td><td class="mono">${esc(c.iz)}</td></tr>`).join('')}</tbody></table></div>
+    <div class="tablewrap"><table class="bom condtab"><thead><tr><th>Fio</th><th>Seção</th><th>Cor</th><th>Material</th><th>Capacidade</th><th>Corrente no trecho</th><th>Alertas</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="muted small">${esc(AMPACITY.src)}. Outras combinações aparecem como "não dimensionado". Corrente de carga nominal, corrente calculada por trecho (pela conectividade, sem copiar o total) e capacidade corrigida são valores distintos; nada aqui certifica o dimensionamento.</p></section>`;
+}
 function netsSectionHTML() {
   const N = netModel(), t = N.totals;
   return `<section id="netSec"><p class="h">Resumo de redes e conexões</p><div class="tiles nettiles"><div class="tile"><small>Redes elétricas</small><b>${t.nets}</b></div><div class="tile"><small>Ligações definidas</small><b>${t.links}</b></div><div class="tile"><small>Terminações previstas</small><b>${t.terminations}</b></div><div class="tile"><small>Terminais utilizados</small><b>${t.terminals}</b></div><div class="tile"><small>Comprimento físico</small><b>${t.physN ? fmtN(t.physLen, 1) + ' m' : 'Não dimensionado'}</b></div></div>
@@ -2888,6 +3125,7 @@ function renderTags() {
       <div class="row"><button class="btn" id="tRenum">Renumerar fios</button><button class="btn pri" id="tCsv">Copiar lista de ligações (CSV)</button></div></div>
     ${docSectionHTML()}
     ${netsSectionHTML()}
+    ${condSectionHTML()}
     <section><p class="h">Lista de componentes</p><div class="tablewrap"><table><thead><tr><th>Tag</th><th>Componente</th><th>Folha</th><th>Bornes</th><th>Estado</th><th></th></tr></thead><tbody>
     ${rows.map(c => `<tr><td class="mono">${esc(c.tag)}</td><td>${esc(TYPES[c.type].name)}</td><td class="mono">${esc(doc.sheets.find(s => s.id === c.sheet)?.name || '')} · ${refOf(doc, c)}</td><td class="mono small">${Object.values(TYPES[c.type].nums).filter(Boolean).join(' ')}</td><td>${state(c)}</td><td><button class="lnk" data-goto="${c.id}">Ver no diagrama</button></td></tr>`).join('')}
     </tbody></table></div></section><p class="muted small" id="csvMsg"></p>`;
@@ -3093,7 +3331,8 @@ svg.addEventListener('pointerdown', ev => {
       drag = { kind: 'move', id: c.id, p0: [p[0], p[1]], orig: ids.map(id => { const k = compById(id); return [id, k.x, k.y]; }), wires: doc.wires.filter(w => set.has(w.a.c) && set.has(w.b.c) && w.pts && w.pts.length).map(w => [w, w.pts.map(q => [...q])]), moved: false };
       svg.setPointerCapture(ev.pointerId); render(); return;
     }
-    if (wireEl) { ui.multi.clear();
+    if (wireEl && (ev.ctrlKey || ev.shiftKey || ev.metaKey)) { const id = wireEl.dataset.wire; ui.multiWires = ui.multiWires || new Set(); if (ui.sel && ui.sel.kind === 'wire') ui.multiWires.add(ui.sel.id); if (ui.multiWires.has(id)) ui.multiWires.delete(id); else ui.multiWires.add(id); ui.sel = { kind: 'wire', id }; render(); return; }
+    if (wireEl) { ui.multi.clear(); ui.multiWires = new Set();
       const id = wireEl.dataset.wire;
       if (ui.sel && ui.sel.kind === 'wire' && ui.sel.id === id) { const k = nearestSeg(id, p); if (k != null) { startSegDrag(id, k, p); svg.setPointerCapture(ev.pointerId); return; } }
       ui.sel = { kind: 'wire', id }; render(); return;
@@ -3236,8 +3475,25 @@ $('#bTheme').addEventListener('click', () => {
 $('#bZoomIn').addEventListener('click', () => zoomAt(1.2)); $('#bZoomOut').addEventListener('click', () => zoomAt(1 / 1.2));
 $('#bFit').addEventListener('click', fit);
 $('#tRot').addEventListener('click', rotateSel); $('#tDel').addEventListener('click', deleteSel);
-$('#tColor').addEventListener('click', () => { const p = $('#colorPop'); p.hidden = !p.hidden; });
-$('#colorPop').innerHTML = WIRE_COLORS.map(([c, n]) => `<button class="sw" data-color="${c}" title="Fio ${n}" aria-label="Fio ${n}" style="background:${c}"></button>`).join('');
+$('#tColor').addEventListener('click', () => { const p = $('#colorPop'); p.hidden = !p.hidden; if (!p.hidden) p.innerHTML = condPanelHTML(); });
+function condPanelHTML() {
+  ui.wireProps = ui.wireProps || {}; const P = ui.wireProps, sel = selectedWires(), o = (opts, v) => opts.map(([k, l]) => `<option value="${k}" ${String(v ?? '') === String(k) ? 'selected' : ''}>${l}</option>`).join('');
+  const probe = { kind: P.kind, section: P.section, material: P.material, insul: P.insul, method: P.method, temp: P.temp, group: P.group, loaded: P.loaded, a: {}, b: {} }, A = wireAmpacity(probe);
+  return `<div class="sws">${WIRE_COLORS.map(([c, n]) => `<button class="sw${ui.wireColor === c ? ' act' : ''}" data-color="${c}" title="Fio ${n}" aria-label="Fio ${n}" style="background:${c}"></button>`).join('')}</div>
+  <div class="condp" aria-label="Propriedades do condutor"><p class="cph">Propriedades do condutor <small>cor e seção independentes</small></p>
+    <div class="cpg"><label>Seção<select data-wp="section" data-num><option value="">automática (comando 1 · potência 2,5 mm²)</option>${o(SECTIONS.potencia.map(v => [v, fmtSec(v)]), P.section)}</select></label>
+    <label>Material<select data-wp="material">${o(WIRE_MAT, P.material || 'cu')}</select></label><label>Isolação<select data-wp="insul">${o(WIRE_INS, P.insul || 'pvc')}</select></label>
+    <label>Método de instalação<select data-wp="method">${o(WIRE_MET, P.method || 'B1')}</select></label><label>Temperatura ambiente<select data-wp="temp" data-num>${o(WIRE_TEMPS.map(t => [t, t + ' °C']), P.temp ?? 30)}</select></label>
+    <label>Agrupamento (circuitos)<select data-wp="group" data-num>${o(WIRE_GROUPS.map(g => [g, String(g)]), P.group ?? 1)}</select></label><label>Condutores carregados<select data-wp="loaded" data-num><option value="">automático</option>${o([[2, '2'], [3, '3']], P.loaded)}</select></label></div>
+    <p class="cpz">${A.ok ? `Capacidade de referência: <b>${fmtN(A.iz, 1)} A</b> (${fmtN(A.base, 1)} A × ${A.kT} × ${A.kG})` : `<b>Referência didática / não dimensionado</b> · ${esc(A.why.join('; '))}`}</p>
+    <p class="cps">Tabela didática: ${esc(AMPACITY.src)}. Não é dimensionamento certificado.</p>
+    <div class="cpa"><span>Novos fios usam a cor e estas propriedades.</span><button class="btn" data-wpapply ${sel.length ? '' : 'disabled'}>Aplicar a ${sel.length || 0} fio(s) selecionado(s)</button></div></div>`;
+}
+function selectedWires() { if (typeof doc === 'undefined' || !doc) return []; const ids = new Set(); if (ui.sel && ui.sel.kind === 'wire') ids.add(ui.sel.id); for (const id of ui.multiWires || []) ids.add(id); if (ui.multi && ui.multi.size > 1) for (const w of doc.wires) if (ui.multi.has(w.a.c) && ui.multi.has(w.b.c)) ids.add(w.id); return doc.wires.filter(w => ids.has(w.id)); }
+function applyWireProps(ws, withColor) { const P = ui.wireProps || {}; for (const w of ws) { for (const k of ['section', 'material', 'insul', 'method', 'temp', 'group', 'loaded']) { if (P[k] === '' || P[k] == null) delete w[k]; else w[k] = P[k]; } if (withColor) w.color = ui.wireColor; } if (ws.length) commit(); render(); }
+$('#colorPop').innerHTML = '';   // filled when opened (needs the project)
+$('#colorPop').addEventListener('change', ev => { const f = ev.target.closest('[data-wp]'); if (!f) return; ui.wireProps = ui.wireProps || {}; ui.wireProps[f.dataset.wp] = f.value === '' ? '' : f.hasAttribute('data-num') ? +f.value : f.value; $('#colorPop').innerHTML = condPanelHTML(); });
+$('#colorPop').addEventListener('click', ev => { const b = ev.target.closest('[data-wpapply]'); if (!b) return; ev.stopPropagation(); applyWireProps(selectedWires(), true); $('#colorPop').innerHTML = condPanelHTML(); });
 $('#colorPop').addEventListener('click', ev => { const b = ev.target.closest('[data-color]'); if (!b) return; ui.wireColor = b.dataset.color; ui.mode = 'wire'; $('#colorPop').hidden = true; render(); });
 $('#bInsp').addEventListener('click', () => { ui.inspOpen = !ui.inspOpen; if (ui.view !== 'diagram' && ui.inspOpen) ui.view = 'diagram'; render(); });
 $('#pmClose').addEventListener('click', () => { ui.inspOpen = false; render(); });
@@ -3471,6 +3727,12 @@ function elecInspectorHTML(c, dis) {
     h += `<div class="card ecard"><p class="h">Rede do projeto</p>${li([['Tipo', E.type.name], ['Tensão fase-fase', E.vLine ? fmtV(E.vLine, 'CA') : 'indisponível'], ['Tensão fase-neutro', E.vPhase ? fmtV(E.vPhase, 'CA') : 'indisponível'],
       ['Frequência', E.hz + ' Hz'], ['Neutro', E.type.n ? 'disponível' : 'indisponível'], ['Estado', !sim.running ? 'simulação parada' : energized ? 'energizada' : 'desligada']])}<button class="btn" id="aNet">Configurar rede</button></div>`;
   }
+  if (T0.plc) { const io = plcIO(c.type), S = sim.plc && sim.plc[c.id], P = plcProgram(c), iss = plcCheck(c);
+    h += `<div class="card ecard plccard"><p class="h">CLP · perfil didático genérico</p>${li([['Entradas digitais', `${io.di} × 24 VCC (I0.0…${io.I[io.di - 1].a}) · comum 1M`], ['Saídas a relé', `${io.dq} (Q0.0…${io.Q[io.dq - 1].a}) · comuns 1L…`], ['Alimentação', 'L+ / M · 24 VCC'], ['CPU', !sim.running ? 'simulação parada' : S && S.powered ? `RUN · ${S.scans} varreduras` : 'sem alimentação'], ['Programa', `${P.rungs.length} degrau(s)`]])}
+      ${fld('Família de referência (lista de materiais)', sel('plcfam', [['', 'Genérico (sem fabricante)'], ...Object.entries(PLC_FAMILIES).map(([k, f]) => [k, f.label + ' · pendente'])], c.plcfam || ''))}
+      <p class="muted small" style="margin:0 0 8px">Famílias reais ficam <b>pendente</b>: SKU, pinagem e quantidades de E/S não são inventados — valide no manual oficial de hardware. O comportamento simulado é sempre o do perfil genérico.</p>
+      <button class="btn pri" id="aLadder" type="button">Editar programa Ladder</button>${iss.length ? `<div class="diag warn" style="margin-top:8px"><b>PROGRAMA</b><p>${iss.map(esc).join('<br>')}</p></div>` : ''}</div>`; }
+  if (T0.prot) h += fld('Corrente nominal da proteção (A)', num('inp', c.inp, .5, 630, .5, 'não informada')) + '<p class="muted small" style="margin:-4px 0 6px">Usada só para verificar a coordenação com a capacidade didática dos condutores.</p>';
   if (T0.tx) {
     const st = sim.running && sim.tx ? sim.tx[c.id] : null, vsec = TransformerModel.secondaryV(c, st), k = TransformerModel.ratio(c);
     h += fld('Combinações rápidas (primário/secundário)', `<div class="chips">${TX_PRESETS.map(([a, b]) => `<button class="chip${+c.vp === a && +c.vs === b ? ' on' : ''}" data-txp="${a}/${b}" ${dis}>${a}/${b} V</button>`).join('')}</div>`);
@@ -3518,6 +3780,7 @@ function bindElecInspector(c) {
   }));
   $$('#insp [data-txp]').forEach(b => b.addEventListener('click', () => { const [a, s] = b.dataset.txp.split('/').map(Number); c.vp = a; c.vs = s; commit(); render(); }));
   const n = document.getElementById('aNet'); if (n) n.addEventListener('click', () => sheetDialog('config'));
+  const lb = document.getElementById('aLadder'); if (lb && c) lb.addEventListener('click', () => openLadder(c.id));
 }
 function monitorIOHTML() {
   const app = ApplicationRegistry.current(), li = (k, v, extra = '') => `<li><span>${k}${extra}</span><span class="mono">${esc(v)}</span></li>`, card = (t, rows) => `<div class="ccard"><h3>${t}</h3><ul class="list">${rows.join('') || '<li class="muted">—</li>'}</ul></div>`;
@@ -3539,7 +3802,8 @@ function monitorIOHTML() {
     for (const c of doc.comps.filter(c => TIMER_T.has(c.type))) tims.push(li(`<b class="mono">${esc(c.tag)}</b> ${TYPES[c.type].tof ? 'TOF' : 'TON'}`, `${Math.min(sim.timerAcc[c.tag] || 0, +c.preset || 0).toFixed(1)}/${(+c.preset || 0).toFixed(1)} s${sim.timerDone[c.tag] ? ' · atuado' : ''}`));
   }
   const al = [...elecAlerts().map(a => li(a.lvl === 'crit' ? 'Falha elétrica' : 'Atenção', a.text)), ...(Proc.live && Proc.app === app ? Proc.faults : []).map(f => li(`${fmtTime(f.t)} · ${f.level === 'crit' ? 'alarme' : 'atenção'}`, f.msg)), ...(sim.running ? sim.diag || [] : []).map(d => li('Diagnóstico', ElectricalDiagnostics.text(d)))];
-  return card('Entradas digitais', ins) + card('Saídas digitais', outs) + card('Temporizadores', tims) + card('Alarmes e falhas', al) + card('Sensores forçados', forced);
+  const cond = sim.running ? Object.entries(sim.wireI || {}).sort((a, b) => b[1].i - a[1].i).slice(0, 8).map(([wid, x]) => { const w = doc.wires.find(y => y.id === wid), A = w ? wireAmpacity(w) : { ok: false }, hw = (sim.wireHeat || {})[wid] || 0; return w ? li(`<b class="mono">fio ${esc(w.no || '—')}</b> ${fmtSec(wireProps(w).sec)}`, `${fmtN(x.i, 2)} A${A.ok ? ` / ${fmtN(A.iz, 1)} A · ${Math.round(hw * 100)}%` : ' · não dimensionado'}`) : ''; }) : [];
+  return card('Entradas digitais', ins) + card('Saídas digitais', outs) + card('Temporizadores', tims) + card('Alarmes e falhas', al) + card('Sensores forçados', forced) + card('Condutores (corrente por trecho)', cond);
 }
 function domainsHTML() {
   const rows = ElectricalDomainManager.list();
@@ -3682,10 +3946,12 @@ function elecAlerts() {
   for (const c of doc.comps) { const m = sim.motors && sim.motors[c.id]; if (m && m.msg === 'Falta de fase') out.push({ lvl: 'crit', k: 'phase', text: `Falta de fase no motor ${c.tag}` }); }
   if (doc.comps.some(c => TYPES[c.type].src && !TYPES[c.type].tx && c.type !== 'fonte_24') && ![...(sim.labels || new Map()).values()].some(x => x.dom === 'R')) out.push({ lvl: 'warn', k: 'power', text: 'Sem alimentação: a fonte do circuito está desligada ou desconectada' });
   for (const id of sim.welded || []) { const c = compById(id); if (c) out.push({ lvl: 'warn', k: 'weld', text: `Contato ${c.tag} colado (falha simulada)` }); }
+  for (const a of sim.wireAlerts || []) out.push(a);
   return out;
 }
 function hmiDiagHTML(app) {
-  const items = [...elecAlerts().map(a => `<div class="diag ${a.lvl}"><b>${a.lvl === 'crit' ? 'FALHA ELÉTRICA' : 'ATENÇÃO'}</b><p>${esc(a.text)}</p></div>`),
+  const legacy = app && app.applicationId === 'semaforo' && doc.comps.some(c => c.tag === 'H1') && !doc.comps.some(c => ['H4', 'H5', 'H6'].includes(c.tag)) ? [`<div class="diag warn"><b>PROJETO DE UM GRUPO (versão anterior)</b><p>Este semáforo foi feito com um só grupo (H1–H3). O contrato atual tem dois grupos reais: via A (H1–H3) e via B (H4 vermelho, H5 amarelo, H6 verde), com KT6 e intertravamento. Nada foi alterado no seu circuito: para migrar, acrescente o grupo B ou abra o exemplo atualizado em Project Lab.</p></div>`] : [];
+  const items = [...legacy, ...elecAlerts().map(a => `<div class="diag ${a.lvl}"><b>${a.lvl === 'crit' ? 'FALHA ELÉTRICA' : 'ATENÇÃO'}</b><p>${esc(a.text)}</p></div>`),
     ...(Proc.app === app ? Proc.faults : []).slice().reverse().map(f => `<div class="diag ${f.level}"><b>${f.level === 'crit' ? 'ALARME DO PROCESSO' : 'ATENÇÃO'} · ${fmtTime(f.t)}</b><p>${esc(f.msg)}</p></div>`),
     ...(Proc.live && Proc.st ? [...Object.entries(Proc.st.force).map(([k, v]) => `<div class="diag warn"><b>SENSOR FORÇADO</b><p>${esc(k)} forçado em ${v ? 1 : 0}: o estado físico está sendo ignorado.</p></div>`), ...Object.keys(Proc.st.sfail).map(k => `<div class="diag warn"><b>SENSOR EM FALHA</b><p>${esc(k)} sem sinal (falha simulada).</p></div>`)] : []),
     ...(sim.running ? sim.diag || [] : []).map(d => ElectricalDiagnostics.html(d)), ...TagBindingManager.issues(app).map(s => `<div class="diag warn"><b>VÍNCULO DE TAG</b><p>${esc(s)}</p></div>`)];
@@ -3712,6 +3978,7 @@ function renderOperateHMI(app) {
   if (el._key === key) return updateHMI();
   el._key = key;
   const ex = doc.app && doc.app.mode === 'exercise';
+  if (HXP.on && ui.view === 'operate') setTimeout(() => { const t = hxpTarget(); if (t && !t.classList.contains('hmi-xp')) t.classList.add('hmi-xp'); });
   el.innerHTML = `<div class="hmi2">
     <div class="hmi-head"><div><p class="eyebrow">Operação / HMI · ${esc(app.family)}</p><h2>${esc(app.title)}</h2></div>
       <div class="hmi-headr"><span class="hmi-mode ${sim.running ? 'live' : ''}" id="hmiMode"></span><span class="mono hmi-clock" id="hmiClock"></span>
@@ -3775,8 +4042,11 @@ function updateHMI() {
 // =====================================================================
 const I3D = (() => {
   const API = { ok: false, mount() { return false; }, state: () => null, pickTag: () => false, setScene() {}, frame() {} };
-  const root = document.createElement('div'); root.className = 'i3'; root.innerHTML = '<canvas class="i3-cv"></canvas><div class="i3-lbls"></div><div class="i3-msg" hidden></div>';
-  const cv = root.querySelector('canvas'), lblBox = root.querySelector('.i3-lbls'), msgEl = root.querySelector('.i3-msg');
+  const root = document.createElement('div'); root.className = 'i3'; root.innerHTML = '<div class="i3-view"><canvas class="i3-cv"></canvas><div class="i3-lbls"></div><div class="i3-msg" hidden></div><div class="i3-tip" hidden></div></div><aside class="i3-legend" aria-label="TAGs e estados da cena"><p class="i3-lh">TAGs e estados</p><ul></ul></aside>';
+  const cv = root.querySelector('canvas'), lblBox = root.querySelector('.i3-lbls'), msgEl = root.querySelector('.i3-msg'), tipEl = root.querySelector('.i3-tip'), legUl = root.querySelector('.i3-legend ul');
+  let legKey = '', legT = 0;
+  function legend() { if (!S) return; const items = S.labels.filter(l => !/\bcap\b/.test(l.el.className) && l.text).map(l => [/^\d+(\.\d+)?\s*%$/.test(l.text.trim()) ? 'Nível ' + l.text : l.text, /\bval\b/.test(l.el.className) ? 'val' : /\bwarn\b/.test(l.el.className) ? 'warn' : /\bmuted\b/.test(l.el.className) ? 'muted' : 'tag']);
+    const k = JSON.stringify(items); if (k === legKey) return; legKey = k; legUl.innerHTML = items.map(([t, c]) => `<li class="${c}">${esc(t)}</li>`).join(''); }
   let gl = null; try { gl = cv.getContext('webgl2', { antialias: true, stencil: true, alpha: false, preserveDrawingBuffer: true }); } catch (e) { gl = null; }
   if (!gl) return API;
   // ---------- math ----------
@@ -3844,7 +4114,7 @@ const I3D = (() => {
   // ---------- scene ----------
   const hex = h => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
   let S = null, scKey = '', raf = 0, dirty = true, last = 0, lastDraw = 0, dpr = Math.min(1.5, window.devicePixelRatio || 1), slow = 0, drag = null, pressed = null, full = false;
-  const cam = { yaw: -.55, pitch: .38, dist: 9, t: [0, .9, 0] }, camHome = { yaw: -.55, pitch: .38, dist: 9, t: [0, .9, 0] };
+  const cam = { yaw: -.55, pitch: .38, dist: 9, t: [0, .9, 0] }, camHome = { yaw: -.55, pitch: .38, dist: 9, t: [0, .9, 0] }; let camFresh = true;
   function newScene() {
     const objs = [], labels = [];
     const add = (geo, color, o = {}) => { const ob = { _f: 0, geo, color: typeof color === 'string' ? hex(color) : color, pos: o.pos || [0, 0, 0], rot: o.rot || [0, 0, 0], scl: o.scl || [1, 1, 1], parent: o.parent || null, emissive: o.e || 0, alpha: o.a ?? 1, cast: o.cast !== false, visible: true, pick: o.pick || null, m: null }; objs.push(ob); return ob; };
@@ -3862,7 +4132,9 @@ const I3D = (() => {
     const a = new Float32Array(16), n = [0, 1, 0, -y0], l = [lx, ly, lz, 0], dot = n[0] * l[0] + n[1] * l[1] + n[2] * l[2] + n[3] * l[3];
     for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) a[c * 4 + r] = (r === c ? dot : 0) - l[r] * n[c]; return a; }
   const SHM = shadowMat(); void SH;
-  function resize() { const r = cv.getBoundingClientRect(), w = Math.max(2, Math.round(r.width * dpr)), h = Math.max(2, Math.round(r.height * dpr)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; dirty = true; } }
+  // narrow canvases (legend column, phones) need a longer distance to keep the whole scene in view
+  function aspK() { const r = cv.getBoundingClientRect(); if (r.width < 10 || r.height < 10) return 1; return Math.max(1, Math.min(1.6, 1.45 / (r.width / r.height))); }
+  function resize() { const r = cv.getBoundingClientRect(), w = Math.max(2, Math.round(r.width * dpr)), h = Math.max(2, Math.round(r.height * dpr)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; dirty = true; if (camHome.base) { const d = camHome.base * aspK(); if (camFresh && Math.abs(cam.dist - camHome.dist) < 1e-6) cam.dist = d; camHome.dist = d; } } }
   function draw() {
     resize(); S._f = (S._f || 0) + 1;
     const vp = VP(), eye = camEye();
@@ -3879,7 +4151,9 @@ const I3D = (() => {
     for (const o of S.objs) { if (!o.geo || !vis(o)) continue; if (o.alpha < 1) { trans.push(o); continue; } drawObj(p, o); }
     if (trans.length) { gl.enable(gl.BLEND); gl.depthMask(false); for (const o of trans) drawObj(p, o); gl.depthMask(true); gl.disable(gl.BLEND); }
     gl.bindVertexArray(null);
-    // labels (crisp DOM text, projected)
+    // labels: legend outside the scene by default; projected labels only on request
+    const nowL = performance.now(); if (nowL - legT > 200) { legT = nowL; legend(); }
+    if (!root.classList.contains('lbl-on')) return;
     const r = cv.getBoundingClientRect();
     for (const l of S.labels) {
       const at = l.at && l.at.geo !== undefined ? (vis(l.at) ? M.xf(worldM(l.at), [0, 0, 0]) : null) : l.at;
@@ -3910,15 +4184,16 @@ const I3D = (() => {
     drag = { x: ev.clientX, y: ev.clientY, b: ev.button === 1 || ev.shiftKey || ev.button === 2 ? 'pan' : 'orbit', yaw: cam.yaw, pitch: cam.pitch, t: cam.t.slice(), hit, moved: false };
   });
   cv.addEventListener('pointermove', ev => {
-    if (!drag) { const h = S && pickAt(ev); cv.style.cursor = h && h.pick ? 'pointer' : 'grab'; return; }
+    if (!drag) { const h = S && pickAt(ev); cv.style.cursor = h && h.pick ? 'pointer' : 'grab'; if (h && h.pick) { const r = cv.getBoundingClientRect(), L = S.labels.find(l => l.text && l.text.startsWith(h.pick.tag)); tipEl.hidden = false; tipEl.textContent = L ? L.text : h.pick.tag + ' · clique para operar'; tipEl.style.transform = `translate(${ev.clientX - r.left + 14}px, ${ev.clientY - r.top + 12}px)`; } else tipEl.hidden = true; return; }
     const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y; if (Math.hypot(dx, dy) > 4) drag.moved = true; if (!drag.moved) return;
+    camFresh = false;
     if (drag.b === 'orbit') { cam.yaw = drag.yaw - dx * .006; cam.pitch = Math.max(.05, Math.min(1.35, drag.pitch + dy * .005)); }
     else { const k = cam.dist / 600, cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw); cam.t = [drag.t[0] - (dx * cy) * k, Math.max(0, drag.t[1] + dy * k), drag.t[2] + (dx * sy) * k]; }
     dirty = true; saveCam();
   });
   const up = () => { if (pressed) { pressed.pick.up && pressed.pick.up(); pressed = null; dirty = true; } else if (drag && !drag.moved && drag.hit && drag.hit.pick && drag.hit.pick.click) { drag.hit.pick.click(); dirty = true; } drag = null; };
-  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('contextmenu', ev => ev.preventDefault());
-  cv.addEventListener('wheel', ev => { ev.preventDefault(); cam.dist = Math.max(2.5, Math.min(40, cam.dist * (ev.deltaY < 0 ? .9 : 1.1))); dirty = true; saveCam(); }, { passive: false });
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', () => { tipEl.hidden = true; }); cv.addEventListener('contextmenu', ev => ev.preventDefault());
+  cv.addEventListener('wheel', ev => { ev.preventDefault(); camFresh = false; cam.dist = Math.max(2.5, Math.min(40, cam.dist * (ev.deltaY < 0 ? .9 : 1.1))); dirty = true; saveCam(); }, { passive: false });
   let camT = 0; function saveCam() { clearTimeout(camT); camT = setTimeout(() => { if (doc && doc.hmi) { doc.hmi.camera = { scene: scKey.slice(0, 40), yaw: +cam.yaw.toFixed(3), pitch: +cam.pitch.toFixed(3), dist: +cam.dist.toFixed(2), t: cam.t.map(v => +v.toFixed(2)) }; saveLocal(); } }, 400); }
   function setView(k) { const v = k === 'front' ? { yaw: 0, pitch: .12 } : k === 'iso' ? { yaw: -.785, pitch: .62 } : { yaw: camHome.yaw, pitch: camHome.pitch }; Object.assign(cam, v, { dist: camHome.dist, t: camHome.t.slice() }); dirty = true; saveCam(); }
   // ---------- loop ----------
@@ -3943,17 +4218,17 @@ const I3D = (() => {
       for (const o of S.objs) { if (!o.geo || !vis(o)) continue; const m = worldM(o); for (const cx of [-.5, .5]) for (const cy of [-.5, .5]) for (const cz of [-.5, .5]) { const q = M.xf(m, [cx, cy, cz]); for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], q[i]); hi[i] = Math.max(hi[i], q[i]); } } }
       if (lo[0] > hi[0]) { lo = [-2, 0, -2]; hi = [2, 1.5, 2]; }
       const ext = Math.max(hi[0] - lo[0], hi[2] - lo[2], (hi[1] - lo[1]) * 1.3), fitD = Math.max(4.5, Math.min(30, ext * .5 / Math.tan(20 * Math.PI / 180) * .82 + 1));
-      Object.assign(camHome, { yaw: camD.yaw ?? -.55, pitch: camD.pitch ?? .38, dist: fitD }); camHome.t = [(lo[0] + hi[0]) / 2, Math.min(1.8, (hi[1] - lo[1]) * .38), (lo[2] + hi[2]) / 2];
+      Object.assign(camHome, { yaw: camD.yaw ?? -.55, pitch: camD.pitch ?? .38, dist: fitD * aspK(), base: fitD }); camFresh = true; camHome.t = [(lo[0] + hi[0]) / 2, Math.min(1.8, (hi[1] - lo[1]) * .38), (lo[2] + hi[2]) / 2];
       const saved = doc && doc.hmi && doc.hmi.camera, same = saved && saved.scene === key.slice(0, 40);
       Object.assign(cam, same && saved.dist ? { yaw: saved.yaw, pitch: saved.pitch, dist: saved.dist, t: saved.t.slice() } : { yaw: camHome.yaw, pitch: camHome.pitch, dist: camHome.dist, t: camHome.t.slice() });
       dirty = true; return S;
     },
     invalidate() { scKey = ''; },
     message(t) { msgEl.hidden = !t; msgEl.textContent = t || ''; },
-    view: setView, toggleFull() { full = !full; root.classList.toggle('full', full); dirty = true; return full; },
+    view: setView, toggleLabels() { const on = !root.classList.contains('lbl-on'); root.classList.toggle('lbl-on', on); dirty = true; return on; }, labelsOn: () => root.classList.contains('lbl-on'), legendNow() { legKey = ''; legend(); },
     redraw() { dirty = true; },
     drawNow() { if (S) { if (S.update) S.update(S, 0); draw(); } },
-    state() { return S ? { key: scKey, objs: S.objs.length, labels: S.labels.map(l => l.text), cam: { ...cam, t: cam.t.slice() }, info: S.info, dpr, full } : null; },
+    state() { return S ? { key: scKey, objs: S.objs.length, labels: S.labels.map(l => l.text), cam: { ...cam, t: cam.t.slice() }, info: S.info, dpr, full: !!(typeof HXP !== 'undefined' && HXP.on), labelsInScene: root.classList.contains('lbl-on') } : null; },
     scene: () => S,
     pickTag(tag, phase = 'click') { const o = S && S.objs.find(x => x.pick && x.pick.tag === tag); if (!o) return false; const pk = o.pick; if (phase === 'down') pk.down && pk.down(); else if (phase === 'up') pk.up && pk.up(); else (pk.click || pk.down) && (pk.click ? pk.click() : (pk.down(), pk.up && pk.up())); dirty = true; return true; },
     screenOf(o) { const r = cv.getBoundingClientRect(), q = M.xf(VP(), M.xf(worldM(o), [0, 0, 0])); return [r.left + (q[0] + 1) / 2 * r.width, r.top + (1 - q[1]) / 2 * r.height]; },
@@ -4080,9 +4355,9 @@ const PROC3D = {
     S.add('box', C3.dark, { parent: tower, pos: [0, 2.5, 0], scl: [1.5, .08, 1.5] });
     const up = MDL.tank(S, [2.2, 2.54, -1], .7, 1.3);
     const pump = MDL.motor(S, [.9, 0, .2], { k: .8 });
-    const pipe = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dy, dz); return S.add('box', '#8A939C', { pos: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], scl: [Math.abs(dx) + .07, Math.abs(dy) + .07, Math.abs(dz) + .07] }), l; };
+    const pipe = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dy, dz); const pp = S.add('box', '#9AA6B2', { pos: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], scl: [Math.abs(dx) + .09, Math.abs(dy) + .09, Math.abs(dz) + .09], a: .38 }); pp.cast = true; return pp, l; };
     pipe([-.6, .2, -.3], [-.6, .2, .2]); pipe([-.6, .2, .2], [.3, .2, .2]); pipe([1.45, .34, .2], [2.2, .34, .2]); pipe([2.2, .34, .2], [2.2, 4.05, .2]); pipe([2.2, 4.05, .2], [2.2, 4.05, -1]);
-    const drops = [...Array(10)].map(() => { const s = S.add('sph', '#7CC4FF', { scl: [.07, .07, .07] }); s.cast = false; return s; });
+    const drops = [...Array(16)].map(() => { const s = S.add('sph', '#2E8BEA', { scl: [.065, .065, .065], e: .3 }); s.cast = false; return s; });
     const fl = d => MDL.sensorBox(S, [2.2 + .45, 2.6, -1 + .45], 'float'), bL = fl(), bH = fl(); bL.g.pos = [2.75, 2.58, -.55]; bH.g.pos = [2.75, 2.58, -.55];
     const p = app.physicalParameters, devL = app.devices.filter(d => d.kind === 'level');
     const spill = S.add('box', C3.water, { pos: [2.2, 1.9, -.25], scl: [.5, 1.9, .02], a: .6 }); spill.cast = false;
@@ -4132,19 +4407,36 @@ const PROC3D = {
     return { yaw: -.35, pitch: .32, dist: 13, t: [0, 1, .6] };
   },
   traffic(S, app) {
-    const cab = MDL.cabinet(S, [-3.4, 0, 1.6], appPanelItems(app, { noLamps: true }), { ry: .4, title: 'Painel do semáforo' }); MDL.pinLabels(cab);
-    S.add('box', C3.road, { pos: [1, .01, 0], scl: [12, .02, 3.2] }); for (let i = 0; i < 8; i++) S.add('box', C3.white, { pos: [-4.2 + i * 1.4, .025, 0], scl: [.7, .01, .1] }).cast = false;
-    S.add('box', '#9AA2AB', { pos: [1, .04, 2.1], scl: [12, .08, 1] });
-    const sg = MDL.signal(S, [1.4, 0, 1.9], { ry: 0 }), sL = S.label(sg.g, '', { off: [.9, 3.1, 0], cls: 'val' });
-    const car = S.group({ pos: [-2.5, 0, -.6] }); S.add('box', '#5876A8', { parent: car, pos: [0, .42, 0], scl: [1.6, .45, .8] }); S.add('box', '#5876A8', { parent: car, pos: [-.1, .78, 0], scl: [.9, .34, .74] });
-    for (const x of [-.55, .55]) for (const z of [-.4, .4]) S.add('cyl', C3.black, { parent: car, pos: [x, .2, z], rot: [PI / 2, 0, 0], scl: [.36, .12, .36] });
-    S.label(car, 'cenográfico (sem vínculo)', { off: [0, 1.25, 0], cls: 'sm muted' });
-    S.update = (S, dt) => { const { v } = appView(app), out = v.out, n = ['H1', 'H2', 'H3'].filter(k => out[k]).length, b = v.st && v.st.burnt || {};
-      updAppPanel(cab, app, v); sg.L.forEach((l, i) => dimLamp(l, !!out['H' + (i + 1)] && !b['H' + (i + 1)]));
-      sL.text = n > 1 ? 'CONFLITO: mais de uma cor' : out.H3 ? 'VERDE' : out.H2 ? 'AMARELO' : out.H1 ? 'VERMELHO' : 'apagado';
-      S.info = { red: !!out.H1, yellow: !!out.H2, green: !!out.H3, conflict: n > 1 };
+    // Two perpendicular roads; L-shaped mast poles beside each approach; control panel off the road; vehicles follow the shared process state.
+    const cab = MDL.cabinet(S, [-6.2, 0, -5], appPanelItems(app, { noLamps: true }), { ry: .7, title: 'Painel do semáforo' }); MDL.pinLabels(cab);
+    for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) S.add('box', '#7C9A6A', { pos: [x * 6.4, .005, z * 6.4], scl: [9.6, .01, 9.6] }).cast = false;
+    S.add('box', C3.road, { pos: [0, .012, 0], scl: [26, .02, 3.2] }); S.add('box', C3.road, { pos: [0, .013, 0], scl: [3.2, .02, 26] });
+    for (let i = 0; i < 12; i++) { const u = -12 + i * 2.2; if (Math.abs(u) > 2) { S.add('box', C3.white, { pos: [u, .03, 0], scl: [1, .01, .08] }).cast = false; S.add('box', C3.white, { pos: [0, .031, u], scl: [.08, .01, 1] }).cast = false; } }
+    S.add('box', C3.white, { pos: [-2 + -.12, .032, .8], scl: [.18, .01, 1.6] }).cast = false; S.add('box', C3.white, { pos: [.8, .032, 2.12], scl: [1.6, .01, .18] }).cast = false;   // stop lines
+    const mast = (at, ry, armLen, g) => { const P = S.group({ pos: at, rot: [0, ry, 0] }); S.add('cyl', C3.dark, { parent: P, pos: [0, 1.9, 0], scl: [.14, 3.8, .14] }); S.add('box', C3.dark, { parent: P, pos: [armLen / 2, 3.7, 0], scl: [armLen, .1, .1] });
+      const H = S.group({ parent: P, pos: [armLen - .1, 3.15, 0] }); S.add('box', C3.black, { parent: H, pos: [0, 0, 0], scl: [.42, 1.2, .3] });
+      const L = ['#FF3B3B', '#FFB800', '#2BD96B'].map((c, i) => { const o = S.add('sph', c, { parent: H, pos: [0, .38 - i * .38, -.17], scl: [.26, .26, .1] }); o.cast = false; S.add('box', C3.black, { parent: H, pos: [0, .53 - i * .38, -.24], scl: [.32, .03, .14] }); return o; });
+      const R2 = S.group({ parent: P, pos: [0, 2.1, 0] }); S.add('box', C3.black, { parent: R2, pos: [0, 0, 0], scl: [.3, .9, .24] });   // pedestal repeater on the pole
+      const L2 = ['#FF3B3B', '#FFB800', '#2BD96B'].map((c, i) => { const o = S.add('sph', c, { parent: R2, pos: [0, .28 - i * .28, -.13], scl: [.18, .18, .08] }); o.cast = false; return o; });
+      return { P, L, L2, g }; };
+    const sA = mast([-2.6, 0, 2.3], -PI / 2, 1.5, 'A'), sB = mast([2.3, 0, 2.6], PI, 1.5, 'B');   // A faces cars on +x, B faces cars on -z
+    const palette = ['#5876A8', '#B5543C', '#3E8A5C', '#8A6BB0', '#C9A23A', '#4F8F9A'];
+    const mkCar = i => { const g = S.group({ pos: [0, -50, 0] }), c = palette[i % palette.length]; S.add('box', c, { parent: g, pos: [0, .42, 0], scl: [1.6, .45, .8] }); S.add('box', c, { parent: g, pos: [-.1, .78, 0], scl: [.9, .34, .74] }); S.add('box', '#1B2430', { parent: g, pos: [.38, .8, 0], scl: [.05, .26, .66] });
+      for (const x of [-.55, .55]) for (const z of [-.4, .4]) S.add('cyl', C3.black, { parent: g, pos: [x, .2, z], rot: [PI / 2, 0, 0], scl: [.36, .12, .36] }); g.visible = false; return g; };
+    const pool = { A: [...Array(TV.max)].map((_, i) => mkCar(i)), B: [...Array(TV.max)].map((_, i) => mkCar(i + 3)) };
+    const aL = S.label([-6.5, .4, 2.4], '', { cls: 'val' }), bL = S.label([2.4, .4, 7], '', { cls: 'val' }), mode = S.label([-6.2, 3.2, -5], '', { cls: 'val' }), xL = S.label([0, 3, 0], '', { cls: 'warn' });
+    S.update = (S, dt) => { const { v } = appView(app), out = v.out, b = v.st && v.st.burnt || {}, st = v.st || {}, R = st.roads || { A: { cars: [] }, B: { cars: [] } }, flash = out.SA1 === false && out.K1;
+      updAppPanel(cab, app, v);
+      for (const sg of [sA, sB]) TRAFFIC_G[sg.g].forEach((k, i) => { const on = !!out[k] && !b[k]; dimLamp(sg.L[i], on); dimLamp(sg.L2[i], on); });
+      for (const g of ['A', 'B']) pool[g].forEach((o, i) => { const c = R[g].cars[i]; o.visible = !!c; if (!c) return; o.pos = g === 'A' ? [-13 + c.s, 0, .8] : [.8, 0, 13 - c.s]; o.rot = [0, g === 'A' ? 0 : PI / 2, 0]; });
+      const cA = trafficColor(out, 'A'), cB = trafficColor(out, 'B'), cross = trafficCross(out), nm = c => c === 'X' ? 'CONFLITO' : c === 'G' ? 'VERDE' : c === 'Y' ? (flash ? 'AMARELO PISCANTE' : 'AMARELO') : c === 'R' ? 'VERMELHO' : flash ? 'AMARELO PISCANTE' : out.K1 ? 'transição' : 'apagado';
+      aL.text = `Via A · ${nm(cA)} · fila ${R.A.queue || 0}`; bL.text = `Via B · ${nm(cB)} · fila ${R.B.queue || 0}`;
+      mode.text = !out.K1 ? (out.SE1 ? 'EMERGÊNCIA: tudo apagado' : 'Semáforo desligado') : out.SA1 ? 'Modo AUTOMÁTICO' : 'Modo MANUAL (amarelo piscante)';
+      xL.text = cross ? 'VERDES CONFLITANTES · falha do circuito' : (cA === 'X' || cB === 'X') ? 'CONFLITO: mais de uma cor no grupo' : '';
+      S.info = { red: !!out.H1, yellow: !!out.H2, green: !!out.H3, redB: !!out.H4, yellowB: !!out.H5, greenB: !!out.H6, conflict: cA === 'X' || cB === 'X' || cross, cross, mode: mode.text,
+        cars: { A: R.A.cars.length, B: R.B.cars.length }, crossed: { A: R.A.crossed || 0, B: R.B.crossed || 0 }, queue: { A: R.A.queue || 0, B: R.B.queue || 0 }, redRun: (R.A.redRun || 0) + (R.B.redRun || 0) };
     };
-    return { yaw: -.3, pitch: .25, dist: 11, t: [0, 1.6, .8] };
+    return { yaw: -.6, pitch: .55, dist: 17, t: [-1, .8, -.5] };
   },
   flipflop(S, app) {
     const cab = MDL.cabinet(S, [-1.4, 0, .4], appPanelItems(app, { noLamps: true }), { ry: .25 }); MDL.pinLabels(cab);
@@ -4250,7 +4542,9 @@ function genericBuild(S, skin) {
   let msg = '';
   if (!front.length && !field.length) msg = 'Adicione componentes ao diagrama para configurar a operação';
   S.info = { front: front.map(i => i.tag), field: field.map(i => i.tag), inner: din ? Object.values(din.parts).map(p => p.m.tag) : [], objects: objs.map(x => ({ kind: x.o.kind, linked: !!(x.o.link && compById(x.o.link)), link: x.o.link ? (compById(x.o.link) || {}).tag : '', rep: x.o.skin === 'coil' })), msg };
+  const plcU = plcBuild3D(S, [-1.4, 0, -2.2]);
   S.update = (S, dt) => {
+    if (plcU) plcU(dt);
     if (cab) for (const [id, P] of Object.entries(cab.parts)) {
       const c = compById(id); if (!c) continue; const st = compState(c, true);
       if (P.cap) P.cap.pos[2] = P.z0 - (sim.pressed.has(id) || (P.it.kind === 'emergency' && sim.toggled && sim.toggled.has(id)) ? .025 : 0);
@@ -4318,6 +4612,10 @@ const LIB_ICONS = {
   semaforo: '<rect x="8" y="2" width="8" height="17" rx="2"/><circle cx="12" cy="6" r="1.6"/><circle cx="12" cy="10.5" r="1.6"/><circle cx="12" cy="15" r="1.6"/><path d="M12 19v3"/>',
   caixa_dagua: '<path d="M5 4h14v11H5z"/><path d="M5 10c3 1.5 4-1 7 0s4 1.5 7 0"/><path d="M12 15v6M8 21h8"/>',
   portao: '<path d="M3 20V6M21 20V6M3 9h11M3 18h11"/><path d="M6 9v9M9 9v9M12 9v9"/><path d="M16 13h4M18 11l2 2-2 2"/>',
+  clp_selo: '<rect x="3" y="6" width="12" height="12" rx="1.5"/><path d="M6 6V3M9 6V3M12 6V3M6 18v3M12 18v3"/><circle cx="19" cy="12" r="3"/><path d="M15 12h1"/>',
+  clp_temporizadores: '<rect x="3" y="6" width="12" height="12" rx="1.5"/><path d="M6 6V3M9 6V3M12 6V3"/><circle cx="18.5" cy="15" r="3.5"/><path d="M18.5 13v2l1.4 1"/>',
+  clp_contador: '<rect x="3" y="6" width="12" height="12" rx="1.5"/><path d="M6 6V3M9 6V3M12 6V3"/><path d="M17 9h4M17 13h4M17 17h4"/><path d="M6.5 13h5"/>',
+  clp_esteira: '<rect x="3" y="3" width="10" height="9" rx="1.5"/><path d="M5 3V1M8 3V1M11 3V1"/><rect x="2" y="16" width="20" height="5" rx="2.5"/><path d="M17 12v3"/>',
 };
 const APP_REAL = {
   emergencia: 'Esteira de expedição com botoeira de emergência retentiva, rearme e parada segura.',
@@ -4331,6 +4629,10 @@ const APP_REAL = {
   semaforo: 'Cruzamento com semáforo automático, modo manual (amarelo piscante) e emergência.',
   caixa_dagua: 'Bombeamento automático da cisterna para o reservatório superior com boias de nível.',
   portao: 'Portão deslizante automático com fins de curso, fotocélula de segurança e parada.',
+  clp_selo: 'Partida de motor por CLP: botoeiras nas entradas digitais, contator na saída a relé, selo no programa Ladder.',
+  clp_temporizadores: 'Máquina com pré-aviso de partida (TON) e ventilação pós-parada (TOF) programados no CLP.',
+  clp_contador: 'Contagem de peças por sensor para fechamento de lote (CTU) com reset pelo operador.',
+  clp_esteira: 'Esteira de transferência que para quando a peça chega ao fim e retoma após a retirada.',
 };
 const IN_KINDS = new Set(['push', 'selector', 'emergency', 'sensor', 'level', 'limit', 'photo']), OUT_KINDS = new Set(['motor', 'contactor', 'relay', 'timer', 'lamp', 'alarm', 'overload']);
 function exerciseCardHTML(app, compact = false) {   // what is simulated, what to solve, what is expected
@@ -4390,6 +4692,7 @@ function genScene2D() {
     else { s += `<g transform="translate(${lx + 80} ${y + 50})">${HS.fan(0, 0, 40, ls.run ? (G2D.t * 900) % 360 : 0, ls.run)}<text y="66" class="hs-lbl">${lk ? 'Carga acionada por ' + lk.tag : 'Carga sem vínculo (inoperante)'}</text>${o.rep ? '<text y="84" class="hs-sub">representativa (não desenhada no diagrama)</text>' : ''}</g>`; y += 150; }
   });
   if (!motors.length && !loads.length) s += `<text x="${lx + 160}" y="200" class="hs-sub">Sem cargas no diagrama</text>`;
+  s += plcScene2D(lx, 270, Math.min(360, 740 - lx));
   const mode = live ? ['SIMULAÇÃO AO VIVO · saídas reais do seu circuito', 'live', '#3B3000', '#FFD600'] : ['SIMULAÇÃO PARADA', '', '#0B3B52', '#65E4FF'], w = Math.round(mode[0].length * 7.3 + 30);
   return `<svg viewBox="0 0 760 452" class="hmi-svg g2d" role="img" aria-label="Painel e cargas em 2D">${HS.defs}<rect width="760" height="452" fill="#070C13"/><g transform="translate(0 32)">${s}</g><g transform="translate(12 6)"><rect width="${w}" height="22" rx="7" fill="${mode[2]}" stroke="${mode[3]}"/><text x="${w / 2}" y="15" class="hs-badge ${mode[1]}">${mode[0]}</text></g></svg>`;
 }
@@ -4450,16 +4753,6 @@ PROC3D.water = function (S, app) {
   };
   return cam;
 };
-// ---------- 3D: traffic — intersection and operating mode ----------
-const OLD_TRAFFIC = PROC3D.traffic;
-PROC3D.traffic = function (S, app) {
-  const cam = OLD_TRAFFIC(S, app), base = S.update;
-  S.add('box', C3.road, { pos: [1.4, .011, 0], scl: [3.2, .02, 14] }); for (let i = 0; i < 6; i++) S.add('box', C3.white, { pos: [1.4 + (i - 2.5) * .45, .03, 2.3], scl: [.3, .01, .9] }).cast = false;
-  S.label([1.4, .3, -5], 'via transversal (cenográfica)', { cls: 'sm muted' });
-  const mode = S.label([-3.4, 3, 1.6], '', { cls: 'val' });
-  S.update = (S, dt) => { base(S, dt); const { v } = appView(app), out = v.out; mode.text = !out.K1 ? (out.SE1 ? 'EMERGÊNCIA: tudo apagado' : 'Semáforo desligado') : out.SA1 ? 'Modo AUTOMÁTICO' : 'Modo MANUAL (amarelo piscante)'; S.info = { ...S.info, mode: mode.text }; };
-  return cam;
-};
 // ---------- 3D: conveyor with emergency — safe-stop / reset states ----------
 const OLD_EMER = PROC3D.emergency;
 PROC3D.emergency = function (S, app) {
@@ -4468,6 +4761,11 @@ PROC3D.emergency = function (S, app) {
     st.text = o.SE1 ? 'EMERGÊNCIA ACIONADA · parada segura (retida)' : !o.KA1 ? 'Rearme pendente: pressione S2' : run ? 'Operação normal' : 'Pronta: S1 dá partida (retorno controlado)'; S.info = { ...S.info, state: st.text }; };
   return cam;
 };
+const OLD_TIMERS_PLC = PROC3D.timers;
+PROC3D.timers = function (S, app) { let cam = OLD_TIMERS_PLC(S, app); const u = plcBuild3D(S, [-3.2, 0, -1.1]);
+  if (u) cam = { yaw: -.2, pitch: .34, dist: 11.5, t: [.4, .9, -.2] }; const mot = app.devices.filter(d => d.kind === 'motor').map((d, i) => ({ d, m: MDL.motor(S, [3, 0, 1.1 - i * 1.6], { k: .8 }), l: S.label([3, 1.5, 1.1 - i * 1.6], '', { cls: 'val' }) }));
+  if (u || mot.length) { const base = S.update; S.update = (S, dt) => { base(S, dt); const { v } = appView(app); for (const M of mot) { const m = v.out[M.d.id] || {}; MDL.spin(M.m, !!m.run, m.dir, dt, 12); M.l.text = `${M.d.tag} · ${m.run ? 'girando' : 'parado'}`; } if (u) u(dt); if (mot.length) S.info = { ...S.info, motors: mot.map(M => !!(v.out[M.d.id] || {}).run) }; }; }
+  return cam; };
 function timerApp2D(v) {
   const A = TIMER_APP3D[v.app.applicationId]; if (!A) return '';
   const on = isActive(v.out[A.out]), t = v.t || 0; let g = '';
@@ -4478,11 +4776,24 @@ function timerApp2D(v) {
 }
 // ---------- HMI 3D: shared toolbar, view toggle and HMI configuration ----------
 try { ui.hmi3d = localStorage.getItem('voltacademy.hmi3d') !== '0'; } catch (e) { ui.hmi3d = true; }
-const I3BAR = () => { const on3 = ui.hmi3d && I3D.ok; return `<div class="i3bar" role="toolbar" aria-label="Simulação 2D ou 3D"><div class="seg viewseg" role="group" aria-label="Modo de simulação"><button data-i3="2d" class="${on3 ? '' : 'act'}" aria-pressed="${!on3}">2D</button><button data-i3="3d" class="${on3 ? 'act' : ''}" aria-pressed="${on3}" ${I3D.ok ? '' : 'disabled title="WebGL2 indisponível neste navegador"'}>3D</button></div>${on3 ? `<button class="btn" data-i3="front">Frontal</button><button class="btn" data-i3="iso">Isométrica</button><button class="btn" data-i3="reset">Reset</button><button class="btn" data-i3="full">Expandir</button>` : ''}<span class="muted small">${on3 ? 'Arraste: orbitar · botão do meio ou Shift: mover · roda: zoom · clique nos dispositivos para operar' : 'Modo 2D: mesma simulação, vista leve e didática'}</span></div>`; };
+const I3BAR = () => { const on3 = ui.hmi3d && I3D.ok; return `<div class="i3bar" role="toolbar" aria-label="Simulação 2D ou 3D"><div class="seg viewseg" role="group" aria-label="Modo de simulação"><button data-i3="2d" class="${on3 ? '' : 'act'}" aria-pressed="${!on3}">2D</button><button data-i3="3d" class="${on3 ? 'act' : ''}" aria-pressed="${on3}" ${I3D.ok ? '' : 'disabled title="WebGL2 indisponível neste navegador"'}>3D</button></div>${on3 ? `<button class="btn" data-i3="front">Frontal</button><button class="btn" data-i3="iso">Isométrica</button><button class="btn" data-i3="reset">Reset</button><button class="btn${I3D.labelsOn && I3D.labelsOn() ? ' act' : ''}" data-i3="labels" aria-pressed="${!!(I3D.labelsOn && I3D.labelsOn())}">Rótulos na cena</button>` : ''}<button class="btn xpbtn" data-i3="full">${HXP.on ? 'Sair da expansão (Esc)' : 'Expandir'}</button><span class="muted small">${on3 ? 'Arraste: orbitar · botão do meio ou Shift: mover · roda: zoom · clique nos dispositivos para operar' : 'Modo 2D: mesma simulação, vista leve e didática'}</span></div>`; };
+// Expanded HMI (2D and 3D): CSS expansion + native fullscreen when available; Esc / visible button return to the HMI
+// layout (never navigates home, never restarts the simulation). A priority modal keeps its own Esc.
+const HXP = { on: false, native: false, focus: null };
+const hxpTarget = () => $('#vOperate .hmi-stagecol') || $('#vOperate .op3d');
+function hxpSet(on) {
+  const t = hxpTarget();
+  if (on && t) { HXP.on = true; HXP.focus = document.activeElement; t.classList.add('hmi-xp'); try { if (t.requestFullscreen && !document.fullscreenElement) t.requestFullscreen().then(() => { HXP.native = true; }, () => { HXP.native = false; }); } catch (e) { HXP.native = false; } }
+  else { HXP.on = false; $$('.hmi-xp').forEach(x => x.classList.toggle('hmi-xp', false)); if (document.fullscreenElement) { try { document.exitFullscreen().catch(() => {}); } catch (e) {} } HXP.native = false; if (HXP.focus && HXP.focus.focus) try { HXP.focus.focus(); } catch (e) {} }
+  $$('#vOperate .xpbtn').forEach(b => { b.textContent = HXP.on ? 'Sair da expansão (Esc)' : 'Expandir'; }); I3D.redraw && I3D.redraw();
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && HXP.on && HXP.native) { HXP.native = false; hxpSet(false); } });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && HXP.on && $('#modal').hidden) { ev.preventDefault(); ev.stopImmediatePropagation(); hxpSet(false); } }, true);
 function hmi3dCmd(k) {
   if (k === '2d' || k === '3d') { if ((k === '3d') === !!ui.hmi3d) return; k = 'mode'; }
   if (k === 'mode') { ui.hmi3d = !ui.hmi3d; try { localStorage.setItem('voltacademy.hmi3d', ui.hmi3d ? '1' : '0'); } catch (e) {} if (!ui.hmi3d) I3D.unmount && I3D.unmount(); $('#vOperate')._key = null; render(); return; }
-  if (k === 'full') { I3D.toggleFull(); return; }
+  if (k === 'full') { hxpSet(!HXP.on); return; }
+  if (k === 'labels') { I3D.toggleLabels(); $$('#vOperate [data-i3="labels"]').forEach(b => { b.classList.toggle('act', I3D.labelsOn()); b.setAttribute('aria-pressed', String(I3D.labelsOn())); }); return; }
   I3D.view(k);
 }
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-i3]'); if (b && b.closest('#vOperate')) hmi3dCmd(b.dataset.i3); });
@@ -4913,6 +5224,8 @@ function bomOf() {
         sku: s.status === 'verified' ? s.model : gen ? 'Não aplicável (genérico)' : 'Pendente (família)', coil: s.vmin ? coilTxt(s.supply, s.vmin, s.vmax) : NI,
         current: s.currentA ? `${s.currentA} A (${s.basis || RATING_BASIS[s.kind]})` : NI, status: s.status, spec: '' };
     }
+    if (T0.plc) { const f = PLC_FAMILIES[c.plcfam]; const io = plcIO(c.type); return f ? { kindLabel: `CLP (${io.di} ED / ${io.dq} SD no perfil didático)`, category: 'CLP', manufacturer: f.maker, model: `Família ${f.label} (modelo a confirmar)`, sku: 'Pendente (validar no manual de hardware)', coil: '24 VCC', current: NI, status: 'pending', spec: '' }
+      : { kindLabel: T0.name, category: 'CLP', manufacturer: 'Genérico (sem marca)', model: 'Perfil didático genérico', sku: 'Não aplicável (genérico)', coil: '24 VCC', current: `saídas a relé · ${PLC_RELAY_A} A (ref. didática)`, status: 'generic', spec: '' }; }
     const rated = RATED_TYPES.has(c.type);
     return { kindLabel: T0.name, category: T0.cat, manufacturer: NI, model: compSpecTxt(c) || NI, sku: NI, coil: rated ? (c.vn ? `${c.vn} ${vkTxt(c.vk)}` : NI) : NA, current: NI, status: 'generic', spec: compSpecTxt(c) };
   };
@@ -4928,7 +5241,10 @@ function bomOf() {
   const rows = [...groups.values()].map(g => ({ ...g, tags: g.tags.sort((a, b) => a.localeCompare(b, 'pt', { numeric: true })), sheets: [...g.sheets].sort((a, b) => a.localeCompare(b, 'pt', { numeric: true })) }))
     .sort((a, b) => a.category.localeCompare(b.category, 'pt') || a.tags[0].localeCompare(b.tags[0], 'pt', { numeric: true }));
   rows.forEach((r, i) => { r.item = i + 1; for (const id of r.ids) itemOf[id] = r.item; });
-  return { rev: docRev, rows, devices: devices.length, symbols: rel.length, issues, itemOf };
+  const cab = new Map();
+  for (const w of doc.wires) { const P = wireProps(w), k = [P.sec, colorName(w.color), P.material, P.insul].join('|'); if (!cab.has(k)) cab.set(k, { sec: fmtSec(P.sec), color: colorName(w.color), material: (WIRE_MAT.find(x => x[0] === P.material) || [, P.material])[1], insul: (WIRE_INS.find(x => x[0] === P.insul) || [, P.insul])[1], links: 0, iz: new Set() }); const g = cab.get(k); g.links++; const A = wireAmpacity(w); g.iz.add(A.ok ? `${fmtN(A.iz, 1)} A` : 'não dimensionado'); }
+  const cables = [...cab.values()].map(g => ({ ...g, iz: [...g.iz].join(' / ') })).sort((a, b) => parseFloat(a.sec) - parseFloat(b.sec) || a.color.localeCompare(b.color, 'pt'));
+  return { rev: docRev, rows, devices: devices.length, symbols: rel.length, issues, itemOf, cables };
 }
 const bomModel = r => r.model;
 // ---------- Connections: nets, defined links and terminations (schematic only — no lengths) ----------
@@ -5058,6 +5374,12 @@ function reportBodies(G, N, B) {
   out.push(...tablePages(G, { title: 'Lista de ligações', sub: 'Redes com mais de dois terminais são equipotenciais: todos os membros são listados, sem ordem de montagem implícita.',
     cols: [{ h: 'Rede', w: .05 }, { h: 'Origem', w: .16 }, { h: 'Destino / membros', w: .3 }, { h: 'Folha(s)', w: .07 }, { h: 'Circuito', w: .08 }, { h: 'Seção', w: .1 }, { h: 'Cor', w: .1 }, { h: 'Tipo de cabo', w: .14 }],
     rows: N.rows.map(r => ({ cells: [String(r.no), r.members.length === 2 && !r.equip ? r.members[0] : `Rede equipotencial (${r.members.length} terminais)`, r.members.length === 2 && !r.equip ? r.members[1] : r.members.join(', ') || '—', r.sheets.join(', '), KIND_TXT[r.kind], r.sec, r.color, r.type], bold: [0] })) }));
+  if (B.cables && B.cables.length) out.push(...tablePages(G, { title: 'Condutores', sub: 'Agrupados por seção, cor, material e isolação. Comprimento não dimensionado (diagrama esquemático). Capacidade: referência didática, não certificada.', cols: [{ h: 'Seção', w: .12 }, { h: 'Cor', w: .14 }, { h: 'Material', w: .14 }, { h: 'Isolação', w: .16 }, { h: 'Ligações', w: .12 }, { h: 'Capacidade (ref. didática)', w: .32 }], rows: B.cables.map(c => ({ cells: [c.sec, c.color, c.material, c.insul, String(c.links), c.iz] })), notes: [AMPACITY.src + '. Outras combinações: referência didática / não dimensionado.'] }));
+  { const CI = wireColorIssues(); out.push(...tablePages(G, { title: 'Condutores — capacidade e identificação', sub: 'Capacidade de condução: referência didática (não certificada). Corrente por trecho: calculada por conectividade durante a simulação, quando disponível.',
+    cols: [{ h: 'Fio', w: .06 }, { h: 'Seção', w: .1 }, { h: 'Cor', w: .1 }, { h: 'Mat./isol.', w: .13 }, { h: 'Método · °C · agrup.', w: .16 }, { h: 'Capacidade', w: .15 }, { h: 'Corrente no trecho', w: .14 }, { h: 'Alertas', w: .16 }],
+    rows: doc.wires.map(w => { const P = wireProps(w), A = wireAmpacity(w), x = sim.running && sim.wireI ? sim.wireI[w.id] : null, al = [...(CI[w.id] || []).map(i => i.t), ...((sim.wireAlerts || []).filter(a => a.wid === w.id).map(a => a.text))];
+      return { cells: [String(w.no || '—'), fmtSec(P.sec), colorName(w.color), `${P.material === 'cu' ? 'Cu' : 'Al'} · ${P.insul.toUpperCase()}`, `${P.method} · ${P.temp} °C · ${P.group}`, A.ok ? `${fmtN(A.iz, 1)} A` : 'não dimensionado', x ? `${fmtN(x.i, 2)} A${x.est ? ' (est.)' : ''}` : sim.running ? '0 A' : 'indisponível', al.length ? al.join(' ') : '—'], color: al.length ? { 7: '#B45309' } : undefined }; }),
+    notes: [AMPACITY.src + '.', 'Combinações sem dados na tabela (outro material, isolação, método, temperatura ou agrupamento) aparecem como "não dimensionado".', 'Curto-circuito e sobrecarga são tratados separadamente: o pico de partida não gera falha instantânea; a sobrecarga persistente aquece o condutor (modelo térmico didático).'] })); }
   const comps = doc.comps.filter(c => !TYPES[c.type].notag && c.type !== 'juncao').sort((a, b) => (a.tag || '').localeCompare(b.tag || '', 'pt', { numeric: true }));
   out.push(...tablePages(G, { title: 'Lista de componentes', cols: [{ h: 'TAG', w: .1 }, { h: 'Dispositivo', w: .32 }, { h: 'Folha · referência', w: .2 }, { h: 'Bornes', w: .2 }, { h: 'Item da lista de materiais', w: .18 }],
     rows: comps.map(c => { const it = B.itemOf[c.id], r = it && B.rows[it - 1]; return { cells: [c.tag, TYPES[c.type].name, `${sheetOf(c).name} · ${refOf(doc, c)}`, Object.values(TYPES[c.type].nums).filter(Boolean).join(' '), it ? `Item ${it}${r && r.sku && !/^Não|^Pendente/.test(r.sku) ? ' · ' + r.sku : ''}` : '—'] }; }) }));
@@ -5097,7 +5419,7 @@ function coverPreviewHTML(d) { return `<div class="coverpv" aria-label="Prévia 
 const termKey = e => e.c + ':' + e.t;
 const sameEnd = (x, y) => x.c === y.c && x.t === y.t;
 function wireBetween(a, b) { return doc.wires.some(w => (sameEnd(w.a, a) && sameEnd(w.b, b)) || (sameEnd(w.a, b) && sameEnd(w.b, a))); }
-function makeWire(a, b, pts = []) { if (sameEnd(a, b) || wireBetween(a, b)) return null; const w = { id: uid('w'), a: { ...a }, b: { ...b }, color: ui.wireColor, pts }; doc.wires.push(w); return w; }
+function makeWire(a, b, pts = []) { if (sameEnd(a, b) || wireBetween(a, b)) return null; const w = { id: uid('w'), a: { ...a }, b: { ...b }, color: ui.wireColor, pts }; for (const [k, v] of Object.entries(ui.wireProps || {})) if (v !== '' && v != null) w[k] = v; doc.wires.push(w); return w; }
 const termUsed = e => doc.wires.some(w => sameEnd(w.a, e) || sameEnd(w.b, e));
 // Known potentials reachable through wires (sources only): used to refuse automatic shorts.
 function staticPotentials() {
@@ -5248,7 +5570,27 @@ function autoWireAfter(ids) {
   return connectCandidates(res.ok);
 }
 // ---------- Vista 3D: inspeção com órbita. Mesmos IDs e geometria do diagrama; câmera não altera coordenadas ----------
-const V3 = { yaw: 0, pitch: 0, tx: 0, ty: 0, s: 1, last: 0, pending: false };
+// Orientation as a quaternion (x, y, z, w) in screen space: drags rotate about the screen axes, twist about the
+// view axis is removed (no involuntary roll) and tilt is clamped continuously by scaling the gesture (no jumps).
+const QT = {
+  id: () => [0, 0, 0, 1],
+  ax: (x, y, z, a) => { const s = Math.sin(a / 2); return [x * s, y * s, z * s, Math.cos(a / 2)]; },
+  mul: (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]],
+  norm: q => { const l = Math.hypot(...q) || 1; return q.map(v => v / l); },
+  rot: (q, v) => { const p = QT.mul(QT.mul(q, [v[0], v[1], v[2], 0]), [-q[0], -q[1], -q[2], q[3]]); return [p[0], p[1], p[2]]; },
+  noTwist: q => { const t = QT.norm([0, 0, q[2], q[3]]), s = QT.mul(q, [-t[0], -t[1], -t[2], t[3]]); return QT.norm(s); },   // swing only (twist about view axis removed)
+  tilt: q => { const n = QT.rot(q, [0, 0, 1]); return Math.acos(Math.max(-1, Math.min(1, n[2]))) * 180 / Math.PI; },
+  css: q => { const w = Math.max(-1, Math.min(1, q[3])), a = 2 * Math.acos(w), s = Math.sqrt(1 - w * w); return s < 1e-6 ? 'rotate3d(0, 0, 1, 0rad)' : `rotate3d(${(q[0] / s).toFixed(5)}, ${(q[1] / s).toFixed(5)}, ${(q[2] / s).toFixed(5)}, ${a.toFixed(5)}rad)`; },
+};
+const V3 = { q: QT.id(), yaw: 0, pitch: 0, tilt: 0, tx: 0, ty: 0, s: 1, last: 0, pending: false, MAXT: 70 };
+function orbitFrom(q0, dx, dy) {   // incremental trackball step: the sheet follows the pointer; tilt is clamped by projecting the normal onto the 70° cone (slides along the limit, no flip)
+  const k = Math.PI / 520; let q = QT.noTwist(QT.mul(QT.mul(QT.ax(0, 1, 0, dx * k), QT.ax(1, 0, 0, -dy * k)), q0));
+  const n = QT.rot(q, [0, 0, 1]), t = QT.tilt(q);
+  if (t > V3.MAXT) { const h = Math.hypot(n[0], n[1]) || 1, m = V3.MAXT * Math.PI / 180, nn = [n[0] / h * Math.sin(m), n[1] / h * Math.sin(m), Math.cos(m)];
+    const ax = [-nn[1], nn[0], 0], al = Math.hypot(ax[0], ax[1]) || 1; q = QT.ax(ax[0] / al, ax[1] / al, 0, m); }   // swing z → nn
+  return QT.norm(q);
+}
+function v3Report() { const n = QT.rot(V3.q, [0, 0, 1]); V3.tilt = +QT.tilt(V3.q).toFixed(2); V3.yaw = +(Math.atan2(n[0], n[2]) * 180 / Math.PI).toFixed(2); V3.pitch = +(Math.asin(Math.max(-1, Math.min(1, -n[1]))) * 180 / Math.PI).toFixed(2); }
 function build3D() {
   const sc = $('#v3Scene'); if (!sc || !ui.v3on) return;
   if (!document.getElementById('v3css')) { const st = document.createElement('style'); st.id = 'v3css'; let css = ''; for (const sh of document.styleSheets) { if (sh.ownerNode && sh.ownerNode.id === 'v3css') continue; let rules; try { rules = sh.cssRules; } catch (e) { continue; } for (const r of rules) if (r.selectorText && /#cv\b/.test(r.selectorText) && !/body|view3d|no-project|ghost|sguides|marq/.test(r.selectorText)) css += r.cssText.split('#cv').join('.v3l') + '\n'; } st.textContent = css; document.head.appendChild(st); }   // same diagram styles, scoped to the 3D layers
@@ -5261,7 +5603,7 @@ function build3D() {
 function apply3D(anim) {
   const sc = $('#v3Scene'); if (!sc) return;
   sc.classList.toggle('anim', !!anim && !HOLO.reduced);
-  sc.style.transform = `translate(${V3.tx}px, ${V3.ty}px) scale(${V3.s}) rotateX(${V3.pitch}deg) rotateZ(${V3.yaw}deg)`;
+  v3Report(); sc.style.transform = `translate(${V3.tx}px, ${V3.ty}px) scale(${V3.s}) ${QT.css(V3.q)}`;
 }
 function schedule3D() { if (!ui.v3on || V3.pending) return; const now = performance.now(), wait = Math.max(0, 60 - (now - V3.last)); V3.pending = true; setTimeout(() => { V3.pending = false; V3.last = performance.now(); build3D(); }, wait); }
 function set3D(on) {
@@ -5269,22 +5611,22 @@ function set3D(on) {
   ui.v3on = !!on; ui.placing = null; ui.wireStart = null; ui.bus = null; ui.guides = null; ui.align = null; renderAlignBar && renderAlignBar();
   $('#view3d').hidden = !ui.v3on; document.body.classList.toggle('view3d', ui.v3on);
   $('#tView').setAttribute('aria-pressed', String(ui.v3on)); $('#tView').querySelector('.v3lbl').textContent = ui.v3on ? '2D' : '3D'; $('#tView').classList.toggle('act', ui.v3on);
-  if (ui.v3on) { Object.assign(V3, { yaw: 0, pitch: 0, tx: 0, ty: 0, s: 1 }); build3D(); requestAnimationFrame(() => { Object.assign(V3, { yaw: -12, pitch: 34 }); apply3D(true); }); }
+  if (ui.v3on) { Object.assign(V3, { q: QT.id(), tx: 0, ty: 0, s: 1 }); build3D(); requestAnimationFrame(() => { V3.q = QT.noTwist(QT.mul(QT.ax(0, 1, 0, -10 * Math.PI / 180), QT.ax(1, 0, 0, 34 * Math.PI / 180))); apply3D(true); }); }
   else $('#v3Scene').innerHTML = '';
   render();
 }
 {
   const v = $('#view3d'); let d3 = null;
-  v.addEventListener('pointerdown', ev => { if (ev.target.closest('.v3-bar')) return; ev.preventDefault(); d3 = { b: ev.button, x: ev.clientX, y: ev.clientY, yaw: V3.yaw, pitch: V3.pitch, tx: V3.tx, ty: V3.ty }; v.setPointerCapture(ev.pointerId); v.classList.add('drag'); });
-  v.addEventListener('pointermove', ev => { if (!d3) return; const dx = ev.clientX - d3.x, dy = ev.clientY - d3.y;
-    if (d3.b === 1) { V3.tx = d3.tx + dx; V3.ty = d3.ty + dy; } else if (d3.b === 0) { V3.yaw = Math.max(-80, Math.min(80, d3.yaw + dx * .3)); V3.pitch = Math.max(0, Math.min(65, d3.pitch - dy * .3)); }
+  v.addEventListener('pointerdown', ev => { if (ev.target.closest('.v3-bar')) return; ev.preventDefault(); d3 = { b: ev.button, x: ev.clientX, y: ev.clientY, lx: ev.clientX, ly: ev.clientY, tx: V3.tx, ty: V3.ty }; v.setPointerCapture(ev.pointerId); v.classList.add('drag'); });
+  v.addEventListener('pointermove', ev => { if (!d3) return; const dx = ev.clientX - d3.x, dy = ev.clientY - d3.y;   // screen-space deltas from the drag start
+    if (d3.b === 1) { V3.tx = d3.tx + dx; V3.ty = d3.ty + dy; } else if (d3.b === 0) { V3.q = orbitFrom(V3.q, ev.clientX - d3.lx, ev.clientY - d3.ly); d3.lx = ev.clientX; d3.ly = ev.clientY; }
     apply3D(false); });
   const end = () => { d3 = null; v.classList.remove('drag'); }; v.addEventListener('pointerup', end); v.addEventListener('pointercancel', end);
   v.addEventListener('wheel', ev => { ev.preventDefault(); V3.s = Math.max(.4, Math.min(4, V3.s * (ev.deltaY < 0 ? 1.12 : 1 / 1.12))); apply3D(false); }, { passive: false });
   v.addEventListener('contextmenu', ev => ev.preventDefault());
   $('#v3Back').addEventListener('click', () => set3D(false));
-  $('#v3Front').addEventListener('click', () => { Object.assign(V3, { yaw: 0, pitch: 0, tx: 0, ty: 0, s: 1 }); apply3D(true); });
-  $('#v3Orbit').addEventListener('click', () => { if (V3.pitch === 0 && V3.yaw === 0) { V3.pitch = 34; V3.yaw = -12; apply3D(true); } });
+  $('#v3Front').addEventListener('click', () => { Object.assign(V3, { q: QT.id(), tx: 0, ty: 0, s: 1 }); apply3D(true); });
+  $('#v3Orbit').addEventListener('click', () => { if (V3.tilt < .5) { V3.q = QT.noTwist(QT.mul(QT.ax(0, 1, 0, -10 * Math.PI / 180), QT.ax(1, 0, 0, 34 * Math.PI / 180))); apply3D(true); } });
   $('#tView').addEventListener('click', () => set3D(!ui.v3on));
   $('#tHelp').addEventListener('click', () => { const p = $('#helpPop'); p.hidden = !p.hidden; $('#tHelp').setAttribute('aria-expanded', String(!p.hidden)); $('#tHelp').classList.toggle('act', !p.hidden); updateHelp(); });
   $('#hpClose').addEventListener('click', () => { $('#helpPop').hidden = true; $('#tHelp').setAttribute('aria-expanded', 'false'); $('#tHelp').classList.remove('act'); });
@@ -5386,6 +5728,82 @@ function openPdfDialog() {
     } catch (e) { btn.disabled = false; $('#xMsg').textContent = 'Não foi possível gerar o PDF: ' + e.message; }
   });
 }
+// ---------- Editor Ladder (CLP didático): trilhos, degraus, ramos paralelos, contatos lógicos, bobinas, SET/RESET, TON/TOF/TP, CTU/CTD, bordas ----------
+const PLC_FAMILIES = { micro800: { label: 'Rockwell Allen-Bradley Micro800', maker: 'Rockwell Automation (Allen-Bradley)' }, s71200: { label: 'Siemens SIMATIC S7-1200', maker: 'Siemens' }, m221: { label: 'Schneider Modicon M221', maker: 'Schneider Electric' } };
+const LAD_IN = [['NA', 'NA ┤ ├ (bit = 1)'], ['NF', 'NF ┤/├ (bit = 0)'], ['P', 'Borda de subida ┤P├'], ['N', 'Borda de descida ┤N├']];
+const LAD_OUT = [['OUT', '( ) bobina'], ['SET', '(S) liga e retém'], ['RST', '(R) desliga'], ['TON', 'TON retardo na energização'], ['TOF', 'TOF retardo na desenergização'], ['TP', 'TP pulso (não redisparável)'], ['CTU', 'CTU contador crescente'], ['CTD', 'CTD contador decrescente'], ['RES', 'RES zera temporizador/contador']];
+const LAD = { id: null, tab: 'rungs', timer: 0 };
+function ladVal(S, ref) { if (!S) return null; const m = PLC_BIT.exec(ref || ''); if (!m) return null; if (m[6] === 'T') { const t = S.T[ref]; return t ? `${t.done ? 1 : 0} · ${(t.acc || 0).toFixed(1)}/${(t.pre || 0).toFixed(1)} s` : '0'; } if (m[6] === 'C') { const k = S.C[ref]; return k ? `${k.done ? 1 : 0} · ${k.acc}/${k.pre}` : '0'; } return S.img[ref] ? '1' : '0'; }
+function rungSVG(c, r, ri) {
+  const S = sim.running && sim.plc ? sim.plc[c.id] : null, P = plcProgram(c), tagOf = ref => (P.vars[ref] && P.vars[ref].tag) || '';
+  const rows = Math.max(1, r.paths.length), cols = Math.max(1, ...r.paths.map(p => p.length)), cw = 92, ow = 120, W = 30 + cols * cw + 30 + Math.max(1, r.out.length) * ow + 16, H = rows * 58 + 18, xr = W - 8;
+  const on = S && S.powered ? !!S.rungOn[ri] : false, hot = 'var(--lad-on, #18A957)', cold = 'currentColor';
+  let g = `<line x1="8" y1="4" x2="8" y2="${H - 4}" stroke="${S && S.powered ? hot : cold}" stroke-width="3"/><line x1="${xr}" y1="4" x2="${xr}" y2="${H - 4}" stroke="currentColor" stroke-width="3"/>`;
+  const xo = 30 + cols * cw;
+  r.paths.forEach((pt, pi) => { const y = 28 + pi * 58; let x = 8, pass = !!(S && S.powered);
+    pt.forEach((e, ei) => { const b = S ? plcRead(S, e.ref) : false, ok = e.op === 'NF' ? !b : b, cx = 30 + ei * cw + cw / 2; pass = pass && (e.op === 'P' || e.op === 'N' ? on : ok);
+      g += `<line x1="${x}" y1="${y}" x2="${cx - 10}" y2="${y}" stroke="${pass || (S && S.powered && ei === 0) ? hot : cold}" stroke-width="2"/>`;
+      const col = S && ok ? hot : cold; g += `<line x1="${cx - 10}" y1="${y - 12}" x2="${cx - 10}" y2="${y + 12}" stroke="${col}" stroke-width="2.5"/><line x1="${cx + 10}" y1="${y - 12}" x2="${cx + 10}" y2="${y + 12}" stroke="${col}" stroke-width="2.5"/>`;
+      if (e.op === 'NF') g += `<line x1="${cx - 8}" y1="${y + 10}" x2="${cx + 8}" y2="${y - 10}" stroke="${col}" stroke-width="2"/>`; if (e.op === 'P' || e.op === 'N') g += `<text x="${cx}" y="${y + 4}" class="lad-t" text-anchor="middle">${e.op}</text>`;
+      g += `<text x="${cx}" y="${y - 17}" class="lad-a" text-anchor="middle">${esc(e.ref || '?')}</text>${tagOf(e.ref) ? `<text x="${cx}" y="${y + 26}" class="lad-s" text-anchor="middle">${esc(tagOf(e.ref).slice(0, 14))}</text>` : ''}`; x = cx + 10; });
+    g += `<line x1="${x}" y1="${y}" x2="${xo}" y2="${y}" stroke="${pass && pt.length ? hot : cold}" stroke-width="2"/>`;
+    if (pi > 0) g += `<line x1="${xo}" y1="${28}" x2="${xo}" y2="${y}" stroke="${on ? hot : cold}" stroke-width="2"/>`; });
+  let x = xo; const y0 = 28;
+  r.out.forEach((o, oi) => { const cx = xo + oi * ow + ow / 2; g += `<line x1="${x}" y1="${y0}" x2="${cx - 26}" y2="${y0}" stroke="${on ? hot : cold}" stroke-width="2"/>`; const col = on ? hot : cold;
+    if (['OUT', 'SET', 'RST', 'RES'].includes(o.op)) g += `<path d="M${cx - 14} ${y0 - 13} q-10 13 0 26 M${cx + 14} ${y0 - 13} q10 13 0 26" fill="none" stroke="${col}" stroke-width="2.5"/>${o.op !== 'OUT' ? `<text x="${cx}" y="${y0 + 4}" class="lad-t" text-anchor="middle">${o.op === 'SET' ? 'S' : o.op === 'RST' ? 'R' : 'RES'}</text>` : ''}<line x1="${cx - 26}" y1="${y0}" x2="${cx - 16}" y2="${y0}" stroke="${col}" stroke-width="2"/><line x1="${cx + 16}" y1="${y0}" x2="${cx + 26}" y2="${y0}" stroke="${col}" stroke-width="2"/>`;
+    else g += `<rect x="${cx - 26}" y="${y0 - 16}" width="52" height="40" rx="4" fill="none" stroke="${col}" stroke-width="2"/><text x="${cx}" y="${y0 - 2}" class="lad-t" text-anchor="middle">${o.op}</text><text x="${cx}" y="${y0 + 14}" class="lad-s" text-anchor="middle">${o.pre != null ? (/^C/.test(o.op) ? 'PV ' + o.pre : o.pre + ' s') : ''}</text>`;
+    const v = S ? ladVal(S, o.ref) : null; g += `<text x="${cx}" y="${y0 - 21}" class="lad-a" text-anchor="middle">${esc(o.ref || '?')}</text>${v != null ? `<text x="${cx}" y="${y0 + 38}" class="lad-v" text-anchor="middle">${esc(v)}</text>` : tagOf(o.ref) ? `<text x="${cx}" y="${y0 + 38}" class="lad-s" text-anchor="middle">${esc(tagOf(o.ref).slice(0, 14))}</text>` : ''}`; x = cx + 26; });
+  g += `<line x1="${x}" y1="${y0}" x2="${xr}" y2="${y0}" stroke="currentColor" stroke-width="2"/>`;
+  return `<svg class="lad-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Degrau ${ri + 1}">${g}</svg>`;
+}
+function ladderHTML(c) {
+  const P = plcProgram(c), io = plcIO(c.type), S = sim.running && sim.plc ? sim.plc[c.id] : null, iss = plcCheck(c), o = (opts, v) => opts.map(([k, l]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${l}</option>`).join('');
+  const st = !sim.running ? '<span class="lad-st">PARADO</span>' : S && S.powered ? `<span class="lad-st run">RUN · ${S.scans} varreduras</span>` : '<span class="lad-st off">SEM ALIMENTAÇÃO</span>';
+  const rungs = P.rungs.map((r, ri) => `<div class="lad-rung" data-ri="${ri}"><div class="lad-rh"><b>Degrau ${ri + 1}</b><input data-lf="comment" data-ri="${ri}" value="${esc(r.comment || '')}" placeholder="Comentário do degrau" aria-label="Comentário do degrau ${ri + 1}"><span class="lad-tools"><button class="btn sm" data-la="up" data-ri="${ri}" ${ri ? '' : 'disabled'} aria-label="Mover para cima">↑</button><button class="btn sm" data-la="down" data-ri="${ri}" ${ri < P.rungs.length - 1 ? '' : 'disabled'} aria-label="Mover para baixo">↓</button><button class="btn sm" data-la="delRung" data-ri="${ri}">Excluir</button></span></div>
+    <div class="lad-draw" data-rsvg="${ri}">${rungSVG(c, r, ri)}</div>
+    <div class="lad-ed">${r.paths.map((pt, pi) => `<div class="lad-row"><span class="lad-lbl">${pi ? 'OU ramo ' + (pi + 1) : 'Ramo 1'}</span>${pt.map((e, ei) => `<span class="lad-el"><select data-lf="op" data-ri="${ri}" data-pi="${pi}" data-ei="${ei}" aria-label="Tipo do contato">${o(LAD_IN, e.op)}</select><input data-lf="ref" data-ri="${ri}" data-pi="${pi}" data-ei="${ei}" value="${esc(e.ref || '')}" placeholder="I0.0" list="ladRefs" aria-label="Endereço"><button class="btn sm" data-la="delEl" data-ri="${ri}" data-pi="${pi}" data-ei="${ei}" aria-label="Remover contato">×</button></span>`).join('')}<button class="btn sm" data-la="addEl" data-ri="${ri}" data-pi="${pi}">+ contato</button>${r.paths.length > 1 ? `<button class="btn sm" data-la="delBranch" data-ri="${ri}" data-pi="${pi}">remover ramo</button>` : ''}</div>`).join('')}
+      <div class="lad-row"><button class="btn sm" data-la="addBranch" data-ri="${ri}">+ ramo paralelo (OU)</button></div>
+      <div class="lad-row out"><span class="lad-lbl">Saídas</span>${r.out.map((x, oi) => `<span class="lad-el"><select data-lf="oop" data-ri="${ri}" data-oi="${oi}" aria-label="Instrução de saída">${o(LAD_OUT, x.op)}</select><input data-lf="oref" data-ri="${ri}" data-oi="${oi}" value="${esc(x.ref || '')}" placeholder="Q0.0" list="ladRefs" aria-label="Endereço de saída">${['TON', 'TOF', 'TP', 'CTU', 'CTD'].includes(x.op) ? `<input data-lf="pre" data-ri="${ri}" data-oi="${oi}" type="number" min="0" step="${/^CT/.test(x.op) ? 1 : .1}" value="${x.pre ?? ''}" placeholder="${/^CT/.test(x.op) ? 'PV' : 's'}" class="lad-pre" aria-label="Preset">` : ''}<button class="btn sm" data-la="delOut" data-ri="${ri}" data-oi="${oi}" aria-label="Remover saída">×</button></span>`).join('')}<button class="btn sm" data-la="addOut" data-ri="${ri}">+ saída</button></div></div></div>`).join('');
+  const used = new Set([...io.I.map(x => x.a), ...io.Q.map(x => x.a)]); for (const r of P.rungs) { for (const pt of r.paths) for (const e of pt) if (e.ref) used.add(e.ref); for (const x of r.out) if (x.ref) used.add(x.ref); }
+  const vars = [...used].filter(a => PLC_BIT.test(a)).sort((a, b) => 'IQMTC'.indexOf(a[0]) - 'IQMTC'.indexOf(b[0]) || a.localeCompare(b, 'pt', { numeric: true })).map(a => { const v = P.vars[a] || {}, f = S && a in S.force, term = io.I.find(x => x.a === a) || io.Q.find(x => x.a === a);
+    return `<tr class="${f ? 'forced' : ''}"><td class="mono"><b>${a}</b></td><td class="mono small">${term ? 'borne ' + term.t.toUpperCase() : /^M/.test(a) ? 'memória' : /^T/.test(a) ? 'temporizador' : 'contador'}</td><td><input data-vf="tag" data-ref="${a}" value="${esc(v.tag || '')}" placeholder="TAG/símbolo" aria-label="Símbolo de ${a}"></td><td><input data-vf="comment" data-ref="${a}" value="${esc(v.comment || '')}" placeholder="Comentário" aria-label="Comentário de ${a}"></td>
+      <td>${/^[MC]/.test(a) ? `<label class="small"><input type="checkbox" data-vf="retain" data-ref="${a}" ${v.retain ? 'checked' : ''}> retentiva</label>` : '<span class="muted small">—</span>'}</td><td class="mono">${S ? esc(ladVal(S, a) ?? '—') : '—'}</td>
+      <td>${/^[IQ]/.test(a) ? `<select data-force="${a}" ${sim.running ? '' : 'disabled'} aria-label="Forçar ${a}"><option value="">—</option><option value="1" ${f && S.force[a] ? 'selected' : ''}>forçar 1</option><option value="0" ${f && !S.force[a] ? 'selected' : ''}>forçar 0</option></select>${f ? '<span class="ioflag f">FORÇADO</span>' : ''}` : ''}</td></tr>`; }).join('');
+  return `<div class="row" style="justify-content:space-between;align-items:center;gap:8px"><p class="title-lg" style="margin:0">Programa Ladder · ${esc(c.tag)} <small class="muted">${io.di} ED / ${io.dq} SD · perfil genérico</small></p><span>${st}</span><button class="btn" data-close>Fechar</button></div>
+    <div class="seg lad-tabs" role="tablist"><button role="tab" data-ltab="rungs" class="${LAD.tab === 'rungs' ? 'act' : ''}" aria-selected="${LAD.tab === 'rungs'}">Degraus</button><button role="tab" data-ltab="vars" class="${LAD.tab === 'vars' ? 'act' : ''}" aria-selected="${LAD.tab === 'vars'}">Variáveis e forçamento</button></div>
+    <p class="muted small" style="margin:4px 0">Varredura determinística: lê as entradas → executa os degraus em ordem → atualiza as saídas. <b>NA/NF aqui são condições lógicas sobre o bit</b>, não o contato físico do sensor: um botão de parada NF ligado em I0.2 deixa o bit em 1 em repouso. Controle didático — a emergência não é um controlador de segurança.</p>
+    ${LAD.tab === 'rungs' ? `<div class="lad-list">${rungs || '<p class="muted">Nenhum degrau. Adicione o primeiro.</p>'}</div><button class="btn pri" data-la="addRung">+ degrau</button>`
+      : `<div class="tablewrap"><table class="bom lad-vars"><thead><tr><th>Endereço</th><th>Origem</th><th>TAG</th><th>Comentário</th><th>Retenção</th><th>Valor</th><th>Forçar</th></tr></thead><tbody>${vars}</tbody></table></div><p class="muted small">Forçamento é explícito e cancelável (opção —). Sem alimentação, dados não retentivos são zerados; Parar a simulação reinicia o CLP a frio.</p>`}
+    ${iss.length ? `<div class="diag warn"><b>VERIFICAÇÃO DO PROGRAMA</b><p>${iss.map(esc).join('<br>')}</p></div>` : '<p class="small" style="color:var(--ok, #1E8E4E);margin:6px 0 0">Programa sem pendências de verificação.</p>'}
+    <datalist id="ladRefs">${[...io.I.map(x => x.a), ...io.Q.map(x => x.a), ...[...Array(8)].map((_, k) => 'M' + k), ...[...Array(4)].map((_, k) => 'T' + k), ...[...Array(4)].map((_, k) => 'C' + k)].map(a => `<option value="${a}">`).join('')}</datalist>`;
+}
+function openLadder(id) {
+  const c = compById(id); if (!c || !TYPES[c.type].plc) return; LAD.id = id; plcProgram(c);
+  openModal(`<div id="ladRoot">${ladderHTML(c)}</div>`, 'ladder');
+  const root = $('#sheet'), redraw = () => { const cc = compById(LAD.id); if (cc && $('#ladRoot')) $('#ladRoot').innerHTML = ladderHTML(cc); };
+  const mut = f => { const cc = compById(LAD.id); if (!cc) return; f(plcProgram(cc)); commit(); redraw(); render(); };
+  root.onclick = ev => { const t = ev.target.closest('[data-la],[data-ltab]'); if (!t) return; if (t.dataset.ltab) { LAD.tab = t.dataset.ltab; redraw(); return; }
+    const ri = +t.dataset.ri, pi = +t.dataset.pi, ei = +t.dataset.ei, oi = +t.dataset.oi;
+    mut(P => { const r = P.rungs[ri];
+      switch (t.dataset.la) {
+        case 'addRung': P.rungs.push({ comment: '', paths: [[{ op: 'NA', ref: 'I0.0' }]], out: [{ op: 'OUT', ref: 'Q0.0' }] }); break;
+        case 'delRung': P.rungs.splice(ri, 1); break; case 'up': P.rungs.splice(ri - 1, 0, ...P.rungs.splice(ri, 1)); break; case 'down': P.rungs.splice(ri + 1, 0, ...P.rungs.splice(ri, 1)); break;
+        case 'addEl': r.paths[pi].push({ op: 'NA', ref: '' }); break; case 'delEl': r.paths[pi].splice(ei, 1); break;
+        case 'addBranch': r.paths.push([{ op: 'NA', ref: '' }]); break; case 'delBranch': r.paths.splice(pi, 1); break;
+        case 'addOut': r.out.push({ op: 'OUT', ref: '' }); break; case 'delOut': r.out.splice(oi, 1); break;
+      } }); };
+  root.onchange = ev => { const f = ev.target; const ri = +f.dataset.ri, pi = +f.dataset.pi, ei = +f.dataset.ei, oi = +f.dataset.oi;
+    if (f.dataset.force) { const cc = compById(LAD.id), S = cc && plcState(cc); if (S) { if (f.value === '') delete S.force[f.dataset.force]; else S.force[f.dataset.force] = f.value === '1'; sim.events.unshift({ t: sim.t, msg: `${cc.tag}: ${f.value === '' ? 'forçamento removido em' : 'forçado ' + f.value + ' em'} ${f.dataset.force}`, level: f.value === '' ? '' : 'warn' }); redraw(); } return; }
+    if (f.dataset.vf) { mut(P => { const v = P.vars[f.dataset.ref] = P.vars[f.dataset.ref] || {}; v[f.dataset.vf] = f.type === 'checkbox' ? f.checked : f.value.trim(); }); return; }
+    if (!f.dataset.lf) return;
+    mut(P => { const r = P.rungs[ri]; const val = f.value.trim().toUpperCase();
+      if (f.dataset.lf === 'comment') r.comment = f.value; else if (f.dataset.lf === 'op') r.paths[pi][ei].op = f.value; else if (f.dataset.lf === 'ref') r.paths[pi][ei].ref = val;
+      else if (f.dataset.lf === 'oop') { r.out[oi].op = f.value; if (['TON', 'TOF', 'TP', 'CTU', 'CTD'].includes(f.value) && r.out[oi].pre == null) r.out[oi].pre = /^CT/.test(f.value) ? 5 : 3; }
+      else if (f.dataset.lf === 'oref') r.out[oi].ref = val; else if (f.dataset.lf === 'pre') r.out[oi].pre = f.value === '' ? undefined : +f.value; }); };
+  clearInterval(LAD.timer); LAD.timer = setInterval(() => { if ($('#modal').hidden || !$('#ladRoot')) { clearInterval(LAD.timer); return; } if (!sim.running) return; const cc = compById(LAD.id); if (!cc) return;
+    $$('#ladRoot [data-rsvg]').forEach(el => { const ri = +el.dataset.rsvg, r = plcProgram(cc).rungs[ri]; if (r) el.innerHTML = rungSVG(cc, r, ri); });
+    const stEl = $('#ladRoot .lad-st'), S = sim.plc[cc.id]; if (stEl) { stEl.className = 'lad-st' + (S && S.powered ? ' run' : ' off'); stEl.textContent = S && S.powered ? `RUN · ${S.scans} varreduras` : 'SEM ALIMENTAÇÃO'; } }, 200);
+}
 function openWireDialog(id) {
   const w = doc.wires.find(x => x.id === id); if (!w) return;
   ui.sel = { kind: 'wire', id }; render();
@@ -5398,6 +5816,17 @@ function openWireDialog(id) {
     <div class="field"><label>Cor</label><div class="swatches" id="wCols">${WIRE_COLORS.map(([col, n]) => `<button class="sw${w.color === col ? ' act' : ''}" data-wc="${col}" title="${n}" aria-label="${n}" style="background:${col}"></button>`).join('')}</div></div>
     <div class="field"><label for="wSec">Seção do cabo (bitola)</label><select id="wSec">${secOpts(kind)}</select>
       <p class="muted small" style="margin:2px 0 0">Comando: 0,75 a 4 mm². Potência: 0,75 a 25 mm². A bitola aparece no relatório de cabos; a espessura no desenho não muda.</p></div>
+    ${(() => { const P = wireProps(w), o = (opts, v) => opts.map(([k, l]) => `<option value="${k}" ${String(v) === String(k) ? 'selected' : ''}>${l}</option>`).join(''), A = wireAmpacity(w), x = sim.running && sim.wireI ? sim.wireI[w.id] : null, iss = wireColorIssues()[w.id] || [], hw = sim.wireHeat ? sim.wireHeat[w.id] || 0 : 0;
+      return `<div class="frow"><div class="field"><label for="wMat">Material</label><select id="wMat">${o(WIRE_MAT, P.material)}</select></div><div class="field"><label for="wIns">Isolação</label><select id="wIns">${o(WIRE_INS, P.insul)}</select></div></div>
+      <div class="frow"><div class="field"><label for="wMet">Método de instalação</label><select id="wMet">${o(WIRE_MET, P.method)}</select></div><div class="field"><label for="wTmp">Temperatura ambiente</label><select id="wTmp">${o(WIRE_TEMPS.map(t => [t, t + ' °C']), P.temp)}</select></div></div>
+      <div class="frow"><div class="field"><label for="wGrp">Agrupamento (circuitos)</label><select id="wGrp">${o(WIRE_GROUPS.map(g => [g, String(g)]), P.group)}</select></div><div class="field"><label for="wLd">Condutores carregados</label><select id="wLd">${o([[2, '2'], [3, '3']], P.loaded)}</select></div></div>
+      <div class="card wcalc"><p class="h">Corrente e capacidade (referência didática)</p><ul class="list">
+        <li><span class="muted">Capacidade de condução</span><span class="mono">${A.ok ? `${fmtN(A.iz, 1)} A (${fmtN(A.base, 1)} × ${A.kT} × ${A.kG})` : 'referência didática / não dimensionado'}</span></li>
+        <li><span class="muted">Corrente calculada no trecho</span><span class="mono">${!sim.running ? 'simulação parada' : x ? `${fmtN(x.i, 3)} A${x.est ? ' (estimada)' : ''}${x.mesh ? ' · malha: estimativa por um caminho' : ''}` : '0 A (sem carga energizada neste trecho)'}</span></li>
+        <li><span class="muted">Corrente nominal das cargas</span><span class="mono">${x ? `${fmtN(x.nominal, 3)} A · ${esc(x.parts.join(', '))}` : sim.running ? '—' : 'indisponível com a simulação parada'}</span></li>
+        <li><span class="muted">Aquecimento (sobrecarga persistente)</span><span class="mono">${A.ok && sim.running ? `${Math.round(hw * 100)}%${hw >= 1 ? ' · SOBRECARGA' : ''}` : 'indisponível'}</span></li></ul>
+        <p class="muted small" style="margin:4px 0 0">${A.ok ? esc(A.src) : esc(A.why.join('; '))}. Não é dimensionamento certificado.</p></div>
+      ${iss.map(i => `<div class="diag ${i.lvl}"><b>IDENTIFICAÇÃO</b><p>${esc(i.t)}</p></div>`).join('')}`; })()}
     <p class="muted small" style="margin:0">O número identifica o ponto elétrico: ${netOfWire(w).length > 1 ? `os ${netOfWire(w).length} fios ligados a este ponto usam o mesmo número e mudam juntos.` : 'fios ligados ao mesmo ponto recebem o mesmo número.'}</p><p class="small" id="wMsg" style="margin:0;color:var(--critical)"></p>
     <div class="row" style="justify-content:space-between"><button class="btn" id="wAuto" ${w.pts.length ? '' : 'disabled'}>Refazer rota automática</button><button class="btn pri" id="wSave">Salvar</button></div>`);
   let col = w.color;
@@ -5410,7 +5839,7 @@ function openWireDialog(id) {
       if (doc.wires.some(x => !net.includes(x) && String(x.no) === String(no))) { $('#wMsg').textContent = `O número ${v} já pertence a outro ponto do circuito. Escolha outro.`; return; }
       for (const x of net) x.no = no;
     }
-    w.kind = $('#wKind').value; w.section = +$('#wSec').value; w.color = col; commit(); closeModal(); render();
+    w.kind = $('#wKind').value; w.section = +$('#wSec').value; w.color = col; w.material = $('#wMat').value; w.insul = $('#wIns').value; w.method = $('#wMet').value; w.temp = +$('#wTmp').value; w.group = +$('#wGrp').value; w.loaded = +$('#wLd').value; commit(); closeModal(); render();
   });
 }
 function renumberWires() {
@@ -5694,7 +6123,7 @@ const SfxWatch = {
     if (!sim.running || sim.headless) return this.reset();
     const app = Proc.live ? Proc.app : null, out = app ? VirtualActuatorEngine.read(app).out : {};
     const now = { coils: { ...sim.coils }, motors: Object.fromEntries(Object.entries(sim.motors).map(([k, m]) => [k, !!m.run])), faults: Proc.live ? Proc.faults.map(f => f.code) : [], prot: Object.keys(sim.faults).length,
-      lamps: app && app.sceneTemplate === 'traffic' ? ['H1', 'H2', 'H3'].map(k => !!out[k]).join() : '' };
+      lamps: app && app.sceneTemplate === 'traffic' ? [...TRAFFIC_G.A, ...TRAFFIC_G.B].map(k => !!out[k]).join() : '' };
     const p = this.prev;
     if (p) {
       for (const tag of new Set([...Object.keys(now.coils), ...Object.keys(p.coils)])) if (!!now.coils[tag] !== !!p.coils[tag]) {
@@ -5909,6 +6338,35 @@ const ExerciseValidationEngine = {
 };
 // ---- VirtualProcessEngine models: physics only; inputs are the real actuator states ----
 const COLOR_NAME = { G: 'verde', Y: 'amarelo', R: 'vermelho' };
+// Two signal groups [vermelho, amarelo, verde]; the color shown is what the circuit drives (never corrected by the simulator).
+const TRAFFIC_G = { A: ['H1', 'H2', 'H3'], B: ['H4', 'H5', 'H6'] };
+function trafficColor(out, g) { const [r, y, v] = TRAFFIC_G[g], n = [r, y, v].filter(k => out[k]).length; return n > 1 ? 'X' : out[v] ? 'G' : out[y] ? 'Y' : out[r] ? 'R' : '-'; }
+const trafficCross = out => !!((out.H3 && out.H6) || (out.SA1 !== false && (out.H3 || out.H2) && (out.H6 || out.H5)));
+// Didactic vehicle model (shared by 2D and 3D): path coordinate s along the approach; stop line, intersection box, exit.
+const TV = { stop: 9, in0: 9.4, in1: 12.6, end: 22, vmax: 5, slow: 2, acc: 4, dec: 6, gap: 2.4, spawn: 2.7, max: 6 };
+const trafficRoad = () => ({ cars: [], next: .4, seq: 0, crossed: 0, redRun: 0, yellowGo: 0, queue: 0, inBox: 0 });
+function trafficVehicles(R, sig, dt) {
+  R.next -= dt; const tail = R.cars[R.cars.length - 1];
+  if (R.next <= 0 && R.cars.length < TV.max && (!tail || tail.s > TV.gap + .8)) { R.cars.push({ id: R.seq++, s: 0, v: TV.vmax * .7, go: false }); R.next = TV.spawn + (R.seq % 3) * .6; }
+  const yOnset = sig === 'Y' && R.lastSig !== 'Y'; R.lastSig = sig;
+  let lead = null;
+  for (const c of R.cars) {
+    let lim = lead ? lead.s - TV.gap : Infinity, vmax = (sig === 'F' || sig === '-' || sig === 'X') ? TV.slow : TV.vmax;
+    if (c.s < TV.stop) {
+      const dist = TV.stop - c.s, brake = c.v * c.v / (2 * TV.dec);
+      if (sig === 'G') c.go = false;
+      else if (sig === 'Y' && yOnset) c.go = dist <= brake + .25;   // decided once at the start of yellow: too close to stop safely → completes the crossing
+      if ((sig === 'R' || sig === 'Y') && !c.go) lim = Math.min(lim, TV.stop - .15);
+    }
+    const room = Math.max(0, lim - c.s), vt = Math.min(vmax, Math.sqrt(2 * TV.dec * room));
+    c.v = c.v < vt ? Math.min(vt, c.v + TV.acc * dt) : vt;
+    const prev = c.s; c.s = Math.min(c.s + c.v * dt, Math.max(prev, lim));
+    if (prev < TV.stop && c.s >= TV.stop) { R.crossed++; if (sig === 'R' && !c.go) R.redRun++; if (sig === 'Y') R.yellowGo++; }
+    lead = c;
+  }
+  R.cars = R.cars.filter(c => c.s < TV.end);
+  R.queue = R.cars.filter(c => c.s < TV.stop && c.v < .3).length; R.inBox = R.cars.filter(c => c.s >= TV.in0 && c.s <= TV.in1).length;
+}
 const PROCESS = {
   water: {
     init: p => ({ lvl: 50, src: true, cons: p.cons ?? 2, pumpFail: false, flow: 0, dryT: 0, ovT: 0, spill: 0, over: false }),
@@ -5947,28 +6405,36 @@ const PROCESS = {
     hist: (out, st) => st.pos,
   },
   traffic: {
-    init: () => ({ conflictT: 0, last: null, cur: '-', stageT: 0, offT: 0, cycles: 0, durs: {}, mode: null }),
+    init: () => ({ conflictT: 0, crossT: 0, last: null, lastB: null, cur: '-', curB: '-', stageT: 0, stageTB: 0, offT: 0, cycles: 0, durs: {}, dursB: {}, mode: null, roads: { A: trafficRoad(), B: trafficRoad() } }),
     step(st, out, dt, p, fault) {
-      const n = ['H1', 'H2', 'H3'].filter(k => out[k]).length;
-      if (n > 1) { st.conflictT += dt; if (st.conflictT > .15) fault('conflict', 'crit', 'Sinalizações conflitantes: mais de uma cor acesa ao mesmo tempo'); } else st.conflictT = 0;
-      const c = n > 1 ? 'X' : out.H3 ? 'G' : out.H2 ? 'Y' : out.H1 ? 'R' : '-', mode = out.SA1 === undefined ? null : !!out.SA1;
-      if (mode !== st.mode) { st.mode = mode; st.last = null; }
-      if (c !== st.cur) {
-        if (st.cur !== '-' && st.cur !== 'X') st.durs[st.cur] = st.stageT;
-        if (c !== '-' && c !== 'X') {
-          const ok = { G: 'Y', Y: 'R', R: 'G' };
-          if (st.last && st.last !== c && ok[st.last] !== c && mode !== false) fault('sequence', 'crit', `Sequência incorreta: ${COLOR_NAME[st.last]} → ${COLOR_NAME[c]} (o esperado depois do ${COLOR_NAME[st.last]} é ${COLOR_NAME[ok[st.last]]})`);
-          if (c === 'G' && st.last === 'R') st.cycles++;
-          st.last = c;
-        }
-        st.cur = c; st.stageT = 0;
-      } else st.stageT += dt;
-      if (c === '-') { st.offT += dt; if (out.K1 === false || (out.K1 === undefined && st.offT > 8)) st.last = null; } else st.offT = 0;   // a dark phase with the system on still counts for the sequence
+      const nA = TRAFFIC_G.A.filter(k => out[k]).length, nB = TRAFFIC_G.B.filter(k => out[k]).length;
+      if (nA > 1 || nB > 1) { st.conflictT += dt; if (st.conflictT > .15) fault('conflict', 'crit', `Sinalizações conflitantes: mais de uma cor acesa na via ${nA > 1 ? 'A' : 'B'}`); } else st.conflictT = 0;
+      if (trafficCross(out)) { st.crossT += dt; if (st.crossT > .15) fault('crossconflict', 'crit', 'Verdes conflitantes: as vias A e B estão liberadas ao mesmo tempo. Falha do circuito de comando (o simulador não corrige a lógica).'); } else st.crossT = 0;
+      const mode = out.SA1 === undefined ? null : !!out.SA1;
+      if (mode !== st.mode) { st.mode = mode; st.last = null; st.lastB = null; }
+      const track = (c, g) => { const K = g === 'A' ? ['cur', 'last', 'stageT', 'durs'] : ['curB', 'lastB', 'stageTB', 'dursB'];
+        if (c !== st[K[0]]) {
+          if (st[K[0]] !== '-' && st[K[0]] !== 'X') st[K[3]][st[K[0]]] = st[K[2]];
+          if (c !== '-' && c !== 'X') {
+            const ok = { G: 'Y', Y: 'R', R: 'G' }, last = st[K[1]];
+            if (last && last !== c && ok[last] !== c && mode !== false) fault(g === 'A' ? 'sequence' : 'sequenceB', 'crit', `Via ${g}: sequência incorreta: ${COLOR_NAME[last]} → ${COLOR_NAME[c]} (o esperado depois do ${COLOR_NAME[last]} é ${COLOR_NAME[ok[last]]})`);
+            if (g === 'A' && c === 'G' && last === 'R') st.cycles++;
+            st[K[1]] = c;
+          }
+          st[K[0]] = c; st[K[2]] = 0;
+        } else st[K[2]] += dt; };
+      const cA = trafficColor(out, 'A'), cB = trafficColor(out, 'B'); track(cA, 'A'); track(cB, 'B');
+      if (cA === '-' && cB === '-') { st.offT += dt; if (out.K1 === false || (out.K1 === undefined && st.offT > 8)) { st.last = null; st.lastB = null; } } else st.offT = 0;   // a dark phase with the system on still counts for the sequence
+      const flash = mode === false && !!out.K1;
+      if (!st.roads) st.roads = { A: trafficRoad(), B: trafficRoad() };
+      trafficVehicles(st.roads.A, flash ? 'F' : cA, dt); trafficVehicles(st.roads.B, flash ? 'F' : cB, dt);
     },
     sensors: () => ({}),
-    state: (st, out) => [['Etapa', st.cur === 'X' ? 'CONFLITO' : st.cur === '-' ? (out.K1 ? 'apagado (transição)' : 'desligado') : COLOR_NAME[st.cur] + (st.mode === false ? ' intermitente' : '')], ['Tempo na etapa', `${st.stageT.toFixed(1)} s`], ['Modo (SA1)', st.mode === null ? '—' : st.mode ? 'Automático' : 'Manual'], ['Ciclos completos', String(st.cycles)],
-      ['Tempos medidos', ['G', 'Y', 'R'].map(k => `${COLOR_NAME[k]} ${st.durs[k] != null ? (st.durs[k] + .05).toFixed(1) + ' s' : '—'}`).join(' · ')]],
-    hist: out => (out.H1 ? 1 : 0) | (out.H2 ? 2 : 0) | (out.H3 ? 4 : 0),
+    state: (st, out) => { const lab = (c, g) => c === 'X' ? 'CONFLITO' : c === '-' ? (out.K1 ? (st.mode === false ? 'amarelo intermitente' : 'apagado (transição)') : 'desligado') : COLOR_NAME[c] + (st.mode === false ? ' intermitente' : ''), R = st.roads || {};
+      return [['Via A', lab(st.cur, 'A')], ['Via B', lab(st.curB, 'B')], ['Cruzamento', trafficCross(out) ? 'VERDES CONFLITANTES' : 'intertravado'], ['Modo (SA1)', st.mode === null ? '—' : st.mode ? 'Automático' : 'Manual'], ['Ciclos completos', String(st.cycles)],
+        ['Tempos via A', ['G', 'Y', 'R'].map(k => `${COLOR_NAME[k]} ${st.durs[k] != null ? (st.durs[k] + .05).toFixed(1) + ' s' : '—'}`).join(' · ')], ['Tempos via B', ['G', 'Y', 'R'].map(k => `${COLOR_NAME[k]} ${st.dursB && st.dursB[k] != null ? (st.dursB[k] + .05).toFixed(1) + ' s' : '—'}`).join(' · ')],
+        ['Veículos A / B', R.A ? `${R.A.crossed} / ${R.B.crossed} atravessaram · fila ${R.A.queue} / ${R.B.queue}` : '—']]; },
+    hist: out => (out.H1 ? 1 : 0) | (out.H2 ? 2 : 0) | (out.H3 ? 4 : 0) | (out.H4 ? 8 : 0) | (out.H5 ? 16 : 0) | (out.H6 ? 32 : 0),
   },
   flipflop: { init: () => ({ pulses: 0, was: false }), step(st, out) { if (out.S1 && !st.was) st.pulses++; st.was = !!out.S1; }, sensors: () => ({}), state: (st, out) => [['Pulsos em S1', String(st.pulses)], ['Memória (K1)', out.K1 ? '1 · ligada' : '0 · desligada']], hist: out => (out.K1 ? 1 : 0) | (out.S1 ? 2 : 0) },
   stardelta: {
@@ -6038,16 +6504,25 @@ const SCENES = {
       <text x="380" y="404" class="hs-sub">Modelo educacional: não é um sistema de segurança certificado para portões reais.</text>`;
   },
   traffic(v) {
-    const { out, t } = v, tm = ['KT1', 'KT2', 'KT3'].map(k => timerOf(out[k])), stage = out.H3 ? 'VERDE' : out.H2 ? (out.SA1 === false ? 'AMARELO INTERMITENTE' : 'AMARELO') : out.H1 ? 'VERMELHO' : (out.SA1 === false && out.K1 ? 'AMARELO INTERMITENTE' : out.K1 === false ? 'DESLIGADO' : '—');
-    const n = ['H1', 'H2', 'H3'].filter(k => out[k]).length;
-    return `<rect width="760" height="420" fill="url(#hsGrid)"/><rect x="0" y="300" width="760" height="120" fill="#141A22"/>${[...Array(8)].map((_, i) => `<rect x="${30 + i * 92}" y="356" width="56" height="6" fill="#C9CED6" opacity=".6"/>`).join('')}
-      <rect x="194" y="150" width="12" height="160" fill="#3A4452"/><rect x="150" y="20" width="100" height="250" rx="18" fill="#0E1319" stroke="#3A4452" stroke-width="3"/>
-      ${HS.lamp(200, 70, 26, '#FF3B3B', out.H1, '')}${HS.lamp(200, 145, 26, '#FFB800', out.H2, '')}${HS.lamp(200, 220, 26, '#2BD96B', out.H3, '')}
-      ${[['H1', 70], ['H2', 145], ['H3', 220]].filter(([k]) => v.burnt && v.burnt[k]).map(([k, y]) => `<path d="M186 ${y - 14} l10 10 -6 6 12 12" stroke="#E9EDF3" stroke-width="2.5" fill="none"/>`).join('')}
-      ${HS.tag(290, 70, 'H1 vermelho', out.H1)}${HS.tag(290, 145, 'H2 amarelo', out.H2)}${HS.tag(290, 220, 'H3 verde', out.H3)}
-      <g transform="translate(450 50)"><rect x="-20" y="-28" width="290" height="${tm.length * 54 + 40}" rx="12" class="hs-panel"/><text x="125" y="-6" class="hs-lbl">Temporizadores (estado real)</text>
-      ${['KT1', 'KT2', 'KT3'].map((k, i) => { const x = tm[i]; return `<g transform="translate(0 ${20 + i * 54})">${HS.tag(18, 0, k, x.done)}<text x="50" y="5" class="hs-sub l">${x.preset ? `${Math.min(x.acc, x.preset).toFixed(1)} / ${x.preset.toFixed(1)} s` : 'não encontrado no diagrama'}</text>${HS.bar(50, 14, 190, x.preset ? x.acc / x.preset : 0, x.done ? '#2BD96B' : '#FFD600')}</g>`; }).join('')}</g>
-      <text x="575" y="270" class="hs-big">${stage}</text>${n > 1 ? '<text x="575" y="296" class="hs-lbl warnt">CONFLITO: mais de uma cor acesa</text>' : `<text x="575" y="296" class="hs-lbl">${out.SA1 === undefined ? '' : `Modo ${out.SA1 ? 'Automático' : 'Manual'} · `}${out.K1 ? 'semáforo ligado' : 'semáforo desligado'}${out.SE1 ? ' · EMERGÊNCIA' : ''}</text>`}`;
+    const { out, t } = v, st = v.st || {}, R = st.roads || { A: { cars: [] }, B: { cars: [] } }, b = v.burnt || {}, TK = ['KT1', 'KT2', 'KT3', 'KT6'], tm = TK.map(k => timerOf(out[k]));
+    const lab = g => { const c = trafficColor(out, g); return c === 'X' ? 'CONFLITO' : c === 'G' ? 'VERDE' : c === 'Y' ? (out.SA1 === false ? 'AMARELO INTERMITENTE' : 'AMARELO') : c === 'R' ? 'VERMELHO' : (out.SA1 === false && out.K1 ? 'AMARELO INTERMITENTE' : out.K1 === false ? 'DESLIGADO' : '—'); };
+    const cross = trafficCross(out), k = 21.1, col = ['#5876A8', '#B5543C', '#3E8A5C', '#8A6BB0', '#C9A23A', '#4F8F9A'];
+    const car = (x, y, rot, i) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})"><rect x="-17" y="-9" width="34" height="18" rx="5" fill="${col[i % col.length]}"/><rect x="-4" y="-7" width="12" height="14" rx="3" fill="#1B2430" opacity=".7"/></g>`;
+    const head = (x, y, horiz, g) => { const [r, yy, gg] = TRAFFIC_G[g], L = [[r, '#FF3B3B'], [yy, '#FFB800'], [gg, '#2BD96B']]; return `<g transform="translate(${x} ${y})"><rect x="${horiz ? -46 : -17}" y="${horiz ? -17 : -46}" width="${horiz ? 92 : 34}" height="${horiz ? 34 : 92}" rx="8" fill="#0E1319" stroke="#3A4452" stroke-width="2"/>${L.map(([tg, c], i) => { const px = horiz ? -29 + i * 29 : 0, py = horiz ? 0 : -29 + i * 29; return HS.lamp(px, py, 11, c, !!out[tg] && !b[tg], '') + (b[tg] ? `<path d="M${px - 7} ${py - 7} l14 14 M${px + 7} ${py - 7} l-14 14" stroke="#E9EDF3" stroke-width="2"/>` : ''); }).join('')}</g>`; };
+    return `<rect width="760" height="420" fill="url(#hsGrid)"/><defs><clipPath id="trClip"><rect x="0" y="0" width="452" height="420"/></clipPath></defs>
+      <g clip-path="url(#trClip)"><rect x="0" y="0" width="452" height="420" fill="#1C2A1F" opacity=".55"/>
+      <rect x="0" y="200" width="452" height="60" fill="#30363E"/><rect x="200" y="0" width="60" height="420" fill="#30363E"/>
+      ${[...Array(9)].map((_, i) => `<rect x="${6 + i * 52}" y="229" width="26" height="3" fill="#C9CED6" opacity="${i * 52 + 6 > 190 && i * 52 + 6 < 262 ? 0 : .55}"/>`).join('')}${[...Array(9)].map((_, i) => `<rect x="229" y="${6 + i * 52}" width="3" height="26" fill="#C9CED6" opacity="${i * 52 + 6 > 190 && i * 52 + 6 < 262 ? 0 : .55}"/>`).join('')}
+      <rect x="187" y="230" width="5" height="30" fill="#E9EDF3"/><rect x="200" y="187" width="30" height="5" fill="#E9EDF3"/>
+      ${R.A.cars.map(c => car(c.s * k, 245, 0, c.id)).join('')}${R.B.cars.map(c => car(215, c.s * k, 90, c.id + 3)).join('')}
+      ${head(160, 318, false, 'A')}${head(130, 160, true, 'B')}
+      <text x="160" y="384" class="hs-sub">Via A · H1 H2 H3</text><text x="130" y="128" class="hs-sub">Via B · H4 H5 H6</text>
+      <rect x="292" y="300" width="150" height="98" rx="10" class="hs-panel"/><text x="367" y="320" class="hs-lbl">Painel (fora da via)</text>${HS.chip(330, 350, 'K1', out.K1)}${HS.chip(404, 350, 'SA1 ' + (out.SA1 ? 'AUTO' : 'MAN'), out.SA1)}<text x="367" y="386" class="hs-sub">${R.A.crossed || 0} / ${R.B.crossed || 0} veículos</text></g>
+      <g transform="translate(490 44)"><rect x="-20" y="-28" width="270" height="${TK.length * 46 + 34}" rx="12" class="hs-panel"/><text x="115" y="-6" class="hs-lbl">Temporizadores (estado real)</text>
+      ${TK.map((kk, i) => { const x = tm[i]; return `<g transform="translate(0 ${18 + i * 46})">${HS.tag(18, 0, kk, x.done)}<text x="50" y="5" class="hs-sub l">${x.preset ? `${Math.min(x.acc, x.preset).toFixed(1)} / ${x.preset.toFixed(1)} s` : 'não encontrado no diagrama'}</text>${HS.bar(50, 14, 180, x.preset ? x.acc / x.preset : 0, x.done ? '#2BD96B' : '#FFD600')}</g>`; }).join('')}</g>
+      <text x="605" y="272" class="hs-lbl">VIA A</text><text x="605" y="298" class="hs-big sm">${lab('A')}</text><text x="605" y="326" class="hs-lbl">VIA B</text><text x="605" y="352" class="hs-big sm">${lab('B')}</text>
+      ${cross ? '<text x="605" y="384" class="hs-lbl warnt">VERDES CONFLITANTES · falha do circuito</text>' : [trafficColor(out, 'A'), trafficColor(out, 'B')].includes('X') ? '<text x="605" y="384" class="hs-lbl warnt">CONFLITO: mais de uma cor no grupo</text>' : `<text x="605" y="384" class="hs-lbl">${out.SA1 === undefined ? '' : `Modo ${out.SA1 ? 'Automático' : 'Manual'} · `}${out.K1 ? 'ligado' : 'desligado'}${out.SE1 ? ' · EMERGÊNCIA' : ''}</text>`}
+      <text x="605" y="408" class="hs-sub">Controle didático (não certificado)</text>`;
   },
   flipflop(v) {
     const { out, st, t } = v, on = !!out.K1;
@@ -6089,12 +6564,13 @@ const SCENES = {
     const hist = v.hist.slice(-200);
     return `<rect width="760" height="420" fill="url(#hsGrid)"/>
       <g transform="translate(40 40)"><rect x="-20" y="-24" width="330" height="${Math.max(1, tms.length) * 64 + 40}" rx="12" class="hs-panel"/><text x="145" y="-4" class="hs-lbl">Temporizadores (estado real do circuito)</text>
-      ${tms.map((d, i) => { const x = timerOf(out[d.id]), f = x.preset ? (x.tof ? (x.done ? 1 - x.acc / x.preset : 0) : x.acc / x.preset) : 0; return `<g transform="translate(0 ${24 + i * 64})">${HS.tag(26, 0, d.tag, x.done)}<text x="60" y="5" class="hs-sub l">${x.tof ? 'TOF' : 'TON'} · ${x.preset ? (x.tof ? (x.done && !x.on ? `desliga em ${Math.max(0, x.preset - x.acc).toFixed(1)} s` : x.on ? 'energizado' : 'repouso') : `${Math.min(x.acc, x.preset).toFixed(1)} / ${x.preset.toFixed(1)} s`) : 'não encontrado no diagrama'}</text>${HS.bar(60, 16, 220, f, x.done ? '#2BD96B' : '#FFD600')}</g>`; }).join('')}</g>
+      ${tms.length ? '' : `<text x="145" y="40" class="hs-sub">${doc.comps.some(c => TYPES[c.type].plc) ? 'Sem temporizadores físicos: T e C ficam no programa do CLP' : 'Sem temporizadores'}</text>`}${tms.map((d, i) => { const x = timerOf(out[d.id]), f = x.preset ? (x.tof ? (x.done ? 1 - x.acc / x.preset : 0) : x.acc / x.preset) : 0; return `<g transform="translate(0 ${24 + i * 64})">${HS.tag(26, 0, d.tag, x.done)}<text x="60" y="5" class="hs-sub l">${x.tof ? 'TOF' : 'TON'} · ${x.preset ? (x.tof ? (x.done && !x.on ? `desliga em ${Math.max(0, x.preset - x.acc).toFixed(1)} s` : x.on ? 'energizado' : 'repouso') : `${Math.min(x.acc, x.preset).toFixed(1)} / ${x.preset.toFixed(1)} s`) : 'não encontrado no diagrama'}</text>${HS.bar(60, 16, 220, f, x.done ? '#2BD96B' : '#FFD600')}</g>`; }).join('')}</g>
       <g transform="translate(420 40)"><rect x="-20" y="-24" width="320" height="150" rx="12" class="hs-panel"/><text x="140" y="-4" class="hs-lbl">Sinalização</text>
       ${lamps.map((d, i) => d.kind === 'alarm' ? `<g transform="translate(${30 + i * 90} 50)"><path d="M-16 -12 h10 l14 -12 v48 l-14 -12 h-10z" fill="${out[d.id] ? '#FFD600' : '#3A4452'}"/>${out[d.id] ? `<path d="M14 -10 q10 10 0 20 M20 -16 q16 16 0 32" fill="none" stroke="#FFD600" stroke-width="2.5" opacity="${.5 + .5 * Math.sin(t * 12)}"/>` : ''}${HS.tag(0, 58, d.tag, out[d.id])}</g>` : HS.lamp(30 + i * 90, 46, 16, d.color || '#FFD600', out[d.id], d.tag)).join('')}</g>
       <g transform="translate(420 230)"><rect x="-20" y="-24" width="170" height="${ins.length * 40 + 30}" rx="12" class="hs-panel"/><text x="65" y="-4" class="hs-lbl">Entradas</text>${ins.map((d, i) => `<g transform="translate(0 ${20 + i * 40})">${HS.tag(30, 0, d.tag, out[d.id])}<text x="64" y="5" class="hs-sub l">${out[d.id] ? 'acionado' : 'repouso'}</text></g>`).join('')}</g>${timerApp2D(v)}
       <g transform="translate(40 ${70 + Math.max(1, tms.length) * 64})"><text x="0" y="0" class="hs-lbl l">Linha do tempo das saídas (últimos 10 s)</text>
-      ${lamps.map((d, i) => { const y = 16 + i * 26, pts = hist.map((h, k) => `${k * 1.5},${y + (String(h.v).split(',').includes(d.id) ? 0 : 14)}`).join(' '); return `<text x="-6" y="${y + 12}" class="hs-sub r">${d.tag}</text><polyline points="${pts}" fill="none" stroke="#FFD600" stroke-width="2"/>`; }).join('')}</g>`;
+      ${lamps.map((d, i) => { const y = 16 + i * 26, pts = hist.map((h, k) => `${k * 1.5},${y + (String(h.v).split(',').includes(d.id) ? 0 : 14)}`).join(' '); return `<text x="-6" y="${y + 12}" class="hs-sub r">${d.tag}</text><polyline points="${pts}" fill="none" stroke="#FFD600" stroke-width="2"/>`; }).join('')}</g>
+      ${devs.filter(d => d.kind === 'motor').map((d, i) => { const m = out[d.id] || {}; return HS.motor(640, 330 - i * 90, !!m.run, m.run ? (t * 700) % 360 : 0, d.tag, m.run ? 'girando' : 'parado'); }).join('')}${plcScene2D(40, 262, 340)}`;
   },
 };
 function sceneSVG(view, mode) {
@@ -6415,69 +6891,78 @@ ApplicationRegistry.register({
   criteria: ['Liga no 1º pulso', 'Alternância a cada pulso', 'Sem oscilação com o botão pressionado', 'Sinalização'],
 });
 
-// ===================== 5. Semáforo =====================
+// ===================== 5. Semáforo (dois grupos reais: via A e via B) =====================
 ApplicationRegistry.register({
-  applicationId: 'semaforo', family: 'Semáforos', title: 'Semáforo com modo manual e emergência', category: 'Temporização', difficulty: 'Intermediário', sceneTemplate: 'traffic',
-  description: 'Semáforo veicular ligado por S1 e desligado por S0. Em Automático: verde 4 s, amarelo 2 s, vermelho 4 s, repetindo. Em Manual: amarelo intermitente. A emergência SE1 apaga tudo.',
-  objective: 'Encadear temporizadores em ciclo, selecionar o modo por chave e garantir que nunca haja cores conflitantes.',
-  expected: 'S1 liga K1 com selo. SA1 em Automático: H3 (verde) 4 s → H2 (amarelo) 2 s → H1 (vermelho) 4 s e reinício. SA1 em Manual: H2 pisca (0,5 s). S0 ou SE1 apagam; liberar SE1 não religa sem S1.',
-  testInstructions: 'Gire SA1 para Automático, pressione S1 e confira a sequência e os tempos. Teste Manual, S0 e a emergência.',
+  applicationId: 'semaforo', family: 'Semáforos', title: 'Semáforo de cruzamento (2 grupos) com modo manual e emergência', category: 'Temporização', difficulty: 'Intermediário', sceneTemplate: 'traffic',
+  description: 'Cruzamento de duas vias com dois grupos semafóricos: via A (H1 vermelho, H2 amarelo, H3 verde) e via B (H4 vermelho, H5 amarelo, H6 verde). S1 liga e S0 desliga. Em Automático: A verde 4 s → A amarelo 2 s → B verde 4 s → B amarelo 2 s, repetindo (cada via fica 6 s no vermelho enquanto a outra anda). Em Manual: os dois amarelos piscam. A emergência SE1 apaga tudo. Controle didático: não é um controlador semafórico certificado.',
+  objective: 'Encadear temporizadores em ciclo, intertravar dois grupos para que as vias nunca sejam liberadas juntas e selecionar o modo por chave.',
+  expected: 'S1 liga K1 com selo. SA1 em Automático: H3 (A verde) e H4 (B vermelho) por 4 s → H2 (A amarelo) e H4 por 2 s → H1 (A vermelho) e H6 (B verde) por 4 s → H1 e H5 (B amarelo) por 2 s → reinício. Nunca há verde/amarelo nas duas vias ao mesmo tempo. SA1 em Manual: H2 e H5 piscam (0,5 s). S0 ou SE1 apagam; liberar SE1 não religa sem S1.',
+  testInstructions: 'Gire SA1 para Automático, pressione S1 e confira a sequência das duas vias, os tempos e os veículos. Teste Manual, S0 e a emergência.',
   electricalConfig: NET_STD, sheets: ['Comando'],
   devices: [{ id: 'S1', tag: 'S1', kind: 'push', name: 'Liga' }, { id: 'S0', tag: 'S0', kind: 'push', name: 'Desliga' }, { id: 'SE1', tag: 'SE1', kind: 'emergency', name: 'Emergência' },
     { id: 'SA1', tag: 'SA1', kind: 'selector', name: 'Seletora Manual / Automático', positions: ['Manual', 'Automático'] }, { id: 'K1', tag: 'K1', kind: 'relay', name: 'Habilitação do semáforo' },
-    { id: 'KT1', tag: 'KT1', kind: 'timer', name: 'Tempo de verde (4 s)' }, { id: 'KT2', tag: 'KT2', kind: 'timer', name: 'Tempo de amarelo (2 s)' }, { id: 'KT3', tag: 'KT3', kind: 'timer', name: 'Tempo de vermelho (4 s)' },
+    { id: 'KT1', tag: 'KT1', kind: 'timer', name: 'Via A verde (4 s)' }, { id: 'KT2', tag: 'KT2', kind: 'timer', name: 'Via A amarelo (2 s)' }, { id: 'KT3', tag: 'KT3', kind: 'timer', name: 'Via B verde (4 s)' }, { id: 'KT6', tag: 'KT6', kind: 'timer', name: 'Via B amarelo (2 s)' },
     { id: 'KT4', tag: 'KT4', kind: 'timer', name: 'Pisca: aceso (0,5 s)' }, { id: 'KT5', tag: 'KT5', kind: 'timer', name: 'Pisca: apagado (0,5 s)' },
-    { id: 'H1', tag: 'H1', kind: 'lamp', name: 'Vermelho', color: LAMP.vermelho }, { id: 'H2', tag: 'H2', kind: 'lamp', name: 'Amarelo', color: LAMP.amarelo }, { id: 'H3', tag: 'H3', kind: 'lamp', name: 'Verde', color: LAMP.verde }],
-  needs: ['S1', 'S0', 'SA1', 'H1', 'H2', 'H3'], physicalParameters: { green: 4, yellow: 2, red: 4 }, initialConditions: {}, controls: [],
-  demonstrationSequence: { len: 26, script: [{ at: .4, do: 'toggle', dev: 'SA1', value: true, say: 'SA1 em Automático.' }, { at: 1, do: 'press', dev: 'S1', say: 'S1 liga: verde por 4 s.' }, { at: 5.1, say: 'Amarelo por 2 s.' }, { at: 7.1, say: 'Vermelho por 4 s.' }, { at: 11.1, say: 'O ciclo se repete automaticamente.' },
-    { at: 16, do: 'toggle', dev: 'SA1', value: false, say: 'SA1 em Manual: amarelo intermitente.' }, { at: 21, do: 'press', dev: 'S0', say: 'S0 desliga o semáforo.' }] },
+    { id: 'H1', tag: 'H1', kind: 'lamp', name: 'Via A · vermelho', color: LAMP.vermelho }, { id: 'H2', tag: 'H2', kind: 'lamp', name: 'Via A · amarelo', color: LAMP.amarelo }, { id: 'H3', tag: 'H3', kind: 'lamp', name: 'Via A · verde', color: LAMP.verde },
+    { id: 'H4', tag: 'H4', kind: 'lamp', name: 'Via B · vermelho', color: LAMP.vermelho }, { id: 'H5', tag: 'H5', kind: 'lamp', name: 'Via B · amarelo', color: LAMP.amarelo }, { id: 'H6', tag: 'H6', kind: 'lamp', name: 'Via B · verde', color: LAMP.verde }],
+  needs: ['S1', 'S0', 'SA1', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6'], physicalParameters: { green: 4, yellow: 2, red: 6 }, initialConditions: {}, controls: [],
+  demonstrationSequence: { len: 30, script: [{ at: .4, do: 'toggle', dev: 'SA1', value: true, say: 'SA1 em Automático.' }, { at: 1, do: 'press', dev: 'S1', say: 'S1 liga: via A verde (4 s), via B no vermelho.' }, { at: 5.1, say: 'Via A amarelo (2 s): veículos próximos da faixa completam a travessia.' }, { at: 7.1, say: 'Via A vermelho; via B verde por 4 s.' }, { at: 11.1, say: 'Via B amarelo (2 s).' }, { at: 13.1, say: 'O ciclo recomeça pela via A.' },
+    { at: 20, do: 'toggle', dev: 'SA1', value: false, say: 'SA1 em Manual: amarelos intermitentes nas duas vias.' }, { at: 25, do: 'press', dev: 'S0', say: 'S0 desliga o semáforo.' }] },
   reference(inp, sens, mem, dt) {
     mem.k = !inp.tog.SE1 && !inp.press.S0 && (inp.press.S1 || !!mem.k);
-    const auto = mem.k && !!inp.tog.SA1, man = mem.k && !inp.tog.SA1, k3d = mem.KT3 ? mem.KT3.done : false, k5d = mem.KT5 ? mem.KT5.done : false;
-    const kt1 = refTimer(mem, 'KT1', auto && !k3d, 4, dt), kt2 = refTimer(mem, 'KT2', kt1.done, 2, dt), kt3 = refTimer(mem, 'KT3', kt2.done, 4, dt);
-    const kt4 = refTimer(mem, 'KT4', man && !k5d, .5, dt), kt5 = refTimer(mem, 'KT5', kt4.done, .5, dt);
-    return { S1: !!inp.press.S1, S0: !!inp.press.S0, SE1: !!inp.tog.SE1, SA1: !!inp.tog.SA1, K1: mem.k, KT1: kt1, KT2: kt2, KT3: kt3, KT4: kt4, KT5: kt5, H3: auto && !kt1.done && !kt2.done, H2: (kt1.done && !kt2.done) || (man && !kt4.done), H1: kt2.done };
+    const auto = mem.k && !!inp.tog.SA1, man = mem.k && !inp.tog.SA1, k6d = mem.KT6 ? mem.KT6.done : false, k5d = mem.KT5 ? mem.KT5.done : false;
+    const kt1 = refTimer(mem, 'KT1', auto && !k6d, 4, dt), kt2 = refTimer(mem, 'KT2', kt1.done, 2, dt), kt3 = refTimer(mem, 'KT3', kt2.done, 4, dt), kt6 = refTimer(mem, 'KT6', kt3.done, 2, dt);
+    const kt4 = refTimer(mem, 'KT4', man && !k5d, .5, dt), kt5 = refTimer(mem, 'KT5', kt4.done, .5, dt), flash = man && !kt4.done;
+    return { S1: !!inp.press.S1, S0: !!inp.press.S0, SE1: !!inp.tog.SE1, SA1: !!inp.tog.SA1, K1: mem.k, KT1: kt1, KT2: kt2, KT3: kt3, KT6: kt6, KT4: kt4, KT5: kt5,
+      H3: auto && !kt1.done && !kt2.done, H2: (kt1.done && !kt2.done) || flash, H1: kt2.done, H4: auto && !kt2.done, H6: kt2.done && !kt3.done, H5: (kt3.done && !kt6.done) || flash };
   },
-  exampleProjectReference() { const B = appBuilder('Semáforo com modo manual e emergência', ['Comando']);
+  exampleProjectReference() { const B = appBuilder('Semáforo de cruzamento (2 grupos)', ['Comando']);
     B.ladder([[['emergencia', 'SE1'], ['botao_nf', 'S0'], { par: [[['botao_na', 'S1']], [['contato_na', 'K1']]] }, ['bobina', 'K1']],
-      [['contato_na', 'K1'], { name: 'E' }, ['seletora', 'SA1'], { name: 'AU' }, ['temp_nf', 'KT3'], ['temporizador', 'KT1', { preset: 4 }]], [['temp_na', 'KT1'], ['temporizador', 'KT2', { preset: 2 }]], [['temp_na', 'KT2'], ['temporizador', 'KT3', { preset: 4 }]],
+      [['contato_na', 'K1'], { name: 'E' }, ['seletora', 'SA1'], { name: 'AU' }, ['temp_nf', 'KT6'], ['temporizador', 'KT1', { preset: 4 }]], [['temp_na', 'KT1'], ['temporizador', 'KT2', { preset: 2 }]], [['temp_na', 'KT2'], ['temporizador', 'KT3', { preset: 4 }]], [['temp_na', 'KT3'], ['temporizador', 'KT6', { preset: 2 }]],
       { from: 'AU', items: [['temp_nf', 'KT1'], ['temp_nf', 'KT2'], ['sinaleiro', 'H3', { color: 'verde' }]] }, [['temp_na', 'KT1'], ['temp_nf', 'KT2'], ['sinaleiro', 'H2', { color: 'amarelo' }]], [['temp_na', 'KT2'], ['sinaleiro', 'H1', { color: 'vermelho' }]],
-      { from: 'E', items: [['seletora_nf', 'SA1'], { name: 'MA' }, ['temp_nf', 'KT5'], ['temporizador', 'KT4', { preset: .5 }]] }, [['temp_na', 'KT4'], ['temporizador', 'KT5', { preset: .5 }]], { from: 'MA', items: [['temp_nf', 'KT4'], ['sinaleiro', 'H2', { color: 'amarelo' }]] }], { dx: 96, gap: 22 });
+      { from: 'AU', items: [['temp_nf', 'KT2'], ['sinaleiro', 'H4', { color: 'vermelho' }]] }, [['temp_nf', 'KT3'], ['temp_na', 'KT2'], ['sinaleiro', 'H6', { color: 'verde' }]], [['temp_na', 'KT3'], ['temp_nf', 'KT6'], ['sinaleiro', 'H5', { color: 'amarelo' }]],
+      { from: 'E', items: [['seletora_nf', 'SA1'], { name: 'MA' }, ['temp_nf', 'KT5'], ['temporizador', 'KT4', { preset: .5 }]] }, [['temp_na', 'KT4'], ['temporizador', 'KT5', { preset: .5 }]],
+      { from: 'MA', items: [['temp_nf', 'KT4'], { name: 'FL' }, ['sinaleiro', 'H2', { color: 'amarelo' }]] }, { from: 'FL', items: [['sinaleiro', 'H5', { color: 'amarelo' }]] }], { dx: 96, gap: 22 });
     return finishExample(this, B.d); },
   exerciseRequirements: [
-    { id: 'R1', text: 'S1 liga o semáforo (K1 com selo) e S0 desliga; desligado, todas as cores apagam.', tests: ['TR5'], hints: ['K1 é a memória de "semáforo ligado": S1 em paralelo com o contato NA de K1, S0 NF em série.', 'Alimente todo o resto a partir de um contato NA de K1.'] },
-    { id: 'R2', text: 'Em Automático a sequência é verde → amarelo → vermelho → verde, repetindo.', tests: ['TR1', 'TR3'], hints: ['Cada temporizador mede uma cor e energiza o próximo.', 'O fim do vermelho desenergiza o primeiro temporizador (contato NF do último).'] },
-    { id: 'R3', text: 'Tempos: verde 4 s, amarelo 2 s, vermelho 4 s (±0,5 s).', tests: ['TR2'], hints: ['Ajuste o tempo de cada temporizador nas propriedades.'] },
-    { id: 'R4', text: 'Nunca há duas cores acesas ao mesmo tempo.', tests: ['TR4'], hints: ['Na troca de ciclo os contatos mudam em sequência; bloqueie a cor anterior com o NF do temporizador seguinte.'] },
-    { id: 'R5', text: 'Em Manual o amarelo pisca (aceso e apagado cerca de 0,5 s) e as outras cores ficam apagadas.', tests: ['TR6'], hints: ['A seletora SA1 tem um contato para cada posição (NA e NF).', 'Um segundo par de temporizadores faz o pisca.'] },
+    { id: 'R1', text: 'S1 liga o semáforo (K1 com selo) e S0 desliga; desligado, todas as cores das duas vias apagam.', tests: ['TR5'], hints: ['K1 é a memória de "semáforo ligado": S1 em paralelo com o contato NA de K1, S0 NF em série.', 'Alimente todo o resto a partir de um contato NA de K1.'] },
+    { id: 'R2', text: 'Em Automático a via A faz verde → amarelo → vermelho e a via B faz vermelho → verde → amarelo, repetindo.', tests: ['TR1', 'TR3'], hints: ['São quatro etapas: A verde, A amarelo, B verde, B amarelo. Cada temporizador mede uma etapa e energiza o próximo.', 'O fim da última etapa desenergiza o primeiro temporizador (contato NF do último).'] },
+    { id: 'R3', text: 'Tempos: verde 4 s, amarelo 2 s e vermelho 6 s em cada via (±0,5 s).', tests: ['TR2'], hints: ['O vermelho de uma via dura o verde + o amarelo da outra.'] },
+    { id: 'R4', text: 'Cada grupo mostra uma cor por vez e as duas vias nunca ficam liberadas (verde ou amarelo) ao mesmo tempo.', tests: ['TR4'], hints: ['Intertrave os grupos: o verde de uma via só pode acender quando a outra está no vermelho.', 'Use os mesmos contatos de temporizador para decidir as cores das duas vias.'] },
+    { id: 'R5', text: 'Em Manual os dois amarelos piscam (cerca de 0,5 s) e verdes e vermelhos ficam apagados.', tests: ['TR6'], hints: ['A seletora SA1 tem um contato para cada posição (NA e NF).', 'Um segundo par de temporizadores faz o pisca; o mesmo contato pode alimentar H2 e H5.'] },
     { id: 'R6', text: 'A emergência SE1 apaga tudo; liberar SE1 não religa sem um novo S1.', tests: ['TR7'], hints: ['Coloque o NF de SE1 em série com o selo de K1.'] },
   ],
   testScenarios: (() => {
-    const color = io => io.out.H3 ? 'G' : io.out.H2 ? 'Y' : io.out.H1 ? 'R' : '-';
-    const runs = hist => segs(hist.filter(h => h.t > .55), color).filter(s => s.v !== '-' && s.t1 - s.t0 > .15);
-    const lit = io => ['H1', 'H2', 'H3'].some(k => io.out[k]);
-    const base = { timeout: 23, steps: [tog('SA1', .3, true), press('S1', .5)] };
+    const G = { A: ['H1', 'H2', 'H3'], B: ['H4', 'H5', 'H6'] }, nm = { G: 'verde', Y: 'amarelo', R: 'vermelho' };
+    const color = g => io => { const [r, y, v] = G[g]; return io.out[v] ? 'G' : io.out[y] ? 'Y' : io.out[r] ? 'R' : '-'; };
+    const runs = (hist, g) => segs(hist.filter(h => h.t > .55), color(g)).filter(s => s.v !== '-' && s.t1 - s.t0 > .15);
+    const lit = io => [...G.A, ...G.B].some(k => io.out[k]);
+    const base = { timeout: 27, steps: [tog('SA1', .3, true), press('S1', .5)] };
+    const seq = (g, re) => hist => { const r = runs(hist, g).map(s => s.v).join(''); if (r.length < 4) return `A via ${g} não percorreu as cores em Automático.`; return re.test(r) ? true : `Via ${g}: a sequência foi ${r.split('').map(c => nm[c]).join(' → ')}; o esperado é ${g === 'A' ? 'verde → amarelo → vermelho' : 'vermelho → verde → amarelo'}.`; };
+    const times = g => hist => { const r = runs(hist, g), want = { G: 4, Y: 2, R: 6 }; const full = r.slice(0, -1); if (full.length < 3) return `Não houve um ciclo completo da via ${g} para medir os tempos.`; const bad = full.find(s => Math.abs(s.t1 - s.t0 + .05 - want[s.v]) > .5); return bad ? `Via ${g}: ${nm[bad.v]} durou ${(bad.t1 - bad.t0 + .05).toFixed(1)} s; o esperado é ${want[bad.v]} s.` : true; };
+    const libera = (io, g) => { const [, y, v] = G[g]; return !!(io.out[v] || io.out[y]); };
     return [
-      { id: 'TR1', title: 'Sequência das cores', ...base, checks: [{ post: hist => { const r = runs(hist).map(s => s.v).join(''); if (r.length < 4) return 'O semáforo não percorreu as cores em Automático.'; return /^(GYR)+G?Y?R?$/.test(r) ? true : `A sequência foi ${r.split('').map(c => ({ G: 'verde', Y: 'amarelo', R: 'vermelho' })[c]).join(' → ')}; o esperado é verde → amarelo → vermelho.`; } }] },
-      { id: 'TR2', title: 'Tempos das cores', ...base, checks: [{ post: hist => { const r = runs(hist), want = { G: 4, Y: 2, R: 4 }; const full = r.slice(0, -1); if (full.length < 3) return 'Não houve um ciclo completo para medir os tempos.'; const bad = full.find(s => Math.abs(s.t1 - s.t0 + .05 - want[s.v]) > .5); return bad ? `${({ G: 'Verde', Y: 'Amarelo', R: 'Vermelho' })[bad.v]} durou ${(bad.t1 - bad.t0 + .05).toFixed(1)} s; o esperado é ${want[bad.v]} s.` : true; } }] },
-      { id: 'TR3', title: 'Repetição automática', ...base, checks: [{ post: hist => runs(hist).filter(s => s.v === 'G').length >= 2 ? true : 'O ciclo não se repetiu: o verde não voltou depois do vermelho.' }] },
-      { id: 'TR4', title: 'Sem estados conflitantes', ...base, checks: [{ never: io => ['H1', 'H2', 'H3'].filter(k => io.out[k]).length > 1, fail: 'Duas cores ficaram acesas ao mesmo tempo.' }] },
-      { id: 'TR5', title: 'Liga e desliga', timeout: 10, steps: [tog('SA1', .3, true), press('S1', .5), press('S0', 6), press('S1', 8.5)], checks: [{ by: 1, from: .5, cond: lit, fail: 'S1 não ligou o semáforo.' }, { hold: [6.3, 8.4], cond: io => !lit(io), fail: 'As lâmpadas continuaram acesas depois de S0.' }, { by: 9.2, from: 8.5, cond: io => !!io.out.H3, fail: 'Ao religar com S1 o ciclo deveria recomeçar pelo verde.' }] },
-      { id: 'TR6', title: 'Modo manual (amarelo intermitente)', timeout: 6, steps: [press('S1', .5)], checks: [{ never: io => !!(io.out.H1 || io.out.H3), from: .6, fail: 'Em Manual só o amarelo deveria acender.' }, { post: hist => { const s = segs(hist.filter(h => h.t > .7), io => !!io.out.H2).filter(x => x.t1 - x.t0 > .1); const on = s.filter(x => x.v); if (on.length < 3) return 'Em Manual o amarelo deveria piscar.'; const bad = on.slice(0, -1).find(x => x.t1 - x.t0 < .3 || x.t1 - x.t0 > .8); return bad ? `O amarelo ficou aceso ${(bad.t1 - bad.t0).toFixed(1)} s em cada piscada; o esperado é cerca de 0,5 s.` : true; } }] },
-      { id: 'TR7', title: 'Emergência', timeout: 9.5, needs: ['S1', 'S0', 'SA1', 'SE1', 'H1', 'H2', 'H3'], steps: [tog('SA1', .3, true), press('S1', .5), tog('SE1', 4, true), press('S1', 5), tog('SE1', 6, false), press('S1', 8)], checks: [{ hold: [4.3, 7.9], cond: io => !lit(io), fail: 'Com a emergência (ou depois de liberá-la sem S1) o semáforo não deveria acender.' }, { by: 8.7, from: 8, cond: lit, fail: 'Depois de liberar a emergência, S1 deveria religar o semáforo.' }] },
+      { id: 'TR1', title: 'Sequência das duas vias', ...base, checks: [{ post: seq('A', /^(GYR)+G?Y?R?$/) }, { post: seq('B', /^(RGY)+R?G?Y?$/) }] },
+      { id: 'TR2', title: 'Tempos das cores (verde 4 s · amarelo 2 s · vermelho 6 s)', ...base, checks: [{ post: times('A') }, { post: times('B') }] },
+      { id: 'TR3', title: 'Repetição automática', ...base, checks: [{ post: hist => runs(hist, 'A').filter(s => s.v === 'G').length >= 2 ? true : 'O ciclo não se repetiu: o verde da via A não voltou.' }] },
+      { id: 'TR4', title: 'Sem estados conflitantes (grupo e cruzamento)', ...base, checks: [{ never: io => G.A.filter(k => io.out[k]).length > 1 || G.B.filter(k => io.out[k]).length > 1, fail: 'Duas cores do mesmo grupo ficaram acesas ao mesmo tempo.' }, { never: io => libera(io, 'A') && libera(io, 'B'), fail: 'As duas vias ficaram liberadas (verde/amarelo) ao mesmo tempo: conflito no cruzamento.' }] },
+      { id: 'TR5', title: 'Liga e desliga', timeout: 10, steps: [tog('SA1', .3, true), press('S1', .5), press('S0', 6), press('S1', 8.5)], checks: [{ by: 1, from: .5, cond: lit, fail: 'S1 não ligou o semáforo.' }, { hold: [6.3, 8.4], cond: io => !lit(io), fail: 'As lâmpadas continuaram acesas depois de S0.' }, { by: 9.2, from: 8.5, cond: io => !!io.out.H3 && !!io.out.H4, fail: 'Ao religar com S1 o ciclo deveria recomeçar por A verde e B vermelho.' }] },
+      { id: 'TR6', title: 'Modo manual (amarelos intermitentes)', timeout: 6, steps: [press('S1', .5)], checks: [{ never: io => !!(io.out.H1 || io.out.H3 || io.out.H4 || io.out.H6), from: .6, fail: 'Em Manual só os amarelos deveriam acender.' }, ...['H2', 'H5'].map(k => ({ post: hist => { const s = segs(hist.filter(h => h.t > .7), io => !!io.out[k]).filter(x => x.t1 - x.t0 > .1); const on = s.filter(x => x.v); if (on.length < 3) return `Em Manual o amarelo ${k} deveria piscar.`; const bad = on.slice(0, -1).find(x => x.t1 - x.t0 < .3 || x.t1 - x.t0 > .8); return bad ? `O amarelo ${k} ficou aceso ${(bad.t1 - bad.t0).toFixed(1)} s em cada piscada; o esperado é cerca de 0,5 s.` : true; } }))] },
+      { id: 'TR7', title: 'Emergência', timeout: 9.5, needs: ['S1', 'S0', 'SA1', 'SE1', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6'], steps: [tog('SA1', .3, true), press('S1', .5), tog('SE1', 4, true), press('S1', 5), tog('SE1', 6, false), press('S1', 8)], checks: [{ hold: [4.3, 7.9], cond: io => !lit(io), fail: 'Com a emergência (ou depois de liberá-la sem S1) o semáforo não deveria acender.' }, { by: 8.7, from: 8, cond: lit, fail: 'Depois de liberar a emergência, S1 deveria religar o semáforo.' }] },
     ];
   })(),
   testMode: [
-    { id: 'normal', label: 'Funcionamento normal', expect: 'Verde → amarelo → vermelho, repetindo enquanto ligado.', steps: [tog('SA1', .3, true), press('S1', .6)] },
-    { id: 'tempo', label: 'Temporização', expect: 'Compare os tempos medidos com 4 s (verde), 2 s (amarelo) e 4 s (vermelho).', steps: [tog('SA1', .3, true), press('S1', .6)] },
+    { id: 'normal', label: 'Funcionamento normal', expect: 'A verde → A amarelo → B verde → B amarelo, repetindo; veículos param no vermelho e avançam no verde.', steps: [tog('SA1', .3, true), press('S1', .6)] },
+    { id: 'tempo', label: 'Temporização', expect: 'Compare os tempos medidos: verde 4 s, amarelo 2 s e vermelho 6 s em cada via.', steps: [tog('SA1', .3, true), press('S1', .6)] },
     { id: 'parada', label: 'Parada (S0)', expect: 'Depois de S0 todas as cores apagam e o semáforo só volta com S1.', steps: [tog('SA1', .3, true), press('S1', .6), press('S0', 7)] },
-    { id: 'manual', label: 'Modo manual', expect: 'Amarelo intermitente; verde e vermelho apagados.', steps: [tog('SA1', .3, false), press('S1', .6)] },
+    { id: 'manual', label: 'Modo manual', expect: 'Amarelos intermitentes nas duas vias; verdes e vermelhos apagados.', steps: [tog('SA1', .3, false), press('S1', .6)] },
     { id: 'emerg', label: 'Emergência', expect: 'SE1 apaga tudo e fica retida; liberar não religa: é preciso S1.', steps: [tog('SA1', .3, true), press('S1', .6), tog('SE1', 6, true), tog('SE1', 9, false), press('S1', 10.5)] },
-    { id: 'falha_seq', label: 'Falha de sequência', expect: 'Um contato colado (KT2 no ramo do verde) impede o verde: a sequência passa de vermelho para amarelo.', steps: [tog('SA1', .3, true), press('S1', .6), { do: 'weld', find: { type: 'temp_nf', tag: 'KT2', feeds: 'H3' }, at: .8 }] },
-    { id: 'conflito', label: 'Sinalização conflitante', expect: 'Um contato colado (KT2 no ramo do vermelho) mantém o vermelho aceso junto com as outras cores.', steps: [tog('SA1', .3, true), press('S1', .6), { do: 'weld', find: { type: 'temp_na', tag: 'KT2', feeds: 'H1' }, at: .8 }] },
-    { id: 'lampada', label: 'Falha de sinalização', expect: 'A lâmpada verde está queimada: o circuito comanda, mas ela não acende.', steps: [tog('SA1', .3, true), press('S1', .6), { do: 'burn', dev: 'H3', at: .8 }] },
+    { id: 'falha_seq', label: 'Falha de sequência', expect: 'Um contato com defeito (KT2 no ramo do verde da via A) impede o verde: a via A passa de vermelho para amarelo.', steps: [tog('SA1', .3, true), press('S1', .6), { do: 'weld', find: { type: 'temp_nf', tag: 'KT2', feeds: 'H3' }, at: .8 }] },
+    { id: 'conflito', label: 'Sinalização conflitante', expect: 'Um contato colado (KT2 no ramo do vermelho da via A) mantém o vermelho aceso junto com as outras cores.', steps: [tog('SA1', .3, true), press('S1', .6), { do: 'weld', find: { type: 'temp_na', tag: 'KT2', feeds: 'H1' }, at: .8 }] },
+    { id: 'cruzado', label: 'Verdes conflitantes', expect: 'Um contato colado (KT2 no ramo do verde da via B) acende o verde de B junto com o verde de A: falha do circuito detectada, sem correção automática.', steps: [tog('SA1', .3, true), press('S1', .6), { do: 'weld', find: { type: 'temp_na', tag: 'KT2', feeds: 'H6' }, at: .8 }] },
+    { id: 'lampada', label: 'Falha de sinalização', expect: 'A lâmpada verde da via A está queimada: o circuito comanda, mas ela não acende.', steps: [tog('SA1', .3, true), press('S1', .6), { do: 'burn', dev: 'H3', at: .8 }] },
   ],
-  criteria: ['Liga/desliga com selo', 'Sequência correta', 'Tempos de permanência', 'Repetição automática', 'Ausência de estados conflitantes', 'Modo manual', 'Emergência sem religamento automático'],
+  criteria: ['Liga/desliga com selo', 'Sequência das duas vias', 'Tempos de permanência', 'Repetição automática', 'Intertravamento entre vias (sem verdes conflitantes)', 'Modo manual', 'Emergência sem religamento automático'],
 });
 
 // ===================== 6. Caixa d'água automática =====================
@@ -6564,6 +7049,138 @@ ApplicationRegistry.register({
     { id: 'G5', title: 'Intertravamento', timeout: 3.5, steps: [press('S1', .5), press('S2', 1.5)], onShort: 'K1 e K2 ligaram juntos: no circuito de força isso é um curto entre fases.', checks: [{ never: io => ON('K1')(io) && ON('K2')(io), fail: 'Abertura (K1) e fechamento (K2) foram acionados ao mesmo tempo.' }, { hold: [1.5, 3.3], cond: io => !ON('K2')(io), fail: 'S2 acionou o fechamento durante a abertura; o intertravamento deveria impedir.' }] },
   ],
   criteria: ['Abertura com selo e fim de curso', 'Fechamento com selo e fim de curso', 'Parada', 'Fotocélula', 'Intertravamento'],
+});
+
+// ===================== CLP (controlador didático genérico) =====================
+// Common wiring: L/N feed the 24 VCC supply G1; G1 feeds L+/M and the input common; field devices on I0.0, I0.2, I0.4;
+// relay outputs Q0.0, Q0.2, Q0.4 switch the 220 VCA loads (contactor coil, lamps) from commons 1L/2L.
+function plcExample(title, sheets, o) {
+  const B = appBuilder(title, sheets), { C, W } = B; let force = null;
+  if (o.motor) { force = B.forceDirect(); const { m, ft, f } = force; W(ft, 't1', m, 'u', BLACK); W(ft, 't2', m, 'v', BLACK); W(ft, 't3', m, 'w', BLACK); W(f, 'pe', m, 'pe', GREEN, [[380, 180]]); B.S(2); }
+  const L1 = C('fase', 140, 60, ''), N1 = C('neutro', 140, 900, ''), G = C('fonte_24', 340, 220, 'G1'), A = C('clp_8_6', 640, 460, 'A1');
+  W(L1, 'a', G, 'i1', RED); W(N1, 'a', G, 'i2', BLUE); W(G, 'o1', A, 'l1', RED); W(G, 'o2', A, 'm', BLUE); W(G, 'o2', A, 'cm', BLUE);
+  let prevA = [G, 'o1'];
+  o.inputs.forEach(([type, tag, term, props], k) => { const x = A.x + TYPES[A.type].terms[term][0], d = C(type, x, k % 2 ? 150 : 270, tag, props || {}); W(...prevA, d, 'a', RED); prevA = [d, 'a']; W(d, 'b', A, term, RED); });
+  W(L1, 'a', A, 'c0', RED); if (o.outputs.some(([, , t]) => /q[4-7]/.test(t))) W(L1, 'a', A, 'c1', RED);
+  o.outputs.forEach(([type, tag, term, props], k) => { const x = A.x + TYPES[A.type].terms[term][0], d = C(type, x, k % 2 ? 760 : 640, tag, props || {}); W(A, term, d, 'a', RED); W(d, 'b', N1, 'a', BLUE); });
+  A.plc = JSON.parse(JSON.stringify(o.program));
+  return B;
+}
+const PLC_APP = o => ApplicationRegistry.register({ family: 'CLP (controlador didático)', category: 'CLP', sceneTemplate: 'timers', electricalConfig: NET_STD, physicalParameters: {}, initialConditions: {}, controls: [], ...o });
+const LNA = ref => ({ op: 'NA', ref }), LNF = ref => ({ op: 'NF', ref }), OUTI = (op, ref, pre) => pre == null ? { op, ref } : { op, ref, pre };
+PLC_APP({
+  applicationId: 'clp_selo', title: 'CLP: partida de motor com selo', difficulty: 'Básico', sheets: ['Força', 'Comando'],
+  description: 'O CLP A1 comanda o contator K1 do motor M1. S1 (NA) em I0.0 dá partida e S0 (contato físico NF) em I0.2 desliga. O selo é feito no programa com o bit da própria saída Q0.0. H1 em Q0.2 indica motor ligado.',
+  objective: 'Ligar entradas e saídas reais de um CLP e escrever o selo em Ladder, distinguindo o contato físico NF do botão de parada da condição lógica no programa.',
+  expected: 'Com S1 pressionado, Q0.0 energiza K1 e o motor gira; ao soltar S1 o ramo paralelo com Q0.0 mantém a saída. S0 abre I0.2 e desliga tudo. H1 acompanha o motor.',
+  testInstructions: 'Pressione S1 e solte: o motor continua ligado. Pressione S0. Abra o editor Ladder do A1 para ver os degraus ao vivo.',
+  devices: [{ id: 'S1', tag: 'S1', kind: 'push', name: 'Liga (I0.0)' }, { id: 'S0', tag: 'S0', kind: 'push', name: 'Desliga — contato NF (I0.2)' }, { id: 'K1', tag: 'K1', kind: 'contactor', name: 'Contator do motor (Q0.0)' }, { id: 'M1', tag: 'M1', kind: 'motor', name: 'Motor' }, { id: 'H1', tag: 'H1', kind: 'lamp', name: 'Motor ligado (Q0.2)', color: LAMP.verde }],
+  needs: ['S1', 'S0', 'K1', 'H1'],
+  demonstrationSequence: { len: 10, script: [{ at: .4, say: 'CLP em RUN, motor parado.' }, { at: 1, do: 'press', dev: 'S1', say: 'S1 em I0.0: Q0.0 liga K1 e o selo mantém a saída.' }, { at: 5, do: 'press', dev: 'S0', say: 'S0 (NF) abre I0.2: o degrau perde a condição e o motor para.' }] },
+  reference(inp, sens, mem) { mem.k = !inp.press.S0 && (inp.press.S1 || !!mem.k); return { S1: !!inp.press.S1, S0: !!inp.press.S0, K1: mem.k, M1: { run: mem.k, dir: 'horário' }, H1: mem.k }; },
+  exampleProjectReference() { const B = plcExample('CLP: partida de motor com selo', ['Força', 'Comando'], { motor: true, inputs: [['botao_na', 'S1', 'i0'], ['botao_nf', 'S0', 'i2']], outputs: [['bobina', 'K1', 'q0'], ['sinaleiro', 'H1', 'q2', { color: 'verde' }]],
+      program: { rungs: [{ comment: 'Selo: S1 liga, S0 (NF físico → bit 1 em repouso) desliga', paths: [[LNA('I0.0'), LNA('I0.2')], [LNA('Q0.0'), LNA('I0.2')]], out: [OUTI('OUT', 'Q0.0')] }, { comment: 'Sinalização de motor ligado', paths: [[LNA('Q0.0')]], out: [OUTI('OUT', 'Q0.2')] }],
+        vars: { 'I0.0': { tag: 'S1', comment: 'Liga (NA)' }, 'I0.2': { tag: 'S0', comment: 'Desliga (NF físico)' }, 'Q0.0': { tag: 'K1', comment: 'Contator do motor' }, 'Q0.2': { tag: 'H1', comment: 'Motor ligado' } } } });
+    return finishExample(this, B.d); },
+  exerciseRequirements: [
+    { id: 'R1', text: 'Alimente o CLP (24 VCC em L+/M) e ligue S1 em I0.0 e S0 em I0.2; K1 em Q0.0 e H1 em Q0.2 com os comuns alimentados.', tests: ['P1'], hints: ['As entradas são 24 VCC: o comum 1M vai ao − da fonte.', 'As saídas a relé chaveiam a tensão ligada ao comum 1L.'] },
+    { id: 'R2', text: 'S1 dá partida e o motor continua ligado depois de soltar o botão.', tests: ['P1'], hints: ['No Ladder, um ramo paralelo ao contato de partida pode usar o bit da própria saída.'] },
+    { id: 'R3', text: 'S0 desliga o motor.', tests: ['P2'], hints: ['S0 é NF no campo: em repouso a entrada fica em 1. Pense em qual condição lógica permite o funcionamento.'] },
+    { id: 'R4', text: 'H1 indica motor ligado.', tests: ['P3'], hints: ['Um degrau pode copiar o estado de uma saída para outra.'] },
+  ],
+  testScenarios: [
+    { id: 'P1', title: 'Partida com selo pelo CLP', timeout: 3.5, steps: [press('S1', .5)], checks: [{ by: 1.1, cond: ON('K1'), fail: 'S1 não ligou K1 pela saída do CLP.' }, { hold: [1.2, 3.3], cond: ON('K1'), fail: 'K1 não ficou selado após soltar S1.' }] },
+    { id: 'P2', title: 'Parada por S0', timeout: 4, steps: [press('S1', .5), press('S0', 2)], checks: [{ by: 2.6, from: 2, cond: io => !ON('K1')(io), fail: 'S0 não desligou K1.' }, { hold: [2.7, 3.8], cond: io => !ON('K1')(io), fail: 'K1 voltou a ligar sem novo S1.' }] },
+    { id: 'P3', title: 'Sinalização H1', timeout: 3, steps: [press('S1', .5)], checks: [{ never: io => !!io.out.H1 !== !!io.out.K1, from: .4, fail: 'H1 não acompanhou K1.' }] },
+  ],
+  testMode: [{ id: 'normal', label: 'Funcionamento normal', expect: 'S1 liga com selo; S0 desliga; H1 acompanha.', steps: [press('S1', .6), press('S0', 5)] }, { id: 'lampada', label: 'Falha de sinalização', expect: 'H1 queimada: Q0.2 comanda, mas não acende.', steps: [press('S1', .6), { do: 'burn', dev: 'H1', at: .8 }] }],
+  criteria: ['Ligação de E/S ao CLP', 'Selo em Ladder', 'Parada por contato NF físico', 'Sinalização'],
+});
+PLC_APP({
+  applicationId: 'clp_temporizadores', title: 'CLP: temporizadores TON e TOF', difficulty: 'Intermediário', sheets: ['Força', 'Comando'],
+  description: 'S1 inicia a sequência: H1 (pré-aviso) acende na hora e o motor M1 só parte 3 s depois (TON T0). Ao desligar por S0, H2 (ventilação pós-parada) permanece 3 s ligada (TOF T1).',
+  objective: 'Usar TON e TOF de um CLP, uma memória interna M0 e condições com o bit do temporizador.',
+  expected: 'S1 sela M0: H1 acende e T0 conta 3 s; ao fim, Q0.0 liga K1 e H1 apaga. S0 zera M0: K1 desliga na hora e H2 fica acesa por 3 s (TOF).',
+  testInstructions: 'Pressione S1, acompanhe T0 no editor Ladder. Pressione S0 e observe H2.',
+  devices: [{ id: 'S1', tag: 'S1', kind: 'push', name: 'Liga (I0.0)' }, { id: 'S0', tag: 'S0', kind: 'push', name: 'Desliga — contato NF (I0.2)' }, { id: 'K1', tag: 'K1', kind: 'contactor', name: 'Contator do motor (Q0.0)' }, { id: 'M1', tag: 'M1', kind: 'motor', name: 'Motor' },
+    { id: 'H1', tag: 'H1', kind: 'lamp', name: 'Pré-aviso de partida (Q0.2)', color: LAMP.amarelo }, { id: 'H2', tag: 'H2', kind: 'lamp', name: 'Ventilação pós-parada (Q0.4)', color: LAMP.azul }],
+  needs: ['S1', 'S0', 'K1', 'H1', 'H2'],
+  demonstrationSequence: { len: 14, script: [{ at: 1, do: 'press', dev: 'S1', say: 'S1: pré-aviso H1 e contagem de 3 s (TON).' }, { at: 4.2, say: 'Fim do TON: K1 liga o motor.' }, { at: 7, do: 'press', dev: 'S0', say: 'S0: motor para; H2 fica 3 s (TOF).' }] },
+  reference(inp, sens, mem, dt) { mem.k = !inp.press.S0 && (inp.press.S1 || !!mem.k); const t0 = refTimer(mem, 'T0', mem.k, 3, dt);
+    if (mem.k) { mem.tof = true; mem.tacc = 0; } else if (mem.tof) { mem.tacc = (mem.tacc || 0) + dt; if (mem.tacc >= 3) mem.tof = false; }
+    return { S1: !!inp.press.S1, S0: !!inp.press.S0, K1: t0.done, M1: { run: t0.done, dir: 'horário' }, H1: mem.k && !t0.done, H2: !mem.k && !!mem.tof }; },
+  exampleProjectReference() { const B = plcExample('CLP: temporizadores TON e TOF', ['Força', 'Comando'], { motor: true, inputs: [['botao_na', 'S1', 'i0'], ['botao_nf', 'S0', 'i2']], outputs: [['bobina', 'K1', 'q0'], ['sinaleiro', 'H1', 'q2', { color: 'amarelo' }], ['sinaleiro', 'H2', 'q4', { color: 'azul' }]],
+      program: { rungs: [{ comment: 'Memória de ciclo M0 (selo)', paths: [[LNA('I0.0'), LNA('I0.2')], [LNA('M0'), LNA('I0.2')]], out: [OUTI('OUT', 'M0')] }, { comment: 'TON 3 s para a partida; TOF 3 s para a ventilação', paths: [[LNA('M0')]], out: [OUTI('TON', 'T0', 3), OUTI('TOF', 'T1', 3)] },
+        { comment: 'Motor após o TON', paths: [[LNA('T0')]], out: [OUTI('OUT', 'Q0.0')] }, { comment: 'Pré-aviso durante a contagem', paths: [[LNA('M0'), LNF('T0')]], out: [OUTI('OUT', 'Q0.2')] }, { comment: 'Ventilação só depois da parada', paths: [[LNA('T1'), LNF('M0')]], out: [OUTI('OUT', 'Q0.4')] }],
+        vars: { 'I0.0': { tag: 'S1' }, 'I0.2': { tag: 'S0', comment: 'NF físico' }, 'Q0.0': { tag: 'K1' }, 'Q0.2': { tag: 'H1' }, 'Q0.4': { tag: 'H2' }, M0: { tag: 'CICLO' }, T0: { tag: 'ATRASO_PARTIDA' }, T1: { tag: 'POS_VENTILACAO' } } } });
+    return finishExample(this, B.d); },
+  exerciseRequirements: [
+    { id: 'R1', text: 'S1 inicia o ciclo e S0 encerra, sem depender de manter o botão pressionado.', tests: ['TT1', 'TT2'], hints: ['Uma memória interna (M) pode guardar o "ciclo ativo".'] },
+    { id: 'R2', text: 'O motor só parte 3 s depois de S1; H1 acende durante a espera.', tests: ['TT1'], hints: ['TON conta enquanto a condição está verdadeira.'] },
+    { id: 'R3', text: 'Depois da parada, H2 fica ligada por 3 s e apaga sozinha.', tests: ['TT2'], hints: ['TOF mantém o bit depois que a condição cai.'] },
+  ],
+  testScenarios: [
+    { id: 'TT1', title: 'Partida retardada (TON 3 s)', timeout: 4.8, steps: [press('S1', .5)], checks: [{ hold: [.9, 3.2], cond: io => !ON('K1')(io) && ON('H1')(io), fail: 'Durante a espera o motor deveria estar parado e H1 acesa.' }, { by: 4.2, from: 3.4, cond: io => ON('K1')(io) && !ON('H1')(io), fail: 'K1 não ligou cerca de 3 s após S1 (ou H1 não apagou).' }] },
+    { id: 'TT2', title: 'Ventilação pós-parada (TOF 3 s)', timeout: 10, steps: [press('S1', .5), press('S0', 5)], checks: [{ by: 5.6, from: 5, cond: io => !ON('K1')(io) && ON('H2')(io), fail: 'Após S0 o motor deveria parar e H2 acender.' }, { hold: [5.7, 7.8], cond: ON('H2'), fail: 'H2 apagou antes de 3 s.' }, { by: 9, from: 8.3, cond: io => !ON('H2')(io), fail: 'H2 não apagou cerca de 3 s após a parada.' }] },
+  ],
+  testMode: [{ id: 'normal', label: 'Funcionamento normal', expect: 'Pré-aviso, partida após 3 s e ventilação de 3 s depois da parada.', steps: [press('S1', .6), press('S0', 7)] }],
+  criteria: ['Memória interna', 'TON (retardo na energização)', 'TOF (retardo na desenergização)'],
+});
+PLC_APP({
+  applicationId: 'clp_contador', title: 'CLP: contador de peças', difficulty: 'Intermediário', sheets: ['Comando'],
+  description: 'O sensor B1 (I0.0) gera um pulso por peça. O contador crescente C0 conta 5 peças e acende H1 (lote completo). S2 (I0.2) zera o lote.',
+  objective: 'Usar CTU com preset, a borda de subida do sinal e a instrução de reset do contador.',
+  expected: 'Cada peça (borda de subida de I0.0) soma 1. Na 5ª peça C0 atinge o preset e Q0.0 acende H1. S2 zera C0 e H1 apaga.',
+  testInstructions: 'Acione e libere B1 cinco vezes (sensor em Falhas simuladas). Depois pressione S2.',
+  devices: [{ id: 'B1', tag: 'B1', kind: 'sensor', name: 'Sensor de peça (I0.0)' }, { id: 'S2', tag: 'S2', kind: 'push', name: 'Reset do lote (I0.2)' }, { id: 'H1', tag: 'H1', kind: 'lamp', name: 'Lote completo · 5 peças (Q0.0)', color: LAMP.verde }],
+  controls: [{ id: 'b1', kind: 'manual', dev: 'B1', label: 'Peça diante do sensor B1' }],
+  needs: ['B1', 'S2', 'H1'],
+  demonstrationSequence: { len: 14, script: [...[0, 1, 2, 3, 4].flatMap(k => [{ at: .6 + k * 1.4, do: 'manual', dev: 'B1', value: true, say: k === 0 ? 'Cada peça gera um pulso em I0.0.' : undefined }, { at: 1.2 + k * 1.4, do: 'manual', dev: 'B1', value: false }]), { at: 7.8, say: '5 peças: C0 atinge o preset e H1 acende.' }, { at: 10, do: 'press', dev: 'S2', say: 'S2 zera o contador.' }].map(x => x.say === undefined ? (delete x.say, x) : x) },
+  reference(inp, sens, mem) { const b = !!sens.B1; if (b && !mem.prev) mem.n = (mem.n || 0) + 1; mem.prev = b; if (inp.press.S2) mem.n = 0; return { B1: b, S2: !!inp.press.S2, H1: (mem.n || 0) >= 5 }; },
+  exampleProjectReference() { const B = plcExample('CLP: contador de peças', ['Comando'], { inputs: [['sensor', 'B1', 'i0'], ['botao_na', 'S2', 'i2']], outputs: [['sinaleiro', 'H1', 'q0', { color: 'verde' }]],
+      program: { rungs: [{ comment: 'Conta peças (CTU conta na borda de subida)', paths: [[LNA('I0.0')]], out: [OUTI('CTU', 'C0', 5)] }, { comment: 'Reset do lote', paths: [[LNA('I0.2')]], out: [OUTI('RES', 'C0')] }, { comment: 'Lote completo', paths: [[LNA('C0')]], out: [OUTI('OUT', 'Q0.0')] }],
+        vars: { 'I0.0': { tag: 'B1', comment: 'Sensor de peça' }, 'I0.2': { tag: 'S2', comment: 'Reset' }, 'Q0.0': { tag: 'H1', comment: 'Lote completo' }, C0: { tag: 'LOTE', comment: '5 peças', retain: true } } } });
+    return finishExample(this, B.d); },
+  exerciseRequirements: [
+    { id: 'R1', text: 'Cada peça detectada por B1 soma uma unidade (segurar o sensor não conta mais de uma vez).', tests: ['C1'], hints: ['Contadores avançam na transição da condição, não no nível.'] },
+    { id: 'R2', text: 'Na 5ª peça H1 acende.', tests: ['C1'], hints: ['O bit do contador indica que o preset foi atingido.'] },
+    { id: 'R3', text: 'S2 zera o lote e H1 apaga.', tests: ['C2'], hints: ['Existe uma instrução específica para zerar temporizadores e contadores.'] },
+  ],
+  testScenarios: (() => { const pulses = (n, t0) => [...Array(n)].flatMap((_, k) => [{ do: 'manual', dev: 'B1', value: true, at: t0 + k * .8 }, { do: 'manual', dev: 'B1', value: false, at: t0 + k * .8 + .4 }]);
+    return [
+      { id: 'C1', title: 'Conta 5 peças', timeout: 5.5, steps: [...pulses(4, .5), { do: 'manual', dev: 'B1', value: true, at: 3.7 }], checks: [{ hold: [.6, 3.6], cond: io => !ON('H1')(io), fail: 'H1 acendeu antes da 5ª peça.' }, { by: 4.4, from: 3.7, cond: ON('H1'), fail: 'H1 não acendeu na 5ª peça (borda de subida de B1).' }] },
+      { id: 'C2', title: 'Reset do lote', timeout: 7, steps: [...pulses(5, .5), press('S2', 5)], checks: [{ by: 4.8, from: 4, cond: ON('H1'), fail: 'O lote não completou com 5 peças.' }, { by: 5.7, from: 5, cond: io => !ON('H1')(io), fail: 'S2 não zerou o contador.' }] },
+    ]; })(),
+  testMode: [{ id: 'normal', label: 'Funcionamento normal', expect: 'H1 acende na 5ª peça; S2 zera.', steps: [...[0, 1, 2, 3, 4].flatMap(k => [{ do: 'manual', dev: 'B1', value: true, at: .6 + k }, { do: 'manual', dev: 'B1', value: false, at: 1.1 + k }]), press('S2', 7)] }],
+  criteria: ['Borda de subida', 'Contador CTU com preset', 'Reset do contador'],
+});
+PLC_APP({
+  applicationId: 'clp_esteira', title: 'CLP: esteira com sensor de presença', difficulty: 'Intermediário', sheets: ['Força', 'Comando'],
+  description: 'S1 (I0.0) habilita a esteira e S0 (NF, I0.2) desabilita. O sensor B1 (I0.4) no fim da esteira para o motor enquanto há peça e acende H1 (Q0.2). Retirada a peça, a esteira volta a andar sozinha enquanto habilitada.',
+  objective: 'Combinar memória de habilitação, condição de sensor e sinalização no CLP.',
+  expected: 'Habilitada (M0), Q0.0 liga K1 enquanto B1 está livre. Com B1 atuado: K1 desliga e H1 acende. S0 desabilita.',
+  testInstructions: 'Pressione S1. Ative B1 (peça no fim) e depois libere. Pressione S0.',
+  devices: [{ id: 'S1', tag: 'S1', kind: 'push', name: 'Habilita (I0.0)' }, { id: 'S0', tag: 'S0', kind: 'push', name: 'Desabilita — contato NF (I0.2)' }, { id: 'B1', tag: 'B1', kind: 'sensor', name: 'Peça no fim da esteira (I0.4)' }, { id: 'K1', tag: 'K1', kind: 'contactor', name: 'Contator da esteira (Q0.0)' }, { id: 'M1', tag: 'M1', kind: 'motor', name: 'Motor da esteira' },
+    { id: 'H1', tag: 'H1', kind: 'lamp', name: 'Peça aguardando retirada (Q0.2)', color: LAMP.amarelo }],
+  controls: [{ id: 'b1', kind: 'manual', dev: 'B1', label: 'Peça no fim da esteira (B1)' }],
+  needs: ['S1', 'S0', 'B1', 'K1', 'H1'],
+  demonstrationSequence: { len: 12, script: [{ at: 1, do: 'press', dev: 'S1', say: 'S1 habilita: a esteira anda.' }, { at: 3, do: 'manual', dev: 'B1', value: true, say: 'Peça no fim: o motor para e H1 acende.' }, { at: 6, do: 'manual', dev: 'B1', value: false, say: 'Peça retirada: a esteira volta a andar.' }, { at: 9, do: 'press', dev: 'S0', say: 'S0 desabilita.' }] },
+  reference(inp, sens, mem) { mem.k = !inp.press.S0 && (inp.press.S1 || !!mem.k); const b = !!sens.B1, run = mem.k && !b; return { S1: !!inp.press.S1, S0: !!inp.press.S0, B1: b, K1: run, M1: { run, dir: 'horário' }, H1: b }; },
+  exampleProjectReference() { const B = plcExample('CLP: esteira com sensor de presença', ['Força', 'Comando'], { motor: true, inputs: [['botao_na', 'S1', 'i0'], ['botao_nf', 'S0', 'i2'], ['sensor', 'B1', 'i4']], outputs: [['bobina', 'K1', 'q0'], ['sinaleiro', 'H1', 'q2', { color: 'amarelo' }]],
+      program: { rungs: [{ comment: 'Habilitação M0', paths: [[LNA('I0.0'), LNA('I0.2')], [LNA('M0'), LNA('I0.2')]], out: [OUTI('OUT', 'M0')] }, { comment: 'Esteira anda habilitada e sem peça no fim', paths: [[LNA('M0'), LNF('I0.4')]], out: [OUTI('OUT', 'Q0.0')] }, { comment: 'Peça aguardando retirada', paths: [[LNA('I0.4')]], out: [OUTI('OUT', 'Q0.2')] }],
+        vars: { 'I0.0': { tag: 'S1' }, 'I0.2': { tag: 'S0', comment: 'NF físico' }, 'I0.4': { tag: 'B1', comment: 'Peça no fim' }, 'Q0.0': { tag: 'K1' }, 'Q0.2': { tag: 'H1' }, M0: { tag: 'HABILITA' } } } });
+    return finishExample(this, B.d); },
+  exerciseRequirements: [
+    { id: 'R1', text: 'S1 habilita e S0 desabilita a esteira (sem manter os botões).', tests: ['E1', 'E3'], hints: ['Guarde a habilitação numa memória interna.'] },
+    { id: 'R2', text: 'Com peça no fim (B1) o motor para e H1 acende; sem peça, volta a andar se habilitada.', tests: ['E2'], hints: ['A saída do motor depende da habilitação e da ausência de peça.'] },
+  ],
+  testScenarios: [
+    { id: 'E1', title: 'Habilitação', timeout: 3, steps: [press('S1', .5)], checks: [{ by: 1.1, cond: ON('K1'), fail: 'S1 não ligou a esteira.' }, { hold: [1.2, 2.8], cond: ON('K1'), fail: 'A esteira não ficou habilitada após soltar S1.' }] },
+    { id: 'E2', title: 'Parada pela peça e retomada', timeout: 6, steps: [press('S1', .5), { do: 'manual', dev: 'B1', value: true, at: 2 }, { do: 'manual', dev: 'B1', value: false, at: 4 }], checks: [{ by: 2.6, from: 2, cond: io => !ON('K1')(io) && ON('H1')(io), fail: 'Com B1 atuado a esteira deveria parar e H1 acender.' }, { by: 4.6, from: 4, cond: io => ON('K1')(io) && !ON('H1')(io), fail: 'Sem peça a esteira habilitada deveria voltar a andar.' }] },
+    { id: 'E3', title: 'Desabilitação por S0', timeout: 4, steps: [press('S1', .5), press('S0', 2)], checks: [{ by: 2.6, from: 2, cond: io => !ON('K1')(io), fail: 'S0 não desabilitou a esteira.' }, { hold: [2.7, 3.8], cond: io => !ON('K1')(io), fail: 'A esteira voltou sem novo S1.' }] },
+  ],
+  testMode: [{ id: 'normal', label: 'Funcionamento normal', expect: 'Anda habilitada, para com peça no fim e retoma sozinha.', steps: [press('S1', .6), { do: 'manual', dev: 'B1', value: true, at: 3 }, { do: 'manual', dev: 'B1', value: false, at: 5 }, press('S0', 8)] }],
+  criteria: ['Memória de habilitação', 'Condição de sensor', 'Sinalização'],
 });
 
 // register the solved examples in the existing Holographic Project Lab library
@@ -8014,6 +8631,6 @@ if (matchMedia('(max-width: 1100px)').matches) ui.inspOpen = false;
 render();
 requestAnimationFrame(fit);
 window.addEventListener('resize', () => fit());
-window.__va = { updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
+window.__va = { plcExample, PLC_PROFILES, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, ladderHTML, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
 })();
 </script>
