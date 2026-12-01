@@ -594,7 +594,7 @@ results.push(...await hx.evaluate(() => {
 await hx.evaluate(() => { window.__va.setView('home'); window.__va.homeSelect(4); }); await hx.waitForTimeout(900);
 await hx.evaluate(() => window.__va.homeConfirm()); await hx.waitForTimeout(900);
 const lab1 = await hx.evaluate(() => document.getElementById('exScene').innerHTML);
-await hx.waitForTimeout(700);
+await hx.waitForTimeout(700); await hx.waitForFunction(() => window.__va.DemoRunner.s && window.__va.DemoRunner.s.t > .8, null, { timeout: 5000 }).catch(() => {});   // demo time is real time: under load it can take longer
 results.push(['Exercise Lab: 5ª opção do carrossel abre a lista com demonstração animada', await hx.evaluate(s0 => { const va = window.__va; return va.ui.view === 'exlab' && document.querySelectorAll('#exList .ex-item').length === 23 && /DEMONSTRATION MODE/.test(document.getElementById('exMode').textContent) && /MODO DEMONSTRAÇÃO/.test(document.getElementById('exScene').textContent) && va.DemoRunner.s.t > .8 && !!document.querySelector('#exScene svg'); }, lab1)]);
 results.push(['Exercise Lab: requisitos, TAGs e critérios sem diagrama resolvido', await hx.evaluate(() => { const t = document.getElementById('exInfo'); return /Funcionamento correto/i.test(t.textContent) && t.querySelectorAll('.exficha ol li').length > 1 && t.querySelectorAll('.ex-tags tr').length > 3 && !document.querySelector('#vExLab .thumb, #vExLab #world'); })]);
 await hx.click('#exList [data-ex="9"]'); await hx.waitForTimeout(200);
