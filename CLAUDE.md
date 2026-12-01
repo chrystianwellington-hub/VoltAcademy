@@ -11,6 +11,11 @@
 - Não marcar testes não executados como aprovados; testes em aparelho real ficam como pendentes de validação no celular do proprietário.
 - Resposta final: versão, arquivos, testes, caminhos/links e bloqueios, sem repetir esta regra.
 
+## Sincronização com o computador do proprietário
+- Sempre que atualizar o GitHub (https://github.com/chrystianwellington-hub/VoltAcademy.git), atualizar também a pasta local
+  `C:\Users\Jabil - Automation\Documents\VoltAcademy` (via Remote Control: `git pull` nessa pasta, sem descartar alterações locais).
+  Se a pasta não estiver acessível na sessão, avisar que ficou pendente e como liberar o acesso.
+
 ## Projeto
 - Fonte única: `simulador/comandos-eletricos.html`; `npm run build` gera `dist/` (arquivo único); `npm test` roda a suíte Playwright.
 - Android: projeto Capacitor em `android/`, assets copiados de `www/` por `npm run android:sync`.
