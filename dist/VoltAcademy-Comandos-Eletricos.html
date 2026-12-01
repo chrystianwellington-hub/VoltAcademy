@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#26281F">
-<script>window.__VOLT_BUILD = {"version":"0.7.1","versionCode":1,"commit":"","build":""};</script>
+<script>window.__VOLT_BUILD = {"version":"0.8.0","versionCode":2,"commit":"","build":""};</script>
 </head>
 <body>
 <title>VoltAcademy Comandos Elétricos</title>
@@ -621,6 +621,81 @@ textarea.json { font-family: var(--font-mono); font-size: 12px; min-height: 200p
 .stab.stlad { border-style: dashed; } .stab.stadd { min-width: 34px; justify-content: center; font-weight: 700; }
 @media (max-width: 1100px) { .lad-body { grid-template-columns: 1fr; } .lad-lib, .lad-side, .lad-main { max-height: none; } }
 svg text.xs { font-size: 7.5px; }
+/* ---------- V8: área de programação CLP (identidade VoltAcademy: grafite profundo, ouro e azul técnico) ---------- */
+#vLadder.scrollview { overflow: hidden; padding: 0; } #vLadder.scrollview > .pw { max-width: none; margin: 0; }
+.pw { --pw-bg: #0A101A; --pw-p1: #0F1724; --pw-p2: #141E2E; --pw-p3: #1A2638; --pw-line: rgba(120,170,220,.16); --pw-fg: #E3EEF8; --pw-mu: #8FA9BF; --pw-gold: #E2B656; --pw-blue: #4DA3FF; --pw-on: #2EE59D; --pw-err: #FF6B5E; --pw-warn: #F2B04B;
+  --surface: var(--pw-p1); --surface-2: var(--pw-p2); --surface-3: var(--pw-p3); --line: var(--pw-line); --fg: var(--pw-fg); --muted: var(--pw-mu); --accent: var(--pw-gold); --accent-ink: #F0C46A; --lad-on: var(--pw-on);
+  height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; background: radial-gradient(120% 80% at 50% -10%, #12203A 0%, var(--pw-bg) 60%); color: var(--pw-fg); }
+:root[data-theme="light"] .pw { --pw-bg: #EEF2F7; --pw-p1: #FFFFFF; --pw-p2: #F4F7FB; --pw-p3: #E8EEF6; --pw-line: #D5DEEA; --pw-fg: #141B26; --pw-mu: #5B6B80; --pw-gold: #B8861E; --pw-blue: #1F6FD1; --pw-on: #0E9F6E; --accent-ink: #8A6210; background: linear-gradient(#F4F7FB, #E9EEF5); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .pw { --pw-bg: #EEF2F7; --pw-p1: #FFFFFF; --pw-p2: #F4F7FB; --pw-p3: #E8EEF6; --pw-line: #D5DEEA; --pw-fg: #141B26; --pw-mu: #5B6B80; --pw-gold: #B8861E; --pw-blue: #1F6FD1; --pw-on: #0E9F6E; --accent-ink: #8A6210; background: linear-gradient(#F4F7FB, #E9EEF5); } }
+.pw input:not([type=checkbox]), .pw select, .pw textarea { background: var(--pw-p2); color: var(--pw-fg); border: 1px solid var(--pw-line); border-radius: 7px; padding: 4px 7px; font: inherit; font-size: 12.5px; }
+.pw .btn { background: var(--pw-p2); color: var(--pw-fg); border-color: var(--pw-line); } .pw .btn:hover:not([disabled]) { border-color: var(--pw-gold); } .pw .btn.act { background: var(--pw-gold); color: #17120A; border-color: var(--pw-gold); font-weight: 700; }
+.pw .btn.pri { background: linear-gradient(180deg, #F0C766, #D9A93B); color: #17120A; border-color: #D9A93B; font-weight: 700; } .pw .btn[disabled] { opacity: .45; }
+.pw-empty { padding: 40px; display: grid; gap: 12px; justify-items: start; }
+.pw-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 14px; border-bottom: 1px solid var(--pw-line); background: linear-gradient(180deg, rgba(77,163,255,.07), transparent); }
+.pw-title { display: grid; line-height: 1.15; min-width: 0; } .pw-title b { font: 700 14px var(--font-display, var(--font-body)); letter-spacing: .02em; } .pw-title small { color: var(--pw-mu); font-size: 11.5px; display: flex; gap: 4px; align-items: center; flex-wrap: wrap; } .pw-title select { padding: 1px 4px; font-size: 11.5px; }
+.pw-lang { font: 700 9.5px var(--font-mono); letter-spacing: .08em; padding: 1px 5px; border-radius: 4px; background: rgba(77,163,255,.16); color: var(--pw-blue); border: 1px solid rgba(77,163,255,.35); margin-right: 4px; }
+.pw .seg { background: var(--pw-p2); border-color: var(--pw-line); } .pw .seg button { color: var(--pw-mu); } .pw .seg button.act { background: var(--pw-p3); color: var(--pw-fg); box-shadow: inset 0 -2px 0 var(--pw-gold); }
+.pw-mode button[data-lsim="sim"].act { box-shadow: inset 0 -2px 0 var(--pw-on); }
+.pw-st { font: 700 11px var(--font-mono); padding: 4px 9px; border-radius: 999px; border: 1px solid var(--pw-line); background: var(--pw-p2); color: var(--pw-mu); }
+.pw-st.run { color: #04130C; background: var(--pw-on); border-color: var(--pw-on); box-shadow: 0 0 12px rgba(46,229,157,.45); } .pw-st.err { color: #fff; background: #B3261E; border-color: var(--pw-err); }
+.pw-st.ok { color: var(--pw-on); border-color: rgba(46,229,157,.5); } .pw-st.edit { color: var(--pw-gold); border-color: rgba(226,182,86,.5); } .pw-st.ready { color: var(--pw-blue); border-color: rgba(77,163,255,.5); } .pw-st.warn { color: var(--pw-warn); border-color: rgba(242,176,75,.5); } .pw-st.off { color: var(--pw-mu); }
+.pw-cpu { font-size: 11px; color: var(--pw-mu); } .pw .lad-run { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.pw-right { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; } .pw-lvl { font-size: 11.5px; color: var(--pw-mu); display: inline-flex; gap: 4px; align-items: center; }
+.pw-quick { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 6px 14px; border-bottom: 1px solid var(--pw-line); background: var(--pw-p1); }
+.pw-grp { display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; padding-right: 12px; border-right: 1px solid var(--pw-line); } .pw-grp:last-child { border-right: 0; }
+.pw-grp .btn.sm { padding: 4px 8px; font-size: 12px; } .pw-view { margin-left: auto; } .pw-view #ladQ { width: 130px; } .pw-view #ladGo { width: 56px; }
+.lad-fav { font: 700 11.5px var(--font-mono); padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(226,182,86,.35); background: rgba(226,182,86,.08); color: var(--pw-gold); cursor: pointer; } .lad-fav:hover { background: rgba(226,182,86,.2); }
+.pw-body { display: grid; grid-template-columns: 236px minmax(0, 1fr) 340px; min-height: 0; }
+.pw-org, .pw-side { overflow: auto; min-height: 0; background: var(--pw-p1); padding: 8px 10px; } .pw-org { border-right: 1px solid var(--pw-line); } .pw-side { border-left: 1px solid var(--pw-line); }
+.pw .lad-h { margin: 8px 0 5px; font: 700 10px var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--pw-mu); }
+.pw-node > summary { cursor: pointer; font-size: 12.5px; font-weight: 600; padding: 4px 2px; list-style: none; display: flex; gap: 6px; align-items: baseline; } .pw-node > summary::before { content: '▸'; color: var(--pw-gold); font-size: 10px; transition: transform .15s; } .pw-node[open] > summary::before { transform: rotate(90deg); }
+.pw-node > summary small, .pw-it small { color: var(--pw-mu); font-weight: 500; font-size: 11px; } .pw-kids { padding-left: 12px; border-left: 1px dashed var(--pw-line); margin-left: 4px; display: grid; gap: 1px; }
+.pw-it { display: flex; align-items: center; gap: 4px; width: 100%; text-align: left; padding: 5px 7px; border-radius: 6px; font-size: 12.5px; color: var(--pw-fg); background: none; border: 0; cursor: pointer; } .pw-it:hover { background: var(--pw-p2); } .pw-it.act { background: rgba(226,182,86,.14); box-shadow: inset 2px 0 0 var(--pw-gold); }
+.pw-new { display: flex; gap: 4px; align-items: center; padding: 4px 6px; font-size: 11px; color: var(--pw-mu); } .pw-new .btn.sm { padding: 2px 7px; font: 700 10.5px var(--font-mono); }
+.pw-main { overflow: auto; min-height: 0; padding: 10px 14px 18px; display: grid; gap: 8px; align-content: start;  grid-template-columns: minmax(0, 1fr); } .pw-main > *, .pw .lad-rung, .pw-pdesc { min-width: 0; }
+.pw-ph-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .pw-pname { font: 700 14px var(--font-mono) !important; width: 150px; } .pw-pdesc { flex: 1; min-width: 160px; }
+.pw-sugg { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 6px 10px; border: 1px dashed rgba(77,163,255,.45); border-radius: 9px; background: rgba(77,163,255,.06); font-size: 12px; } .pw-sugg b { color: var(--pw-blue); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.pw .lad-rung { border: 1px solid var(--pw-line); border-radius: 12px; padding: 6px 10px 8px; background: linear-gradient(180deg, var(--pw-p1), var(--pw-bg)); transition: opacity .2s, border-color .2s; }
+.pw .lad-rung.act { border-color: var(--pw-gold); box-shadow: 0 0 0 1px rgba(226,182,86,.35), 0 6px 22px rgba(0,0,0,.25); } .pw .lad-rung.hit { box-shadow: 0 0 0 2px rgba(77,163,255,.55); }
+.pw .lad-rung.trace { border-color: var(--pw-blue); box-shadow: 0 0 0 2px rgba(77,163,255,.45); } .pw .lad-rung.on .lad-n { color: var(--pw-on); text-shadow: 0 0 8px rgba(46,229,157,.6); }
+.pw.focus .lad-rung:not(.act) { opacity: .32; } .pw.focus .lad-rung:not(.act):hover { opacity: .7; }
+.pw .lad-rh { display: flex; gap: 8px; align-items: center; } .pw .lad-rh input { flex: 1; min-width: 100px; background: transparent; border-color: transparent; color: var(--pw-mu); font-style: italic; } .pw .lad-rh input:focus, .pw .lad-rh input:hover { border-color: var(--pw-line); background: var(--pw-p2); color: var(--pw-fg); font-style: normal; }
+.pw .lad-n { font: 700 12px var(--font-mono); color: var(--pw-gold); cursor: pointer; } .pw .lad-lb { font: 700 10.5px var(--font-mono); padding: 1px 6px; border-radius: 4px; background: rgba(77,163,255,.18); color: var(--pw-blue); }
+.lad-rt { display: inline-flex; gap: 2px; opacity: 0; transition: opacity .15s; } .lad-rung:hover .lad-rt, .lad-rung.act .lad-rt { opacity: 1; } .lad-rt button { width: 24px; height: 22px; border-radius: 5px; border: 1px solid var(--pw-line); background: var(--pw-p2); color: var(--pw-mu); cursor: pointer; font-size: 12px; } .lad-rt button:hover { color: var(--pw-fg); border-color: var(--pw-gold); }
+.pw .lad-draw { overflow-x: auto; color: #5E7590; padding: 4px 0; } .pw .lad-svg { display: block; }
+.pw .lad-svg .lad-a { font: 700 11px var(--font-mono); fill: var(--pw-fg); } .pw .lad-svg .lad-s { font: 10px var(--font-mono); fill: var(--pw-mu); } .pw .lad-svg .lad-t { font: 700 10.5px var(--font-mono); fill: var(--pw-gold); } .pw .lad-svg .lad-v { font: 700 10px var(--font-mono); fill: var(--pw-blue); }
+.pw .lad-svg [stroke^="var(--lad-on"] { filter: drop-shadow(0 0 3px rgba(46,229,157,.75)); }
+.pw .lad-svg .lad-el.on { fill: rgba(46,229,157,.07); } .pw .lad-svg .lad-el.tr { stroke: var(--pw-blue); stroke-dasharray: 4 3; fill: rgba(77,163,255,.1); } .pw .lad-svg .lad-el.sel { fill: rgba(226,182,86,.14); stroke: var(--pw-gold); } .pw .lad-svg .lad-el.err { stroke: var(--pw-err); stroke-dasharray: 3 3; }
+.pw .lad-svg rect[fill="var(--surface)"] { fill: var(--pw-p2); }
+.lad-exp { margin: 2px 0 0 34px; font-size: 12px; color: #9CC7F2; border-left: 2px solid rgba(77,163,255,.5); padding-left: 8px; } :root[data-theme="light"] .lad-exp { color: #1B4F8A; }
+.pw .lad-msg { margin: 2px 0 0 34px; font-size: 11.5px; color: var(--pw-warn); } .pw .lad-msg.e { color: var(--pw-err); }
+.lad-inl { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: end; margin: 6px 0; padding: 8px 10px; border-radius: 9px; background: rgba(226,182,86,.08); border: 1px solid rgba(226,182,86,.4); font-size: 12px; } .lad-inl label { display: grid; gap: 2px; color: var(--pw-mu); font-size: 11px; } .lad-inl input { width: 120px; }
+.pw-tabs { display: flex; flex-wrap: wrap; width: 100%; box-sizing: border-box; margin-bottom: 8px; } .pw-tabs button { flex: 1 1 auto; padding: 5px 6px; font-size: 11.5px; } .pw-cnt { font: 700 10px var(--font-mono); padding: 0 5px; border-radius: 9px; background: rgba(242,176,75,.25); color: var(--pw-warn); } .pw-cnt.e { background: rgba(255,107,94,.25); color: var(--pw-err); }
+.pw .lad-sidebody .field { display: grid; gap: 3px; margin: 6px 0; font-size: 12px; } .pw .lad-sidebody .field input, .pw .lad-sidebody .field select, .pw .lad-sidebody textarea { width: 100%; box-sizing: border-box; }
+.pw-libq { width: 100%; box-sizing: border-box; margin-bottom: 4px; } .pw .lad-cat summary { cursor: pointer; font-weight: 600; font-size: 12.5px; padding: 5px 0; color: var(--pw-fg); }
+.pw .lad-ins { display: block; width: 100%; text-align: left; font: 12px var(--font-mono); padding: 5px 8px; margin: 2px 0; border: 1px solid var(--pw-line); border-radius: 7px; background: var(--pw-p2); color: var(--pw-fg); cursor: pointer; } .pw .lad-ins:hover { border-color: var(--pw-gold); background: var(--pw-p3); }
+.pw .lad-ins.st { color: var(--pw-blue); } .pw .lad-ins.nv { color: var(--pw-gold); } .pw-sg { display: grid; gap: 3px; } .pw .lad-ins.sg { display: grid; border-color: rgba(77,163,255,.4); } .pw .lad-ins.sg small { color: var(--pw-mu); font-family: var(--font-body); }
+.pw-dg { display: block; width: 100%; text-align: left; margin: 3px 0; padding: 6px 8px; border-radius: 7px; background: var(--pw-p2); border: 1px solid var(--pw-line); border-left: 3px solid var(--pw-warn); color: var(--pw-fg); font-size: 12px; cursor: pointer; } .pw-dg b { display: block; font-size: 11px; color: var(--pw-mu); } .pw-dg.e { border-left-color: var(--pw-err); } .pw-dg.r { border-left-color: var(--pw-blue); cursor: default; }
+.pw .e { color: var(--pw-err); } .pw-student { padding: 8px 10px; border-radius: 9px; border: 1px solid rgba(226,182,86,.4); background: rgba(226,182,86,.07); margin-bottom: 6px; }
+.pw .diag { background: var(--pw-p2); } .pw .diag.info { border-left-color: var(--pw-blue); } .pw .diag.ok { border-left-color: var(--pw-on); }
+.pw-help { padding-left: 16px; margin: 4px 0; font-size: 12px; display: grid; gap: 4px; } .lg { display: inline-block; width: 18px; height: 8px; border-radius: 3px; vertical-align: middle; margin-right: 4px; } .lg.on { background: var(--pw-on); box-shadow: 0 0 6px var(--pw-on); } .lg.sel { background: var(--pw-gold); } .lg.tr { background: var(--pw-blue); } .lg.err { background: var(--pw-err); }
+.pw .bom { width: 100%; border-collapse: collapse; font-size: 12px; } .pw .bom th { text-align: left; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--pw-mu); border-bottom: 1px solid var(--pw-line); padding: 5px 6px; background: var(--pw-p2); } .pw .bom td { border-bottom: 1px solid var(--pw-line); padding: 4px 6px; } .pw .bom tr.trace td { background: rgba(77,163,255,.1); }
+.pw .lad-vars input:not([type]), .pw .lad-vars select { width: 100%; min-width: 60px; } .pw-keys td { padding: 3px 4px; }
+.pw-page { display: grid; gap: 10px; align-content: start; max-width: 1100px; } .pw-ph { margin: 0; font: 700 18px var(--font-display, var(--font-body)); color: var(--pw-fg); } .pw-page > .muted { margin: -6px 0 0; }
+.pw-kv { display: grid; grid-template-columns: 200px 1fr; gap: 6px 14px; font-size: 13px; padding: 10px 12px; border: 1px solid var(--pw-line); border-radius: 10px; background: var(--pw-p1); } .pw-kv span { color: var(--pw-mu); }
+.pw-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; } .pw-toc { margin: 0; padding-left: 22px; font-size: 13px; columns: 2; } .pw-dev { padding: 2px 7px !important; font-size: 11.5px !important; } .pw-dev small { color: var(--pw-mu); }
+.pw-st-src { width: 100%; box-sizing: border-box; min-height: 300px; font: 13px/1.5 var(--font-mono) !important; } .pw-fbd { border: 1px dashed var(--pw-line); border-radius: 10px; min-height: 240px; display: grid; place-items: center; padding: 20px; }
+.pw-emptyp { padding: 20px; border: 1px dashed var(--pw-line); border-radius: 10px; }
+.pw-dock { display: flex; gap: 14px; padding: 6px 14px 8px; border-top: 1px solid var(--pw-line); background: var(--pw-p1); max-height: 168px; overflow: auto; } .pw-dock.off { align-items: center; min-height: 32px; }
+.pw-dcol { min-width: 170px; flex: 1 1 200px; max-width: 360px; } .pw-dcol:nth-child(2) { max-width: 460px; } .pw-dcol .lad-h { margin-top: 2px; } .pw-fault { border-left: 2px solid var(--pw-err); padding-left: 8px; }
+.pw-io { display: flex; gap: 4px; align-items: center; margin: 1px 0; } .pw-ioa { flex: 1; display: flex; gap: 6px; align-items: center; background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 6px; color: var(--pw-fg); font-size: 12px; cursor: pointer; text-align: left; } .pw-ioa:hover { border-color: var(--pw-line); }
+.pw-ioa i { width: 9px; height: 9px; border-radius: 50%; background: #2B3A4E; flex: none; } .pw-io.on .pw-ioa i { background: var(--pw-on); box-shadow: 0 0 8px var(--pw-on); } .pw-io.tr .pw-ioa { border-color: var(--pw-blue); background: rgba(77,163,255,.1); } .pw-io.f .pw-ioa b::after { content: ' F'; color: var(--pw-warn); }
+.pw-ioa span { color: var(--pw-mu); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pw-act { padding: 1px 6px !important; font-size: 11px !important; }
+.pw-fb { display: flex; gap: 6px; align-items: center; font-size: 12px; margin: 2px 0; } .pw-fb.on b { color: var(--pw-on); } .pw-meter { flex: 1; height: 6px; border-radius: 3px; background: #22324A; overflow: hidden; min-width: 60px; } .pw-meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--pw-blue), var(--pw-on)); }
+.pw-sol .lad-rung { margin: 6px 0; } .pw-sol .lad-svg { max-width: 100%; height: auto; }
+@media (max-width: 1100px) { #vLadder.scrollview { overflow: auto; } .pw { height: auto; min-height: 100%; } .pw-body { grid-template-columns: minmax(0, 1fr); } .pw-org, .pw-side { border: 0; border-top: 1px solid var(--pw-line); } .pw-org { order: 2; } .pw-main { order: 1; overflow: visible; } .pw-side { order: 3; } .pw-view { margin-left: 0; } .pw-dock { flex-wrap: wrap; max-height: none; } .pw-kv { grid-template-columns: 1fr; } .pw-toc { columns: 1; } }
+@media (max-width: 600px) { .pw-bar, .pw-quick { padding: 6px 8px; } .pw-main { padding: 8px; } .pw-grp { border-right: 0; padding-right: 0; } .pw-cpu { display: none; } .pw-view #ladQ { width: 100px; } .lad-exp, .pw .lad-msg { margin-left: 0; } }
 html.native body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 @media (pointer: coarse) { .btn, .stab, .lad-ins, .seg button { min-height: 38px; } .lad-svg .lad-hit { stroke: transparent; stroke-width: 14; } }
 .hp-ver { margin: 6px 0 0; color: var(--muted); }
@@ -2373,23 +2448,23 @@ ldef('CTU', { cat: 'Contadores', kind: 'box', fb: 'CTU', label: 'CTU', pins: [['
 ldef('CTD', { cat: 'Contadores', kind: 'box', fb: 'CTD', label: 'CTD', pins: [['inst', 'INST', 'instância'], ['pv', 'INT', 'PV'], ['ld', 'BOOL?', 'LD (carrega PV)'], ['cv', 'INT!?', 'CV (destino opcional)']], help: 'Subtrai 1 em cada borda de subida (CD). LD carrega CV = PV. Q = CV ≤ 0.', ex: 'C1 · PV 3 · LD I0.3' });
 ldef('CTUD', { cat: 'Contadores', kind: 'box', fb: 'CTUD', label: 'CTUD', pins: [['inst', 'INST', 'instância'], ['pv', 'INT', 'PV'], ['cd', 'BOOL', 'CD'], ['r', 'BOOL?', 'R'], ['ld', 'BOOL?', 'LD'], ['cv', 'INT!?', 'CV'], ['qd', 'BOOL!?', 'QD']], help: 'CU pela energia, CD pelo operando, ambos por borda. R zera e tem prioridade sobre LD. QU = CV ≥ PV (saída do bloco); QD = CV ≤ 0.', ex: 'C2 · PV 10 · CD I0.4' });
 ldef('RES', { cat: 'Contadores', kind: 'coil', label: 'RES (zera instância)', pins: [['inst', 'INST', 'instância']], help: 'Com energia, zera ET/CV e Q de um temporizador ou contador.', ex: 'C0' });
-ldef('MOV', { cat: 'Dados', kind: 'box', label: 'MOV', pins: [['src', 'ANY', 'origem'], ['dst', 'ANY!', 'destino']], help: 'Com energia, copia origem para destino do mesmo tipo (ou alargamento seguro: SINT→INT→DINT, UINT→UDINT, REAL→LREAL). Sem conversão implícita entre inteiro e real.', ex: 'MOV 2,5 → TEMP (REAL)' });
-ldef('SEL', { cat: 'Dados', kind: 'box', label: 'SEL', pins: [['g', 'BOOL', 'G'], ['in0', 'ANY', 'IN0'], ['in1', 'ANY', 'IN1'], ['dst', 'ANY!', 'destino']], help: 'destino = IN1 se G, senão IN0.', ex: 'G I0.1 · IN0 10 · IN1 20' });
-ldef('MUX', { cat: 'Dados', kind: 'box', label: 'MUX', pins: [['k', 'INT', 'K'], ['ins', 'LIST', 'entradas (separadas por ;)'], ['dst', 'ANY!', 'destino']], help: 'destino = entrada número K (0, 1, 2…). K fora da faixa gera diagnóstico e não escreve.', ex: 'K RECEITA · 30; 45; 60' });
-ldef('LIMIT', { cat: 'Dados', kind: 'box', label: 'LIMIT', pins: [['mn', 'ANY', 'MN'], ['in', 'ANY', 'IN'], ['mx', 'ANY', 'MX'], ['dst', 'ANY!', 'destino']], help: 'destino = IN limitado entre MN e MX.', ex: 'MN 0 · IN SP · MX 100' });
-for (const [op, sy] of [['EQ', '='], ['NE', '≠'], ['GT', '>'], ['GE', '≥'], ['LT', '<'], ['LE', '≤']]) ldef(op, { cat: 'Comparação', kind: 'box', label: `${op} (${sy})`, sy, pins: [['a', 'ANY', 'A'], ['b', 'ANY', 'B']], help: `Passa energia quando A ${sy} B (mesmo tipo; constantes se adaptam se couberem).`, ex: 'A CONTAGEM · B 5' });
-ldef('RANGE', { cat: 'Comparação', kind: 'box', label: 'Faixa (MN ≤ IN ≤ MX)', pins: [['mn', 'ANY', 'MN'], ['in', 'ANY', 'IN'], ['mx', 'ANY', 'MX']], help: 'Teste de faixa explícito: passa quando MN ≤ IN ≤ MX (limites incluídos).', ex: 'MN 20 · IN TEMP · MX 80' });
+ldef('MOV', { cat: 'Transferência e movimentação', kind: 'box', label: 'MOV (MOVE)', pins: [['src', 'ANY', 'origem'], ['dst', 'ANY!', 'destino']], help: 'Com energia, copia origem para destino do mesmo tipo (ou alargamento seguro: SINT→INT→DINT, UINT→UDINT, REAL→LREAL). Sem conversão implícita entre inteiro e real.', ex: 'MOV 2,5 → TEMP (REAL)' });
+ldef('SEL', { cat: 'Transferência e movimentação', kind: 'box', label: 'SEL', pins: [['g', 'BOOL', 'G'], ['in0', 'ANY', 'IN0'], ['in1', 'ANY', 'IN1'], ['dst', 'ANY!', 'destino']], help: 'destino = IN1 se G, senão IN0.', ex: 'G I0.1 · IN0 10 · IN1 20' });
+ldef('MUX', { cat: 'Transferência e movimentação', kind: 'box', label: 'MUX', pins: [['k', 'INT', 'K'], ['ins', 'LIST', 'entradas (separadas por ;)'], ['dst', 'ANY!', 'destino']], help: 'destino = entrada número K (0, 1, 2…). K fora da faixa gera diagnóstico e não escreve.', ex: 'K RECEITA · 30; 45; 60' });
+ldef('LIMIT', { cat: 'Transferência e movimentação', kind: 'box', label: 'LIMIT', pins: [['mn', 'ANY', 'MN'], ['in', 'ANY', 'IN'], ['mx', 'ANY', 'MX'], ['dst', 'ANY!', 'destino']], help: 'destino = IN limitado entre MN e MX.', ex: 'MN 0 · IN SP · MX 100' });
+for (const [op, sy] of [['EQ', '='], ['NE', '≠'], ['GT', '>'], ['GE', '≥'], ['LT', '<'], ['LE', '≤']]) ldef(op, { cat: 'Comparadores', kind: 'box', label: `${op} (${{ EQ: '=', NE: '<>', GT: '>', GE: '>=', LT: '<', LE: '<=' }[op]})`, sy, pins: [['a', 'ANY', 'A'], ['b', 'ANY', 'B']], help: `Passa energia quando A ${sy} B (mesmo tipo; constantes se adaptam se couberem).`, ex: 'A CONTAGEM · B 5' });
+ldef('RANGE', { cat: 'Comparadores', kind: 'box', label: 'Faixa (MN ≤ IN ≤ MX)', pins: [['mn', 'ANY', 'MN'], ['in', 'ANY', 'IN'], ['mx', 'ANY', 'MX']], help: 'Teste de faixa explícito: passa quando MN ≤ IN ≤ MX (limites incluídos).', ex: 'MN 20 · IN TEMP · MX 80' });
 for (const [op, h] of [['ADD', 'A + B'], ['SUB', 'A − B'], ['MUL', 'A × B'], ['DIV', 'A ÷ B (inteiros: truncado para zero)'], ['MOD', 'resto de A ÷ B (sinal do dividendo)'], ['MIN', 'menor de A e B'], ['MAX', 'maior de A e B']])
-  ldef(op, { cat: 'Matemática', kind: 'box', label: op, pins: [['a', 'NUM', 'A'], ['b', 'NUM', 'B'], ['dst', 'NUM!', 'destino']], help: `destino = ${h}. Estouro da faixa ou divisão por zero: não escreve, ENO = 0 e diagnóstico.`, ex: 'ADD 2,5 + 1,25 → R (REAL) = 3,75' });
-ldef('ABS', { cat: 'Matemática', kind: 'box', label: 'ABS', pins: [['a', 'NUM', 'A'], ['dst', 'NUM!', 'destino']], help: 'destino = |A|.', ex: '' });
-for (const op of ['AND', 'OR', 'XOR']) ldef(op, { cat: 'Bits', kind: 'box', label: op, pins: [['a', 'BITS', 'A'], ['b', 'BITS', 'B'], ['dst', 'BITS!', 'destino']], help: `${op} bit a bit em inteiros (máscaras) ou lógico em BOOL.`, ex: 'AND VALOR, 15 → NIBBLE' });
-ldef('NOT', { cat: 'Bits', kind: 'box', label: 'NOT', pins: [['a', 'BITS', 'A'], ['dst', 'BITS!', 'destino']], help: 'Inverte todos os bits (ou o BOOL).', ex: '' });
-for (const op of ['SHL', 'SHR', 'ROL', 'ROR']) ldef(op, { cat: 'Bits', kind: 'box', label: op, pins: [['a', 'INTV', 'A'], ['n', 'INT', 'N'], ['dst', 'INTV!', 'destino']], help: `${op === 'SHL' ? 'Desloca à esquerda' : op === 'SHR' ? 'Desloca à direita (lógico)' : op === 'ROL' ? 'Rotaciona à esquerda' : 'Rotaciona à direita'} N bits na largura do tipo.`, ex: '' });
+  ldef(op, { cat: 'Operações matemáticas', kind: 'box', label: op, pins: [['a', 'NUM', 'A'], ['b', 'NUM', 'B'], ['dst', 'NUM!', 'destino']], help: `destino = ${h}. Estouro da faixa ou divisão por zero: não escreve, ENO = 0 e diagnóstico.`, ex: 'ADD 2,5 + 1,25 → R (REAL) = 3,75' });
+ldef('ABS', { cat: 'Operações matemáticas', kind: 'box', label: 'ABS', pins: [['a', 'NUM', 'A'], ['dst', 'NUM!', 'destino']], help: 'destino = |A|.', ex: '' });
+for (const op of ['AND', 'OR', 'XOR']) ldef(op, { cat: 'Funções auxiliares', kind: 'box', label: op, pins: [['a', 'BITS', 'A'], ['b', 'BITS', 'B'], ['dst', 'BITS!', 'destino']], help: `${op} bit a bit em inteiros (máscaras) ou lógico em BOOL.`, ex: 'AND VALOR, 15 → NIBBLE' });
+ldef('NOT', { cat: 'Funções auxiliares', kind: 'box', label: 'NOT', pins: [['a', 'BITS', 'A'], ['dst', 'BITS!', 'destino']], help: 'Inverte todos os bits (ou o BOOL).', ex: '' });
+for (const op of ['SHL', 'SHR', 'ROL', 'ROR']) ldef(op, { cat: 'Funções auxiliares', kind: 'box', label: op, pins: [['a', 'INTV', 'A'], ['n', 'INT', 'N'], ['dst', 'INTV!', 'destino']], help: `${op === 'SHL' ? 'Desloca à esquerda' : op === 'SHR' ? 'Desloca à direita (lógico)' : op === 'ROL' ? 'Rotaciona à esquerda' : 'Rotaciona à direita'} N bits na largura do tipo.`, ex: '' });
 const LAD_CONV_MAIN = ['INT_TO_REAL', 'REAL_TO_INT', 'DINT_TO_REAL', 'REAL_TO_DINT', 'INT_TO_DINT', 'DINT_TO_INT', 'TIME_TO_DINT', 'DINT_TO_TIME', 'BOOL_TO_INT', 'INT_TO_BOOL'];
-for (const f of LAD_TYPES) for (const t of LAD_TYPES) if (f !== t) ldef(`${f}_TO_${t}`, { cat: 'Conversões', kind: 'box', conv: [f, t], hide: !LAD_CONV_MAIN.includes(`${f}_TO_${t}`), label: `${f}_TO_${t}`, pins: [['src', f, 'origem'], ['dst', t + '!', 'destino']], help: `Conversão explícita ${f} → ${t}. ${LAD_T[f].real && LAD_T[t].int ? 'Arredonda ao inteiro mais próximo (empate para o par). ' : ''}Fora da faixa: não escreve e gera diagnóstico.`, ex: '' });
-ldef('JMP', { cat: 'Controle', kind: 'coil', label: 'JMP (salto)', pins: [['label', 'LABEL', 'rótulo']], help: 'Com energia, ao fim do degrau a execução salta para o degrau com LBL de mesmo nome. Degraus pulados não são executados: bobinas mantêm o último valor e temporizadores não atualizam. Limite de execuções por varredura detecta laço infinito (FAULT).', ex: 'FIM' });
-ldef('LBL', { cat: 'Controle', kind: 'label', label: 'LBL (rótulo)', pins: [['name', 'NAME', 'nome']], help: 'Marca o destino de um JMP. Deve ser o primeiro elemento do degrau.', ex: 'FIM' });
-const LAD_CATS = ['Contatos', 'Bobinas', 'Temporizadores', 'Contadores', 'Dados', 'Comparação', 'Matemática', 'Bits', 'Conversões', 'Controle'];
+for (const f of LAD_TYPES) for (const t of LAD_TYPES) if (f !== t) ldef(`${f}_TO_${t}`, { cat: 'Conversão', kind: 'box', conv: [f, t], hide: !LAD_CONV_MAIN.includes(`${f}_TO_${t}`), label: `${f}_TO_${t}`, pins: [['src', f, 'origem'], ['dst', t + '!', 'destino']], help: `Conversão explícita ${f} → ${t}. ${LAD_T[f].real && LAD_T[t].int ? 'Arredonda ao inteiro mais próximo (empate para o par). ' : ''}Fora da faixa: não escreve e gera diagnóstico.`, ex: '' });
+ldef('JMP', { cat: 'Controle de fluxo', kind: 'coil', label: 'JMP (salto)', pins: [['label', 'LABEL', 'rótulo']], help: 'Com energia, ao fim do degrau a execução salta para o degrau com LBL de mesmo nome. Degraus pulados não são executados: bobinas mantêm o último valor e temporizadores não atualizam. Limite de execuções por varredura detecta laço infinito (FAULT).', ex: 'FIM' });
+ldef('LBL', { cat: 'Controle de fluxo', kind: 'label', label: 'LBL (rótulo)', pins: [['name', 'NAME', 'nome']], help: 'Marca o destino de um JMP. Deve ser o primeiro elemento do degrau.', ex: 'FIM' });
+const LAD_CATS = ['Contatos', 'Bobinas', 'Temporizadores', 'Contadores', 'Comparadores', 'Operações matemáticas', 'Transferência e movimentação', 'Controle de fluxo', 'Conversão', 'Tipos de dados', 'Funções auxiliares'];
 // ---- program storage, migration from the V6 format (paths/out) ----
 function plcProgram(c) {
   if (!c.plc) c.plc = { v: 2, rungs: [], vars: [] };
@@ -2405,18 +2480,28 @@ function plcProgram(c) {
   }
   return c.plc;
 }
+// ---- programs (V8): P.rungs stays the main LD program (file format unchanged); P.progs holds extra programs
+// { id, name, lang: 'LD'|'ST'|'FBD', rungs, vars (local/temp), desc, src }. Scan order = organizer order (main first).
+const LAD_LANGS = { LD: 'Ladder (LD)', ST: 'Texto estruturado (ST)', FBD: 'Blocos de função (FBD)' };
+function plcProgs(c) { const P = plcProgram(c); return [{ id: 'main', name: P.mainName || 'Principal', lang: 'LD', rungs: P.rungs, vars: P.lv || [], desc: P.mainDesc || '', main: true }, ...(P.progs || [])]; }
+function plcFlat(c) { const out = []; for (const p of plcProgs(c)) (p.rungs || []).forEach((r, li) => out.push({ r, p, li })); return out; }
+const plcAllRungs = c => plcFlat(c).map(f => f.r);
+function plcRungName(c, ri) { const f = plcFlat(c)[ri]; return !f || f.p.main ? `Degrau ${ri + 1}` : `${f.p.name} · degrau ${f.li + 1}`; }
 function ladWalk(n, f, path = []) { if (!n) return; if (n.k === 'e') f(n, path); else (n.c || []).forEach((x, i) => ladWalk(x, f, [...path, i])); }
-function plcRefs(c) { const out = []; for (const r of plcProgram(c).rungs) ladWalk(r.net, e => { for (const [k, v] of Object.entries(e.a || {})) if (typeof v === 'string' && k !== 'label' && k !== 'name') out.push(...v.split(';').map(x => x.trim().toUpperCase()).filter(Boolean)); }); return out; }
+function plcRefs(c) { const out = []; for (const r of plcAllRungs(c)) ladWalk(r.net, e => { for (const [k, v] of Object.entries(e.a || {})) if (typeof v === 'string' && k !== 'label' && k !== 'name') out.push(...v.split(';').map(x => x.trim().toUpperCase()).filter(Boolean)); }); return out; }
 // ---- symbol table: I/O by address/alias, implicit M bits, declared variables, FB instances (auto-declared by use) ----
-function plcSymbols(c) {
+function plcSymbols(c, prog) {   // prog: adds that program's local/temp variables (they shadow globals)
   const io = plcIO(c.type), P = plcProgram(c), m = new Map(), put = (k, x) => m.set(k.toUpperCase(), x);
   for (const x of io.I) { const s = { key: x.a, type: 'BOOL', io: 'I', addr: x.a }; put(x.a, s); put(x.al, s); }
   for (const x of io.Q) { const s = { key: x.a, type: 'BOOL', io: 'Q', addr: x.a }; put(x.a, s); put(x.al, s); }
-  const fbs = {}; for (const r of P.rungs) ladWalk(r.net, e => { const d = LAD_OPS[e.op]; if (d && d.fb && e.a.inst) fbs[e.a.inst.toUpperCase()] = fbs[e.a.inst.toUpperCase()] || { name: e.a.inst, fb: d.fb }; });
+  const fbs = {}; for (const r of plcAllRungs(c)) ladWalk(r.net, e => { const d = LAD_OPS[e.op]; if (d && d.fb && e.a.inst) fbs[e.a.inst.toUpperCase()] = fbs[e.a.inst.toUpperCase()] || { name: e.a.inst, fb: d.fb }; });
   for (const v of P.vars) { if (!v || !v.name) continue; if (LAD_FB.includes(v.type)) { fbs[v.name.toUpperCase()] = { name: v.name, fb: v.type, retain: !!v.retain, desc: v.desc }; continue; }
     if (v.addr) { const t = m.get(String(v.addr).toUpperCase()) || (/^M\d+$/i.test(v.addr) ? { key: v.addr.toUpperCase(), type: 'BOOL', mem: 1 } : null); if (t) put(v.name, { ...t, name: v.name, retain: !!v.retain, desc: v.desc }); continue; }
     put(v.name, { key: v.name, type: v.type, var: 1, kconst: !!v.cnst, retain: !!v.retain, init: v.init, desc: v.desc }); }
   for (const f of Object.values(fbs)) put(f.name, { key: f.name, fbInst: f.fb, retain: f.retain });
+  if (prog && prog.vars && prog.vars.length) { const L = new Map(m);
+    for (const v of prog.vars) if (v && v.name && !LAD_FB.includes(v.type)) L.set(v.name.toUpperCase(), { key: prog.id + '::' + v.name.toUpperCase(), name: v.name, type: v.type, var: 1, local: prog.id, temp: !!v.temp, kconst: !!v.cnst, retain: !!v.retain && !v.temp, init: v.init, desc: v.desc });
+    return L; }
   return m;
 }
 const LAD_FBOUT = { TON: { Q: 'BOOL', ET: 'TIME' }, TOF: { Q: 'BOOL', ET: 'TIME' }, TP: { Q: 'BOOL', ET: 'TIME' }, CTU: { Q: 'BOOL', CV: 'INT' }, CTD: { Q: 'BOOL', CV: 'INT' }, CTUD: { QU: 'BOOL', QD: 'BOOL', CV: 'INT', Q: 'BOOL' } };
@@ -2437,9 +2522,10 @@ function ladUnify(rs) { const conc = [...new Set(rs.filter(r => !r.cnst || !/^AN
   const T = conc[0] || (rs.some(r => r.type === 'ANYREAL') ? 'REAL' : 'DINT'); for (const r of rs) { const e = ladFits(r, T); if (e) return { err: e }; } return { T }; }
 // ---- static validation (before RUN, and live in the editor) ----
 function plcValidate(c) {
-  const P = plcProgram(c), sym = plcSymbols(c), out = [], labels = {}, coils = {}, inst = {};
-  P.rungs.forEach((r, ri) => { ladWalk(r.net, (e, path) => { if (e.op === 'LBL') { const nm = String(e.a.name || '').trim().toUpperCase(); if (!nm) out.push({ ri, id: e.id, msg: 'LBL sem nome' }); else if (labels[nm] != null) out.push({ ri, id: e.id, msg: `rótulo ${nm} repetido (degrau ${labels[nm] + 1})` }); else labels[nm] = ri; if (path.length !== 1 || path[0] !== 0) out.push({ ri, id: e.id, msg: 'LBL deve ser o primeiro elemento do degrau' }); } }); });
-  P.rungs.forEach((r, ri) => {
+  const base = plcSymbols(c), out = [], coils = {}, inst = {}; let off = 0;
+  for (const p of plcProgs(c)) { if (p.lang !== 'LD') continue; const sym = p.vars.length ? plcSymbols(c, p) : base, labels = {};
+  p.rungs.forEach((r, li) => { const ri = off + li; ladWalk(r.net, (e, path) => { if (e.op === 'LBL') { const nm = String(e.a.name || '').trim().toUpperCase(); if (!nm) out.push({ ri, id: e.id, msg: 'LBL sem nome' }); else if (labels[nm] != null) out.push({ ri, id: e.id, msg: `rótulo ${nm} repetido (degrau ${labels[nm] + 1})` }); else labels[nm] = ri; if (path.length !== 1 || path[0] !== 0) out.push({ ri, id: e.id, msg: 'LBL deve ser o primeiro elemento do degrau' }); } }); });
+  p.rungs.forEach((r, li) => { const ri = off + li;
     let has = 0, hasOut = 0; const chk = (e, m) => out.push({ ri, id: e.id, msg: m });
     ladWalk(r.net, e => { has++; const d = LAD_OPS[e.op]; if (!d) return chk(e, `instrução desconhecida ${e.op}`); if (['coil', 'box', 'label'].includes(d.kind) && d.kind !== 'contact') hasOut++;
       const R = {};
@@ -2469,34 +2555,45 @@ function plcValidate(c) {
     if (!has) out.push({ ri, msg: 'degrau vazio' }); else if (!hasOut) out.push({ ri, msg: 'degrau sem instrução de saída (bobina ou bloco)', warn: 1 });
     ladWalk(r.net, () => {}); const openPar = n => n && n.k === 'p' && n.c.length < 2; const scan = n => { if (!n || n.k === 'e') return; if (openPar(n)) out.push({ ri, msg: 'ramo paralelo aberto (só um caminho): feche com outro ramo ou remova', warn: 1 }); n.c.forEach(scan); }; scan(r.net);
   });
+  off += p.rungs.length; }
   for (const [k, ns] of Object.entries(coils)) if (new Set(ns).size > 1 || ns.length > 1) out.push({ ri: ns[ns.length - 1] - 1, msg: `bobina ${k} escrita em ${ns.length} lugares (degraus ${[...new Set(ns)].join(', ')}): o último prevalece`, warn: 1 });
   return out;
 }
-const plcCheck = c => plcValidate(c).map(x => `Degrau ${x.ri + 1}: ${x.msg}`);
+const plcCheck = c => plcValidate(c).map(x => `${plcRungName(c, x.ri)}: ${x.msg}`);
 // ---- runtime ----
 function plcState(c) { return sim.plc[c.id] = sim.plc[c.id] || { powered: false, mode: 'RUN', fault: '', q: {}, v: {}, fb: {}, edge: {}, force: {}, scans: 0, acc: 0, pw: {}, rungOn: [], err: [], errKeys: {}, step: 0 }; }
 function ladInit(c, S, cold) {   // warm start keeps retentive data; cold start (reset) restores every initial value
+  const keepL = {}; if (!cold) for (const [k, v] of Object.entries(S.v || {})) if (k.includes('::')) keepL[k] = v;
   const sym = plcSymbols(c), keep = {}; for (const [, d] of sym) if (d.retain && !cold) { if (d.fbInst) keep['fb:' + d.key] = S.fb[d.key]; else keep[d.key] = S.v[d.key]; }
   S.v = {}; S.fb = {}; S.edge = {}; S.pw = {}; S.err = []; S.errKeys = {}; S.fault = '';
   for (const [, d] of sym) if (d.var && d.init != null && d.init !== '') { const k = ladConst(d.init); if (k && !k.err) S.v[d.key] = d.type === 'REAL' ? Math.fround(k.v) : k.v; }
   for (const [k, v] of Object.entries(keep)) { if (v === undefined) continue; if (k.startsWith('fb:')) S.fb[k.slice(3)] = v; else S.v[k] = v; }
+  for (const p of plcProgs(c)) for (const v of p.vars || []) { if (!v || !v.name || LAD_FB.includes(v.type)) continue; const k = p.id + '::' + v.name.toUpperCase();
+    if (v.retain && !v.temp && keepL[k] !== undefined) { S.v[k] = keepL[k]; continue; } const x = ladConst(v.init); S.v[k] = x && !x.err ? (v.type === 'REAL' ? Math.fround(x.v) : x.v) : v.type === 'BOOL' ? false : 0; }
 }
 function ladErr(S, ri, e, msg) { const key = ri + '|' + (e ? e.id : '') + '|' + msg; if (!S.errKeys[key]) { S.errKeys[key] = 1; S.err.push({ ri, id: e && e.id, msg, t: sim.t }); if (S.err.length > 40) S.err.shift(); } }
 const ladRHE = x => { const f = Math.floor(x), d = x - f; return d > .5 ? f + 1 : d < .5 ? f : (f % 2 === 0 ? f : f + 1); };
 function ladScanCore(c, S, inputs, dt) {
-  const P = plcProgram(c), io = plcIO(c.type), sym = S._sym && S._symRev === docRev ? S._sym : (S._sym = plcSymbols(c), S._symRev = docRev, S._sym);
+  const io = plcIO(c.type), progs = plcProgs(c);
+  if (S._symRev !== docRev || !S._syms) { S._syms = {}; S._symRev = docRev; }
+  const symOf = p => S._syms[p.id] || (S._syms[p.id] = plcSymbols(c, p)); S._sym = symOf(progs[0]);
   for (const x of io.I) S.v[x.a] = x.a in S.force ? !!S.force[x.a] : !!inputs[x.t];
   const get = (r) => r.cnst ? r.v : r.fb ? ladFbOut(S, r) : (S.v[r.key] ?? (r.type === 'BOOL' ? false : 0));
-  const R = (e, k) => { const r = ladResolve(sym, e.a[k]); return r; };
-  let ri = 0, runs = 0, jump = null; const lim = Math.max(1000, 20 * P.rungs.length), labels = {};
-  P.rungs.forEach((r, i) => { const f = r.net && r.net.c && r.net.c[0]; if (f && f.k === 'e' && f.op === 'LBL') labels[String(f.a.name || '').trim().toUpperCase()] = i; });
-  S.rungOn = []; S.pw = {};
-  while (ri < P.rungs.length) {
-    if (++runs > lim) { S.fault = `Laço infinito de saltos: mais de ${lim} execuções de degraus numa varredura (degrau ${ri + 1}).`; return; }
-    const rung = P.rungs[ri]; jump = null;
-    const ev = (n, pin) => { if (n.k === 's') { let p = pin; for (const x of n.c) p = ev(x, p); return p; } if (n.k === 'p') { let o = false; for (const x of n.c) o = ev(x, pin) || o; return o; } const o = ladExec(c, S, sym, ri, n, pin, dt, get, R, l => { jump = l; }); S.pw[n.id] = [pin, o]; return o; };
-    S.rungOn[ri] = ev(rung.net, true);
-    if (jump != null) { const t = labels[String(jump).trim().toUpperCase()]; if (t == null) { ladErr(S, ri, null, `JMP para rótulo inexistente ${jump}`); ri++; } else ri = t; } else ri++;
+  S.rungOn = []; S.pw = {}; let off = 0;
+  for (const p of progs) {
+    const N = (p.rungs || []).length; if (p.lang !== 'LD' || p.off) { off += N; continue; }
+    const sym = symOf(p), R = (e, k) => ladResolve(sym, e.a[k]), labels = {};
+    for (const v of p.vars || []) if (v && v.temp && v.name) { const x = ladConst(v.init); S.v[p.id + '::' + v.name.toUpperCase()] = x && !x.err ? x.v : v.type === 'BOOL' ? false : 0; }
+    p.rungs.forEach((r, i) => { const f = r.net && r.net.c && r.net.c[0]; if (f && f.k === 'e' && f.op === 'LBL') labels[String(f.a.name || '').trim().toUpperCase()] = i; });
+    let li = 0, runs = 0, jump = null; const lim = Math.max(1000, 20 * N);
+    while (li < N) { const ri = off + li;
+      if (++runs > lim) { S.fault = `Laço infinito de saltos: mais de ${lim} execuções de degraus numa varredura (${p.main ? '' : p.name + ', '}degrau ${li + 1}).`; return; }
+      const rung = p.rungs[li]; jump = null;
+      const ev = (n, pin) => { if (n.k === 's') { let q = pin; for (const x of n.c) q = ev(x, q); return q; } if (n.k === 'p') { let o = false; for (const x of n.c) o = ev(x, pin) || o; return o; } const o = ladExec(c, S, sym, ri, n, pin, dt, get, R, l => { jump = l; }); S.pw[n.id] = [pin, o]; return o; };
+      S.rungOn[ri] = ev(rung.net, true);
+      if (jump != null) { const t = labels[String(jump).trim().toUpperCase()]; if (t == null) { ladErr(S, ri, null, `JMP para rótulo inexistente ${jump}`); li++; } else li = t; } else li++;
+    }
+    off += N;
   }
 }
 function ladFbOut(S, r) { const f = S.fb[r.fb]; if (!f) return r.type === 'BOOL' ? false : 0; if (r.fld === 'Q') return !!(f.Q ?? f.QU); if (r.fld === 'QU') return !!f.QU; if (r.fld === 'QD') return !!f.QD; if (r.fld === 'ET') return f.ET || 0; if (r.fld === 'CV') return f.CV || 0; return 0; }
@@ -2571,7 +2668,7 @@ function plcScan(dt) {
   let changed = false;
   for (const c of doc.comps) { if (!TYPES[c.type].plc) continue;
     const io = plcIO(c.type), S = plcState(c), powered = !!(sim.plcpwr && sim.plcpwr[c.id]), before = JSON.stringify(S.q) + S.powered + S.mode + S.fault;
-    if (!S._init) { S._init = 1; const errs = plcValidate(c).filter(x => !x.warn); if (errs.length) { S.mode = 'STOP'; S.blocked = errs.map(x => `Degrau ${x.ri + 1}: ${x.msg}`); } ladInit(c, S, true); }
+    if (!S._init) { S._init = 1; const errs = plcValidate(c).filter(x => !x.warn); if (errs.length) { S.mode = 'STOP'; S.blocked = errs.map(x => `${plcRungName(c, x.ri)}: ${x.msg}`); } ladInit(c, S, true); }
     if (!powered) { if (S.powered) { ladInit(c, S, false); S.powerLoss = (S.powerLoss || 0) + 1; } S.powered = false; S.q = {}; S.acc = 0; }
     else { S.powered = true;
       if (S.mode === 'RUN' && !S.fault) { S.acc += dt; let n = 0; while (S.acc >= LAD_SCAN - 1e-9 && n < 50) { S.acc -= LAD_SCAN; n++; ladScanCore(c, S, (sim.plcin && sim.plcin[c.id]) || {}, LAD_SCAN); S.scans++; if (S.fault) break; } }
@@ -2581,7 +2678,7 @@ function plcScan(dt) {
   }
   return changed;
 }
-function plcSetMode(c, mode) { const S = plcState(c); if (mode === 'RUN') { const errs = plcValidate(c).filter(x => !x.warn); if (errs.length) { S.blocked = errs.map(x => `Degrau ${x.ri + 1}: ${x.msg}`); return false; } S.blocked = null; if (S.mode === 'STOP' || S.fault) ladInit(c, S, false); S.fault = ''; } S.mode = mode; S.acc = 0; if (sim.running) { resolve(); render(); } return true; }
+function plcSetMode(c, mode) { const S = plcState(c); if (mode === 'RUN') { const errs = plcValidate(c).filter(x => !x.warn); if (errs.length) { S.blocked = errs.map(x => `${plcRungName(c, x.ri)}: ${x.msg}`); return false; } S.blocked = null; if (S.mode === 'STOP' || S.fault) ladInit(c, S, false); S.fault = ''; } S.mode = mode; S.acc = 0; if (sim.running) { resolve(); render(); } return true; }
 function plcReset(c) { const S = plcState(c); ladInit(c, S, true); S.fault = ''; S.scans = 0; if (sim.running) { resolve(); render(); } }
 function plcStep(c) { const S = plcState(c); if (S.mode !== 'PAUSE') S.mode = 'PAUSE'; S.step = 1; plcScan(0); if (sim.running) { resolve(); updateElectrical(0); render(); } }
 // pure harness used by the instruction tests: runs a program with a given input image, no electrical circuit
@@ -5740,7 +5837,7 @@ function wrapCell(t, max) {
   }
   return out.length ? out : [''];
 }
-const svgT = (x, y, t, fs, o = '') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-family="Arial, Helvetica, sans-serif" font-size="${fs.toFixed(1)}" ${o}>${esc(t)}</text>`;
+const svgT = (x, y, t, fs, o = '') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}"${/font-family=/.test(o) ? '' : ' font-family="Arial, Helvetica, sans-serif"'} font-size="${fs.toFixed(1)}" ${o}>${esc(t)}</text>`;   // an explicit font-family in o replaces the default (duplicate attributes make the page SVG invalid)
 // generic table paginator: wrapped cells, header repeated, footer area reserved, never overlaps
 function tablePages(G, { title, sub = '', pre = null, cols, rows, notes = [], notesTitle = '' }) {
   const m = pgM(G), Wt = G.W - 2 * m, base = pgFs(G);
@@ -5851,21 +5948,12 @@ function plcBodies(G) {
     const io = plcIO(c.type), g = c.cfg || {}, P = plcProgram(c), T0 = TYPES[c.type], nameOf = a => (P.vars.find(v => v.addr && v.addr.toUpperCase() === a) || {}).name || '', descOf = a => (P.vars.find(v => v.addr && v.addr.toUpperCase() === a) || {}).desc || '';
     out.push(...tablePages(G, { title: `CLP ${c.tag} — dados do equipamento`, sub: 'CLP virtual genérico: endereços I/Q genéricos, não nativos de nenhum fabricante.', cols: [{ h: 'Parâmetro', w: .4 }, { h: 'Valor', w: .6 }],
       rows: [['TAG', c.tag], ['Fabricante / modelo', g.maker ? `${g.maker} ${g.model || ''} (pendente: confirmar ficha oficial e pinagem)` : 'Genérico (perfil virtual)'], ['Entradas digitais', `${io.di} × ${PLC_VOLT[io.inp].txt} · ${io.icoms.length} comum(ns) de ${io.gi}`], ['Saídas digitais', `${io.dq} · ${PLC_OUT[io.out]} · ${io.ocoms.length} comum(ns) de ${io.gq}`],
-        ['Alimentação da CPU', PLC_VOLT[io.sup].txt], ['Circuito de carga', io.out === 'rele' ? (PLC_VOLT[g.vout] || PLC_VOLT['220ca']).txt + ' pelo comum' : '24 Vcc de campo'], ['Endereçamento', g.addr === 'alias' ? 'aliases I_00 / Q_00' : 'I0.0 / Q0.0'], ['Descrição', g.desc || '—'], ['Programa', `${P.rungs.length} degrau(s) · ${P.vars.length} variável(is) declarada(s) · varredura de ${LAD_SCAN * 1000} ms`]].map(cells => ({ cells })) }));
+        ['Alimentação da CPU', PLC_VOLT[io.sup].txt], ['Circuito de carga', io.out === 'rele' ? (PLC_VOLT[g.vout] || PLC_VOLT['220ca']).txt + ' pelo comum' : '24 Vcc de campo'], ['Endereçamento', g.addr === 'alias' ? 'aliases I_00 / Q_00' : 'I0.0 / Q0.0'], ['Descrição', g.desc || '—'], ['Programa', `${plcProgs(c).length} programa(s) · ${plcAllRungs(c).length} degrau(s) · ${P.vars.length} variável(is) declarada(s) · varredura de ${LAD_SCAN * 1000} ms`]].map(cells => ({ cells })) }));
     const ioRows = [...io.I.map(x => [x, 'Entrada']), ...io.Q.map(x => [x, 'Saída'])].map(([x, k]) => ({ cells: [`X${k === 'Entrada' ? 1 : 2}:${T0.plcPhys[x.t]}`, g.addr === 'alias' ? x.al : x.a, k, T0.plcLbl[x.com], nameOf(x.a) || '—', plcWiredTo(c, x.t).join(', ') || 'livre', descOf(x.a) || '—'] }));
     out.push(...tablePages(G, { title: `CLP ${c.tag} — mapa de E/S`, sub: 'Borne físico (bloco:número), endereço lógico, comum, nome no programa e dispositivo ligado no diagrama.', cols: [{ h: 'Borne', w: .09 }, { h: 'Endereço', w: .1 }, { h: 'Tipo', w: .09 }, { h: 'Comum', w: .08 }, { h: 'Nome', w: .14 }, { h: 'Ligado a', w: .2 }, { h: 'Descrição', w: .3 }], rows: ioRows }));
     const vr = P.vars.filter(v => !v.addr).map(v => ({ cells: [v.name, v.type, v.init ?? '—', v.cnst ? 'constante' : v.retain ? 'retentiva' : '—', v.unit || '—', v.desc || '—'] }));
     if (vr.length) out.push(...tablePages(G, { title: `CLP ${c.tag} — variáveis`, cols: [{ h: 'Nome', w: .18 }, { h: 'Tipo', w: .1 }, { h: 'Inicial', w: .14 }, { h: 'Atributo', w: .12 }, { h: 'Unid.', w: .08 }, { h: 'Descrição', w: .38 }], rows: vr }));
-    // Ladder listing: drawing of each rung (scaled to the page width) with its number, comment and text form
-    const aw = G.W - 2 * m, top = m + fs * 3, bottom = G.H - m - pgFoot(G); let body = '', y = top, first = true;
-    const flush = () => { out.push(body); body = ''; y = top; first = false; }, head = () => svgT(m, m + fs * 1.4, `CLP ${c.tag} — listagem Ladder${first ? '' : ' (continuação)'}`, fs * 1.3, 'font-weight="700" fill="#1B1E23"');
-    body = head(); if (!P.rungs.length) body += svgT(m, y + fs * 2, 'Programa vazio.', fs, 'fill="#6A717C"');
-    P.rungs.forEach((r, ri) => { const svg = ladPrintSVG(c, r, ri), vb = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg), w0 = +vb[1], h0 = +vb[2], k = Math.min(1, aw / w0), hh = h0 * k + fs * 3.4;
-      if (y + hh > bottom && y > top) { flush(); body = head(); }
-      body += svgT(m, y + fs, `${String(ri + 1).padStart(3, '0')}  ${r.comment || ''}`, fs * .95, 'font-weight="700" fill="#1B1E23"');
-      body += svg.replace(/^<svg([^>]*?)\swidth="[^"]*"\sheight="[^"]*"/, `<svg$1 x="${m.toFixed(1)}" y="${(y + fs * 1.4).toFixed(1)}" width="${(w0 * k).toFixed(1)}" height="${(h0 * k).toFixed(1)}"`);
-      body += svgT(m, y + fs * 1.4 + h0 * k + fs * 1.2, ladText(r.net).slice(0, 180), fs * .8, 'font-family="monospace" fill="#4A5260"'); y += hh; });
-    out.push(body);
+    out.push(...ladListingPages(G, c));
   }
   return out;
 }
@@ -6230,74 +6318,135 @@ const LAD_INVENTORY = [
   ['Controle de processo', 'PID, SCALER, DERIVATE, INTEGRAL, HSC', 'fora do escopo'], ['Movimento', 'blocos MC_ (motion)', 'fora do escopo'],
   ['Comunicação', 'MSG, Modbus, EtherNet/IP, serial', 'fora do escopo'], ['Relógio e E/S especiais', 'RTC, interrupções, E/S analógicas (EA/SA)', 'fora do escopo'],
 ];
-const LAD = { id: null, sel: null, zoom: 1, tab: 'prop', q: '', hit: 0, clip: null, timer: 0 };
+// =====================================================================
+// Programação CLP (V8) — área de trabalho em módulos. Três estados separados:
+//  • EDIÇÃO   = doc → c.plc (programas, degraus, variáveis, notas): desfazer/refazer, arquivo e PDF
+//  • SIMULAÇÃO = sim.plc[c.id] (imagem de E/S, variáveis, FBs, energia por elemento): nunca é salvo
+//  • INTERFACE = LAD (página, programa aberto, seleção, zoom, nível, foco, rastreio): não entra no projeto
+// Módulos de tela: ladBarHTML (barra) · ladQuickHTML (barra rápida) · ladOrgHTML (organizador) ·
+// ladPageHTML (centro: editor LD/ST/FBD e páginas) · ladSideHTML (painel direito) · ladDockHTML (monitor)
+// =====================================================================
+const LAD = { id: null, prog: 'main', page: 'prog', sel: null, zoom: 1, tab: 'ins', q: '', hit: 0, clip: null, timer: 0, level: 'ini', align: true, focus: false, trace: '', libq: '', inl: null, valRev: -1, editRev: -1, cmp: null, org: {} };
+try { const lv = localStorage.getItem('va.ladLevel'); if (['ini', 'int', 'adv'].includes(lv)) LAD.level = lv; } catch (e) {}
+const LAD_LEVELS = { ini: 'Iniciante', int: 'Intermediário', adv: 'Avançado' };
+// library (spec categories); structure and data-type entries are tools, not instructions
+const LAD_LIB = [
+  ['Contatos', ['NA', 'NF', 'P', 'N', 'R_TRIG', 'F_TRIG']], ['Bobinas', ['OUT', 'NOUT', 'SET', 'RST', 'SR', 'RS']], ['Temporizadores', ['TON', 'TOF', 'TP']],
+  ['Contadores', ['CTU', 'CTD', 'CTUD', 'RES']], ['Comparadores', ['EQ', 'NE', 'LT', 'LE', 'GT', 'GE', 'RANGE']], ['Operações matemáticas', ['ADD', 'SUB', 'MUL', 'DIV', 'MOD', 'ABS', 'MIN', 'MAX']],
+  ['Transferência e movimentação', ['MOV', 'SEL', 'MUX', 'LIMIT']], ['Controle de fluxo', ['JMP', 'LBL']], ['Conversão', LAD_CONV_MAIN], ['Tipos de dados', []], ['Funções auxiliares', ['AND', 'OR', 'XOR', 'NOT', 'SHL', 'SHR', 'ROL', 'ROR']]];
+const LAD_KW = { NA: 'contato aberto normalmente aberto examinar ligado', NF: 'contato fechado normalmente fechado negado desligado', OUT: 'bobina saída', SET: 'liga retém memoriza', RST: 'desliga reset apaga', P: 'borda subida pulso', N: 'borda descida', TON: 'temporizador atraso ligar retardo', TOF: 'temporizador atraso desligar retardo', TP: 'temporizador pulso',
+  CTU: 'contador crescente somar', CTD: 'contador decrescente subtrair', EQ: 'igual comparador', NE: 'diferente comparador', GT: 'maior comparador', GE: 'maior ou igual comparador', LT: 'menor comparador', LE: 'menor ou igual comparador', MOV: 'mover move copiar transferir', ADD: 'somar soma', SUB: 'subtrair', MUL: 'multiplicar', DIV: 'dividir', JMP: 'saltar pular', LBL: 'rótulo' };
+const LAD_FAV = [['NA', 'NA', 'Contato NA (C)'], ['NF', 'NF', 'Contato NF (Shift+C)'], ['OUT', '( )', 'Bobina (B)'], ['SET', '(S)', 'Set'], ['RST', '(R)', 'Reset'], ['TON', 'TON', 'Temporizador TON (T)'], ['TOF', 'TOF', 'Temporizador TOF'], ['CTU', 'CTU', 'Contador CTU'], ['EQ', '=', 'Comparador igual'], ['MOV', 'MOV', 'MOVE']];
+const LAD_NEWVAR = [['BOOL', 'g', 'Booleana (BOOL)'], ['INT', 'g', 'Inteiro (INT)'], ['DINT', 'g', 'Inteiro duplo (DINT)'], ['REAL', 'g', 'Real (REAL)'], ['TIME', 'g', 'Tempo (TIME)'], ['INT', 'k', 'Constante global'], ['INT', 'l', 'Variável local do programa'], ['BOOL', 't', 'Variável temporária do programa']];
 const ladClone = n => { const x = JSON.parse(JSON.stringify(n)); ladWalk(x, e => { e.id = ladUid(); }); return x; };
 const ladNode = (net, path) => path.reduce((n, i) => n && n.c && n.c[i], net);
 function ladPlc() { const all = doc.comps.filter(c => TYPES[c.type].plc); let c = all.find(x => x.id === LAD.id); if (!c) { c = all[0]; LAD.id = c ? c.id : null; } return { c, all }; }
-function openLadder(id) { LAD.id = id; LAD.sel = null; if (!$('#modal').hidden) closeModal(); ui.view = 'ladder'; render(); }
+function ladProg(c) { const ps = plcProgs(c); let p = ps.find(x => x.id === LAD.prog); if (!p) { p = ps[0]; LAD.prog = 'main'; } return p; }
+const ladOff = (c, pid) => { let o = 0; for (const p of plcProgs(c)) { if (p.id === pid) return o; o += (p.rungs || []).length; } return 0; };
+const ladRungsOf = (P, pid) => pid === 'main' ? P.rungs : ((P.progs || []).find(x => x.id === pid) || { rungs: [] }).rungs;
+const ladStore = (P, pid) => pid === 'main' ? null : (P.progs || []).find(x => x.id === pid);
+function openLadder(id) { LAD.id = id; LAD.sel = null; LAD.inl = null; LAD.page = 'prog'; LAD.prog = 'main'; if (!$('#modal').hidden) closeModal(); ui.view = 'ladder'; render(); }
+const ladIsCond = d => !!d && (d.kind === 'contact' || d.cat === 'Comparadores' || d.op === 'R_TRIG' || d.op === 'F_TRIG');
+const ladIsOut = n => !!n && (n.k === 'e' ? !!LAD_OPS[n.op] && LAD_OPS[n.op].kind === 'coil' : n.k === 'p' && n.c.length > 0 && n.c.every(b => b.c.length && b.c.every(ladIsOut)));
+function ladOutStart(net) { let k = net.c.length; while (k > 0 && ladIsOut(net.c[k - 1])) k--; return k; }
 // ---- layout & drawing of the series/parallel tree ----
 const LCW = 104, LRH = 84, LJ = 16;
 const ladW = n => n.k === 'e' ? (LAD_OPS[n.op] && LAD_OPS[n.op].kind === 'box' ? LCW * 1.55 : LCW) : n.k === 's' ? (n.c.length ? n.c.reduce((a, x) => a + ladW(x), 0) : LCW * .5) : Math.max(...n.c.map(ladW), LCW * .5) + 2 * LJ;
 const ladH = n => n.k === 'e' ? LRH : n.k === 's' ? Math.max(LRH, ...n.c.map(ladH)) : n.c.reduce((a, x) => a + ladH(x), 0) || LRH;
-function ladDraw(c, ri, n, x, y, pin, path, S, sel, tagOf) {
+const ladOpd = n => { const d = LAD_OPS[n.op]; return d && d.pins[0] ? String(n.a[d.pins[0][0]] ?? '').trim() : ''; };
+function ladDraw(c, ri, n, x, y, pin, path, S, sel, tagOf, o = {}) {
   const H = 'var(--lad-on, #18A957)', C = 'currentColor', yc = y + LRH / 2, col = v => v ? H : C, isSel = sel && sel.ri === ri && JSON.stringify(sel.path) === JSON.stringify(path), w = ladW(n);
   let g = '', out = pin;
   if (n.k === 's') { if (!n.c.length) { g += `<line x1="${x}" y1="${yc}" x2="${x + w}" y2="${yc}" stroke="${col(pin)}" stroke-width="2"/><rect class="lad-hit${isSel ? ' sel' : ''}" data-path="${path.join('.')}" data-ri="${ri}" x="${x}" y="${yc - 10}" width="${w}" height="20"/>`; return { g, out: pin }; }
-    let cx = x; n.c.forEach((m, i) => { const r = ladDraw(c, ri, m, cx, y, out, [...path, i], S, sel, tagOf); g += r.g; out = r.out; cx += ladW(m); }); return { g, out }; }
-  if (n.k === 'p') { let o = false, by = y; const ends = [];
-    n.c.forEach((b, i) => { const bw = ladW(b), r = ladDraw(c, ri, b, x + LJ, by, pin, [...path, i], S, sel, tagOf); g += r.g; const ye = by + LRH / 2; g += `<line x1="${x + LJ + bw}" y1="${ye}" x2="${x + w - LJ}" y2="${ye}" stroke="${col(r.out)}" stroke-width="2"/><line x1="${x}" y1="${ye}" x2="${x + LJ}" y2="${ye}" stroke="${col(pin)}" stroke-width="2"/><line x1="${x + w - LJ}" y1="${ye}" x2="${x + w}" y2="${ye}" stroke="${col(r.out)}" stroke-width="2"/>`; o = o || r.out; ends.push(ye); by += ladH(b); });
-    g += `<line x1="${x}" y1="${ends[0]}" x2="${x}" y2="${ends[ends.length - 1]}" stroke="${col(pin)}" stroke-width="2.5"/><line x1="${x + w}" y1="${ends[0]}" x2="${x + w}" y2="${ends[ends.length - 1]}" stroke="${col(o)}" stroke-width="2.5"/>`;
-    g += `<rect class="lad-hit bar${isSel ? ' sel' : ''}" data-path="${path.join('.')}" data-ri="${ri}" x="${x - 6}" y="${ends[0] - 6}" width="12" height="${ends[ends.length - 1] - ends[0] + 12}"/>`; return { g, out: o }; }
+    let cx = x; n.c.forEach((m, i) => { const r = ladDraw(c, ri, m, cx, y, out, [...path, i], S, sel, tagOf, o); g += r.g; out = r.out; cx += ladW(m); }); return { g, out }; }
+  if (n.k === 'p') { let q = false, by = y; const ends = [];
+    n.c.forEach((b, i) => { const bw = ladW(b), r = ladDraw(c, ri, b, x + LJ, by, pin, [...path, i], S, sel, tagOf, o); g += r.g; const ye = by + LRH / 2; g += `<line x1="${x + LJ + bw}" y1="${ye}" x2="${x + w - LJ}" y2="${ye}" stroke="${col(r.out)}" stroke-width="2"/><line x1="${x}" y1="${ye}" x2="${x + LJ}" y2="${ye}" stroke="${col(pin)}" stroke-width="2"/><line x1="${x + w - LJ}" y1="${ye}" x2="${x + w}" y2="${ye}" stroke="${col(r.out)}" stroke-width="2"/>`; q = q || r.out; ends.push(ye); by += ladH(b); });
+    g += `<line x1="${x}" y1="${ends[0]}" x2="${x}" y2="${ends[ends.length - 1]}" stroke="${col(pin)}" stroke-width="2.5"/><line x1="${x + w}" y1="${ends[0]}" x2="${x + w}" y2="${ends[ends.length - 1]}" stroke="${col(q)}" stroke-width="2.5"/>`;
+    g += `<rect class="lad-hit bar${isSel ? ' sel' : ''}" data-path="${path.join('.')}" data-ri="${ri}" x="${x - 6}" y="${ends[0] - 6}" width="12" height="${ends[ends.length - 1] - ends[0] + 12}"/>`; return { g, out: q }; }
   // instruction
   const d = LAD_OPS[n.op] || { kind: 'box', label: n.op, pins: [] }, pw = S && S.pw[n.id], pi = S ? !!(pw ? pw[0] : false) : false, po = S ? !!(pw ? pw[1] : false) : false, xm = x + w / 2;
-  const sym = d.kind === 'contact' || d.kind === 'coil' ? 22 : 0, A = k => String(n.a[k] ?? '').trim(), errs = LAD._errs && LAD._errs[n.id];
-  g += `<rect class="lad-el${isSel ? ' sel' : ''}${errs ? ' err' : ''}" data-path="${path.join('.')}" data-ri="${ri}" x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${LRH - 8}" rx="6"/>`;
+  const A = k => String(n.a[k] ?? '').trim(), errs = LAD._errs && LAD._errs[n.id], tr = o.trace && Object.values(n.a || {}).some(v => String(v).trim().toUpperCase() === o.trace);
+  g += `<rect class="lad-el${isSel ? ' sel' : ''}${errs ? ' err' : ''}${po ? ' on' : ''}${tr ? ' tr' : ''}" data-path="${path.join('.')}" data-ri="${ri}" x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${LRH - 8}" rx="6"/>`;
   if (d.kind === 'contact' || d.kind === 'coil' || d.kind === 'label') {
     g += `<line x1="${x}" y1="${yc}" x2="${xm - 12}" y2="${yc}" stroke="${col(pi)}" stroke-width="2"/><line x1="${xm + 12}" y1="${yc}" x2="${x + w}" y2="${yc}" stroke="${col(po)}" stroke-width="2"/>`;
     if (d.kind === 'contact') g += `<line x1="${xm - 12}" y1="${yc - 13}" x2="${xm - 12}" y2="${yc + 13}" stroke="${col(po)}" stroke-width="2.5"/><line x1="${xm + 12}" y1="${yc - 13}" x2="${xm + 12}" y2="${yc + 13}" stroke="${col(po)}" stroke-width="2.5"/>${n.op === 'NF' ? `<line x1="${xm - 9}" y1="${yc + 11}" x2="${xm + 9}" y2="${yc - 11}" stroke="${col(po)}" stroke-width="2"/>` : n.op === 'P' || n.op === 'N' ? `<text x="${xm}" y="${yc + 4}" class="lad-t" text-anchor="middle">${n.op}</text>` : ''}`;
     else if (d.kind === 'coil') g += `<path d="M${xm - 8} ${yc - 14} q-10 14 0 28 M${xm + 8} ${yc - 14} q10 14 0 28" fill="none" stroke="${col(pi)}" stroke-width="2.5"/><text x="${xm}" y="${yc + 4}" class="lad-t" text-anchor="middle">${{ NOUT: '/', SET: 'S', RST: 'R', RES: 'RES', JMP: '»' }[n.op] || ''}</text>`;
     else g += `<rect x="${xm - 22}" y="${yc - 12}" width="44" height="24" rx="12" fill="none" stroke="${C}" stroke-width="2"/><text x="${xm}" y="${yc + 4}" class="lad-t" text-anchor="middle">LBL</text>`;
-    const ref = A(d.pins[0] ? d.pins[0][0] : 'b'), v = S && ref ? ladLive(c, S, ref) : null;
+    const ref = A(d.pins[0] ? d.pins[0][0] : 'b'), v = S && ref ? ladLive(c, S, ref, null, o.prog) : null;
     g += `<text x="${xm}" y="${y + 16}" class="lad-a" text-anchor="middle">${esc(ref || '?')}</text>${tagOf(ref) ? `<text x="${xm}" y="${y + LRH - 18}" class="lad-s" text-anchor="middle">${esc(tagOf(ref).slice(0, 16))}</text>` : ''}${v != null ? `<text x="${xm}" y="${y + LRH - 7}" class="lad-v" text-anchor="middle">${esc(v)}</text>` : ''}`;
   } else {
     const bx = x + 12, bw = w - 24; g += `<line x1="${x}" y1="${yc}" x2="${bx}" y2="${yc}" stroke="${col(pi)}" stroke-width="2"/><line x1="${bx + bw}" y1="${yc}" x2="${x + w}" y2="${yc}" stroke="${col(po)}" stroke-width="2"/>`;
     g += `<rect x="${bx}" y="${y + 8}" width="${bw}" height="${LRH - 16}" rx="4" fill="var(--surface)" stroke="${col(po)}" stroke-width="2"/><text x="${bx + bw / 2}" y="${y + 22}" class="lad-t" text-anchor="middle">${esc(d.sy ? n.op + ' ' + d.sy : n.op)}</text>`;
-    const pins = d.pins.filter(([k]) => A(k)).slice(0, 3), cl = Math.floor((bw - 8) / 6.1); pins.forEach(([k], i) => { const v = S ? ladLive(c, S, A(k), k === 'inst' ? n.op : null) : null, t = (k === 'inst' ? '' : k.toUpperCase() + ' ') + A(k) + (v != null ? ' = ' + v : ''); g += `<text x="${bx + 5}" y="${y + 36 + i * 12}" class="lad-s">${esc(t.length > cl ? t.slice(0, cl - 1) + '…' : t)}</text>`; });
+    const pins = d.pins.filter(([k]) => A(k)).slice(0, 3), cl = Math.floor((bw - 8) / 6.1); pins.forEach(([k], i) => { const v = S ? ladLive(c, S, A(k), k === 'inst' ? n.op : null, o.prog) : null, t = (k === 'inst' ? '' : k.toUpperCase() + ' ') + A(k) + (v != null ? ' = ' + v : ''); g += `<text x="${bx + 5}" y="${y + 36 + i * 12}" class="lad-s">${esc(t.length > cl ? t.slice(0, cl - 1) + '…' : t)}</text>`; });
     if (d.pins.filter(([k]) => A(k)).length > 3) g += `<text x="${bx + bw - 5}" y="${y + LRH - 12}" class="lad-s" text-anchor="end">…</text>`;
   }
   return { g, out: S ? po : false };
 }
-function ladLive(c, S, ref, fb) { if (!S || !ref) return null; const sym = S._sym || plcSymbols(c), r = ladResolve(sym, ref);
+function ladLive(c, S, ref, fb, prog) { if (!S || !ref) return null; const sym = (prog && S._syms && S._syms[prog.id]) || (prog && prog.vars && prog.vars.length ? plcSymbols(c, prog) : S._sym || plcSymbols(c)), r = ladResolve(sym, ref);
   if (fb) { const f = S.fb[String(ref).toUpperCase()]; if (!f) return null; return f.ET != null ? `${(f.ET / 1000).toFixed(2)}/${((f.PT || 0) / 1000).toFixed(2)} s` : `CV ${f.CV}`; }
   if (r.err || r.cnst) return null; const v = r.fb ? ladFbOut(S, r) : S.v[r.key]; return v === undefined ? null : ladFmt(v, r.type); }
-function rungSVG(c, r, ri, S, sel) {
+// rung drawing; o.align puts the trailing outputs on a common right column (o.Wmin = width shared by the program's rungs)
+function rungSVG(c, r, ri, S, sel, o = {}) {
   const P = plcProgram(c), tagOf = ref => { const v = P.vars.find(x => x.addr && String(x.addr).toUpperCase() === String(ref).toUpperCase()); return v ? v.name : ''; };
-  const w = ladW(r.net), h = Math.max(LRH, ladH(r.net)), W = Math.max(w + 60, 420), on = S && S.powered && S.mode !== 'STOP';
-  const res = ladDraw(c, ri, r.net, 20, 4, !!on, [], S, sel, tagOf);
+  const w = ladW(r.net), h = Math.max(LRH, ladH(r.net)), W = Math.max(w + 60, 420, o.Wmin || 0), on = S && S.powered && S.mode !== 'STOP', yc = 4 + LRH / 2, H = 'var(--lad-on, #18A957)';
+  let g = '', out = !!on; const k = o.align ? ladOutStart(r.net) : r.net.c.length;
+  if (k < r.net.c.length && k > 0) {   // conditions from the left rail, outputs aligned to the right rail
+    let cx = 20; for (let i = 0; i < k; i++) { const q = ladDraw(c, ri, r.net.c[i], cx, 4, out, [i], S, sel, tagOf, o); g += q.g; out = q.out; cx += ladW(r.net.c[i]); }
+    const ow = r.net.c.slice(k).reduce((a, x) => a + ladW(x), 0), xo = W - 10 - ow - 14; g += `<line x1="${cx}" y1="${yc}" x2="${xo}" y2="${yc}" stroke="${out ? H : 'currentColor'}" stroke-width="2"/>`; cx = xo;
+    for (let i = k; i < r.net.c.length; i++) { const q = ladDraw(c, ri, r.net.c[i], cx, 4, out, [i], S, sel, tagOf, o); g += q.g; out = q.out; cx += ladW(r.net.c[i]); }
+    g += `<line x1="${cx}" y1="${yc}" x2="${W - 10}" y2="${yc}" stroke="${out ? H : 'currentColor'}" stroke-width="2"/>`;
+  } else { const res = ladDraw(c, ri, r.net, 20, 4, !!on, [], S, sel, tagOf, o); g = res.g; out = res.out; g += `<line x1="${20 + w}" y1="${yc}" x2="${W - 10}" y2="${yc}" stroke="${out ? H : 'currentColor'}" stroke-width="2"/>`; }
   const z = LAD.zoom;
-  return `<svg class="lad-svg" viewBox="0 0 ${W} ${h + 8}" width="${Math.round(W * z)}" height="${Math.round((h + 8) * z)}" role="img" aria-label="Degrau ${ri + 1}"><line x1="10" y1="0" x2="10" y2="${h + 8}" stroke="${on ? 'var(--lad-on, #18A957)' : 'currentColor'}" stroke-width="4"/><line x1="20" y1="${4 + LRH / 2}" x2="10" y2="${4 + LRH / 2}" stroke="currentColor" stroke-width="2"/>${res.g}<line x1="${20 + w}" y1="${4 + LRH / 2}" x2="${W - 10}" y2="${4 + LRH / 2}" stroke="${res.out ? 'var(--lad-on, #18A957)' : 'currentColor'}" stroke-width="2"/><line x1="${W - 10}" y1="0" x2="${W - 10}" y2="${h + 8}" stroke="currentColor" stroke-width="4"/></svg>`;
+  return `<svg class="lad-svg" viewBox="0 0 ${W} ${h + 8}" width="${Math.round(W * z)}" height="${Math.round((h + 8) * z)}" role="img" aria-label="Degrau ${ri + 1}"><line x1="10" y1="0" x2="10" y2="${h + 8}" stroke="${on ? H : 'currentColor'}" stroke-width="4"/><line x1="20" y1="${yc}" x2="10" y2="${yc}" stroke="${on ? H : 'currentColor'}" stroke-width="2"/>${g}<line x1="${W - 10}" y1="0" x2="${W - 10}" y2="${h + 8}" stroke="currentColor" stroke-width="4"/></svg>`;
 }
+// ---- plain-language explanation of a rung (student mode and program document) ----
+function ladNameOf(c) { const P = plcProgram(c); return ref => { const s = String(ref || '').trim(); if (!s) return '?'; const v = P.vars.find(x => x.addr && x.addr.toUpperCase() === s.toUpperCase()), io = /^[IQ]\d+\.\d$/i.test(s) ? plcDevOf(c, s) : '';
+  return v && v.name ? `${v.name} (${s.toUpperCase()}${io ? ' · ' + io : ''})` : io ? `${s.toUpperCase()} (${io})` : s; }; }
+function ladExplain(c, net) {
+  const nm = ladNameOf(c), A = (e, k) => String(e.a[k] ?? '').trim();
+  const cond = n => { if (!n) return 'sempre'; if (n.k === 's') return n.c.length ? n.c.map(cond).join(' E ') : 'sempre (ponte)'; if (n.k === 'p') return '(' + n.c.map(cond).join(' OU ') + ')';
+    const d = LAD_OPS[n.op] || {}; if (n.op === 'NA') return `${nm(A(n, 'b'))} ligado`; if (n.op === 'NF') return `${nm(A(n, 'b'))} desligado`; if (n.op === 'P') return `${nm(A(n, 'b'))} acabou de ligar`; if (n.op === 'N') return `${nm(A(n, 'b'))} acabou de desligar`;
+    if (n.op === 'R_TRIG') return 'a condição anterior acabou de ficar verdadeira'; if (n.op === 'F_TRIG') return 'a condição anterior acabou de ficar falsa';
+    if (d.cat === 'Comparadores') return n.op === 'RANGE' ? `${nm(A(n, 'in'))} entre ${A(n, 'mn')} e ${A(n, 'mx')}` : `${nm(A(n, 'a'))} ${{ EQ: '=', NE: '≠', GT: '>', GE: '≥', LT: '<', LE: '≤' }[n.op]} ${nm(A(n, 'b'))}`;
+    return null; };
+  const act = n => { if (n.k === 'p') return n.c.map(b => b.c.map(act).join(' e ')).join(' e '); if (n.k === 's') return n.c.map(act).join(' e ');
+    const b = nm(A(n, 'b')); switch (n.op) { case 'OUT': return `liga ${b} (desliga quando a condição cair)`; case 'NOUT': return `desliga ${b} (inverso da condição)`; case 'SET': return `liga e retém ${b}`; case 'RST': return `desliga ${b}`;
+      case 'TON': return `conta ${A(n, 'pt')} no ${A(n, 'inst')} (TON) e liga ${A(n, 'inst')}.Q ao fim`; case 'TOF': return `mantém ${A(n, 'inst')}.Q ligado por ${A(n, 'pt')} depois que a condição cair (TOF)`; case 'TP': return `gera um pulso de ${A(n, 'pt')} em ${A(n, 'inst')}.Q`;
+      case 'CTU': return `soma 1 em ${A(n, 'inst')} a cada borda; ${A(n, 'inst')}.Q liga ao chegar a ${A(n, 'pv')}`; case 'CTD': return `subtrai 1 em ${A(n, 'inst')} a cada borda`; case 'CTUD': return `conta para cima/baixo em ${A(n, 'inst')}`;
+      case 'RES': return `zera ${A(n, 'inst')}`; case 'MOV': return `copia ${nm(A(n, 'src'))} para ${nm(A(n, 'dst'))}`; case 'JMP': return `salta para o rótulo ${A(n, 'label')}`; case 'LBL': return '';
+      case 'SR': case 'RS': return `memoriza ${b} (${n.op === 'SR' ? 'set' : 'reset'} prioritário)`;
+      default: { const d = LAD_OPS[n.op]; return d && d.pins.some(p => p[0] === 'dst') ? `calcula ${n.op} e grava em ${nm(A(n, 'dst'))}` : `executa ${n.op}`; } } };
+  const cs = [], as = []; for (const n of net.c) { const t = n.k === 'e' && n.op === 'LBL' ? '' : as.length ? null : cond(n); if (t === '') continue; if (t != null && !ladIsOut(n) && !(n.k === 'e' && LAD_OPS[n.op] && !ladIsCond(LAD_OPS[n.op]))) cs.push(t); else as.push(act(n)); }
+  if (!as.length) return cs.length ? `Testa ${cs.join(' E ')}, mas ainda não aciona nada (falta uma saída).` : '';
+  return `${cs.length ? 'Se ' + cs.join(' E ') + ', então ' : 'Sempre: '}${as.filter(Boolean).join('; depois ')}.`;
+}
+// ---- physical devices wired to each PLC terminal (I/O map ↔ diagram) ----
+function plcWiredComps(c, t) { const out = []; for (const w of doc.wires) for (const [a, b] of [[w.a, w.b], [w.b, w.a]]) if (a.c === c.id && a.t === t) { const o = compById(b.c); if (o && !TYPES[o.type].plc && !out.includes(o)) out.push(o); } return out; }
+function plcDevOf(c, addr) { const io = plcIO(c.type), x = [...io.I, ...io.Q].find(z => z.a === String(addr).toUpperCase()); return x ? plcWiredTo(c, x.t).join(', ') : ''; }
+function plcUseOf(c, addr) { const up = String(addr).toUpperCase(), P = plcProgram(c), names = new Set([up, ...P.vars.filter(v => v.addr && v.addr.toUpperCase() === up).map(v => v.name.toUpperCase())]), out = [];
+  plcFlat(c).forEach((f, ri) => { let hit = false; ladWalk(f.r.net, e => { for (const v of Object.values(e.a || {})) if (typeof v === 'string' && v.split(';').some(x => names.has(x.trim().toUpperCase()))) hit = true; }); if (hit) out.push(ri); }); return out; }
 // ---- editing operations (each one is an undoable project change) ----
-function ladMut(f) { const { c } = ladPlc(); if (!c) return; if (sim.running && !['vars'].includes(f.kind)) { /* online edits are allowed but re-validated */ } f(plcProgram(c), c); commit(); render(); }
-function ladInsert(op) { ladMut(P => { const d = LAD_OPS[op], e = E_(op, Object.fromEntries((d.pins || []).filter(p => !p[1].endsWith('?')).map(([k]) => [k, '']))); if (d.fb) e.a.inst = ladFreeInst(P, d.fb); if (['TON', 'TOF', 'TP'].includes(op)) e.a.pt = 'T#1s'; if (d.fb && d.fb.startsWith('CT')) e.a.pv = '5';
-  const s = LAD.sel; if (!P.rungs.length) P.rungs.push({ id: ladUid(), comment: '', net: S_() }); const ri = s ? s.ri : P.rungs.length - 1, r = P.rungs[ri];
+function ladMut(f) { const { c } = ladPlc(); if (!c) return; f(plcProgram(c), c); commit(); LAD.editRev = docRev; render(); }
+function ladInsert(op) { ladMut(P => { const RG = ladRungsOf(P, LAD.prog), d = LAD_OPS[op], e = E_(op, Object.fromEntries((d.pins || []).filter(p => !p[1].endsWith('?')).map(([k]) => [k, '']))); if (d.fb) e.a.inst = ladFreeInst(P, d.fb); if (['TON', 'TOF', 'TP'].includes(op)) e.a.pt = 'T#1s'; if (d.fb && d.fb.startsWith('CT')) e.a.pv = '5';
+  const s = LAD.sel && RG[LAD.sel.ri] ? LAD.sel : null; if (!RG.length) RG.push({ id: ladUid(), comment: '', net: S_() }); const ri = s ? s.ri : RG.length - 1, r = RG[ri];
   if (op === 'LBL') { r.net.c.unshift(e); LAD.sel = { ri, path: [0] }; return; }
-  if (!s || !s.path.length) { r.net.c.push(e); LAD.sel = { ri, path: [r.net.c.length - 1] }; return; }
+  // continuity: with the rung selected, conditions go before the outputs and outputs go to the end
+  if (!s || !s.path.length) { const k = ladIsCond(d) ? ladOutStart(r.net) : r.net.c.length; r.net.c.splice(k, 0, e); LAD.sel = { ri, path: [k] }; return; }
   const n = ladNode(r.net, s.path); if (n.k === 's') { n.c.push(e); LAD.sel = { ri, path: [...s.path, n.c.length - 1] }; return; }
   const pp = s.path.slice(0, -1), par = ladNode(r.net, pp), i = s.path[s.path.length - 1];
-  if (par.k === 's') { par.c.splice(i + 1, 0, e); LAD.sel = { ri, path: [...pp, i + 1] }; } else { n.c ? n.c.push(e) : null; } }); }
-function ladFreeInst(P, fb) { const used = new Set(); for (const r of P.rungs) ladWalk(r.net, e => e.a.inst && used.add(String(e.a.inst).toUpperCase())); const pre = /^T/.test(fb) ? 'T' : 'C'; let k = 0; while (used.has(pre + k)) k++; return pre + k; }
+  if (par.k === 's') { const at = ladIsCond(d) && ladIsOut(n) ? i : i + 1; par.c.splice(at, 0, e); LAD.sel = { ri, path: [...pp, at] }; } else { n.c ? n.c.push(e) : null; } }); }
+function ladFreeInst(P, fb) { const used = new Set(); for (const rg of [P.rungs, ...(P.progs || []).map(p => p.rungs || [])]) for (const r of rg) ladWalk(r.net, e => e.a.inst && used.add(String(e.a.inst).toUpperCase())); const pre = /^T/.test(fb) ? 'T' : 'C'; let k = 0; while (used.has(pre + k)) k++; return pre + k; }
 function ladStruct(kind) {
-  ladMut(P => { const s = LAD.sel; let ri = s ? s.ri : P.rungs.length - 1;
+  ladMut(P => { const RG = ladRungsOf(P, LAD.prog), s = LAD.sel && RG[LAD.sel.ri] ? LAD.sel : null; let ri = s ? s.ri : RG.length - 1;
     const newRung = () => ({ id: ladUid(), comment: '', net: S_() });
-    if (kind === 'above' || kind === 'below') { const at = !P.rungs.length ? 0 : kind === 'above' ? Math.max(0, ri) : ri + 1; P.rungs.splice(at, 0, newRung()); LAD.sel = { ri: at, path: [] }; return; }
-    if (ri < 0 || !P.rungs[ri]) return; const r = P.rungs[ri];
-    if (kind === 'dup') { P.rungs.splice(ri + 1, 0, { ...ladClone(r), id: ladUid() }); LAD.sel = { ri: ri + 1, path: [] }; return; }
-    if (kind === 'delRung') { P.rungs.splice(ri, 1); LAD.sel = P.rungs.length ? { ri: Math.min(ri, P.rungs.length - 1), path: [] } : null; return; }
-    if (kind === 'up' && ri > 0) { P.rungs.splice(ri - 1, 0, ...P.rungs.splice(ri, 1)); LAD.sel = { ri: ri - 1, path: [] }; return; }
-    if (kind === 'down' && ri < P.rungs.length - 1) { P.rungs.splice(ri + 1, 0, ...P.rungs.splice(ri, 1)); LAD.sel = { ri: ri + 1, path: [] }; return; }
+    if (kind === 'above' || kind === 'below') { const at = !RG.length ? 0 : kind === 'above' ? Math.max(0, ri) : ri + 1; RG.splice(at, 0, newRung()); LAD.sel = { ri: at, path: [] }; return; }
+    if (ri < 0 || !RG[ri]) return; const r = RG[ri];
+    if (kind === 'dup') { RG.splice(ri + 1, 0, { ...ladClone(r), id: ladUid() }); LAD.sel = { ri: ri + 1, path: [] }; return; }
+    if (kind === 'delRung') { RG.splice(ri, 1); LAD.sel = RG.length ? { ri: Math.min(ri, RG.length - 1), path: [] } : null; return; }
+    if (kind === 'up' && ri > 0) { RG.splice(ri - 1, 0, ...RG.splice(ri, 1)); LAD.sel = { ri: ri - 1, path: [] }; return; }
+    if (kind === 'down' && ri < RG.length - 1) { RG.splice(ri + 1, 0, ...RG.splice(ri, 1)); LAD.sel = { ri: ri + 1, path: [] }; return; }
     if (kind === 'copy') { LAD.clip = ladClone(r); return; }
-    if (kind === 'paste' && LAD.clip) { P.rungs.splice(ri + 1, 0, { ...ladClone(LAD.clip), id: ladUid() }); LAD.sel = { ri: ri + 1, path: [] }; return; }
+    if (kind === 'paste' && LAD.clip) { RG.splice(ri + 1, 0, { ...ladClone(LAD.clip), id: ladUid() }); LAD.sel = { ri: ri + 1, path: [] }; return; }
     if (!s || !s.path.length) return; const n = ladNode(r.net, s.path), pp = s.path.slice(0, -1), par = ladNode(r.net, pp), i = s.path[s.path.length - 1];
     if (kind === 'branch') {   // open a parallel branch around the selected element (or add a branch to a selected parallel)
       if (n.k === 'p') { n.c.push(S_()); LAD.sel = { ri, path: [...s.path, n.c.length - 1] }; return; }
@@ -6311,91 +6460,361 @@ function ladStruct(kind) {
       LAD.sel = { ri, path: [] }; }
   });
 }
+function ladNewProg(lang) { ladMut(P => { P.progs = P.progs || []; const used = new Set(plcProgs({ plc: P, type: 'clp' }).map(p => p.name.toUpperCase())); let k = 1; while (used.has(`${lang}_${k}`)) k++;
+  const p = { id: 'p' + ladUid().slice(1), name: `${lang}_${k}`, lang, rungs: [], vars: [], desc: '', src: lang === 'ST' ? '(* Texto estruturado: armazenado e documentado; execução prevista para uma próxima versão *)\n' : '' };
+  P.progs.push(p); LAD.prog = p.id; LAD.page = 'prog'; LAD.sel = null; }); }
+function ladNewVar(type, scope) { ladMut((P, c) => { const p = ladProg(c), local = scope === 'l' || scope === 't', list = local ? (p.main ? (P.lv = P.lv || []) : ladStore(P, p.id).vars) : P.vars, pre = scope === 'k' ? 'K_' : scope === 't' ? 'TMP' : local ? 'L_' : 'VAR';
+  let k = 1; while (list.some(v => v.name.toUpperCase() === pre + k) || P.vars.some(v => v.name.toUpperCase() === pre + k)) k++;
+  list.push({ name: pre + k, type, init: type === 'BOOL' ? 'FALSE' : type === 'TIME' ? 'T#0s' : type === 'REAL' ? '0,0' : '0', retain: false, cnst: scope === 'k', temp: scope === 't' || undefined, desc: '' }); }); LAD.page = scope === 'l' || scope === 't' ? 'lvars' : 'gvars'; render(); }
+// ---- status of the program and of the CPU (top bar) ----
+function ladStatus(c, S, errs) {
+  if (sim.running && S) { if (S.fault) return ['err', 'Com erro · FAULT']; if (!S.powered) return ['off', 'Offline · CPU sem alimentação']; if (S.mode === 'RUN') return ['run', 'Simulando']; return ['warn', `Simulação em ${S.mode === 'PAUSE' ? 'pausa' : 'STOP'}`]; }
+  if (errs) return ['err', `Com erro (${errs})`]; if (LAD.valRev === docRev) return ['ok', 'Validado']; if (LAD.editRev === docRev) return ['edit', 'Editando']; return ['ready', 'Pronto para simulação'];
+}
+function ladSuggest(c, p, S) {   // contextual next steps
+  const out = [], RG = p.rungs || [], s = LAD.sel, r = s && RG[s.ri]; if (p.lang !== 'LD') return out;
+  if (!RG.length) return [['below', 'Comece criando um degrau', 'st']];
+  if (!r) return [['NA', 'Selecione um degrau ou insira um contato no último degrau', 'ins']];
+  const k = ladOutStart(r.net), hasOut = k < r.net.c.length || r.net.c.some(x => x.k === 'e' && LAD_OPS[x.op] && !ladIsCond(LAD_OPS[x.op]));
+  if (!r.net.c.length) out.push(['NA', 'Degrau vazio: comece pela condição (contato NA)', 'ins']);
+  else if (!hasOut) out.push(['OUT', 'Feche a continuidade com uma bobina de saída', 'ins'], ['TON', 'Ou temporize a condição', 'ins']);
+  const n = s.path.length ? ladNode(r.net, s.path) : null;
+  if (n && n.k === 'e' && ladIsCond(LAD_OPS[n.op])) out.push(['NA', 'Outra condição em série (E)', 'ins'], ['branch', 'Condição alternativa em paralelo (OU / selo)', 'st']);
+  if (n && n.k === 'e' && ladIsOut(n)) out.push(['below', 'Próximo degrau', 'st'], ['branch', 'Segunda saída em paralelo', 'st']);
+  if (hasOut && r.net.c.length && !n) out.push(['below', 'Degrau completo: crie o próximo', 'st']);
+  return out.slice(0, 4);
+}
 // ---- view ----
 function renderLadder() {
   const el = $('#vLadder'), { c, all } = ladPlc();
-  if (!c) { el.innerHTML = `<div class="ladv empty"><p class="title-lg">Programação Ladder</p><p class="muted">Este projeto não tem CLP. Insira um CLP pela categoria CLP da biblioteca e use “Programar”.</p><button class="btn" data-ladback>← Voltar ao diagrama</button></div>`; return; }
-  const P = plcProgram(c), S = sim.running ? sim.plc[c.id] : null, val = plcValidate(c), errBy = {}; val.forEach(v => { if (v.id) (errBy[v.id] = errBy[v.id] || []).push(v.msg); }); LAD._errs = errBy;
-  const q = LAD.q.trim().toUpperCase(), hits = q ? P.rungs.map((r, i) => [i, (r.comment + ' ' + JSON.stringify(r.net)).toUpperCase().includes(q)]).filter(x => x[1]).map(x => x[0]) : [];
-  const mode = !sim.running ? 'Simulação parada' : !S || !S.powered ? 'CPU sem alimentação' : S.fault ? 'FAULT' : S.mode;
-  const st = `<span class="lad-st ${!sim.running ? '' : S && S.powered && !S.fault && S.mode === 'RUN' ? 'run' : 'off'}">${mode}${S && S.powered ? ` · ${S.scans} varreduras` : ''}</span>`;
-  const lib = LAD_CATS.map(cat => `<details class="lad-cat" ${['Contatos', 'Bobinas', 'Temporizadores'].includes(cat) ? 'open' : ''}><summary>${cat}</summary>${Object.values(LAD_OPS).filter(d => d.cat === cat && !d.hide).map(d => `<button class="lad-ins" data-ins="${d.op}" draggable="true" title="${esc(d.help)}">${esc(d.label)}</button>`).join('')}</details>`).join('');
-  const struct = `<div class="lad-struct"><p class="lad-h">Estrutura</p>${[['above', '+ Linha acima'], ['below', '+ Linha abaixo'], ['dup', 'Duplicar degrau'], ['delRung', 'Excluir degrau'], ['up', 'Mover ↑'], ['down', 'Mover ↓'], ['copy', 'Copiar degrau'], ['paste', 'Colar degrau'], ['branch', 'Ramo paralelo'], ['jumper', 'Jumper (ponte)'], ['del', 'Remover segmento']].map(([k, t]) => `<button class="btn sm" data-lst="${k}" ${k === 'paste' && !LAD.clip ? 'disabled' : ''}>${t}</button>`).join('')}</div>`;
-  const rungs = P.rungs.map((r, ri) => { const f = r.net.c[0], lbl = f && f.k === 'e' && f.op === 'LBL' ? f.a.name : '', rv = val.filter(v => v.ri === ri && !v.id);
-    return `<div class="lad-rung${LAD.sel && LAD.sel.ri === ri ? ' act' : ''}${hits.includes(ri) ? ' hit' : ''}" data-ri="${ri}" id="lr${ri}"><div class="lad-rh"><b class="lad-n" data-rsel="${ri}">${String(ri + 1).padStart(3, '0')}</b>${lbl ? `<span class="lad-lb">${esc(lbl)}</span>` : ''}<input data-rc="${ri}" value="${esc(r.comment || '')}" placeholder="Comentário do degrau" aria-label="Comentário do degrau ${ri + 1}"></div>
-      <div class="lad-draw" data-rsvg="${ri}">${rungSVG(c, r, ri, S, LAD.sel)}</div>${rv.map(v => `<p class="lad-msg${v.warn ? '' : ' e'}">${esc(v.msg)}</p>`).join('')}</div>`; }).join('');
-  const side = LAD.tab === 'prop' ? ladPropsHTML(c, P, errBy) : LAD.tab === 'vars' ? ladVarsHTML(c, P, S) : `<table class="bom"><thead><tr><th>Família</th><th>Instruções</th><th>Situação</th></tr></thead><tbody>${LAD_INVENTORY.map(([a, b, s]) => `<tr><td>${a}</td><td class="small">${b}</td><td><span class="bst ${s === 'suportado' ? 'verified' : s === 'planejado' ? 'pending' : 'generic'}">${s}</span></td></tr>`).join('')}</tbody></table><p class="muted small">Nomes de famílias usados como referência de organização; o comportamento é o descrito na ajuda de cada instrução, com testes próprios.</p>`;
-  const errs = val.filter(v => !v.warn).length, warns = val.length - errs, blocked = S && S.blocked;
-  el.innerHTML = `<div class="ladv"><header class="lad-top"><button class="btn" data-ladback>← Diagrama</button><p class="title-lg" style="margin:0">Programação Ladder</p>${all.length > 1 ? `<select id="ladInst" aria-label="CLP">${all.map(x => `<option value="${x.id}" ${x.id === c.id ? 'selected' : ''}>${esc(x.tag)}</option>`).join('')}</select>` : `<b class="mono">${esc(c.tag)}</b>`}${st}
-      <span class="lad-run">${[['RUN', 'RUN'], ['PAUSE', 'Pausa'], ['STOP', 'STOP']].map(([k, t]) => `<button class="btn sm${S && S.mode === k ? ' act' : ''}" data-lmode="${k}" ${sim.running ? '' : 'disabled'}>${t}</button>`).join('')}<button class="btn sm" data-lstep ${sim.running ? '' : 'disabled'}>Ciclo único</button><button class="btn sm" data-lreset ${sim.running ? '' : 'disabled'}>Reset</button></span>
-      <span class="lad-tools2"><button class="btn sm" data-lzoom="-1" aria-label="Diminuir zoom">−</button><span class="mono small">${Math.round(LAD.zoom * 100)}%</span><button class="btn sm" data-lzoom="1" aria-label="Aumentar zoom">+</button><input id="ladQ" value="${esc(LAD.q)}" placeholder="Buscar…" aria-label="Buscar no programa"><button class="btn sm" data-lnext ${hits.length ? '' : 'disabled'}>${hits.length ? `${hits.length} ↓` : '0'}</button><input id="ladGo" type="number" min="1" max="${P.rungs.length || 1}" placeholder="Degrau" aria-label="Ir para o degrau"><button class="btn sm" id="ladUndo">Desfazer</button><button class="btn sm" id="ladRedo">Refazer</button></span></header>
-    <p class="lad-note">${sim.running ? '' : 'Inicie a simulação para executar o CLP. '}Verde = continuidade lógica no programa (não é tensão elétrica). ${errs ? `<b class="e">${errs} erro(s)</b> impedem o RUN.` : 'Programa validado.'} ${warns ? `${warns} aviso(s).` : ''}${blocked ? ` RUN bloqueado: ${esc(blocked.slice(0, 2).join(' · '))}` : ''}${S && S.fault ? ` <b class="e">FAULT: ${esc(S.fault)}</b>` : ''}${S && S.err && S.err.length ? ` Diagnóstico de execução: ${esc(S.err.slice(-3).map(x => `degrau ${x.ri + 1}: ${x.msg}`).join(' · '))}` : ''}</p>
-    <div class="lad-body"><aside class="lad-lib" aria-label="Biblioteca de instruções">${struct}<p class="lad-h">Instruções</p>${lib}</aside>
-      <main class="lad-main" id="ladMain">${rungs || '<p class="muted">Programa vazio: use “+ Linha abaixo” e insira instruções pela biblioteca (clique ou arraste).</p>'}</main>
-      <aside class="lad-side"><div class="seg" role="tablist">${[['prop', 'Propriedades'], ['vars', 'Variáveis'], ['inv', 'Instruções']].map(([k, t]) => `<button role="tab" data-ltab="${k}" class="${LAD.tab === k ? 'act' : ''}" aria-selected="${LAD.tab === k}">${t}</button>`).join('')}</div><div class="lad-sidebody">${side}</div></aside></div></div>`;
-  clearInterval(LAD.timer); if (sim.running) LAD.timer = setInterval(() => { if (ui.view !== 'ladder') { clearInterval(LAD.timer); return; } const cc = compById(LAD.id), SS = sim.plc[LAD.id]; if (!cc) return; const PP = plcProgram(cc);
-    $$('#vLadder [data-rsvg]').forEach(x => { const ri = +x.dataset.rsvg; if (PP.rungs[ri]) x.innerHTML = rungSVG(cc, PP.rungs[ri], ri, SS, LAD.sel); });
-    const se = $('#vLadder .lad-st'); if (se && SS) se.textContent = `${!SS.powered ? 'CPU sem alimentação' : SS.fault ? 'FAULT' : SS.mode}${SS.powered ? ` · ${SS.scans} varreduras` : ''}`;
-    $$('#vLadder [data-lvv]').forEach(x => { const v = ladLive(cc, SS, x.dataset.lvv); x.textContent = v ?? '—'; }); }, 200);
+  if (!c) { el.innerHTML = `<div class="pw"><div class="pw-empty"><p class="title-lg">Programação CLP</p><p class="muted">Este projeto não tem CLP. Insira um CLP pela categoria CLP da biblioteca e use “Programar”.</p><button class="btn" data-ladback>← Voltar ao diagrama</button></div></div>`; return; }
+  const P = plcProgram(c), S = sim.running ? sim.plc[c.id] : null, p = ladProg(c), off = ladOff(c, p.id), val = plcValidate(c), errBy = {}; val.forEach(v => { if (v.id) (errBy[v.id] = errBy[v.id] || []).push(v.msg); }); LAD._errs = errBy;
+  if (LAD.sel && !(p.rungs || [])[LAD.sel.ri]) LAD.sel = null;
+  const errs = val.filter(v => !v.warn).length, ctx = { c, P, S, p, off, val, errBy, errs, all };
+  el.innerHTML = `<div class="pw${LAD.focus ? ' focus' : ''} lv-${LAD.level}${sim.running ? ' simon' : ''}">${ladBarHTML(ctx)}${ladQuickHTML(ctx)}<div class="pw-body"><aside class="pw-org" aria-label="Organizador do projeto">${ladOrgHTML(ctx)}</aside>
+    <main class="pw-main" id="ladMain">${ladPageHTML(ctx)}</main><aside class="pw-side" aria-label="Painel de apoio"><div class="seg pw-tabs" role="tablist">${[['prop', 'Propriedades'], ['vars', 'Variáveis'], ['ins', 'Instruções'], ['diag', 'Diagnóstico'], ['help', 'Ajuda']].map(([k, t]) => `<button role="tab" data-ltab="${k}" class="${LAD.tab === k ? 'act' : ''}" aria-selected="${LAD.tab === k}">${t}${k === 'diag' && val.length ? ` <b class="pw-cnt${errs ? ' e' : ''}">${val.length}</b>` : ''}</button>`).join('')}</div><div class="lad-sidebody">${ladSideHTML(ctx)}</div></aside></div>${ladDockHTML(ctx)}</div>`;
+  clearInterval(LAD.timer); if (sim.running) LAD.timer = setInterval(ladLiveTick, 200);
 }
-function ladPropsHTML(c, P, errBy) {
-  const s = LAD.sel; if (!s) return '<p class="muted small">Selecione um degrau ou uma instrução. Clique numa instrução da biblioteca para inserir depois da seleção, ou arraste-a até o degrau.</p>';
-  const r = P.rungs[s.ri]; if (!r) return ''; if (!s.path.length) return `<p><b>Degrau ${s.ri + 1}</b></p><p class="muted small">Inserções vão para o fim do degrau. Use Ramo paralelo/Jumper com uma instrução selecionada.</p>`;
+function ladLiveTick() { if (ui.view !== 'ladder') { clearInterval(LAD.timer); return; } const cc = compById(LAD.id), SS = sim.plc[LAD.id]; if (!cc) return; const p = ladProg(cc), o = ladDrawOpts(cc, p);
+  $$('#vLadder [data-rsvg]').forEach(x => { const ri = +x.dataset.rsvg; if (p.rungs[ri]) x.innerHTML = rungSVG(cc, p.rungs[ri], ri, SS, LAD.sel, o); });
+  const se = $('#vLadder .pw-cpu'); if (se && SS) se.textContent = ladCpuTxt(SS);
+  $$('#vLadder [data-lvv]').forEach(x => { const v = ladLive(cc, SS, x.dataset.lvv, null, p); x.textContent = v ?? '—'; });
+  const dk = $('#vLadder .pw-dock'); if (dk) { const tmp = document.createElement('div'); tmp.innerHTML = ladDockHTML({ c: cc, S: SS, p, P: plcProgram(cc) }); const nd = tmp.firstElementChild; if (nd) dk.replaceWith(nd); } }
+const ladCpuTxt = S => !S ? 'CPU offline (simulação parada)' : !S.powered ? 'CPU sem alimentação' : S.fault ? 'CPU em FAULT' : `CPU ${S.mode} · ${S.scans} varreduras · ${LAD_SCAN * 1000} ms`;
+function ladDrawOpts(c, p) { const RG = p.rungs || []; return { prog: p, align: LAD.align, trace: LAD.trace, Wmin: LAD.align && RG.length ? Math.max(...RG.map(r => ladW(r.net) + 90)) : 0 }; }
+function ladBarHTML({ c, P, S, p, errs, all }) {
+  const app = ApplicationRegistry.current(), [sk, st] = ladStatus(c, S, errs), mode = doc.app ? (doc.app.mode === 'exercise' ? 'Exercício' : 'Exemplo') : '';
+  return `<header class="pw-bar"><button class="btn sm" data-ladback title="Voltar ao diagrama elétrico">← Diagrama</button>
+    <div class="pw-title"><b>${esc((doc.project || 'Novo projeto').trim())}</b><small>${mode && app ? `${mode}: ${esc(app.title)} · ` : ''}${all.length > 1 ? `<select id="ladInst" aria-label="CLP">${all.map(x => `<option value="${x.id}" ${x.id === c.id ? 'selected' : ''}>${esc(x.tag)}</option>`).join('')}</select>` : `<span class="mono">${esc(c.tag)}</span>`} · ${esc(p.name)} <span class="pw-lang">${p.lang}</span></small></div>
+    <div class="seg pw-mode" role="group" aria-label="Modo"><button data-lsim="edit" class="${sim.running ? '' : 'act'}" aria-pressed="${!sim.running}">Editar</button><button data-lsim="sim" class="${sim.running ? 'act' : ''}" aria-pressed="${sim.running}">Simular</button></div>
+    <span class="pw-st ${sk}" title="Situação do programa">${st}</span><span class="pw-cpu mono">${ladCpuTxt(S)}</span>
+    <span class="lad-run">${[['RUN', 'RUN'], ['PAUSE', 'Pausa'], ['STOP', 'STOP']].map(([k, t]) => `<button class="btn sm${S && S.mode === k ? ' act' : ''}" data-lmode="${k}" ${sim.running ? '' : 'disabled'}>${t}</button>`).join('')}<button class="btn sm" data-lstep ${sim.running ? '' : 'disabled'} title="Executa uma varredura">Ciclo</button><button class="btn sm" data-lreset ${sim.running ? '' : 'disabled'} title="Partida a frio: restaura valores iniciais">Reset</button></span>
+    <span class="pw-right"><label class="pw-lvl">Nível <select id="ladLevel" aria-label="Nível do aluno">${Object.entries(LAD_LEVELS).map(([k, t]) => `<option value="${k}" ${LAD.level === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <button class="btn sm" data-lsave title="Salvar o projeto (Ctrl+S)">Salvar</button><button class="btn sm" data-lpg="doc" title="Documentação do programa">Documento</button></span></header>`;
+}
+function ladQuickHTML({ p }) {
+  if (LAD.page !== 'prog' || p.lang !== 'LD') return '';
+  const B = (k, t, ti, dis) => `<button class="btn sm" data-lst="${k}" title="${ti}" ${dis ? 'disabled' : ''}>${t}</button>`;
+  return `<div class="pw-quick" role="toolbar" aria-label="Barra rápida">
+    <span class="pw-grp">${B('above', '＋ Acima', 'Novo degrau acima (Ctrl+Shift+Enter)')}${B('below', '＋ Abaixo', 'Novo degrau abaixo (Ctrl+Enter)')}${B('dup', 'Duplicar', 'Duplicar degrau (Ctrl+D)')}${B('copy', 'Copiar', 'Copiar degrau (Ctrl+C)')}${B('paste', 'Colar', 'Colar degrau (Ctrl+V)', !LAD.clip)}${B('up', '↑', 'Mover degrau para cima (Ctrl+↑)')}${B('down', '↓', 'Mover degrau para baixo (Ctrl+↓)')}</span>
+    <span class="pw-grp">${B('branch', 'Ramo ∥', 'Ramo paralelo na seleção (R)')}${B('jumper', 'Jumper', 'Ponte sem condição')}${B('del', 'Remover', 'Remover o elemento selecionado (Del)')}${B('delRung', 'Excluir degrau', 'Excluir o degrau selecionado')}<button class="btn sm" data-lcom title="Comentar o degrau">Comentário</button></span>
+    <span class="pw-grp pw-fav" aria-label="Inserção rápida">${LAD_FAV.map(([op, t, ti]) => `<button class="lad-fav" data-ins="${op}" draggable="true" title="${esc(ti)}">${esc(t)}</button>`).join('')}</span>
+    <span class="pw-grp"><button class="btn sm" data-lval title="Validar o programa (F7)">✓ Validar</button><button class="btn sm${sim.running ? ' act' : ''}" data-lsim="${sim.running ? 'edit' : 'sim'}" title="Iniciar/parar a simulação (F5)">${sim.running ? '■ Parar' : '▶ Simular'}</button></span>
+    <span class="pw-grp pw-view"><button class="btn sm" data-lzoom="-1" aria-label="Diminuir zoom">−</button><span class="mono small">${Math.round(LAD.zoom * 100)}%</span><button class="btn sm" data-lzoom="1" aria-label="Aumentar zoom">+</button>
+      <button class="btn sm${LAD.align ? ' act' : ''}" data-lalign aria-pressed="${LAD.align}" title="Alinhar as saídas à direita">Alinhar</button><button class="btn sm${LAD.focus ? ' act' : ''}" data-lfocus aria-pressed="${LAD.focus}" title="Destacar só o degrau selecionado">Foco</button>
+      <input id="ladQ" value="${esc(LAD.q)}" placeholder="Buscar (Ctrl+F)" aria-label="Buscar no programa"><button class="btn sm" data-lnext>↓</button><input id="ladGo" type="number" min="1" max="${(p.rungs || []).length || 1}" placeholder="Nº" aria-label="Ir para o degrau"></span></div>`;
+}
+function ladOrgHTML({ c, P, p }) {
+  const progs = plcProgs(c), io = plcIO(c.type), nG = P.vars.filter(v => !v.addr).length, nL = (p.vars || []).length, it = (pg, t, n, extra = '') => `<button class="pw-it${LAD.page === pg ? ' act' : ''}" data-lpg="${pg}">${t}${n != null ? ` <small>${n}</small>` : ''}${extra}</button>`;
+  const det = (k, t, body, open = true) => `<details class="pw-node" data-org="${k}" ${(LAD.org[k] ?? open) ? 'open' : ''}><summary>${t}</summary><div class="pw-kids">${body}</div></details>`;
+  return `<p class="lad-h">Organizador</p>${det('proj', `Projeto <small>${esc((doc.project || '').trim() || 'Novo projeto')}</small>`,
+    det('ctrl', `Controlador CLP <small>${esc(c.tag)}</small>`, it('ctrl', 'Configuração do controlador') +
+      det('progs', `Programas <small>${progs.length}</small>`, progs.map(x => `<button class="pw-it pw-prog${LAD.page === 'prog' && LAD.prog === x.id ? ' act' : ''}" data-lprog="${x.id}"><span class="pw-lang">${x.lang}</span>${esc(x.name)}${x.lang !== 'LD' ? ' <small>armazenado</small>' : ` <small>${(x.rungs || []).length}</small>`}</button>`).join('')
+        + `<div class="pw-new"><span>Novo</span><button class="btn sm" data-lnew="LD" title="Novo programa Ladder (Ctrl+N / Alt+N)">LD</button><button class="btn sm" data-lnew="ST" title="Novo programa em texto estruturado (preparado)">ST</button><button class="btn sm" data-lnew="FBD" title="Novo programa em blocos (preparado)">FBD</button></div>`)
+      + it('gvars', 'Variáveis globais', nG) + it('lvars', `Variáveis locais <small>· ${esc(p.name)}</small>`, nL) + it('udfb', 'Blocos definidos pelo usuário', 0) + it('types', 'Tipos de dados') + it('tags', 'Tags físicas e lógicas', io.I.length + io.Q.length) + it('io', 'Mapeamento de E/S'))
+    + det('docs', 'Projeto e documentação', it('doc', 'Documentação gerada') + it('hmi', 'HMI / Operação') + it('diagram', 'Diagrama elétrico', doc.sheets.length) + it('bom', 'Lista de materiais')))}`;
+}
+function ladPageHTML(ctx) {
+  const { c, P, S, p } = ctx, pg = LAD.page;
+  if (pg === 'prog') return p.lang === 'LD' ? ladEditorHTML(ctx) : ladTextProgHTML(ctx);
+  const H = (t, sub) => `<div class="pw-page"><p class="pw-ph">${t}</p>${sub ? `<p class="muted small">${sub}</p>` : ''}`;
+  if (pg === 'ctrl') { const io = plcIO(c.type), g = c.cfg || {};
+    return H('Configuração do controlador', 'Perfil virtual do CLP. Alterar o perfil muda os bornes no diagrama; use “Configurar perfil” (confirma o impacto antes de aplicar).') + `<div class="pw-kv">${[['Nome (TAG)', esc(c.tag)], ['Modelo', g.maker ? `${esc(g.maker)} ${esc(g.model || '')} <small class="muted">(confirmar ficha oficial)</small>` : 'CLP genérico (perfil virtual)'], ['Entradas digitais', `${io.di} × ${PLC_VOLT[io.inp].txt} · ${io.icoms.length} comum(ns)`], ['Saídas digitais', `${io.dq} · ${PLC_OUT[io.out]}`], ['Endereçamento', g.addr === 'alias' ? 'aliases I_00 / Q_00' : 'I0.0 / Q0.0 (bit.byte)'], ['Alimentação da CPU', PLC_VOLT[io.sup].txt], ['Varredura', `${LAD_SCAN * 1000} ms fixos (tempo simulado)`], ['Memórias', 'M0…M255 (BOOL), temporizadores e contadores por instância']].map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('')}</div>
+      <button class="btn" data-lcfg>Configurar perfil do CLP…</button><div class="field"><label for="ladCtrlNote">Comentários do controlador</label><textarea id="ladCtrlNote" data-lnote="ctrlNote" rows="3" placeholder="Função do CLP na máquina, painel, observações">${esc(P.ctrlNote || '')}</textarea></div>
+      <p class="lad-h">Módulos de expansão</p><table class="bom"><thead><tr><th>Slot</th><th>Módulo</th><th>Situação</th></tr></thead><tbody>${['E/S digitais adicionais', 'Entradas/saídas analógicas', 'Comunicação (serial/rede)'].map((t, i) => `<tr><td>${i + 1}</td><td>${t}</td><td><span class="bst pending">planejado</span></td></tr>`).join('')}</tbody></table></div>`; }
+  if (pg === 'gvars') return H('Variáveis globais', `Visíveis em todos os programas do ${esc(c.tag)}. Endereços físicos ficam em “Tags físicas e lógicas”.`) + ladVarTable(P.vars, 'g', S, c, null) + `<div class="pw-row"><button class="btn sm" data-vadd>+ variável</button><button class="btn sm" data-nv="INT|k">+ constante</button></div>${ladTypesNote()}</div>`;
+  if (pg === 'lvars') return H(`Variáveis locais · ${esc(p.name)}`, 'Só existem dentro deste programa (sombreiam uma global de mesmo nome). Temporárias são reiniciadas a cada execução do programa; locais comuns mantêm o valor entre varreduras.') + ladVarTable(p.vars || [], 'l', S, c, p) + `<div class="pw-row"><button class="btn sm" data-nv="INT|l">+ local</button><button class="btn sm" data-nv="BOOL|t">+ temporária</button></div></div>`;
+  if (pg === 'udfb') return H('Blocos definidos pelo usuário', 'Planejado. A estrutura de programas (organizador, variáveis locais e varredura por programa) já foi preparada para receber blocos do usuário; por enquanto, organize a lógica em programas LD separados.') + '<p><span class="bst pending">planejado</span></p></div>';
+  if (pg === 'types') return H('Tipos de dados', 'Tipos aceitos pelo simulador. Constantes: 10, -20, 2,5 (vírgula aceita), T#5s, TRUE.') + `<table class="bom"><thead><tr><th>Tipo</th><th>Faixa / formato</th><th>Uso típico</th></tr></thead><tbody>${LAD_TYPES.map(t => { const d = LAD_T[t]; return `<tr><td class="mono"><b>${t}</b></td><td class="small">${t === 'BOOL' ? 'FALSE / TRUE' : t === 'TIME' ? 'T#0ms … T#24d (milissegundos)' : d.real ? (t === 'REAL' ? 'ponto flutuante 32 bits' : 'ponto flutuante 64 bits') : `${d.min} … ${d.max}`}</td><td class="small">${{ BOOL: 'botões, sensores, bobinas, memórias', SINT: 'valores pequenos', INT: 'contagens, receitas', DINT: 'totalizadores', UINT: 'contagens sem sinal', UDINT: 'totalizadores sem sinal', REAL: 'medidas e cálculos', LREAL: 'cálculos de alta precisão', TIME: 'tempos de temporizadores' }[t] || ''}</td></tr>`; }).join('')}${LAD_FB.map(t => `<tr><td class="mono"><b>${t}</b></td><td class="small">bloco de função (instância)</td><td class="small">${/^T/.test(t) ? 'temporização' : 'contagem'}</td></tr>`).join('')}</tbody></table></div>`;
+  if (pg === 'tags') return H('Tags físicas e lógicas', 'Físicas: bornes do CLP (entradas e saídas). Lógicas: memórias, variáveis e instâncias usadas no programa.') + ladVarsIOHTML(c, P, S) + ladLogicTags(c) + '</div>';
+  if (pg === 'io') return H('Mapeamento de E/S', 'Gerado automaticamente das ligações do diagrama: borne físico ↔ endereço ↔ nome no programa ↔ dispositivo ligado ↔ degraus que usam o ponto.') + ladIoMapHTML(c, P, S) + '</div>';
+  if (pg === 'doc') return H('Documentação gerada', 'Documento do programa montado agora a partir do estado atual: capa, identificação do controlador, programas, descrição funcional, mapas de entradas e saídas, Ladder comentado, relação lógica ↔ diagrama e observações.') + `<ol class="pw-toc">${['Capa', 'Identificação do controlador', 'Lista de programas', 'Descrição funcional (degrau a degrau)', 'Mapa de entradas', 'Mapa de saídas', 'Variáveis', 'Ladder com comentários', 'Relação lógica ↔ diagrama elétrico', 'Observações do autor'].map(t => `<li>${t}</li>`).join('')}</ol>
+    <div class="field"><label for="ladNotes">Observações do autor (entram no documento)</label><textarea id="ladNotes" data-lnote="notes" rows="4" placeholder="Premissas, ajustes de campo, pendências">${esc(P.notes || '')}</textarea></div>
+    <div class="pw-row"><button class="btn pri" data-lpdf>Gerar PDF do programa</button><button class="btn" data-lfullpdf>PDF completo do projeto…</button></div><p class="muted small" id="ladPdfMsg"></p></div>`;
+  if (pg === 'hmi') { const io = plcIO(c.type); return H('HMI / Operação', 'O que o operador vê: cada saída do CLP aciona um dispositivo do diagrama, que aparece na cena da HMI (2D/3D).') + `<table class="bom"><thead><tr><th>Saída</th><th>Nome</th><th>Aciona</th></tr></thead><tbody>${io.Q.map(x => `<tr><td class="mono">${x.a}</td><td>${esc(((P.vars.find(v => v.addr && v.addr.toUpperCase() === x.a) || {}).name) || '—')}</td><td>${esc(plcWiredTo(c, x.t).join(', ') || 'livre')}</td></tr>`).join('')}</tbody></table><button class="btn" data-lgo="operate">Abrir a HMI / Operação</button></div>`; }
+  if (pg === 'diagram') return H('Diagrama elétrico', 'O CLP é um componente do diagrama: os bornes ligados por fios definem o mapa de E/S. Selecione um dispositivo para vê-lo no diagrama.') + `<div class="pw-row">${doc.sheets.map(s => `<button class="btn sm" data-lsheet="${s.id}">Folha ${sheetNo(doc, s.id)} · ${esc(s.name)}</button>`).join('')}</div><table class="bom"><thead><tr><th>Dispositivo</th><th>Tipo</th><th>Borne do CLP</th><th></th></tr></thead><tbody>${ladLinked(c).map(([o, a]) => `<tr><td class="mono"><b>${esc(o.tag)}</b></td><td class="small">${esc(TYPES[o.type].name)}</td><td class="mono">${a}</td><td><button class="btn sm" data-lshow="${o.id}">Ver no diagrama</button></td></tr>`).join('') || '<tr><td colspan="4" class="muted">Nenhum dispositivo ligado ao CLP.</td></tr>'}</tbody></table></div>`;
+  if (pg === 'bom') { const B = bomOf(); return H('Lista de materiais', `${B.devices} dispositivos físicos em ${B.rows.length} itens (mesma lista do PDF do projeto).`) + `<div class="tablewrap"><table class="bom"><thead><tr><th>Item</th><th>TAG(s)</th><th>Tipo</th><th>Fabricante / modelo</th><th>Qtd</th></tr></thead><tbody>${B.rows.map(r => `<tr><td>${r.item}</td><td class="mono small">${esc(r.tags.join(', '))}</td><td class="small">${esc(r.kindLabel)}</td><td class="small">${esc(r.manufacturer)} · ${esc(r.model)}</td><td>${r.qty}</td></tr>`).join('')}</tbody></table></div></div>`; }
+  return '';
+}
+const ladTypesNote = () => '<p class="muted small">INT 16 bits, DINT 32 bits, REAL ponto flutuante 32 bits, LREAL 64 bits, TIME em ms. Constantes não podem ser escritas; variáveis internas REAL/INT não exigem entradas analógicas.</p>';
+function ladLinked(c) { const io = plcIO(c.type), out = []; for (const x of [...io.I, ...io.Q]) for (const o of plcWiredComps(c, x.t)) out.push([o, x.a]); return out; }
+function ladLogicTags(c) { const P = plcProgram(c), mem = new Set(), inst = {}; plcAllRungs(c).forEach(r => ladWalk(r.net, e => { for (const v of Object.values(e.a || {})) if (typeof v === 'string') v.split(';').forEach(x => { const u = x.trim().toUpperCase(); if (/^M\d+$/.test(u)) mem.add(u); }); if (LAD_OPS[e.op] && LAD_OPS[e.op].fb && e.a.inst) inst[e.a.inst.toUpperCase()] = e.op; }));
+  return `<p class="lad-h">Tags lógicas</p><table class="bom"><thead><tr><th>Tag</th><th>Tipo</th><th>Origem</th></tr></thead><tbody>${[...[...mem].sort().map(m => [m, 'BOOL', 'memória interna']), ...Object.entries(inst).map(([k, t]) => [k, t, 'instância de bloco']), ...P.vars.filter(v => !v.addr).map(v => [v.name, v.type, v.cnst ? 'constante global' : 'variável global'])].map(([a, b, d]) => `<tr><td class="mono"><b>${esc(a)}</b></td><td class="mono small">${b}</td><td class="small">${d}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Nenhuma tag lógica.</td></tr>'}</tbody></table>`; }
+function ladIoMapHTML(c, P, S) {
+  const io = plcIO(c.type), al = c.cfg && c.cfg.addr === 'alias', T0 = TYPES[c.type], rn = ri => { const f = plcFlat(c)[ri]; return f ? (f.p.main ? String(ri + 1) : `${f.p.name}:${f.li + 1}`) : ''; };
+  const row = (x, k) => { const v = P.vars.find(y => y.addr && y.addr.toUpperCase() === x.a) || {}, cs = plcWiredComps(c, x.t), use = plcUseOf(c, x.a), live = S ? ladLive(c, S, x.a) : null;
+    return `<tr class="${LAD.trace === x.a ? 'trace' : ''}"><td class="mono">X${k === 'I' ? 1 : 2}:${T0.plcPhys[x.t]}</td><td class="mono"><b>${al ? x.al : x.a}</b></td><td>${k === 'I' ? 'Entrada' : 'Saída'}</td><td><input data-iov="${x.a}" data-f="name" value="${esc(v.name || '')}" placeholder="nome" aria-label="Nome de ${x.a}"></td>
+      <td>${cs.length ? cs.map(o => `<button class="btn sm pw-dev" data-lshow="${o.id}" title="Ver ${esc(o.tag)} no diagrama">${esc(o.tag)} <small>${esc(TYPES[o.type].name)}</small></button>`).join(' ') : '<span class="muted small">livre</span>'}</td><td class="small">${use.length ? use.map(rn).join(', ') : '<span class="muted">não usado</span>'}</td><td class="mono" data-lvv="${x.a}">${live ?? '—'}</td><td><button class="btn sm" data-trace="${x.a}" title="Destacar entrada → lógica → saída">Rastrear</button></td></tr>`; };
+  const unused = [...io.I, ...io.Q].filter(x => plcWiredComps(c, x.t).length && !plcUseOf(c, x.a).length).map(x => x.a), dead = [...io.I, ...io.Q].filter(x => !plcWiredComps(c, x.t).length && plcUseOf(c, x.a).length).map(x => x.a);
+  return `<div class="tablewrap"><table class="bom lad-vars"><thead><tr><th>Borne</th><th>Endereço</th><th>E/S</th><th>Nome</th><th>Dispositivo no diagrama</th><th>Degraus</th><th>Atual</th><th></th></tr></thead><tbody>${io.I.map(x => row(x, 'I')).join('')}${io.Q.map(x => row(x, 'Q')).join('')}</tbody></table></div>
+    ${unused.length ? `<div class="diag warn"><p>Ligados no diagrama mas não usados no programa: ${unused.join(', ')}.</p></div>` : ''}${dead.length ? `<div class="diag warn"><p>Usados no programa sem dispositivo ligado no diagrama: ${dead.join(', ')} (o programa lê/escreve, mas nada físico responde).</p></div>` : ''}`;
+}
+function ladVarTable(list, scope, S, c, p) {
+  const o = (opts, v) => opts.map(k => `<option ${k === v ? 'selected' : ''}>${k}</option>`).join(''), types = scope === 'g' ? [...LAD_TYPES, ...LAD_FB] : LAD_TYPES;
+  const rows = list.map((v, i) => v.addr ? '' : `<tr><td><input data-vi="${i}" data-vs="${scope}" data-f="name" value="${esc(v.name)}" aria-label="Nome"></td><td><select data-vi="${i}" data-vs="${scope}" data-f="type">${o(types, v.type)}</select></td><td><input data-vi="${i}" data-vs="${scope}" data-f="init" value="${esc(v.init ?? '')}" placeholder="inicial" ${LAD_FB.includes(v.type) ? 'disabled' : ''}></td>
+    <td class="small">${scope === 'l' ? `<label><input type="checkbox" data-vi="${i}" data-vs="l" data-f="temp" ${v.temp ? 'checked' : ''}> temp.</label> ` : ''}<label><input type="checkbox" data-vi="${i}" data-vs="${scope}" data-f="retain" ${v.retain ? 'checked' : ''} ${v.temp ? 'disabled' : ''}> ret.</label> <label><input type="checkbox" data-vi="${i}" data-vs="${scope}" data-f="cnst" ${v.cnst ? 'checked' : ''} ${LAD_FB.includes(v.type) ? 'disabled' : ''}> const.</label></td>
+    <td><input data-vi="${i}" data-vs="${scope}" data-f="unit" value="${esc(v.unit || '')}" placeholder="unid." style="width:52px"></td><td><input data-vi="${i}" data-vs="${scope}" data-f="desc" value="${esc(v.desc || '')}" placeholder="descrição"></td><td class="mono" data-lvv="${esc(v.name)}">${S ? ladLive(c, S, v.name, null, p) ?? '—' : '—'}</td><td><button class="btn sm" data-vdel="${i}" data-vs="${scope}" aria-label="Excluir variável">×</button></td></tr>`).join('');
+  return `<div class="tablewrap"><table class="bom lad-vars"><thead><tr><th>Nome</th><th>Tipo</th><th>Inicial</th><th>Atributos</th><th>Unid.</th><th>Descrição</th><th>Atual</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="8" class="muted">Nenhuma variável ${scope === 'g' ? 'global' : 'local'}.</td></tr>`}</tbody></table></div>`;
+}
+function ladVarsIOHTML(c, P, S) {
+  const io = plcIO(c.type), al = c.cfg && c.cfg.addr === 'alias';
+  const ioRows = [...io.I.map(x => [x, 'I']), ...io.Q.map(x => [x, 'Q'])].map(([x, k]) => { const v = P.vars.find(y => y.addr && y.addr.toUpperCase() === x.a) || {}, f = S && x.a in S.force;
+    return `<tr class="${f ? 'forced' : ''}"><td class="mono"><b>${al ? x.al : x.a}</b></td><td><input data-iov="${x.a}" data-f="name" value="${esc(v.name || '')}" placeholder="nome"></td><td class="mono small">BOOL</td><td class="small">${k === 'I' ? 'entrada' : 'saída'}</td><td><input data-iov="${x.a}" data-f="desc" value="${esc(v.desc || '')}" placeholder="descrição"></td><td class="small">${esc(plcWiredTo(c, x.t).join(', ') || '—')}</td><td class="mono" data-lvv="${x.a}">${S ? ladLive(c, S, x.a) ?? '—' : '—'}</td><td>${k === 'I' ? `<select data-force="${x.a}" ${sim.running ? '' : 'disabled'} aria-label="Forçar ${x.a}"><option value="">—</option><option value="1" ${f && S.force[x.a] ? 'selected' : ''}>forçar 1</option><option value="0" ${f && !S.force[x.a] ? 'selected' : ''}>forçar 0</option></select>${f ? '<span class="ioflag f">FORÇADO</span>' : ''}` : '<span class="muted small">sem forçamento</span>'}</td></tr>`; }).join('');
+  return `<p class="lad-h">Entradas e saídas físicas</p><div class="tablewrap"><table class="bom lad-vars"><thead><tr><th>Endereço</th><th>Nome</th><th>Tipo</th><th>E/S</th><th>Descrição</th><th>Ligado a</th><th>Atual</th><th>Forçar</th></tr></thead><tbody>${ioRows}</tbody></table></div><p class="muted small">Forçamento didático só nas entradas: explícito, visível e removido pela opção —. Saídas não podem ser forçadas.</p>`;
+}
+function ladEditorHTML({ c, P, S, p, off, val }) {
+  const RG = p.rungs, q = LAD.q.trim().toUpperCase(), hits = q ? RG.map((r, i) => [i, (r.comment + ' ' + JSON.stringify(r.net)).toUpperCase().includes(q)]).filter(x => x[1]).map(x => x[0]) : [], o = ladDrawOpts(c, p);
+  const tr = LAD.trace ? new Set(plcUseOf(c, LAD.trace).map(ri => ri - off)) : new Set(), sugg = ladSuggest(c, p, S);
+  const head = `<div class="pw-ph-row"><input class="pw-pname" data-lpname value="${esc(p.name)}" aria-label="Nome do programa" ${p.main ? '' : ''}><span class="pw-lang">${LAD_LANGS[p.lang]}</span><input class="pw-pdesc" data-lpdesc value="${esc(p.desc || '')}" placeholder="Descrição do programa (entra no documento)" aria-label="Descrição do programa">${p.main ? '<small class="muted">executado primeiro</small>' : `<button class="btn sm" data-lpmove="-1" title="Executar antes">↑</button><button class="btn sm" data-lpmove="1" title="Executar depois">↓</button><button class="btn sm" data-lpdel title="Excluir programa">Excluir</button>`}</div>`;
+  const tips = LAD.level !== 'adv' && sugg.length ? `<div class="pw-sugg"><b>Próximo passo</b>${sugg.map(([k, t, kind]) => `<button class="btn sm" ${kind === 'st' ? `data-lst="${k}"` : `data-ins="${k}"`} data-sg="1">${esc(t)}</button>`).join('')}</div>` : '';
+  const rungs = RG.map((r, ri) => { const f = r.net.c[0], lbl = f && f.k === 'e' && f.op === 'LBL' ? f.a.name : '', g = off + ri, rv = val.filter(v => v.ri === g && !v.id), act = LAD.sel && LAD.sel.ri === ri, on = S && S.rungOn && S.rungOn[g];
+    const ex = LAD.level === 'ini' || (LAD.level === 'int' && act) ? ladExplain(c, r.net) : '', inl = act && LAD.inl && LAD.inl.ri === ri ? ladInlineHTML(c, p, r) : '';
+    return `<div class="lad-rung${act ? ' act' : ''}${hits.includes(ri) ? ' hit' : ''}${tr.has(ri) ? ' trace' : ''}${on ? ' on' : ''}" data-ri="${ri}" id="lr${ri}"><div class="lad-rh"><b class="lad-n" data-rsel="${ri}">${String(ri + 1).padStart(3, '0')}</b>${lbl ? `<span class="lad-lb">${esc(lbl)}</span>` : ''}<input data-rc="${ri}" value="${esc(r.comment || '')}" placeholder="Comentário do degrau" aria-label="Comentário do degrau ${ri + 1}"><span class="lad-rt"><button data-rt="up" data-r="${ri}" title="Mover para cima" aria-label="Mover degrau ${ri + 1} para cima">↑</button><button data-rt="down" data-r="${ri}" title="Mover para baixo" aria-label="Mover degrau ${ri + 1} para baixo">↓</button><button data-rt="dup" data-r="${ri}" title="Duplicar" aria-label="Duplicar degrau ${ri + 1}">⧉</button><button data-rt="delRung" data-r="${ri}" title="Excluir" aria-label="Excluir degrau ${ri + 1}">×</button></span></div>
+      ${inl}<div class="lad-draw" data-rsvg="${ri}">${rungSVG(c, r, ri, S, LAD.sel, o)}</div>${ex ? `<p class="lad-exp">${esc(ex)}</p>` : ''}${rv.map(v => `<p class="lad-msg${v.warn ? '' : ' e'}">${esc(v.msg)}</p>`).join('')}</div>`; }).join('');
+  return head + tips + (rungs || '<p class="muted pw-emptyp">Programa vazio: use “＋ Abaixo” (Ctrl+Enter) e insira instruções pela biblioteca (clique ou arraste).</p>');
+}
+function ladInlineHTML(c, p, r) {
+  const n = ladNode(r.net, LAD.inl.path); if (!n || n.k !== 'e') return ''; const d = LAD_OPS[n.op]; if (!d) return '';
+  const names = [...new Set([...plcSymbols(c, p).keys()])].sort();
+  return `<form class="lad-inl" data-linl><b>${esc(d.label)}</b>${d.pins.map(([k, spec, title], i) => `<label>${esc(title)}<input data-ilp="${k}" value="${esc(n.a[k] ?? '')}" list="ladNamesI" autocomplete="off" ${i === 0 ? 'autofocus' : ''}></label>`).join('')}<datalist id="ladNamesI">${names.map(x => `<option value="${esc(x)}">`).join('')}</datalist><button class="btn sm pri" type="submit">OK (Enter)</button><button class="btn sm" type="button" data-linlx>Cancelar (Esc)</button></form>`;
+}
+function ladTextProgHTML({ p }) {
+  const st = p.lang === 'ST';
+  return `<div class="pw-ph-row"><input class="pw-pname" data-lpname value="${esc(p.name)}" aria-label="Nome do programa"><span class="pw-lang">${LAD_LANGS[p.lang]}</span><input class="pw-pdesc" data-lpdesc value="${esc(p.desc || '')}" placeholder="Descrição do programa" aria-label="Descrição do programa"><button class="btn sm" data-lpmove="-1">↑</button><button class="btn sm" data-lpmove="1">↓</button><button class="btn sm" data-lpdel>Excluir</button></div>
+    <div class="diag info"><p><b>${st ? 'Editor ST preparado' : 'Editor FBD preparado'}.</b> O programa é salvo no projeto, aparece no organizador e no documento do programa, mas <b>não é executado</b> nesta versão do simulador — só programas LD rodam na varredura. Nada é simulado de forma aproximada.</p></div>
+    ${st ? `<textarea class="pw-st-src mono" data-lsrc rows="16" spellcheck="false" aria-label="Código ST">${esc(p.src || '')}</textarea>` : '<div class="pw-fbd"><p class="muted">Área de blocos (FBD) reservada. A estrutura de dados do programa já aceita a linguagem; o editor gráfico chega numa próxima versão.</p></div>'}`;
+}
+function ladSideHTML({ c, P, S, p, off, val, errBy, errs }) {
+  if (LAD.tab === 'prop') return ladPropsHTML(c, P, errBy, p);
+  if (LAD.tab === 'vars') return `<p class="lad-h">Variáveis do programa (escopo global do ${esc(c.tag)})</p>${ladVarTable(P.vars, 'g', S, c, null)}<button class="btn sm" data-vadd>+ variável</button>${ladTypesNote()}${(p.vars || []).length ? `<p class="lad-h">Locais · ${esc(p.name)}</p>${ladVarTable(p.vars, 'l', S, c, p)}` : ''}${ladVarsIOHTML(c, P, S)}`;
+  if (LAD.tab === 'ins') { const q = LAD.libq.trim().toLowerCase(), sugg = ladSuggest(c, p, S), match = d => !q || (d.op + ' ' + d.label + ' ' + (LAD_KW[d.op] || '')).toLowerCase().includes(q) || (q.length > 3 && d.help.toLowerCase().includes(q));
+    const cats = LAD_LIB.map(([cat, ops]) => { let body;
+      if (cat === 'Tipos de dados') body = LAD_NEWVAR.filter(([t, , l]) => !q || (t + l).toLowerCase().includes(q)).map(([t, sc, l]) => `<button class="lad-ins nv" data-nv="${t}|${sc}" title="Cria a variável e abre a tabela">${esc(l)}</button>`).join('');
+      else { const list = (q && cat === 'Conversão' ? Object.values(LAD_OPS).filter(d => d.conv).map(d => d.op) : ops).map(op => LAD_OPS[op]).filter(d => d && match(d));
+        body = list.map(d => `<button class="lad-ins" data-ins="${d.op}" draggable="true" title="${esc(d.help)}">${esc(d.label)}</button>`).join('') + (cat === 'Controle de fluxo' && (!q || /degrau|ramo|jumper|paralel/.test(q)) ? `<button class="lad-ins st" data-lst="below">＋ Degrau</button><button class="lad-ins st" data-lst="branch">Ramo paralelo</button><button class="lad-ins st" data-lst="jumper">Jumper (ponte)</button>` : ''); }
+      return body ? `<details class="lad-cat" ${q || ['Contatos', 'Bobinas', 'Temporizadores'].includes(cat) ? 'open' : ''}><summary>${cat}</summary>${body}</details>` : ''; }).join('');
+    return `<input id="ladLibQ" class="pw-libq" value="${esc(LAD.libq)}" placeholder="Buscar instrução (ex.: TON, igual, mover)" aria-label="Buscar instrução">${sugg.length && !q ? `<p class="lad-h">Sugestões para a seleção</p><div class="pw-sg">${sugg.map(([k, t, kind]) => `<button class="lad-ins sg" ${kind === 'st' ? `data-lst="${k}"` : `data-ins="${k}"`}><b>${esc(kind === 'st' ? { below: '＋ Degrau', branch: 'Ramo ∥' }[k] || k : LAD_OPS[k].label)}</b><small>${esc(t)}</small></button>`).join('')}</div>` : ''}
+      <p class="lad-h">Biblioteca</p>${cats || '<p class="muted small">Nada encontrado.</p>'}<p class="muted small">Clique para inserir após a seleção (ou arraste até o degrau). Com o degrau selecionado, condições entram antes das saídas.</p>`; }
+  if (LAD.tab === 'diag') { const app = ApplicationRegistry.current(), ex = doc.app && doc.app.mode === 'exercise' && app && app.exampleProjectReference;
+    const vrows = val.map(v => `<button class="pw-dg ${v.warn ? 'w' : 'e'}" data-lgoto="${v.ri}"><b>${esc(plcRungName(c, v.ri))}</b>${esc(v.msg)}</button>`).join('');
+    const rt = S ? [...(S.fault ? [`FAULT: ${S.fault}`] : []), ...(S.blocked || []).map(x => 'RUN bloqueado: ' + x), ...S.err.slice(-6).map(x => `${plcRungName(c, x.ri)}: ${x.msg}`), ...Object.keys(S.force).map(k => `${k} forçado em ${S.force[k] ? 1 : 0}`)] : [];
+    return `${ex ? `<div class="pw-student"><p class="lad-h">Modo aluno · exercício</p><p class="small">Compare o comportamento do seu programa com a solução esperada: as mesmas sequências de entradas são aplicadas aos dois programas e as saídas são comparadas varredura a varredura.</p><div class="pw-row"><button class="btn sm pri" data-lcmp>Comparar com a solução</button><button class="btn sm" data-lsol>Ver solução esperada</button></div>${LAD.cmp ? `<div class="diag ${LAD.cmp.ok ? 'ok' : 'warn'}"><p>${esc(LAD.cmp.msg)}</p></div>` : ''}</div>` : ''}
+      <p class="lad-h">Validação ${errs ? `· <span class="e">${errs} erro(s) impedem o RUN</span>` : val.length ? '· só avisos' : '· programa validado'}</p>${vrows || '<p class="muted small">Nenhum erro ou aviso. O programa pode ir para RUN.</p>'}
+      <p class="lad-h">Execução</p>${sim.running ? (rt.length ? rt.map(x => `<p class="pw-dg r">${esc(x)}</p>`).join('') : '<p class="muted small">Sem falhas de execução.</p>') : '<p class="muted small">Simulação parada (CPU offline). Use “Simular” para executar.</p>'}
+      <p class="lad-h">E/S</p>${ladIoWarnings(c)}`; }
+  // quick help
+  const n = LAD.sel && LAD.sel.path.length && p.rungs[LAD.sel.ri] ? ladNode(p.rungs[LAD.sel.ri].net, LAD.sel.path) : null, d = n && n.k === 'e' && LAD_OPS[n.op];
+  return `${d ? `<p class="lad-h">Instrução selecionada</p><p><b>${esc(d.label)}</b></p><p class="small">${esc(d.help)}</p>${d.ex ? `<p class="muted small">Exemplo: ${esc(d.ex)}</p>` : ''}` : ''}
+    <p class="lad-h">Como ler a tela</p><ul class="pw-help"><li><span class="lg on"></span> continuidade lógica energizada (não é tensão elétrica)</li><li><span class="lg sel"></span> seleção · <span class="lg tr"></span> rastreio entrada → lógica → saída</li><li><span class="lg err"></span> instrução com erro de validação</li></ul>
+    <p class="lad-h">Atalhos</p><table class="bom pw-keys"><tbody>${[['Ctrl+N / Alt+N', 'novo programa LD'], ['Ctrl+S', 'salvar o projeto'], ['Ctrl+Z / Ctrl+Y', 'desfazer / refazer'], ['Ctrl+F', 'buscar no programa'], ['Del', 'excluir seleção'], ['Ctrl+D', 'duplicar degrau'], ['Ctrl+C / Ctrl+V', 'copiar / colar degrau'], ['Enter', 'editar a instrução (edição rápida)'], ['Esc', 'cancelar edição / limpar seleção'], ['C / Shift+C', 'contato NA / NF'], ['B', 'bobina'], ['T', 'temporizador TON'], ['R', 'ramo paralelo'], ['Ctrl+Enter / Ctrl+Shift+Enter', 'degrau abaixo / acima'], ['Ctrl+↑ / Ctrl+↓', 'mover degrau'], ['↑ / ↓', 'degrau anterior / seguinte'], ['F5 / F7', 'simular-parar / validar']].map(([k, t]) => `<tr><td class="mono small">${k}</td><td class="small">${t}</td></tr>`).join('')}</tbody></table>
+    <p class="lad-h">Níveis</p><p class="small"><b>Iniciante</b>: explicação em português em cada degrau e próximos passos sugeridos. <b>Intermediário</b>: explicação só no degrau selecionado. <b>Avançado</b>: tela limpa, sem dicas.</p>`;
+}
+function ladIoWarnings(c) { const io = plcIO(c.type), a = [...io.I, ...io.Q], u = a.filter(x => plcWiredComps(c, x.t).length && !plcUseOf(c, x.a).length).map(x => x.a), d = a.filter(x => !plcWiredComps(c, x.t).length && plcUseOf(c, x.a).length).map(x => x.a);
+  return (u.length ? `<p class="pw-dg w">Ligados sem uso no programa: ${u.join(', ')}</p>` : '') + (d.length ? `<p class="pw-dg w">Usados sem dispositivo ligado: ${d.join(', ')}</p>` : '') || '<p class="muted small">Mapa de E/S coerente com o diagrama.</p>'; }
+function ladPropsHTML(c, P, errBy, p = ladProg(c)) {
+  const s = LAD.sel, RG = p.rungs || []; if (!s) return `<p><b>${esc(p.name)}</b> <small class="muted">${LAD_LANGS[p.lang]}</small></p><p class="muted small">${(RG).length} degrau(s) · ${(p.vars || []).length} variável(is) local(is). Selecione um degrau ou uma instrução. Clique numa instrução da biblioteca para inserir depois da seleção, ou arraste-a até o degrau.</p>`;
+  const r = RG[s.ri]; if (!r) return ''; if (!s.path.length) { const ex = ladExplain(c, r.net); return `<p><b>Degrau ${s.ri + 1}</b></p><div class="field"><label for="lpCom">Comentário</label><textarea id="lpCom" data-rc="${s.ri}" rows="2">${esc(r.comment || '')}</textarea></div>${ex ? `<p class="small"><b>O que faz:</b> ${esc(ex)}</p>` : ''}<p class="muted small">Inserções vão para o degrau: condições antes das saídas, saídas no fim. Use Ramo paralelo/Jumper com uma instrução selecionada.</p>`; }
   const n = ladNode(r.net, s.path); if (!n) return ''; if (n.k !== 'e') return `<p><b>${n.k === 'p' ? 'Ramo paralelo' : n.c.length ? 'Ramo (série)' : 'Jumper (ponte gráfica)'}</b></p><p class="muted small">${n.k === 'p' ? `${n.c.length} caminhos em paralelo (OU). “Ramo paralelo” acrescenta um caminho.` : n.c.length ? 'Instruções inseridas aqui ficam em série neste caminho.' : 'Liga os dois lados sem condição; não altera a ordem de execução. Insira contatos aqui para transformar em condição.'}</p>`;
-  const d = LAD_OPS[n.op], sym = plcSymbols(c), names = [...new Set([...sym.keys()])].sort();
+  const d = LAD_OPS[n.op], sym = plcSymbols(c, p), names = [...new Set([...sym.keys()])].sort(), dev = d.pins[0] && /^[IQ]\d+\.\d$/i.test(String(n.a[d.pins[0][0]] || '').trim()) ? plcDevOf(c, String(n.a[d.pins[0][0]]).trim()) : '';
   return `<p><b>${esc(d.label)}</b> <small class="muted">${esc(d.cat)}</small></p><div class="field"><label for="lpOp">Instrução</label><select id="lpOp">${Object.values(LAD_OPS).filter(x => x.cat === d.cat && x.kind === d.kind && (!x.hide || x.op === n.op)).map(x => `<option value="${x.op}" ${x.op === n.op ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select></div>
     ${d.pins.map(([k, spec, title]) => `<div class="field"><label for="lp_${k}">${esc(title)} <small class="muted">${esc(spec.replace('!', ' (escrita)').replace('?', ' · opcional').replace('INST', 'instância').replace('ANY', 'qualquer tipo').replace('NUM', 'numérico').replace('LIST', 'lista').replace('INTV', 'inteiro').replace('BITS', 'BOOL/inteiro'))}</small></label><input id="lp_${k}" data-lp="${k}" value="${esc(n.a[k] ?? '')}" list="ladNames" autocomplete="off"></div>`).join('')}
-    <datalist id="ladNames">${names.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
-    ${(errBy[n.id] || []).map(m => `<div class="diag warn"><p>${esc(m)}</p></div>`).join('')}<p class="small" style="margin:6px 0 2px">${esc(d.help)}</p>${d.ex ? `<p class="muted small" style="margin:0">Exemplo: ${esc(d.ex)}</p>` : ''}<p class="muted small" style="margin:6px 0 0">Constantes: 10, -20, 2,5 (vírgula aceita), T#5s, TRUE.</p>`;
+    <datalist id="ladNames">${names.map(x => `<option value="${esc(x)}">`).join('')}</datalist>${dev ? `<p class="small">Dispositivo no diagrama: <b>${esc(dev)}</b></p>` : ''}
+    ${(errBy[n.id] || []).map(m => `<div class="diag warn"><p>${esc(m)}</p></div>`).join('')}<p class="small" style="margin:6px 0 2px">${esc(d.help)}</p>${d.ex ? `<p class="muted small" style="margin:0">Exemplo: ${esc(d.ex)}</p>` : ''}<p class="muted small" style="margin:6px 0 0">Constantes: 10, -20, 2,5 (vírgula aceita), T#5s, TRUE. Enter abre a edição rápida no degrau.</p>`;
 }
-function ladVarsHTML(c, P, S) {
-  const io = plcIO(c.type), al = c.cfg && c.cfg.addr === 'alias', o = (opts, v) => opts.map(k => `<option ${k === v ? 'selected' : ''}>${k}</option>`).join('');
-  const ioRows = [...io.I.map(x => [x, 'I']), ...io.Q.map(x => [x, 'Q'])].map(([x, k]) => { const v = P.vars.find(y => y.addr && y.addr.toUpperCase() === x.a) || {}, f = S && x.a in S.force;
-    return `<tr class="${f ? 'forced' : ''}"><td class="mono"><b>${al ? x.al : x.a}</b></td><td><input data-iov="${x.a}" data-f="name" value="${esc(v.name || '')}" placeholder="nome"></td><td class="mono small">BOOL</td><td class="small">${k === 'I' ? 'entrada' : 'saída'}</td><td><input data-iov="${x.a}" data-f="desc" value="${esc(v.desc || '')}" placeholder="descrição"></td><td class="mono" data-lvv="${x.a}">${S ? ladLive(c, S, x.a) ?? '—' : '—'}</td><td>${k === 'I' ? `<select data-force="${x.a}" ${sim.running ? '' : 'disabled'} aria-label="Forçar ${x.a}"><option value="">—</option><option value="1" ${f && S.force[x.a] ? 'selected' : ''}>forçar 1</option><option value="0" ${f && !S.force[x.a] ? 'selected' : ''}>forçar 0</option></select>${f ? '<span class="ioflag f">FORÇADO</span>' : ''}` : '<span class="muted small">sem forçamento</span>'}</td></tr>`; }).join('');
-  const vr = P.vars.map((v, i) => v.addr ? '' : `<tr><td><input data-vi="${i}" data-f="name" value="${esc(v.name)}" aria-label="Nome"></td><td><select data-vi="${i}" data-f="type">${o([...LAD_TYPES, ...LAD_FB], v.type)}</select></td><td><input data-vi="${i}" data-f="init" value="${esc(v.init ?? '')}" placeholder="inicial" ${LAD_FB.includes(v.type) ? 'disabled' : ''}></td><td class="small"><label><input type="checkbox" data-vi="${i}" data-f="retain" ${v.retain ? 'checked' : ''}> ret.</label> <label><input type="checkbox" data-vi="${i}" data-f="cnst" ${v.cnst ? 'checked' : ''} ${LAD_FB.includes(v.type) ? 'disabled' : ''}> const.</label></td><td><input data-vi="${i}" data-f="unit" value="${esc(v.unit || '')}" placeholder="unid." style="width:52px"></td><td><input data-vi="${i}" data-f="desc" value="${esc(v.desc || '')}" placeholder="descrição"></td><td class="mono" data-lvv="${esc(v.name)}">${S ? ladLive(c, S, v.name) ?? '—' : '—'}</td><td><button class="btn sm" data-vdel="${i}" aria-label="Excluir variável">×</button></td></tr>`).join('');
-  return `<p class="lad-h">Variáveis do programa (escopo global do ${esc(c.tag)})</p><div class="tablewrap"><table class="bom lad-vars"><thead><tr><th>Nome</th><th>Tipo</th><th>Inicial</th><th>Retenção</th><th>Unid.</th><th>Descrição</th><th>Atual</th><th></th></tr></thead><tbody>${vr}</tbody></table></div><button class="btn sm" data-vadd>+ variável</button>
-    <p class="muted small">INT 16 bits, DINT 32 bits, REAL ponto flutuante 32 bits, LREAL 64 bits, TIME em ms. Constantes não podem ser escritas; variáveis internas REAL/INT não exigem entradas analógicas.</p>
-    <p class="lad-h">Entradas e saídas físicas</p><div class="tablewrap"><table class="bom lad-vars"><thead><tr><th>Endereço</th><th>Nome</th><th>Tipo</th><th>E/S</th><th>Descrição</th><th>Atual</th><th>Forçar</th></tr></thead><tbody>${ioRows}</tbody></table></div><p class="muted small">Forçamento didático só nas entradas: explícito, visível e removido pela opção —. Saídas não podem ser forçadas.</p>`;
+// ---- monitor dock: inputs → logic → outputs, timers/counters and faults (simulation state only) ----
+function ladDockHTML({ c, S, p }) {
+  if (!sim.running || !S) return `<footer class="pw-dock off"><span class="muted small">Monitor: CPU offline. Em “Simular” aparecem aqui as entradas, temporizadores, contadores, saídas e falhas, com rastreio entrada → lógica → saída.</span></footer>`;
+  const io = plcIO(c.type), P = plcProgram(c), nm = a => ((P.vars.find(v => v.addr && v.addr.toUpperCase() === a) || {}).name || ''), outs = new Set();
+  if (LAD.trace) plcUseOf(c, LAD.trace).forEach(ri => { const f = plcFlat(c)[ri]; if (f) ladWalk(f.r.net, e => { if (['OUT', 'NOUT', 'SET', 'RST'].includes(e.op)) outs.add(String(e.a.b || '').trim().toUpperCase()); }); });
+  const dev = x => plcWiredComps(c, x.t), actBtn = x => { const o = dev(x).find(k => ['push', 'toggle'].includes(TYPES[k.type].inter)); return o ? `<button class="btn sm pw-act" data-lact="${o.id}" title="${TYPES[o.type].inter === 'push' ? 'Pulso no botão' : 'Alternar'} ${esc(o.tag)}">${esc(o.tag)}</button>` : ''; };
+  const shown = xs => xs.filter(x => x.a in S.force || dev(x).length || plcUseOf(c, x.a).length), more = xs => { const n = xs.length - shown(xs).length; return n ? `<p class="muted small">+ ${n} livre(s) sem uso</p>` : ''; };
+  const row = (x, k) => { const on = !!S.v[x.a]; return `<div class="pw-io${on ? ' on' : ''}${LAD.trace === x.a || outs.has(x.a) || outs.has(nm(x.a).toUpperCase()) ? ' tr' : ''}${x.a in S.force ? ' f' : ''}"><button class="pw-ioa" data-trace="${x.a}" title="Rastrear ${x.a}"><i></i><b class="mono">${x.a}</b><span>${esc(nm(x.a) || dev(x).map(o => o.tag).join(', ') || '—')}</span></button>${k === 'I' ? actBtn(x) : ''}</div>`; };
+  const fbs = Object.entries(S.fb).slice(0, 8).map(([k, f]) => f.ET != null ? `<div class="pw-fb${f.Q ? ' on' : ''}"><b class="mono">${esc(k)}</b><span class="pw-meter"><i style="width:${f.PT ? Math.min(100, 100 * f.ET / f.PT).toFixed(0) : 0}%"></i></span><small class="mono">${(f.ET / 1000).toFixed(1)}/${((f.PT || 0) / 1000).toFixed(1)} s</small></div>` : `<div class="pw-fb${f.Q || f.QU ? ' on' : ''}"><b class="mono">${esc(k)}</b><small class="mono">CV ${f.CV}${f.PV != null ? ' / ' + f.PV : ''}</small></div>`).join('');
+  const faults = [...(S.fault ? [S.fault] : []), ...S.err.slice(-2).map(x => `${plcRungName(c, x.ri)}: ${x.msg}`)];
+  return `<footer class="pw-dock"><div class="pw-dcol"><p class="lad-h">Entradas</p>${shown(io.I).map(x => row(x, 'I')).join('')}${more(io.I)}</div><div class="pw-dcol"><p class="lad-h">Lógica · ${(S.rungOn || []).filter(Boolean).length} degrau(s) energizado(s)</p>${fbs || '<p class="muted small">Sem temporizadores/contadores ativos.</p>'}${LAD.trace ? `<p class="small">Rastreio: <b class="mono">${LAD.trace}</b> → degraus ${plcUseOf(c, LAD.trace).map(ri => plcRungName(c, ri).replace('Degrau ', '')).join(', ') || '—'} → ${[...outs].join(', ') || 'nenhuma saída'} <button class="btn sm" data-trace="">limpar</button></p>` : ''}</div><div class="pw-dcol"><p class="lad-h">Saídas</p>${shown(io.Q).map(x => row(x, 'Q')).join('')}${more(io.Q)}</div>${faults.length ? `<div class="pw-dcol pw-fault"><p class="lad-h">Falhas</p>${faults.map(f => `<p class="small">${esc(f)}</p>`).join('')}</div>` : ''}</footer>`;
 }
+// ---- student mode: behavioural comparison with the expected solution (same input sequences, outputs scan by scan) ----
+function ladCompare(c) {
+  const app = ApplicationRegistry.current(); if (!app || !app.exampleProjectReference) return { ok: false, msg: 'Sem solução de referência para este projeto.' };
+  const ref = app.exampleProjectReference(), rc = ref.comps.find(x => isPlcType(x.type) && x.plc); if (!rc) return { ok: false, msg: 'A solução de referência não tem programa de CLP.' };
+  const cfg = plcCfgFromSig(c.type) || {}, mine = plcHarness(plcProgram(c), cfg), exp = plcHarness(migrateRefPlc(rc), cfg), io = plcIO(c.type);
+  if (mine.errors.some(x => !x.warn)) return { ok: false, msg: `Seu programa tem ${mine.errors.filter(x => !x.warn).length} erro(s) de validação: corrija antes de comparar.` };
+  let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648; let steps = 0;
+  for (let k = 0; k < 400; k++) { const inp = {}; for (const x of io.I) inp[x.t] = k % 40 < 3 ? false : rnd() < .45; const hold = 1 + Math.floor(rnd() * 60);
+    for (let h = 0; h < hold; h++) { mine.scan(inp); exp.scan(inp); steps++; const diff = io.Q.find(x => !!mine.S.v[x.a] !== !!exp.S.v[x.a]);
+      if (diff) { const on = io.I.filter(x => inp[x.t]).map(x => x.a); return { ok: false, msg: `Diferença após ${steps} varreduras (${(steps * LAD_SCAN).toFixed(2)} s): com as entradas ${on.join(', ') || 'todas desligadas'}, a saída ${diff.a} deveria estar ${exp.S.v[diff.a] ? 'LIGADA' : 'DESLIGADA'} e no seu programa está ${mine.S.v[diff.a] ? 'LIGADA' : 'DESLIGADA'}.` }; } } }
+  return { ok: true, msg: `Comportamento equivalente à solução nas ${steps} varreduras testadas (${(steps * LAD_SCAN).toFixed(0)} s simulados, combinações aleatórias e repetíveis das entradas). Equivalência por amostragem, não prova formal.` };
+}
+const migrateRefPlc = rc => { const t = { id: 'ref', type: rc.type, plc: JSON.parse(JSON.stringify(rc.plc)) }; return plcProgram(t); };
+function ladSolutionModal(c) { const app = ApplicationRegistry.current(), ref = app && app.exampleProjectReference && app.exampleProjectReference(), rc = ref && ref.comps.find(x => isPlcType(x.type) && x.plc); if (!rc) return;
+  const t = { id: 'ref', type: c.type, plc: JSON.parse(JSON.stringify(rc.plc)) }, P = plcProgram(t);
+  openModal(`<div class="row" style="justify-content:space-between;align-items:center"><p class="title-lg">Solução esperada · ${esc(app.title)}</p><button class="btn" data-close>Fechar</button></div><p class="muted small">Somente leitura. Tente entender cada degrau antes de copiar: o objetivo é o raciocínio.</p><div class="pw-sol">${P.rungs.map((r, ri) => `<div class="lad-rung"><div class="lad-rh"><b class="lad-n">${String(ri + 1).padStart(3, '0')}</b><span class="small">${esc(r.comment || '')}</span></div><div class="lad-draw">${rungSVG(t, r, ri, null, null, { align: true })}</div><p class="lad-exp">${esc(ladExplain(t, r.net))}</p></div>`).join('')}</div>`, 'wide'); }
+// ---- program document (PDF): built from the current state, nothing cached ----
+function ladListingPages(G, c) {
+  const out = [], m = pgM(G), fs = pgFs(G), aw = G.W - 2 * m, top = m + fs * 3, bottom = G.H - m - pgFoot(G); let body = '', y = top, first = true;
+  const head = () => svgT(m, m + fs * 1.4, `CLP ${c.tag} — listagem Ladder com comentários${first ? '' : ' (continuação)'}`, fs * 1.3, 'font-weight="700" fill="#1B1E23"'), flush = () => { out.push(`<rect width="${G.W}" height="${G.H}" fill="#fff"/>` + body); body = ''; y = top; first = false; };
+  body = head();
+  for (const p of plcProgs(c)) {   // every program, in execution order; ST source and empty programs are listed too
+    const hdr = fs * 2, line = (t, o = 'fill="#6A717C"') => { if (y + fs * 1.4 > bottom) { flush(); body = head(); } body += svgT(m, y + fs, t, fs * .85, o); y += fs * 1.25; };
+    if (y + hdr + fs * 2 > bottom && y > top) { flush(); body = head(); }
+    body += svgT(m, y + fs * 1.2, `Programa ${p.name} (${p.lang})${p.desc ? ' — ' + p.desc : ''}${p.lang !== 'LD' ? ' · armazenado, não executado nesta versão' : ''}`, fs * 1.05, 'font-weight="700" fill="#8A6210"'); y += hdr;
+    if (p.lang === 'ST') { String(p.src || '').split('\n').slice(0, 120).forEach(l => line(l || ' ', 'font-family="monospace" fill="#1B1E23"')); continue; }
+    if (!(p.rungs || []).length) { line('Programa vazio.'); continue; }
+    p.rungs.forEach((r, li) => { const svg = ladPrintSVG(c, r, li), vb = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg), w0 = +vb[1], h0 = +vb[2], k = Math.min(1, aw / w0), ex = ladExplain(c, r.net), hh = h0 * k + fs * (ex ? 4.6 : 3.4);
+      if (y + hh > bottom && y > top) { flush(); body = head(); }
+      body += svgT(m, y + fs, `${String(li + 1).padStart(3, '0')}  ${r.comment || ''}`, fs * .95, 'font-weight="700" fill="#1B1E23"');
+      body += svg.replace(/^<svg([^>]*?)\swidth="[^"]*"\sheight="[^"]*"/, `<svg$1 x="${m.toFixed(1)}" y="${(y + fs * 1.4).toFixed(1)}" width="${(w0 * k).toFixed(1)}" height="${(h0 * k).toFixed(1)}"`);
+      body += svgT(m, y + fs * 1.4 + h0 * k + fs * 1.2, ladText(r.net).slice(0, 180), fs * .8, 'font-family="monospace" fill="#4A5260"');
+      if (ex) body += svgT(m, y + fs * 1.4 + h0 * k + fs * 2.4, ex.slice(0, 200), fs * .8, 'fill="#1B4F8A"'); y += hh; });
+  }
+  out.push(`<rect width="${G.W}" height="${G.H}" fill="#fff"/>` + body); return out;
+}
+function programDocBodies(c) {
+  const G = docFormat(), P = plcProgram(c), io = plcIO(c.type), g = c.cfg || {}, T0 = TYPES[c.type], progs = plcProgs(c), fl = plcFlat(c), val = plcValidate(c);
+  const nm = a => ((P.vars.find(v => v.addr && v.addr.toUpperCase() === a) || {}).name || '—'), ds = a => ((P.vars.find(v => v.addr && v.addr.toUpperCase() === a) || {}).desc || '—'), rn = ri => { const f = fl[ri]; return f ? (f.p.main ? String(ri + 1) : `${f.p.name}:${f.li + 1}`) : ''; };
+  const pages = [];
+  pages.push(...tablePages(G, { title: `Identificação do controlador ${c.tag}`, sub: 'CLP virtual do VoltAcademy: endereços I/Q genéricos, não nativos de nenhum fabricante.', cols: [{ h: 'Parâmetro', w: .35 }, { h: 'Valor', w: .65 }],
+    rows: [['Projeto', (doc.project || '').trim() || 'Novo projeto'], ['Autor', doc.author || '—'], ['Data', docDate()], ['Revisão', String(docRev)], ['TAG do controlador', c.tag], ['Modelo', g.maker ? `${g.maker} ${g.model || ''} (confirmar ficha oficial)` : 'Genérico (perfil virtual)'], ['Entradas digitais', `${io.di} × ${PLC_VOLT[io.inp].txt}`], ['Saídas digitais', `${io.dq} · ${PLC_OUT[io.out]}`], ['Alimentação', PLC_VOLT[io.sup].txt], ['Endereçamento', g.addr === 'alias' ? 'aliases I_00 / Q_00' : 'I0.0 / Q0.0'], ['Varredura', `${LAD_SCAN * 1000} ms (tempo simulado)`], ['Comentários', P.ctrlNote || '—'], ['Situação da validação', val.filter(x => !x.warn).length ? `${val.filter(x => !x.warn).length} erro(s)` : val.length ? `sem erros · ${val.length} aviso(s)` : 'validado sem erros nem avisos']].map(cells => ({ cells })) }));
+  pages.push(...tablePages(G, { title: 'Lista de programas', sub: 'Ordem de execução na varredura: de cima para baixo.', cols: [{ h: 'Ordem', w: .08 }, { h: 'Programa', w: .18 }, { h: 'Linguagem', w: .2 }, { h: 'Degraus', w: .09 }, { h: 'Locais', w: .08 }, { h: 'Situação', w: .14 }, { h: 'Descrição', w: .23 }],
+    rows: progs.map((p, i) => ({ cells: [String(i + 1), p.name, LAD_LANGS[p.lang], String((p.rungs || []).length), String((p.vars || []).length), p.lang === 'LD' ? 'executado' : 'armazenado (não executado)', p.desc || '—'] })) }));
+  pages.push(...tablePages(G, { title: 'Descrição funcional', sub: 'Gerada a partir da lógica de cada degrau (o que o degrau faz, em português) e do comentário do autor.', cols: [{ h: 'Degrau', w: .1 }, { h: 'Comentário', w: .3 }, { h: 'Funcionamento', w: .6 }],
+    rows: fl.map(({ r, p, li }, ri) => ({ cells: [rn(ri), r.comment || '—', ladExplain(c, r.net) || '—'] })) }));
+  const ioRow = x => ({ cells: [`X${x.a[0] === 'I' ? 1 : 2}:${T0.plcPhys[x.t]}`, g.addr === 'alias' ? x.al : x.a, nm(x.a), plcWiredTo(c, x.t).join(', ') || 'livre', plcUseOf(c, x.a).map(rn).join(', ') || 'não usado', ds(x.a)] }), ioCols = [{ h: 'Borne', w: .09 }, { h: 'Endereço', w: .1 }, { h: 'Nome', w: .15 }, { h: 'Dispositivo', w: .2 }, { h: 'Degraus', w: .16 }, { h: 'Descrição', w: .3 }];
+  pages.push(...tablePages(G, { title: 'Mapa de entradas', sub: 'Borne físico, endereço, nome no programa, dispositivo ligado no diagrama e degraus que leem a entrada.', cols: ioCols, rows: io.I.map(ioRow) }));
+  pages.push(...tablePages(G, { title: 'Mapa de saídas', sub: 'Borne físico, endereço, nome no programa, carga ligada no diagrama e degraus que escrevem a saída.', cols: ioCols, rows: io.Q.map(ioRow) }));
+  const vr = [...P.vars.filter(v => !v.addr).map(v => ({ cells: ['global', v.name, v.type, v.init ?? '—', v.cnst ? 'constante' : v.retain ? 'retentiva' : '—', v.desc || '—'] })), ...progs.flatMap(p => (p.vars || []).map(v => ({ cells: [`local · ${p.name}`, v.name, v.type, v.init ?? '—', v.temp ? 'temporária' : v.cnst ? 'constante' : v.retain ? 'retentiva' : '—', v.desc || '—'] })))];
+  if (vr.length) pages.push(...tablePages(G, { title: 'Variáveis', cols: [{ h: 'Escopo', w: .16 }, { h: 'Nome', w: .16 }, { h: 'Tipo', w: .09 }, { h: 'Inicial', w: .12 }, { h: 'Atributo', w: .12 }, { h: 'Descrição', w: .35 }], rows: vr }));
+  pages.push(...ladListingPages(G, c));
+  pages.push(...tablePages(G, { title: 'Relação lógica ↔ diagrama elétrico', sub: 'Cada dispositivo do diagrama ligado a um borne do CLP e o uso desse ponto no programa.', cols: [{ h: 'Dispositivo', w: .14 }, { h: 'Tipo', w: .24 }, { h: 'Folha', w: .1 }, { h: 'Endereço', w: .12 }, { h: 'Papel', w: .12 }, { h: 'Degraus', w: .28 }],
+    rows: ladLinked(c).map(([o, a]) => ({ cells: [o.tag, TYPES[o.type].name, o.sheet ? `Folha ${sheetNo(doc, o.sheet)}` : '—', a, a[0] === 'I' ? 'comando/sensor' : 'carga/atuador', plcUseOf(c, a).map(rn).join(', ') || 'não usado'] })) }));
+  const notes = [...(P.notes ? P.notes.split('\n').filter(Boolean) : ['Sem observações do autor.']), ...val.map(v => `${plcRungName(c, v.ri)}: ${v.msg}${v.warn ? ' (aviso)' : ' (erro)'}`), ...progs.filter(p => p.lang !== 'LD').map(p => `${p.name}: programa ${p.lang} armazenado; não executado nesta versão do simulador.`)];
+  pages.push(...tablePages(G, { title: 'Observações do autor', cols: [], rows: [], notes, notesTitle: 'Observações e pendências' }));
+  return { G, pages };
+}
+async function exportProgramPDF(c, { dpi = 140 } = {}) {
+  const { G, pages } = programDocBodies(c), total = pages.length + 1, plan = { rev: docRev, total };
+  const jobs = [coverSVG(G, { ...doc, project: `${(doc.project || 'Novo projeto').trim()} — Programa do CLP ${c.tag}` }), ...pages.map((b, i) => framePage(G, b, plan, i + 2, `programa do CLP ${c.tag}`))];
+  const scale = Math.min(dpi / 25.4, 9000 / Math.max(G.mm[0], G.mm[1])), wPx = Math.round(G.mm[0] * scale), hPx = Math.round(G.mm[1] * scale), out = [];
+  for (const svgText of jobs) out.push({ mm: G.mm, wPx, hPx, jpeg: await svgToJpeg(svgText, wPx, hPx) });
+  const blob = buildPDF(out, `${doc.project || 'Projeto'} — Programa ${c.tag}`); blob.meta = { pages: jobs.length, sections: ['capa', 'identificação', 'programas', 'descrição funcional', 'entradas', 'saídas', 'variáveis', 'ladder', 'relação com o diagrama', 'observações'] }; window.__lastProgPdf = blob.meta; return blob;
+}
+// ---- simulation helpers (act on the real circuit: same path as the HMI) ----
+function ladActuate(id) { const o = compById(id); if (!o || !sim.running) return; const k = TYPES[o.type].inter;
+  if (k === 'push') { sim.pressed.add(o.id); Sfx.play('click'); resolve(); setTimeout(() => { sim.pressed.delete(o.id); resolve(); if (ui.view === 'ladder') ladLiveTick(); }, 350); }
+  else if (k === 'toggle') { sim.toggled.has(o.id) ? sim.toggled.delete(o.id) : sim.toggled.add(o.id); Sfx.play('click'); resolve(); }
+  if (sim.short) stopSim(shortMsg()); }
+function ladSetSim(on) { if (on && !sim.running) startSim(); else if (!on && sim.running) stopSim(); LAD.cmp = null; render(); }
+function ladValidateNow() { const { c } = ladPlc(); if (!c) return; const v = plcValidate(c), e = v.filter(x => !x.warn).length; LAD.tab = 'diag'; if (!e) LAD.valRev = docRev; flashInfo(e ? `${e} erro(s): veja a aba Diagnóstico.` : v.length ? `Programa validado com ${v.length} aviso(s).` : 'Programa validado: pronto para simulação.'); render(); }
+function ladGotoRung(ri) { const { c } = ladPlc(); const f = c && plcFlat(c)[ri]; if (!f) return; LAD.prog = f.p.id; LAD.page = 'prog'; LAD.sel = { ri: f.li, path: [] }; render(); const x = $('#lr' + f.li); if (x && x.scrollIntoView) x.scrollIntoView({ block: 'center' }); }
 function bindLadder() {
   const el = $('#vLadder');
   el.addEventListener('click', ev => {
     const t = ev.target; const { c } = ladPlc();
     if (t.closest('[data-ladback]')) { ui.view = 'diagram'; render(); return; }
     if (!c) return;
-    const ins = t.closest('[data-ins]'); if (ins) { ladInsert(ins.dataset.ins); return; }
+    const ins = t.closest('[data-ins]'); if (ins) { if (LAD.page !== 'prog') LAD.page = 'prog'; ladInsert(ins.dataset.ins); return; }
     const st = t.closest('[data-lst]'); if (st) { ladStruct(st.dataset.lst); return; }
+    const rt = t.closest('[data-rt]'); if (rt) { LAD.sel = { ri: +rt.dataset.r, path: [] }; ladStruct(rt.dataset.rt); return; }
+    const nv = t.closest('[data-nv]'); if (nv) { const [ty, sc] = nv.dataset.nv.split('|'); ladNewVar(ty, sc); return; }
     const md = t.closest('[data-lmode]'); if (md) { if (!plcSetMode(c, md.dataset.lmode)) flash('RUN bloqueado: corrija os erros do programa.'); render(); return; }
     if (t.closest('[data-lstep]')) { plcStep(c); render(); return; } if (t.closest('[data-lreset]')) { plcReset(c); render(); return; }
+    const sm = t.closest('[data-lsim]'); if (sm) { ladSetSim(sm.dataset.lsim === 'sim'); return; }
+    if (t.closest('[data-lval]')) { ladValidateNow(); return; }
+    if (t.closest('[data-lsave]')) { saveProjectFile(); return; }
     const z = t.closest('[data-lzoom]'); if (z) { LAD.zoom = Math.max(.5, Math.min(1.8, Math.round((LAD.zoom + .1 * +z.dataset.lzoom) * 10) / 10)); render(); return; }
-    if (t.closest('[data-lnext]')) { const P = plcProgram(c), q = LAD.q.trim().toUpperCase(), hits = P.rungs.map((r, i) => (r.comment + ' ' + JSON.stringify(r.net)).toUpperCase().includes(q) ? i : -1).filter(i => i >= 0); if (hits.length) { LAD.hit = (LAD.hit + 1) % hits.length; const x = $('#lr' + hits[LAD.hit]); if (x) x.scrollIntoView({ block: 'center' }); LAD.sel = { ri: hits[LAD.hit], path: [] }; } return; }
+    if (t.closest('[data-lalign]')) { LAD.align = !LAD.align; render(); return; } if (t.closest('[data-lfocus]')) { LAD.focus = !LAD.focus; render(); return; }
+    if (t.closest('[data-lcom]')) { if (!LAD.sel) { flashInfo('Selecione um degrau para comentar.'); return; } const x = $(`#vLadder input[data-rc="${LAD.sel.ri}"]`); if (x) x.focus(); return; }
+    if (t.closest('[data-lnext]')) { const p = ladProg(c), q = LAD.q.trim().toUpperCase(), hits = p.rungs.map((r, i) => (r.comment + ' ' + JSON.stringify(r.net)).toUpperCase().includes(q) ? i : -1).filter(i => i >= 0); if (hits.length && q) { LAD.hit = (LAD.hit + 1) % hits.length; LAD.sel = { ri: hits[LAD.hit], path: [] }; render(); const x = $('#lr' + hits[LAD.hit]); if (x) x.scrollIntoView({ block: 'center' }); } return; }
     const tb = t.closest('[data-ltab]'); if (tb) { LAD.tab = tb.dataset.ltab; render(); return; }
-    if (t.closest('#ladUndo')) { undo(); return; } if (t.closest('#ladRedo')) { redo(); return; }
+    const pg = t.closest('[data-lpg]'); if (pg) { if (pg.dataset.lpg === 'diagram' && ev.detail > 1) { ui.view = 'diagram'; render(); return; } LAD.page = pg.dataset.lpg; LAD.inl = null; render(); return; }
+    const pr = t.closest('[data-lprog]'); if (pr) { LAD.prog = pr.dataset.lprog; LAD.page = 'prog'; LAD.sel = null; LAD.inl = null; render(); return; }
+    const nw = t.closest('[data-lnew]'); if (nw) { ladNewProg(nw.dataset.lnew); return; }
+    const pm = t.closest('[data-lpmove]'); if (pm) { ladMut(P => { const a = P.progs || [], i = a.findIndex(x => x.id === LAD.prog), j = i + +pm.dataset.lpmove; if (i >= 0 && j >= 0 && j < a.length) a.splice(j, 0, ...a.splice(i, 1)); }); return; }
+    if (t.closest('[data-lpdel]')) { const p = ladProg(c); if (p.main) return; if (!confirm(`Excluir o programa ${p.name} (${(p.rungs || []).length} degraus)? Pode ser desfeito com Ctrl+Z.`)) return; ladMut(P => { P.progs = (P.progs || []).filter(x => x.id !== p.id); }); LAD.prog = 'main'; LAD.sel = null; render(); return; }
+    if (t.closest('[data-lcfg]')) { openPlcConfig(c.id); return; }
+    if (t.closest('[data-lpdf]')) { const msg = $('#ladPdfMsg'); if (msg) msg.textContent = 'Gerando…'; exportProgramPDF(c).then(b => saveBlob(b, `${safeName(doc.project)} - Programa ${c.tag}.pdf`, [{ description: 'PDF', accept: { 'application/pdf': ['.pdf'] } }])).then(r => { const m2 = $('#ladPdfMsg'); if (m2) m2.textContent = r === 'cancel' ? 'Cancelado.' : `PDF gerado (${window.__lastProgPdf.pages} páginas).`; }).catch(e => { const m2 = $('#ladPdfMsg'); if (m2) m2.textContent = 'Falha ao gerar: ' + (e && e.message || e); }); return; }
+    if (t.closest('[data-lfullpdf]')) { openPdfDialog(); return; }
+    const go = t.closest('[data-lgo]'); if (go) { ui.view = go.dataset.lgo; render(); return; }
+    const shw = t.closest('[data-lshow]'); if (shw) { const o = compById(shw.dataset.lshow); if (o) { ui.view = 'diagram'; if (o.sheet) ui.sheet = o.sheet; ui.sel = o.id; render(); } return; }
+    const sh = t.closest('[data-lsheet]'); if (sh) { ui.view = 'diagram'; ui.sheet = sh.dataset.lsheet; render(); return; }
+    const tc = t.closest('[data-trace]'); if (tc) { LAD.trace = !tc.dataset.trace || LAD.trace === tc.dataset.trace ? '' : tc.dataset.trace; render(); return; }
+    const ac = t.closest('[data-lact]'); if (ac) { ladActuate(ac.dataset.lact); return; }
+    const gt = t.closest('[data-lgoto]'); if (gt) { ladGotoRung(+gt.dataset.lgoto); return; }
+    if (t.closest('[data-lcmp]')) { LAD.cmp = ladCompare(c); render(); return; } if (t.closest('[data-lsol]')) { ladSolutionModal(c); return; }
+    if (t.closest('[data-linlx]')) { LAD.inl = null; render(); return; }
     if (t.closest('[data-vadd]')) { ladMut(P => { let k = 1; while (P.vars.some(v => v.name.toUpperCase() === 'VAR' + k)) k++; P.vars.push({ name: 'VAR' + k, type: 'INT', init: '0', retain: false, desc: '' }); }); return; }
-    const vd = t.closest('[data-vdel]'); if (vd) { ladMut(P => { P.vars.splice(+vd.dataset.vdel, 1); }); return; }
-    const hit = t.closest('[data-path]'); if (hit) { LAD.sel = { ri: +hit.dataset.ri, path: hit.dataset.path === '' ? [] : hit.dataset.path.split('.').map(Number) }; LAD.tab = 'prop'; render(); return; }
-    const rs = t.closest('[data-rsel]') || (t.closest('.lad-rung') && !t.closest('input,select,button') ? t.closest('.lad-rung') : null); if (rs) { LAD.sel = { ri: +(rs.dataset.rsel ?? rs.dataset.ri), path: [] }; render(); }
+    const vd = t.closest('[data-vdel]'); if (vd) { ladMut((P, cc) => { ladVarList(P, cc, vd.dataset.vs).splice(+vd.dataset.vdel, 1); }); return; }
+    if (t.closest('.lad-inl')) return;
+    const hit = t.closest('[data-path]'); if (hit) { const sel = { ri: +hit.dataset.ri, path: hit.dataset.path === '' ? [] : hit.dataset.path.split('.').map(Number) }; if (ev.detail > 1 && sel.path.length) { LAD.sel = sel; LAD.inl = sel; render(); return; } LAD.sel = sel; LAD.inl = null; LAD.tab = 'prop'; render(); return; }
+    const rs = t.closest('[data-rsel]') || (t.closest('.lad-rung') && !t.closest('input,select,button,textarea') ? t.closest('.lad-rung') : null); if (rs && rs.closest('#ladMain')) { LAD.sel = { ri: +(rs.dataset.rsel ?? rs.dataset.ri), path: [] }; LAD.inl = null; render(); }
   });
+  el.addEventListener('toggle', ev => { const d = ev.target; if (d && d.dataset && d.dataset.org) LAD.org[d.dataset.org] = d.open; }, true);
+  el.addEventListener('submit', ev => { const f = ev.target.closest('[data-linl]'); if (!f) return; ev.preventDefault(); const vals = Object.fromEntries([...f.querySelectorAll('[data-ilp]')].map(x => [x.dataset.ilp, x.value.trim()]));
+    const s = LAD.inl; LAD.inl = null; ladMut((P, c) => { const n = ladNode(ladRungsOf(P, LAD.prog)[s.ri].net, s.path); if (n && n.k === 'e') Object.assign(n.a, vals); }); });
   el.addEventListener('change', ev => { const t = ev.target; const { c } = ladPlc(); if (!c) return;
-    if (t.id === 'ladInst') { LAD.id = t.value; LAD.sel = null; render(); return; }
-    if (t.id === 'ladGo') { const n = +t.value - 1, x = $('#lr' + n); if (x) { x.scrollIntoView({ block: 'center' }); LAD.sel = { ri: n, path: [] }; render(); } return; }
-    if (t.dataset.rc != null) { ladMut(P => { P.rungs[+t.dataset.rc].comment = t.value; }); return; }
-    if (t.id === 'lpOp') { ladMut(P => { const n = ladNode(P.rungs[LAD.sel.ri].net, LAD.sel.path); n.op = t.value; }); return; }
-    if (t.dataset.lp) { ladMut(P => { const n = ladNode(P.rungs[LAD.sel.ri].net, LAD.sel.path); n.a[t.dataset.lp] = t.value.trim(); }); return; }
+    if (t.id === 'ladInst') { LAD.id = t.value; LAD.sel = null; LAD.prog = 'main'; render(); return; }
+    if (t.id === 'ladLevel') { LAD.level = t.value; try { localStorage.setItem('va.ladLevel', t.value); } catch (e) {} render(); return; }
+    if (t.id === 'ladGo') { const n = +t.value - 1; if (ladProg(c).rungs[n]) { LAD.sel = { ri: n, path: [] }; render(); const x = $('#lr' + n); if (x) x.scrollIntoView({ block: 'center' }); } return; }
+    if (t.dataset.rc != null) { ladMut(P => { ladRungsOf(P, LAD.prog)[+t.dataset.rc].comment = t.value; }); return; }
+    if (t.dataset.lpname != null) { const v = t.value.trim(); if (!/^[A-Za-z_][\w]{0,23}$/.test(v)) { flash('Nome de programa: letras, números e _ (até 24), começando por letra.'); render(); return; } ladMut(P => { if (LAD.prog === 'main') P.mainName = v; else ladStore(P, LAD.prog).name = v; }); return; }
+    if (t.dataset.lpdesc != null) { ladMut(P => { if (LAD.prog === 'main') P.mainDesc = t.value; else ladStore(P, LAD.prog).desc = t.value; }); return; }
+    if (t.dataset.lsrc != null) { ladMut(P => { const p = ladStore(P, LAD.prog); if (p) p.src = t.value; }); return; }
+    if (t.dataset.lnote) { ladMut(P => { P[t.dataset.lnote] = t.value; }); return; }
+    if (t.id === 'lpOp') { ladMut(P => { const n = ladNode(ladRungsOf(P, LAD.prog)[LAD.sel.ri].net, LAD.sel.path); n.op = t.value; }); return; }
+    if (t.dataset.lp) { ladMut(P => { const n = ladNode(ladRungsOf(P, LAD.prog)[LAD.sel.ri].net, LAD.sel.path); n.a[t.dataset.lp] = t.value.trim(); }); return; }
     if (t.dataset.force) { const S = plcState(c); if (t.value === '') delete S.force[t.dataset.force]; else S.force[t.dataset.force] = t.value === '1'; sim.events.unshift({ t: sim.t, msg: `${c.tag}: ${t.value === '' ? 'forçamento removido em' : 'forçado ' + t.value + ' em'} ${t.dataset.force}`, level: t.value === '' ? '' : 'warn' }); render(); return; }
     if (t.dataset.iov) { ladMut(P => { let v = P.vars.find(y => y.addr && y.addr.toUpperCase() === t.dataset.iov); if (!v) { v = { name: '', type: 'BOOL', addr: t.dataset.iov, desc: '' }; P.vars.push(v); } v[t.dataset.f] = t.value.trim(); if (!v.name && !v.desc) P.vars.splice(P.vars.indexOf(v), 1); }); return; }
-    if (t.dataset.vi != null) { ladMut(P => { const v = P.vars[+t.dataset.vi]; v[t.dataset.f] = t.type === 'checkbox' ? t.checked : t.value.trim(); }); return; }
+    if (t.dataset.vi != null) { ladMut((P, cc) => { const v = ladVarList(P, cc, t.dataset.vs)[+t.dataset.vi]; v[t.dataset.f] = t.type === 'checkbox' ? t.checked : t.value.trim(); if (t.dataset.f === 'temp' && t.checked) v.retain = false; }); return; }
   });
-  el.addEventListener('input', ev => { if (ev.target.id === 'ladQ') { LAD.q = ev.target.value; LAD.hit = -1; clearTimeout(LAD.qt); LAD.qt = setTimeout(() => { render(); const q = $('#ladQ'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }, 250); } });
+  el.addEventListener('input', ev => { const id = ev.target.id; if (id === 'ladQ' || id === 'ladLibQ') { if (id === 'ladQ') { LAD.q = ev.target.value; LAD.hit = -1; } else LAD.libq = ev.target.value; clearTimeout(LAD.qt); LAD.qt = setTimeout(() => { render(); const q = $('#' + id); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }, 250); } });
   el.addEventListener('dragstart', ev => { const b = ev.target.closest && ev.target.closest('[data-ins]'); if (b) ev.dataTransfer.setData('text/plain', 'lad:' + b.dataset.ins); });
   el.addEventListener('dragover', ev => { if (ev.target.closest && ev.target.closest('.lad-rung')) ev.preventDefault(); });
   el.addEventListener('drop', ev => { const d = ev.dataTransfer.getData('text/plain'); if (!/^lad:/.test(d)) return; ev.preventDefault(); const hit = ev.target.closest('[data-path]'), rg = ev.target.closest('.lad-rung');
     if (hit) LAD.sel = { ri: +hit.dataset.ri, path: hit.dataset.path === '' ? [] : hit.dataset.path.split('.').map(Number) }; else if (rg) LAD.sel = { ri: +rg.dataset.ri, path: [] }; ladInsert(d.slice(4)); });
-  document.addEventListener('keydown', ev => { if (ui.view !== 'ladder' || ev.target.closest('input,select,textarea') || !$('#modal').hidden) return;
-    if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); ladStruct(LAD.sel && LAD.sel.path.length ? 'del' : 'delRung'); }
-    else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'c') ladStruct('copy'); else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'v') ladStruct('paste'); else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'd') { ev.preventDefault(); ladStruct('dup'); }
-    else if (ev.key === 'Escape') { LAD.sel = null; render(); } });
+  document.addEventListener('keydown', ev => { if (ui.view !== 'ladder' || !$('#modal').hidden) return;
+    const k = ev.key, ctl = ev.ctrlKey || ev.metaKey, inField = ev.target.closest('input,select,textarea');
+    if (k === 'Escape' && LAD.inl) { ev.preventDefault(); LAD.inl = null; render(); return; }
+    if (ctl && k.toLowerCase() === 'f') { ev.preventDefault(); if (LAD.page !== 'prog') { LAD.page = 'prog'; render(); } const q = $('#ladQ'); if (q) { q.focus(); q.select(); } return; }
+    if (k === 'F5') { ev.preventDefault(); ladSetSim(!sim.running); return; } if (k === 'F7') { ev.preventDefault(); ladValidateNow(); return; }
+    if ((ctl || ev.altKey) && k.toLowerCase() === 'n') { ev.preventDefault(); ladNewProg('LD'); return; }
+    if (inField) return;
+    const { c } = ladPlc(); if (!c) return; const p = ladProg(c), lad = LAD.page === 'prog' && p.lang === 'LD';
+    if (ctl && k.toLowerCase() === 'z') { ev.preventDefault(); ev.shiftKey ? redo() : undo(); return; } if (ctl && k.toLowerCase() === 'y') { ev.preventDefault(); redo(); return; }
+    if (!lad) return;
+    if (k === 'Delete' || k === 'Backspace') { ev.preventDefault(); ladStruct(LAD.sel && LAD.sel.path.length ? 'del' : 'delRung'); }
+    else if (ctl && k.toLowerCase() === 'c') ladStruct('copy'); else if (ctl && k.toLowerCase() === 'v') ladStruct('paste'); else if (ctl && k.toLowerCase() === 'd') { ev.preventDefault(); ladStruct('dup'); }
+    else if (ctl && k === 'Enter') { ev.preventDefault(); ladStruct(ev.shiftKey ? 'above' : 'below'); }
+    else if (ctl && (k === 'ArrowUp' || k === 'ArrowDown')) { ev.preventDefault(); ladStruct(k === 'ArrowUp' ? 'up' : 'down'); }
+    else if (k === 'ArrowUp' || k === 'ArrowDown') { if (!p.rungs.length) return; ev.preventDefault(); const ri = LAD.sel ? LAD.sel.ri + (k === 'ArrowUp' ? -1 : 1) : 0; LAD.sel = { ri: Math.max(0, Math.min(p.rungs.length - 1, ri)), path: [] }; LAD.inl = null; render(); const x = $('#lr' + LAD.sel.ri); if (x && x.scrollIntoView) x.scrollIntoView({ block: 'nearest' }); }
+    else if (k === 'Enter') { if (!LAD.sel) return; ev.preventDefault(); if (LAD.sel.path.length) { const n = ladNode(p.rungs[LAD.sel.ri].net, LAD.sel.path); if (n && n.k === 'e') { LAD.inl = { ...LAD.sel }; render(); setTimeout(() => { const i = $('#vLadder .lad-inl input'); if (i) { i.focus(); i.select(); } }); } } else { const x = $(`#vLadder input[data-rc="${LAD.sel.ri}"]`); if (x) x.focus(); } }
+    else if (k === 'Escape') { LAD.sel = null; LAD.inl = null; render(); }
+    else if (!ctl && !ev.altKey && (k === 'c' || k === 'C')) { ev.preventDefault(); ladInsert(ev.shiftKey ? 'NF' : 'NA'); }
+    else if (!ctl && !ev.altKey && (k === 'b' || k === 'B')) { ev.preventDefault(); ladInsert('OUT'); }
+    else if (!ctl && !ev.altKey && (k === 't' || k === 'T')) { ev.preventDefault(); ladInsert('TON'); }
+    else if (!ctl && !ev.altKey && (k === 'r' || k === 'R')) { ev.preventDefault(); ladStruct('branch'); }
+  });
 }
+const ladVarList = (P, c, scope) => { if (scope !== 'l') return P.vars; const p = ladProg(c); return p.main ? (P.lv = P.lv || []) : ladStore(P, p.id).vars; };
 bindLadder();
 function plcAcOptions() { const E = ElectricalNetwork.describe(); return [...new Set([E.vPhase, E.vLine].map(v => Math.round(+v || 0)).filter(v => v === 127 || v === 220))].map(v => v + 'ca'); }
 // What a new profile would remove: wired terminals and programmed addresses that no longer exist
@@ -6899,7 +7318,7 @@ const ExerciseTestRunner = {
     const need = (sc.needs || app.needs || []).map(id => TagBindingManager.device(app, id)).filter(d => !TagBindingManager.comps(d, app).length);
     if (need.length) return { status: 'inc', msg: `Não encontrei no diagrama: ${need.map(d => d.tag).join(', ')}. Use essas TAGs ou associe os componentes aos dispositivos para o teste conseguir operar o circuito.` };
     if (!doc.comps.some(c => TYPES[c.type].src)) return { status: 'inc', msg: 'O diagrama ainda não tem alimentação (fase e neutro ou fonte trifásica).' };
-    if (app.category === 'CLP' && doc.comps.some(c => TYPES[c.type].plc) && doc.comps.filter(c => TYPES[c.type].plc).every(c => !plcProgram(c).rungs.length)) return { status: 'inc', msg: 'O programa Ladder do CLP ainda está vazio: abra a aba Programação e escreva a lógica.' };
+    if (app.category === 'CLP' && doc.comps.some(c => TYPES[c.type].plc) && doc.comps.filter(c => TYPES[c.type].plc).every(c => !plcAllRungs(c).length)) return { status: 'inc', msg: 'O programa Ladder do CLP ainda está vazio: abra a aba Programação e escreva a lógica.' };
     if (sim.running) stopSim();
     Object.assign(sim, blankSim(), { running: true, headless: true });
     VirtualProcessEngine.start(app, sc.init || {});
@@ -9390,7 +9809,7 @@ if (matchMedia('(max-width: 1100px)').matches) ui.inspOpen = false;
 render();
 requestAnimationFrame(fit);
 window.addEventListener('resize', () => fit());
-window.__va = { BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
+window.__va = { ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
 })();
 </script>
 

@@ -225,6 +225,18 @@ Ao abrir, o circuito "Partida direta com selo" já vem carregado. Aperte **SIMUL
 - No Android: salvar/exportar abre o compartilhamento do sistema; botão Voltar fecha modal/expansão antes de navegar;
   pinça e dois dedos no 3D; versão e build em Ajuda (?).
 
+## V8: área de programação CLP
+- **Tela de programação** (aba "Programação" ou "Programar" no CLP): barra com Editar/Simular e situação do programa e
+  da CPU, barra rápida, organizador do projeto à esquerda, editor Ladder no centro e painel com Propriedades,
+  Variáveis, Instruções, Diagnóstico e Ajuda; monitor de E/S, temporizadores, contadores e falhas durante a simulação.
+- **Vários programas** por CLP (Novo LD/ST/FBD; LD executado em ordem; ST/FBD preparados) e variáveis locais/temporárias.
+- **Biblioteca** em 11 categorias com busca e sugestões; inserção com continuidade, edição rápida (Enter), atalhos
+  (Ctrl+F, Ctrl+D, C/B/T/R, Ctrl+Enter…), saídas alinhadas e foco no degrau.
+- **Integração**: mapa de E/S automático a partir dos fios, "Ver no diagrama", rastreio entrada → lógica → saída e
+  acionamento dos botões reais pelo monitor.
+- **Modo aluno**: explicação por degrau, níveis, comparação com a solução do exercício.
+- **Documento do programa** em PDF. Arquitetura em `docs/05-ARQUITETURA.md`, relatório em `docs/V8-RELATORIO.md`.
+
 ## V7.1: CLP configurável, Ladder tipado e editor da HMI
 - **CLP configurável** (categoria CLP, um único componente): presets 8/6, 16/6, 24/6 e personalizado (até 64 ED / 48 SD).
   O modal de inserção define TAG, fabricante/modelo (genérico por padrão; modelo comercial fica "pendente"), alimentação

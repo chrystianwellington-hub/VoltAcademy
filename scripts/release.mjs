@@ -19,14 +19,16 @@ const git = c => { try { return execSync(c, { cwd: root, stdio: ['ignore', 'pipe
 
 // ---- 0. version, commit and environment ----
 const pkgPath = join(root, 'package.json'), pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
-if (process.argv.includes('--bump')) { pkg.androidVersionCode = (pkg.androidVersionCode || 0) + 1; writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n'); log(`versionCode → ${pkg.androidVersionCode}`); }
+// versionCode must grow over every previously distributed APK with the same applicationId
+const prev = existsSync(join(root, 'release')) ? readdirSync(join(root, 'release')).map(v => join(root, 'release', v, 'build-info.json')).filter(existsSync).map(f => JSON.parse(readFileSync(f, 'utf8'))).filter(b => b.version !== pkg.version) : [];
+const maxPrev = Math.max(0, ...prev.map(b => b.android && b.android.versionCode || 0), +(process.env.VOLT_PREVIOUS_VERSION_CODE || 0));
+// --bump: raises androidVersionCode to (last distributed + 1) only when needed, so a commit that already carries the
+// new code builds from a clean tree (and running it twice does not skip numbers)
+if (process.argv.includes('--bump')) { const want = Math.max(pkg.androidVersionCode || 0, maxPrev + 1); if (want !== pkg.androidVersionCode) { pkg.androidVersionCode = want; writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n'); log(`versionCode → ${want}`); } else log(`versionCode ${want} já é maior que o último distribuído (${maxPrev})`); }
 const version = pkg.version, versionCode = pkg.androidVersionCode;
 if (!/^\d+\.\d+\.\d+$/.test(version) || !Number.isInteger(versionCode) || versionCode < 1) die('version/androidVersionCode inválidos no package.json');
 const commit = process.env.GITHUB_SHA || git('git rev-parse HEAD'), dirty = git('git status --porcelain --untracked-files=no');
 const out = join(root, 'release', version);
-// versionCode must grow over every previously distributed APK with the same applicationId
-const prev = existsSync(join(root, 'release')) ? readdirSync(join(root, 'release')).map(v => join(root, 'release', v, 'build-info.json')).filter(existsSync).map(f => JSON.parse(readFileSync(f, 'utf8'))).filter(b => b.version !== version) : [];
-const maxPrev = Math.max(0, ...prev.map(b => b.android && b.android.versionCode || 0), +(process.env.VOLT_PREVIOUS_VERSION_CODE || 0));
 if (versionCode <= maxPrev) die(`versionCode ${versionCode} não é maior que o último distribuído (${maxPrev}). Use --bump.`);
 const javaHome = process.env.JAVA_HOME && /21/.test(process.env.JAVA_HOME) ? process.env.JAVA_HOME : ['/usr/lib/jvm/java-21-openjdk-amd64', '/usr/lib/jvm/temurin-21-jdk-amd64'].find(existsSync) || process.env.JAVA_HOME;
 const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT || '/opt/android-sdk';

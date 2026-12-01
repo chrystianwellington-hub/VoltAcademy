@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.8.0 — Programação CLP, simulação e documentação (V8)
+Nova área de programação do CLP, com organizador de projeto, vários programas, monitor de simulação, modo aluno e
+documento do programa.
+
+### Novidades
+- Área de trabalho em módulos: barra com Editar/Simular e situação do programa e da CPU; barra rápida; organizador
+  (controlador, programas, variáveis globais e locais, tipos, tags, mapa de E/S, documentação, HMI, diagrama, BOM);
+  painel com Propriedades, Variáveis, Instruções, Diagnóstico e Ajuda; monitor de entradas, temporizadores,
+  contadores, saídas e falhas.
+- Vários programas por CLP: Novo LD (executado em ordem), ST e FBD preparados (salvos e documentados, ainda não
+  executados). Variáveis locais e temporárias por programa.
+- Biblioteca nas 11 categorias (contatos, bobinas, temporizadores, contadores, comparadores, matemática,
+  movimentação, controle de fluxo, conversão, tipos de dados, funções auxiliares), busca por sinônimos e sugestões.
+- Inserção com continuidade (condições antes das saídas), edição rápida com Enter/duplo clique, ações no próprio
+  degrau, saídas alinhadas à direita, foco no degrau e atalhos de teclado (Ctrl+N/Alt+N, Ctrl+F, Ctrl+D, C, B, T, R…).
+- Mapa de E/S automático a partir dos fios: borne, endereço, nome, dispositivo e degraus; "Ver no diagrama";
+  rastreio entrada → lógica → saída; acionar botões reais pelo monitor.
+- Modo aluno: explicação em português de cada degrau, níveis iniciante/intermediário/avançado, próximo passo,
+  comparação com a solução do exercício e solução somente leitura.
+- PDF do programa: capa, controlador, programas, descrição funcional, mapas de entradas e saídas, variáveis, Ladder
+  comentado, relação com o diagrama e observações do autor.
+
+### Correções
+- PDF do projeto com CLP: atributo de fonte duplicado impedia a renderização das páginas da listagem Ladder.
+
+### Limitações
+- ST/FBD ainda não são executados; blocos do usuário planejados.
+- Comparação com a solução é por amostragem de comportamento.
+- Testes em aparelho Android físico pendentes de validação no celular do proprietário.
+
 ## 0.7.1 — Web + Android
 Primeira entrega distribuída como Web e como APK Android (mesmo commit e versão).
 

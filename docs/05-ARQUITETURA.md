@@ -78,3 +78,69 @@
 - `Orbit`/`buildOrbit`/`layoutOrbit`: módulos em DOM posicionados em elipse com escala e brilho pela profundidade; os ícones
   não giram no próprio eixo. A lógica continua em `HOME_OPS`, `homeSelect`, `homeConfirm` e `HOME_COUNT`.
 - Sem WebGL2: o núcleo é desenhado pelo VOLT CORE em Canvas 2D (`drawHome`), com a mesma órbita de módulos.
+
+## Programação CLP (V8)
+A tela de programação foi reorganizada em módulos, com três estados que não se misturam:
+
+| Estado | Onde fica | O que guarda | Persistência |
+|---|---|---|---|
+| Edição | `doc.comps[i].plc` | programas, degraus, variáveis globais/locais, notas | desfazer/refazer, arquivo `.json`, PDF |
+| Simulação | `sim.plc[c.id]` | imagem de E/S, variáveis, FBs, energia por elemento (`pw`), falhas | nunca é salva; recriada a cada simulação |
+| Interface | objeto `LAD` | página aberta, programa, seleção, zoom, nível do aluno, foco, rastreio | não entra no projeto (o nível fica no `localStorage`) |
+
+**Modelo de programas.** `plc.rungs` continua sendo o programa principal (LD), no mesmo formato da V7.1: arquivos
+antigos abrem iguais e não ganham campos até serem editados. Programas extras ficam em
+`plc.progs = [{ id, name, lang: 'LD'|'ST'|'FBD', rungs, vars, desc, src }]`. `plcProgs(c)` devolve a lista em ordem
+de execução (principal primeiro) e `plcFlat(c)` numera todos os degraus da CPU em sequência (índice global usado
+pela energia por degrau, diagnósticos e falhas). `plcRungName(c, ri)` traduz o índice para "Degrau N" ou
+"PROGRAMA · degrau N".
+
+**Varredura.** `ladScanCore` executa os programas LD na ordem do organizador; `JMP/LBL` valem dentro do programa;
+o limite de execuções contra laço infinito é por programa. Variáveis locais são resolvidas pela tabela de símbolos
+do programa (`plcSymbols(c, prog)`), que sombreia as globais; o valor fica em `S.v['<programa>::<NOME>']`.
+Variáveis temporárias são reiniciadas no início de cada execução do programa; locais comuns mantêm o valor e as
+retentivas sobrevivem à partida a quente. Programas ST e FBD são armazenados e documentados, mas **não executados**
+nesta versão (o simulador não aproxima o comportamento).
+
+**Validação.** `plcValidate` roda por programa (rótulos por programa) e confere, na CPU inteira, instâncias de
+FB repetidas e bobinas escritas em mais de um lugar.
+
+**Módulos de tela** (`renderLadder` compõe):
+- `ladBarHTML` — barra: voltar, projeto/exercício, CLP e programa, Editar/Simular, situação do programa
+  (pronto para simulação, editando, validado, com erro, simulando) e da CPU (offline, RUN, pausa, STOP, FAULT),
+  RUN/Pausa/STOP/Ciclo/Reset, nível do aluno, Salvar e Documento. A barra global continua com Simular, Desfazer,
+  Refazer, Projeto, Ajuda, Som e Tema.
+- `ladQuickHTML` — barra rápida: degrau acima/abaixo, duplicar, copiar/colar, mover, ramo paralelo, jumper,
+  remover, comentário, inserção rápida (NA, NF, bobina, S, R, TON, TOF, CTU, =, MOV), validar, simular, zoom,
+  alinhamento automático das saídas, foco no degrau, busca e ir para o degrau.
+- `ladOrgHTML` — organizador: projeto, controlador, programas (Novo LD/ST/FBD), variáveis globais e locais,
+  blocos do usuário (planejado), tipos de dados, tags físicas e lógicas, mapeamento de E/S, documentação,
+  HMI/operação, diagrama elétrico e lista de materiais.
+- `ladPageHTML` — centro: editor LD (`ladEditorHTML`), editor ST/FBD preparado (`ladTextProgHTML`) e as páginas
+  do organizador (controlador, variáveis, tipos, tags, mapa de E/S, documentação, HMI, diagrama, BOM).
+- `ladSideHTML` — painel direito: Propriedades, Variáveis, Instruções (biblioteca em 11 categorias com busca e
+  sugestões para a seleção), Diagnóstico (validação, execução, coerência do mapa de E/S, modo aluno) e Ajuda.
+- `ladDockHTML` — monitor (só no modo Simular): entradas, temporizadores/contadores, saídas e falhas; acionar
+  botões/seletores reais do diagrama; rastreio entrada → degraus → saídas.
+
+**Inserção com continuidade.** Com o degrau selecionado, condições (contatos, comparadores, bordas) entram antes
+das saídas e saídas vão para o fim; com uma saída selecionada, uma condição entra antes dela. `ladSuggest` propõe
+o próximo passo (contato → bobina, degrau completo → novo degrau).
+
+**Integração com o diagrama.** O mapa de E/S é derivado dos fios (`plcWiredComps`): borne físico ↔ endereço ↔
+nome ↔ dispositivo ↔ degraus que usam o ponto (`plcUseOf`). Pontos ligados e não usados, ou usados sem dispositivo,
+aparecem no Diagnóstico. "Ver no diagrama" seleciona o dispositivo na folha.
+
+**Modo aluno.** `ladExplain` descreve cada degrau em português ("Se S1 ligado E … então liga K1"). Níveis:
+iniciante (explicação em todos os degraus e próximos passos), intermediário (só no degrau selecionado) e avançado
+(sem dicas). Em exercícios, `ladCompare` aplica as mesmas sequências de entradas (pseudoaleatórias e repetíveis)
+ao programa do aluno e à solução, varredura a varredura, e aponta a primeira saída divergente; é equivalência por
+amostragem, não prova formal. "Ver solução esperada" abre a solução somente leitura.
+
+**Documento do programa.** `programDocBodies`/`exportProgramPDF` montam o PDF a partir do estado atual: capa,
+identificação do controlador, programas, descrição funcional, mapas de entradas e saídas, variáveis, Ladder com
+comentários e explicação, relação lógica ↔ diagrama e observações do autor. Reusa `tablePages`, `framePage`,
+`svgToJpeg` e `buildPDF` do PDF do projeto.
+
+**Desempenho.** O redesenho ao vivo (200 ms) refaz só os SVGs dos degraus do programa aberto, os valores e o
+monitor; a tabela de símbolos por programa fica em cache até a próxima revisão do projeto (`docRev`).

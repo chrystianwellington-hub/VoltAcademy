@@ -4,7 +4,7 @@ Toda entrega gera os dois artefatos a partir do mesmo commit e da mesma versão:
 
 ```bash
 npm run release:all            # usa version e androidVersionCode do package.json
-npm run release:all -- --bump  # incrementa androidVersionCode (obrigatório a cada APK distribuído)
+npm run release:all -- --bump  # garante androidVersionCode = último distribuído + 1 (obrigatório a cada APK distribuído)
 ```
 
 Saída em `release/<versão>/` (fora do Git): `VoltAcademy-Web-v<versão>.zip`, `VoltAcademy-Android-v<versão>.apk`,
@@ -26,3 +26,7 @@ compilação, assinatura ou verificação de metadados falharem.
 
 ## Ferramentas
 Node 22, JDK 21, Android SDK (platforms;android-35, build-tools;35.0.0) em `ANDROID_HOME`.
+
+> `--bump` só altera o `package.json` quando o `androidVersionCode` ainda não é maior que o do último APK em
+> `release/` (ou `VOLT_PREVIOUS_VERSION_CODE` no CI). Para o build sair de um commit limpo, suba o código no próprio
+> commit da versão; o `--bump` então só confirma.

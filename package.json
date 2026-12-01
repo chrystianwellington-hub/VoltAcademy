@@ -1,6 +1,6 @@
 {
   "name": "voltacademy",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -22,5 +22,5 @@
     "@capacitor/filesystem": "7.1.9",
     "@capacitor/share": "7.0.4"
   },
-  "androidVersionCode": 1
+  "androidVersionCode": 2
 }
