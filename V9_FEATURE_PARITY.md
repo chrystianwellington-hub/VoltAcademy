@@ -2,8 +2,8 @@
 
 Fonte auditada: `qelectrotech-source-mirror` @ `2b9018d` (menus/ações extraídos de `sources/qetdiagrameditor.cpp`;
 362 textos de interface) e `qelectrotech-elements` @ `661f5e9`.
-Status V8: **OK** = equivalente já existe · **PARC** = parcial · **NÃO** = ausente · **N/A** = fora do alvo Web.
-"Fase" = fase do `V9_ROADMAP.md` que fecha o item. Nenhum item abaixo foi implementado na V9.1.
+Status: **OK** = equivalente já existe (V8 ou V9.x indicada) · **PARC** = parcial · **NÃO** = ausente · **N/A** = fora do alvo Web.
+"Fase" = fase do `V9_ROADMAP.md` que fecha o item. Atualizado na V9.2 (2026-12-11).
 
 ## Projeto e folios (menu Projeto)
 | Recurso QET | V8 | Fase | Observação |
@@ -13,9 +13,9 @@ Status V8: **OK** = equivalente já existe · **PARC** = parcial · **NÃO** = a
 | Carimbo (titleblock) com modelos e editor de modelos | PARC | 9.6 | V8 tem carimbo fixo; QET tem modelos `.titleblock` e editor |
 | Sumário / nomenclatura automáticos | PARC | 9.5 | V8 gera índice no PDF |
 | Tabela de revisões, histórico de salvamentos | NÃO | 9.6 | |
-| Limpar projeto (elementos não usados) | NÃO | 9.3 | |
+| Limpar projeto (elementos não usados) | OK (V9.2) | — | O arquivo só guarda os símbolos usados |
 | Verificar projeto (fios abertos, potenciais, tipos de dispositivo, duplicados) | PARC | 9.4 | V8 valida elétrica e CLP; não tem verificação de fios abertos/duplicados no estilo QET |
-| Idiomas do projeto (nomes multilíngues) | NÃO | 9.3 | `.elmt` traz `names` em ~30 idiomas, incluindo pt_BR |
+| Idiomas do projeto (nomes multilíngues) | PARC (V9.2) | — | Nomes de símbolos e categorias em todos os idiomas originais; exibição pt_BR → pt → en → fr |
 | Exportar para entrega / pasta | N/A | — | |
 
 ## Edição do esquema (menus Editar / Exibição)
@@ -28,7 +28,7 @@ Status V8: **OK** = equivalente já existe · **PARC** = parcial · **NÃO** = a
 | Camadas (layers) | NÃO | fora | não planejado |
 | Formas livres (linha, retângulo, elipse, polígono) e texto livre | PARC | 9.6 | V8 tem notas/textos limitados |
 | Copiar/aplicar formato de texto, manter textos afastados dos fios | NÃO | 9.6 | |
-| Substituir símbolos, recarregar/atualizar elementos da coleção | NÃO | 9.3 | |
+| Substituir símbolos, recarregar/atualizar elementos da coleção | NÃO | — | Detecção de duplicatas: OK (V9.2) |
 | Buscar/substituir, navegar até elemento, busca de comandos | PARC | 9.4 | V8 tem busca na biblioteca Ladder e no diagrama limitada |
 | Barra de atalhos, repetir último comando | PARC | — | V8 tem atalhos e barra rápida no Ladder |
 | Mira (crosshair), cabeçalhos fixos | NÃO | fora | |
@@ -47,11 +47,11 @@ Status V8: **OK** = equivalente já existe · **PARC** = parcial · **NÃO** = a
 ## Elementos e biblioteca
 | Recurso QET | V8 | Fase | Observação |
 |---|---|---|---|
-| Coleção oficial (9 024 símbolos, 1 221 categorias: elétrica, lógica, hidráulica, pneumática, energia) | NÃO | 9.2–9.3 | V8: 58 tipos desenhados em código |
-| Coleções do usuário e embutida no projeto | NÃO | 9.2 | `doc.symbols` |
-| Painel de elementos com árvore, busca e pré-visualização | PARC | 9.3 | V8 tem paleta por pastas |
-| Informações do elemento (label, função, fabricante, referência, local, planta…) | PARC | 9.4 | V8: `tag`, `spec` de bobinas, CLP `cfg` |
-| Textos dinâmicos e grupos de textos | NÃO | 9.2 | |
+| Coleção oficial (9 028 símbolos `.elmt`, 1 205 categorias com símbolos: elétrica, lógica, hidráulica, pneumática, energia) | **OK (V9.2)** | 9.2 | Importador automático; 9 028/9 028, 0 falhas; verificação independente sem divergências |
+| Coleção embutida no projeto | **OK (V9.2)** | 9.2 | `symbols` no arquivo (definições usadas); coleções do usuário: NÃO (fora) |
+| Painel de elementos com árvore, busca e pré-visualização | **OK (V9.2)** | 9.2 | Gaveta Biblioteca: grupos Elétrica/Automação, árvore original, busca, favoritos, recentes |
+| Informações do elemento (label, função, fabricante, referência, local, planta…) | PARC | 9.4 | V9.2 importa e exibe `elementInformations`; edição por instância fica para 9.4 |
+| Textos dinâmicos e grupos de textos | PARC (V9.2) | 9.4 | Exibidos (label = TAG, informações, compostos); grupos de textos e edição: 9.4 |
 | Mestre/escravo (bobina ↔ contatos) com referência cruzada | PARC | 9.4 | V8 liga por `tag` e desenha `.xref` |
 | Renvois de folio (next/previous report) | PARC | 9.4 | V8 tem `cabo_out`/`cabo_in` |
 | Borne (link_type terminal) | PARC | 9.5 | |
@@ -88,3 +88,15 @@ Status V8: **OK** = equivalente já existe · **PARC** = parcial · **NÃO** = a
 | SpaceMouse, gestos | N/A | — |
 | Tradução da interface (37 arquivos `lang`, inclui pt_BR) | PARC (V8 em pt-BR) | — |
 | Simulação elétrica, CLP Ladder, HMI 2D/3D, exercícios | **Só na V8** | — | QET não simula; é diferencial do VoltAcademy |
+
+## V9.2 — validação da importação (fonte `qelectrotech-elements` @ `661f5e9`)
+| Medida | Resultado |
+|---|---|
+| Arquivos `.elmt` na fonte (git) | 9 028 |
+| Importados | 9 028 |
+| Falhas | 0 |
+| Primitivas sem suporte | 0 tipos (line, rect, circle, ellipse, arc, polygon, text, dynamic_text, input, terminal) |
+| Verificação independente (`scripts/qet-verify.mjs`) | 393 002 primitivas e 45 185 bornes, 0 divergências (nome, x, y, orientação, dimensões, hotspot) |
+| Renderização no navegador (`tests/qet-library.test.mjs`) | 9 028 SVG válidos; bornes = original × 2; geometria dentro do retângulo declarado: 9 028 |
+| Duplicatas | 184 com geometria idêntica, 1 uuid repetido (marcadas, não removidas) |
+| Aproximações conhecidas | Fontes (Liberation Sans → fonte do sistema, tamanho pt × 4/3); hachuras hor/ver/bdiag/fdiag por padrão SVG; alinhamento horizontal de textos dinâmicos multilinha |

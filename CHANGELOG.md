@@ -1,5 +1,13 @@
 # Changelog
 
+## Não publicado — V9.2 (biblioteca unificada, somente Web)
+- Biblioteca: coleção oficial QElectroTech importada automaticamente (9 028 de 9 028 símbolos, 0 falhas), desenhada em SVG
+  nativo com geometria, proporções, bornes e orientações originais; categorias originais e grupos Elétrica/Automação.
+- Busca sem acento em toda a biblioteca (VoltAcademy + QElectroTech), carregamento sob demanda com cache, favoritos,
+  recentes, detecção de duplicatas e atribuição CC-BY 3.0.
+- CLP: biblioteca V8 organizada por fabricante e família, com símbolos oficiais vinculados; nenhum perfil novo.
+- Símbolos importados são somente gráficos (não simulam). O projeto grava as definições usadas e abre sem a biblioteca.
+
 ## 0.8.0 — Programação CLP, simulação e documentação (V8)
 Nova área de programação do CLP, com organizador de projeto, vários programas, monitor de simulação, modo aluno e
 documento do programa.

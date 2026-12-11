@@ -1,7 +1,7 @@
 // Build Web de produção (www/) — mesma fonte usada pelo Android (Capacitor copia www/ para dentro do APK).
 // Valida o resultado num navegador real: abre sem erros, informa a versão e não depende de rede para funcionar.
 import { execSync } from 'node:child_process';
-import { readFileSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, cpSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
@@ -14,6 +14,10 @@ const dirty = git('git status --porcelain --untracked-files=no -- simulador scri
 const buildId = process.env.VOLT_BUILD_ID || `${new Date().toISOString().replace(/[-:]/g, '').slice(0, 13)}-${commit.slice(0, 7)}${dirty}`;
 execSync('node scripts/build-standalone.mjs www/index.html', { cwd: root, stdio: 'inherit', env: { ...process.env, VOLT_COMMIT: commit, VOLT_BUILD_ID: buildId } });
 const file = join(root, 'www/index.html');
+// V9.2: biblioteca QElectroTech (gerada por scripts/qet-import.mjs) acompanha o build Web, carregada sob demanda.
+rmSync(join(root, 'www/qet-lib'), { recursive: true, force: true });
+if (existsSync(join(root, 'dist/qet-lib/index.js'))) cpSync(join(root, 'dist/qet-lib'), join(root, 'www/qet-lib'), { recursive: true });
+else console.warn('Aviso: dist/qet-lib ausente — build Web sem a biblioteca QElectroTech.');
 if (!existsSync(file) || statSync(file).size < 100000) { console.error('Build Web inválido: www/index.html ausente ou incompleto.'); process.exit(1); }
 
 const { chromium } = createRequire(import.meta.url)('playwright');

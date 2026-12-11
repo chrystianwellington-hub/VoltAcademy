@@ -4,7 +4,7 @@
 // Requisitos: Node 22, JDK 21, Android SDK (ANDROID_HOME) e a chave persistente indicada por VOLT_KEYSTORE_PROPERTIES
 // (padrão ~/.voltacademy/keystore.properties). Falha (código ≠ 0) se qualquer etapa obrigatória falhar.
 import { execSync, spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, readdirSync, rmSync, createReadStream } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, cpSync, readdirSync, rmSync, createReadStream } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -73,9 +73,9 @@ results.android = `aprovado (assinatura v2 verificada, ${m[1]} ${m[3]}/${m[2]}, 
 rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
 const apk = join(out, `VoltAcademy-Android-v${version}.apk`), zipName = `VoltAcademy-Web-v${version}.zip`, stage = join(root, 'release/.web');
 copyFileSync(apkBuilt, apk);
-rmSync(stage, { recursive: true, force: true }); mkdirSync(stage, { recursive: true }); copyFileSync(join(root, 'www/index.html'), join(stage, 'index.html'));
+rmSync(stage, { recursive: true, force: true }); mkdirSync(stage, { recursive: true }); copyFileSync(join(root, 'www/index.html'), join(stage, 'index.html')); if (existsSync(join(root, 'www/qet-lib'))) cpSync(join(root, 'www/qet-lib'), join(stage, 'qet-lib'), { recursive: true });
 writeFileSync(join(stage, 'DEPLOY.md'), `# VoltAcademy ${version} — publicação Web\n\nBuild ${buildId} (commit ${commit}).\n\nArquivo único e estático: publique \`index.html\` em qualquer hospedagem estática (GitHub Pages, servidor web, pasta compartilhada) ou abra-o direto no navegador com dois cliques.\nNão há rotas internas nem base path: o aplicativo funciona na raiz ou em subpastas, e após recarregar.\nFunciona offline; as fontes do Google são opcionais (sem rede, usa as fontes do sistema).\nOs projetos ficam no armazenamento local do navegador; use Projeto › Salvar/Abrir para levar arquivos .json entre aparelhos.\n`);
-sh(`cd "${stage}" && zip -q -X -r "${join(out, zipName)}" index.html DEPLOY.md`); rmSync(stage, { recursive: true, force: true });
+sh(`cd "${stage}" && zip -q -X -r "${join(out, zipName)}" index.html DEPLOY.md $(test -d qet-lib && echo qet-lib)`); rmSync(stage, { recursive: true, force: true });
 const changelog = readFileSync(join(root, 'CHANGELOG.md'), 'utf8'), sec = changelog.split(/\n(?=## )/).find(x => x.startsWith(`## ${version}`));
 if (!sec) die(`CHANGELOG.md sem a seção "## ${version}".`);
 writeFileSync(join(out, 'CHANGELOG.md'), `# VoltAcademy ${version}\n\n${sec.replace(/^## [^\n]*\n/, '')}`);

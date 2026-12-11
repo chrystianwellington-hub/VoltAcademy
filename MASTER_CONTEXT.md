@@ -54,7 +54,7 @@ Build: `npm run build` → `dist/VoltAcademy-Comandos-Eletricos.html`. Testes: `
 ## 4. Modelo de dados unificado (contrato da V9; só acréscimos opcionais ao formato 6)
 ```
 Component (comps[])      : id, type, x, y, rot, tag, sheet, …V8
-  + sym?   : { lib:'qet', uuid, path, rev }  // origem do símbolo importado (tipo 'qet~<uuid>')
+  type 'qet~<id>' (V9.2): id = 'q'+sha1(caminho oficial)[0:10]; origem/uuid ficam na definição em `symbols`
   + info?  : { label, function, location, plant, manufacturer, reference, description, … } // elementInformations
   + link?  : { role:'master'|'slave'|'report'|'terminal', master?:id, peers?:[id] }       // referências cruzadas
 Terminal (TYPES[t].terms): nome → [x,y]; + orient?:'n'|'s'|'e'|'w', kind?:'generic'|'inner'|'outer'
@@ -64,7 +64,18 @@ TAG                      : `tag` continua a chave elétrica/CLP; identificação
                            (`=plant+location-tag`, IEC 81346) gerada, nunca substitui `tag`.
 Symbol library (fora do projeto): índice `{uuid,path,names{lang},kind,link_type,w,h,hotspot,terms,svg}`;
                            o projeto guarda só os símbolos usados em `doc.symbols?` (como a `collection` do .qet).
-Project                  : version 6 + `symbols?`, `strips?`, `titleblock?`, `folioMeta?` (todos opcionais).
+Project                  : version 6 + `symbols?` (V9.2: {id: definição usada}), `strips?`, `titleblock?`, `folioMeta?` (opcionais).
 ```
 Tipos importados são **passivos** (desenho + bornes) até receberem um comportamento V8 por mapeamento
 (`kind`/`link_type` → tipo nativo equivalente); nunca entram no motor elétrico sem esse mapeamento.
+
+## 5. Biblioteca unificada (V9.2) — camadas
+| Camada | Onde | Regra |
+|---|---|---|
+| Símbolo | `dist/qet-lib/shard-NNN.js` → `QetLib.defs` / `symbols` do projeto | Geometria original (unidades QET), escala 2 só na renderização |
+| Bornes | `def.t = [nome, x, y, orientação, tipo, uuid]` → `TYPES['qet~id'].terms/tdirs` | Ordem do arquivo; chave `t<i>` |
+| Hardware | `PLC_FAMILIES` / CLP configurável V8 | Símbolo só aponta a família (`hw`); nada inventado |
+| Simulação | Tipos V8 (`act/pairs/src/loads`) | `qet~` = `sim:false`, sem comportamento |
+| Endereçamento CLP | `plcIO` (CLP nativo) | Inalterado |
+Regerar: `node scripts/qet-import.mjs --src <clone>`; verificar: `node scripts/qet-verify.mjs --src <clone>`;
+testar: `node tests/qet-library.test.mjs`. Não editar a biblioteca à mão.

@@ -6,6 +6,9 @@
   "scripts": {
     "build": "node scripts/build-standalone.mjs",
     "test": "node scripts/build-standalone.mjs && node tests/simulacao.test.mjs",
+    "test:qet": "node scripts/build-standalone.mjs && node tests/qet-library.test.mjs",
+    "qet:import": "node scripts/qet-import.mjs",
+    "qet:verify": "node scripts/qet-verify.mjs",
     "test:baseline": "node scripts/build-standalone.mjs && node tests/baseline-v8.test.mjs",
     "lint": "node scripts/lint.mjs",
     "build:web": "node scripts/build-web.mjs",

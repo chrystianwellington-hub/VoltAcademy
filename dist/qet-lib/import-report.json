@@ -1,0 +1,256 @@
+{
+ "source": "https://github.com/qelectrotech/qelectrotech-elements",
+ "commit": "661f5e9ce5caa76277cafd3ebf0e0320fc4af229",
+ "commitDate": "2026-11-20T11:13:01+01:00",
+ "libVersion": "2ef654ceed8d",
+ "sourceCount": 9028,
+ "imported": 9028,
+ "failed": 0,
+ "categories": 1205,
+ "categoriesWithMetadata": 1221,
+ "primitives": 393002,
+ "terminals": 45185,
+ "unsupportedPrimitives": {},
+ "warnings": {},
+ "terminalsOutsideBox": [],
+ "duplicates": {
+  "sameGeometry": 184,
+  "sameUuid": 1,
+  "samples": [
+   {
+    "path": "10_electric/10_allpole/130_terminals_terminal_strips/90_terminal_strips_diagram/90-21-0001.elmt",
+    "of": "10_electric/10_allpole/130_terminals_terminal_strips/90_terminal_strips_diagram/90-20-0002.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/10_allpole/310_relays_contactors_contacts/03_contacts/act_hydr_simple_no.elmt",
+    "of": "10_electric/10_allpole/310_relays_contactors_contacts/03_contacts/act_hydr_simple_no-2.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/10_allpole/310_relays_contactors_contacts/03_contacts/contact_gv_nf.elmt",
+    "of": "10_electric/10_allpole/310_relays_contactors_contacts/02_contacts_cross_referencing/15_protection_contacts/contact_gv_nf.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/11_singlepole/500_home_installation/20_home_appliances/four.elmt",
+    "of": "10_electric/10_allpole/500_home_installation/20_home_appliances/four.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/11_singlepole/500_home_installation/20_home_appliances/four1.elmt",
+    "of": "10_electric/10_allpole/500_home_installation/20_home_appliances/four1.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/11_singlepole/500_home_installation/20_home_appliances/lave-linge.elmt",
+    "of": "10_electric/10_allpole/500_home_installation/20_home_appliances/lave-linge.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/11_singlepole/500_home_installation/20_home_appliances/ventilateur.elmt",
+    "of": "10_electric/10_allpole/500_home_installation/20_home_appliances/ventilateur.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/delta/plc_and_controllers/dvp12ss211s/dvp12ss211s(inputs).elmt",
+    "of": "10_electric/20_manufacturers_articles/delta/plc_and_controllers/dvp12se11r/dvp12se11r(inputs).elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/delta/plc_and_controllers/dvp14ss211t/dvp14ss211t(inputs).elmt",
+    "of": "10_electric/20_manufacturers_articles/delta/plc_and_controllers/dvp12se11r/dvp12se11r(inputs).elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/euchner/11_safety_switches/tp3-4131a024m.elmt",
+    "of": "10_electric/20_manufacturers_articles/euchner/09_safety_modules/tp3-4131a024m.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/festo/festo_vuvg-l18-m52-mt-g14-1r8l.elmt",
+    "of": "10_electric/20_manufacturers_articles/festo/festo_vuvg-l18-b52-t-g14-1r8l.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/festo/festo_vuvg-l18-p53c-t-g14-1r8l.elmt",
+    "of": "10_electric/20_manufacturers_articles/festo/festo_vuvg-l18-b52-t-g14-1r8l.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/loxone/loxone_relay_extension/loxone_relay_ausgang.elmt",
+    "of": "10_electric/20_manufacturers_articles/loxone/loxone_miniserver_gen_1/relay_ausgang.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/schneider_electric/protection/Three-phase_network_control_relay/rm4tr32.elmt",
+    "of": "10_electric/20_manufacturers_articles/schneider_electric/08_control_relays/rm4tr32.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/sew/filtros/nd0160-503.elmt",
+    "of": "10_electric/20_manufacturers_articles/sew/filtros/nd0070-503.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/sew/resistorsew/0,8kw 68Ω-el-327.elmt",
+    "of": "10_electric/20_manufacturers_articles/sew/bw072-005.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/sew/resistorsew/2,6kw 39Ω-el-315.elmt",
+    "of": "10_electric/20_manufacturers_articles/sew/bw072-005.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/sew/resistorsew/bw072-005.elmt",
+    "of": "10_electric/20_manufacturers_articles/sew/bw072-005.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/sew/resistorsew/el-309 - 47 ohmis – 1,2kw .elmt",
+    "of": "10_electric/20_manufacturers_articles/sew/resistorsew/2kw47ohmsel-310.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/sew/resistorsew/el-334 - 27 ohmis – 2,4kw .elmt",
+    "of": "10_electric/20_manufacturers_articles/sew/resistorsew/2kw47ohmsel-310.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/siemens/01_PLC_controllers/6es5/carte_entree/6es5_431-8ma12.elmt",
+    "of": "10_electric/20_manufacturers_articles/siemens/01_PLC_controllers/6es5/carte_entree/6es5_431-8ma11.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/siemens/01_PLC_controllers/6es5/carte_sortie/6es5_482-8ma13__p2.elmt",
+    "of": "10_electric/20_manufacturers_articles/siemens/01_PLC_controllers/6es5/6es5_482-8ma13__p2.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/siemens/01_PLC_controllers/s7_300/channels/siemens_s7_300_channel_1_terminal_crossref.elmt",
+    "of": "10_electric/20_manufacturers_articles/siemens/01_PLC_controllers/et200s/channels/siemens_et200s_channel_3_terminals_crossref.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/siemens/01_PLC_controllers/s7_300/io_overviews/channel_text_for_overview.elmt",
+    "of": "10_electric/20_manufacturers_articles/siemens/01_PLC_controllers/et200s/io_overviews/channel_text_for_overview.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/siemens/01_PLC_controllers/s7_300/siemens_6es7392-1bj00-0aa0.elmt",
+    "of": "10_electric/20_manufacturers_articles/siemens/01_PLC_controllers/s7_300/siemens_6es7390-1ae80-0aa0.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/siemens/01_PLC_controllers/s7_300/siemens_6es7392-1bm01-0aa0.elmt",
+    "of": "10_electric/20_manufacturers_articles/siemens/01_PLC_controllers/s7_300/siemens_6es7390-1ae80-0aa0.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/siemens/02_human_machine_interface/terminal_operateur/siemens_6fc5210-0df52-3aa0.elmt",
+    "of": "10_electric/20_manufacturers_articles/siemens/01_PLC_controllers/sinumerik/siemens_6fc5210-0df52-3aa0.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/siemens/73_servo_motors/siemens_1ph8107-1df02-0ha1.elmt",
+    "of": "10_electric/20_manufacturers_articles/siemens/71_asynchronous_motors/siemens_1ph8107-1df02-0ha1.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/siemens/80_building_management/qae2112.010.elmt",
+    "of": "10_electric/20_manufacturers_articles/siemens/80_building_management/qac22.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/siemens/80_building_management/qae2120.010.elmt",
+    "of": "10_electric/20_manufacturers_articles/siemens/80_building_management/qac22.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/unitronics_plc/io-pt4k.elmt",
+    "of": "10_electric/20_manufacturers_articles/unitronics_plc/io-pt400-pt4k.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/wago/01_schematic/0752_edge/wago_0752-9401-0000-0000.elmt",
+    "of": "10_electric/20_manufacturers_articles/wago/01_schematic/0752_edge/wago_0752-9400-0000-0000.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/wago/02_front/0000_terminals/0285_terminals/wago_0285-0137-0999-0950.elmt",
+    "of": "10_electric/20_manufacturers_articles/wago/02_front/0000_terminals/0285_terminals/wago_0285-0137-0000-0000.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/wago/02_front/0000_terminals/0285_terminals/wago_0285-0147-0999-0950.elmt",
+    "of": "10_electric/20_manufacturers_articles/wago/02_front/0000_terminals/0285_terminals/wago_0285-0147-0000-0000.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/wago/02_front/0000_terminals/0285_terminals/wago_0285-0157-0999-0950.elmt",
+    "of": "10_electric/20_manufacturers_articles/wago/02_front/0000_terminals/0285_terminals/wago_0285-0157-0000-0000.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/wago/02_front/0000_terminals/0285_terminals/wago_0285-0197-0999-0950.elmt",
+    "of": "10_electric/20_manufacturers_articles/wago/02_front/0000_terminals/0285_terminals/wago_0285-0197-0000-0000.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/wago/02_front/0000_terminals/0285_terminals/wago_0285-1167-0999-0950.elmt",
+    "of": "10_electric/20_manufacturers_articles/wago/02_front/0000_terminals/0285_terminals/wago_0285-1167-0000-0000.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/wago/02_front/0000_terminals/0285_terminals/wago_0285-1187-0999-0950.elmt",
+    "of": "10_electric/20_manufacturers_articles/wago/02_front/0000_terminals/0285_terminals/wago_0285-1187-0000-0000.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/wago/02_front/0000_terminals/0769_terminals/wago_0769-0307-0000-0000.elmt",
+    "of": "10_electric/20_manufacturers_articles/wago/02_front/0000_terminals/0769_terminals/wago_0769-0305-0000-0000.elmt",
+    "by": "geometria"
+   },
+   {
+    "path": "10_electric/20_manufacturers_articles/wago/02_front/0000_terminals/0769_terminals/wago_0769-0308-0000-0000.elmt",
+    "of": "10_electric/20_manufacturers_articles/wago/02_front/0000_terminals/0769_terminals/wago_0769-0306-0000-0000.elmt",
+    "by": "geometria"
+   }
+  ]
+ },
+ "groups": {
+  "el.other": 5005,
+  "el.power": 201,
+  "el.terminals": 126,
+  "el.sensors": 189,
+  "el.fuses": 38,
+  "el.breakers": 133,
+  "el.protection": 203,
+  "el.contactors": 108,
+  "el.transformers": 115,
+  "auto.drive": 215,
+  "auto.hmi": 27,
+  "el.buttons": 149,
+  "el.relays": 106,
+  "el.timers": 10,
+  "el.motors": 95,
+  "el.instruments": 116,
+  "auto.dio": 362,
+  "auto.cpu": 476,
+  "auto.exp": 99,
+  "auto.comm": 115,
+  "auto.other": 488,
+  "auto.aio": 215,
+  "el.hydraulic": 94,
+  "el.pneumatic": 343
+ },
+ "hwFamilies": {
+  "micro800": 5,
+  "m221": 5,
+  "s71200": 73
+ },
+ "shards": 104,
+ "styles": 372,
+ "failures": []
+}

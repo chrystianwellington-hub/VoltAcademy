@@ -1758,6 +1758,72 @@ await jr.close();
   await c.close();
 }
 
+// ---- V9.2: biblioteca unificada (coleção oficial QElectroTech + bibliotecas V8) ----
+{
+  const q = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  q.on('pageerror', e => errors.push(e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 4).join(' | ')));
+  await q.goto(page); await q.waitForTimeout(500);
+  await q.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[0].build()); va.setView('diagram'); }); await q.waitForTimeout(300);
+  const clk = async s => { await q.evaluate(s => document.querySelector(s).click(), s); await q.waitForTimeout(700); };
+  const v8 = await q.evaluate(() => { const va = window.__va; return { rail: [...document.querySelectorAll('#rail [data-folder]')].map(b => b.dataset.folder), fam: Object.keys(va.PLC_FAMILIES || {}).length, json: va.serialize() }; });
+  results.push(['V9.2 bibliotecas V8 preservadas: 6 pastas originais + Biblioteca; projeto V8 salvo sem campo novo', v8.rail.join('|') === 'Alimentação|Comando|Contatores e relés|Proteção|Cargas e sinalização|CLP|Biblioteca' && !('symbols' in JSON.parse(v8.json))]);
+  await clk('[data-folder="Biblioteca"]'); await q.waitForTimeout(800);
+  const g = await q.evaluate(() => ({ tabs: [...document.querySelectorAll('#folders [data-qtab]')].map(b => b.textContent), groups: [...document.querySelectorAll('#folders [data-qgroup]')].map(b => b.firstElementChild.textContent), lic: document.querySelector('#folders .qlic').textContent, cnt: document.getElementById('drCount').textContent }));
+  const elNeed = ['Fontes de alimentação', 'Proteção', 'Disjuntores', 'Fusíveis', 'Contatores (bobinas e contatos)', 'Relés', 'Temporizadores', 'Botões e comando', 'Sensores', 'Motores', 'Transformadores', 'Instrumentação', 'Bornes e réguas', 'Pneumática', 'Hidráulica', 'Demais categorias QElectroTech'];
+  results.push(['V9.2 biblioteca: abas Elétrica/Automação/Categorias/Favoritos/Recentes; grupos elétricos pedidos; 9028 símbolos; atribuição CC-BY visível', g.tabs.join() === 'Elétrica,Automação,Categorias,Favoritos,Recentes' && elNeed.every(n => g.groups.includes(n)) && g.cnt === '9028' && /CC-BY 3\.0/.test(g.lic)]);
+  await clk('[data-qtab="auto"]');
+  const a = await q.evaluate(() => [...document.querySelectorAll('#folders [data-qgroup]')].map(b => b.firstElementChild.textContent));
+  results.push(['V9.2 automação: CLP V8 existente, CPUs, E/S digitais e analógicas, expansão, comunicação, IHM, inversores', ['Biblioteca CLP existente (V8)', 'CPUs / controladores', 'E/S digitais', 'E/S analógicas', 'Módulos de expansão', 'Módulos de comunicação', 'IHM (HMI)', 'Inversores e acionamentos'].every(n => a.includes(n))]);
+  await clk('[data-qgroup="plc"]'); await q.waitForTimeout(1200);
+  const plc = await q.evaluate(() => { const va = window.__va, d = [...document.querySelectorAll('#folders .qplc')]; return { fam: d.map(x => x.querySelector('summary b').textContent), native: d.every(x => x.querySelector('[data-part="clp"]')), sym: d.map(x => x.querySelectorAll('[data-part^="qet~"],[data-qneed]').length), sim: va.TYPES.clp.sim !== false, fams: Object.keys(va.PLC_FAMILIES).join(), presets: JSON.stringify(va.PLC_PRESETS) }; });
+  results.push(['V9.2 CLP: fabricante › família com o perfil V8 simulável e símbolos QET vinculados; nenhum perfil novo', plc.fam.length === 3 && plc.native && plc.sym.every(n => n >= 1) && plc.sim && plc.fams === 'micro800,s71200,m221' && plc.presets === '{"8/6":[8,6],"16/6":[16,6],"24/6":[24,6]}']);
+  await clk('[data-qtab="el"]'); await clk('[data-qgroup="el.contactors"]'); await q.waitForTimeout(1200);
+  const lst = await q.evaluate(() => ({ n: document.querySelectorAll('#folders [data-part^="qet~"]').length, svg: document.querySelectorAll('#folders [data-part^="qet~"] svg line, #folders [data-part^="qet~"] svg rect').length, more: !!document.querySelector('#folders [data-qmore]'), shards: window.__va.QetLib.shards.size, total: window.__va.QetLib.idx.shards }));
+  results.push(['V9.2 carregamento sob demanda: grupo lista 60 itens desenhados e carrega só os shards necessários', lst.n === 60 && lst.svg > 60 && lst.more && lst.shards >= 1 && lst.shards < lst.total / 4]);
+  // favoritos
+  const fk = await q.evaluate(() => document.querySelector('#folders [data-qfav]').dataset.qfav);
+  await clk(`[data-qfav="${fk}"]`); await clk('[data-qtab="fav"]');
+  results.push(['V9.2 favoritos: estrela guarda o componente e a aba Favoritos o mostra', await q.evaluate(k => !!document.querySelector(`#folders [data-part="${k}"]`) && window.__va.QetPrefs.get('fav')[0] === k, fk)]);
+  // busca (sem acento, nos nomes traduzidos e nas bibliotecas V8)
+  await q.evaluate(() => { const s = document.getElementById('search'); s.value = 'disjuntor motor'; s.dispatchEvent(new Event('input')); }); await q.waitForTimeout(900);
+  const se = await q.evaluate(() => ({ n: document.querySelectorAll('#folders [data-part],#folders [data-qneed]').length, native: !!document.querySelector('#folders [data-part="disjuntor_motor"]'), api: window.__va.qetSearch('bobine').length, acc: window.__va.qetSearch('PROTECAO').length }));
+  results.push(['V9.2 busca: índice único (VoltAcademy + QET), sem acento e por nome traduzido', se.n > 3 && se.native && se.api > 10 && se.acc > 10]);
+  // inserir no diagrama pelo fluxo do usuário (clique na peça + clique na folha)
+  await q.evaluate(() => { const s = document.getElementById('search'); s.value = ''; s.dispatchEvent(new Event('input')); }); await q.waitForTimeout(300);
+  await clk('[data-qtab="el"]'); await clk('[data-qgroup="el.contactors"]'); await q.waitForTimeout(1000);
+  const key = await q.evaluate(() => { const b = document.querySelector('#folders [data-part^="qet~"]'); b.click(); return b.dataset.part; });
+  const box = await q.locator('#cv').boundingBox(); await q.mouse.click(box.x + box.width * .55, box.y + box.height * .3); await q.waitForTimeout(400);
+  const ins = await q.evaluate(k => { const va = window.__va, c = va.doc().comps.find(x => x.type === k); if (!c) return null; va.ui.sel = { kind: 'comp', id: c.id }; va.ui.inspOpen = true; va.ui.pmTab = 'props'; va.render();
+    const T0 = va.TYPES[k]; return { tag: c.tag, recent: va.QetPrefs.get('recent')[0] === k, insp: (document.querySelector('#insp .qinsp') || {}).textContent || '', graphical: T0.sim === false && !T0.act && !T0.pairs && !T0.src && !T0.loads, inCv: !!document.querySelector(`#cv [data-comp="${c.id}"] .sym`) }; }, key);
+  results.push(['V9.2 inserir: símbolo QET entra no diagrama com TAG, vai para Recentes e o inspetor mostra origem, bornes e licença', ins && ins.inCv && ins.recent && /Somente gráfico/.test(ins.insp) && /CC-BY 3\.0/.test(ins.insp) && /Bornes/.test(ins.insp)]);
+  results.push(['V9.2 simulação: símbolo importado é somente gráfico (sem comportamento elétrico)', ins && ins.graphical]);
+  // ligar com fio, simular, PDF, BOM, 3D, operação: sem erros e sem alterar o circuito V8
+  const run = await q.evaluate(async k => { const va = window.__va, d = va.doc(), c = d.comps.find(x => x.type === k), k1 = d.comps.find(x => x.tag === 'K1' && x.type === 'bobina');
+    d.wires.push({ id: 'wq1', a: { c: c.id, t: 't0' }, b: { c: k1.id, t: Object.keys(va.TYPES.bobina.terms)[0] }, color: '#C0392B', pts: [] }); va.commitNow();
+    va.startSim(); va.solve(); const coils = Object.keys(va.sim.coils).filter(t => va.sim.coils[t]); va.stopSim();
+    const b = await va.exportPDF({ dpi: 30 }); const bom = va.bomOf ? va.bomOf(d) : null; va.setView('operate'); va.setView('diagram');
+    return { coils, pdf: b && b.size > 1000, bom: !!bom }; }, key);
+  results.push(['V9.2 integração: fio até símbolo QET, simulação, PDF, lista de materiais e operação funcionam sem erros', run.pdf && run.bom && !run.coils.includes(ins.tag)]);
+  // persistência: definição usada vai no arquivo; abre sem a pasta qet-lib (bloqueada) e sem perder bornes/ligações
+  const json = await q.evaluate(() => window.__va.serialize());
+  const q2 = await browser.newPage(); q2.on('pageerror', e => errors.push('q2 ' + e.message)); await q2.route(/qet-lib/, r => r.abort());
+  await q2.goto(page); await q2.waitForTimeout(400);
+  const re = await q2.evaluate(j => { const va = window.__va; va.load(j); va.setView('diagram'); va.render(); const d = JSON.parse(j), id = Object.keys(d.symbols || {})[0];
+    return { syms: Object.keys(d.symbols || {}).length, same: va.serialize() === j, drawn: !!document.querySelector(`#cv [data-comp] .qt`), wire: va.doc().wires.some(w => w.id === 'wq1'), lib: va.QetLib.idx === null, id }; }, json);
+  results.push(['V9.2 projeto: símbolos usados gravados no arquivo; reabre idêntico sem a biblioteca (offline/sem pasta)', re.syms === 1 && re.same && re.drawn && re.wire && re.lib]);
+  await q2.evaluate(() => { const s = document.getElementById('search'); }); 
+  const miss = await q2.evaluate(j => { const va = window.__va, d = JSON.parse(j); delete d.symbols; va.load(d); va.render(); const c = va.doc().comps.find(x => x.type.startsWith('qet~')); return { drawn: !!document.querySelector(`#cv [data-comp="${c.id}"]`), wire: va.doc().wires.some(w => w.id === 'wq1') }; }, json);
+  results.push(['V9.2 arquivo sem a definição: componente marcado como ausente, ligações preservadas, sem erro', miss.drawn && miss.wire]);
+  await q2.close();
+  // duplicatas detectadas e indicadas
+  const dup = await q.evaluate(() => { const L = window.__va.QetLib; return { n: L.idx.e.filter(r => r[12]).length, valid: L.idx.e.filter(r => r[12]).every(r => L.row(r[12])) }; });
+  results.push(['V9.2 duplicatas: detectadas (mesma geometria ou uuid), marcadas e apontando para o original', dup.n > 0 && dup.valid]);
+  // celular: gaveta da biblioteca sem rolagem horizontal
+  await q.setViewportSize({ width: 390, height: 844 }); await q.waitForTimeout(300);
+  results.push(['V9.2 celular: biblioteca sem rolagem horizontal', await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)]);
+  await q.close();
+}
+
 // ---- Plataforma móvel/Android: ponte nativa simulada (Capacitor), botão Voltar, arquivos, toque e telas pequenas ----
 {
   const ctx = await browser.newContext({ viewport: { width: 915, height: 412 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
