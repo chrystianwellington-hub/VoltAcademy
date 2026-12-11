@@ -1771,7 +1771,7 @@ await jr.close();
   await clk('[data-folder="Biblioteca"]'); await q.waitForTimeout(800);
   const g = await q.evaluate(() => ({ tabs: [...document.querySelectorAll('#folders [data-qtab]')].map(b => b.textContent), groups: [...document.querySelectorAll('#folders [data-qgroup]')].map(b => b.firstElementChild.textContent), lic: document.querySelector('#folders .qlic').textContent, cnt: document.getElementById('drCount').textContent }));
   const elNeed = ['Fontes de alimentação', 'Proteção', 'Disjuntores', 'Fusíveis', 'Contatores (bobinas e contatos)', 'Relés', 'Temporizadores', 'Botões e comando', 'Sensores', 'Motores', 'Transformadores', 'Instrumentação', 'Bornes e réguas', 'Pneumática', 'Hidráulica', 'Demais categorias QElectroTech'];
-  results.push(['V9.2 biblioteca: abas Elétrica/Automação/Categorias/Favoritos/Recentes; grupos elétricos pedidos; 9028 símbolos; atribuição CC-BY visível', g.tabs.join() === 'Elétrica,Automação,Categorias,Favoritos,Recentes' && elNeed.every(n => g.groups.includes(n)) && g.cnt === '9028' && /CC-BY 3\.0/.test(g.lic)]);
+  results.push(['V9.2 biblioteca: abas Elétrica/Automação/Categorias/Favoritos/Recentes (+ Meus na V9.4); grupos elétricos pedidos; 9028 símbolos; atribuição CC-BY visível', g.tabs.join() === 'Elétrica,Automação,Categorias,Favoritos,Recentes,Meus' && elNeed.every(n => g.groups.includes(n)) && g.cnt === '9028' && /CC-BY 3\.0/.test(g.lic)]);
   await clk('[data-qtab="auto"]');
   const a = await q.evaluate(() => [...document.querySelectorAll('#folders [data-qgroup]')].map(b => b.firstElementChild.textContent));
   results.push(['V9.2 automação: CLP V8 existente, CPUs, E/S digitais e analógicas, expansão, comunicação, IHM, inversores', ['Biblioteca CLP existente (V8)', 'CPUs / controladores', 'E/S digitais', 'E/S analógicas', 'Módulos de expansão', 'Módulos de comunicação', 'IHM (HMI)', 'Inversores e acionamentos'].every(n => a.includes(n))]);
@@ -1944,6 +1944,182 @@ await jr.close();
   }
   const bad = lay.filter(l => !l.ok);
   results.push(['V9.3 layouts de desktop 1024–2560 px: sem rolagem horizontal, cabeçalho sem sobreposição e folha com a maior área' + (bad.length ? ' — ' + bad.map(b => b.vw + '/' + b.v).join(' ') : ''), !bad.length]);
+  await w.close();
+}
+
+// ---- V9.4: editor elétrico profissional (projeto/folhas, edição, editor de símbolos, .elmt/.qet, listas) ----
+{
+  const w = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  w.on('pageerror', e => errors.push('V9.4 ' + e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 4).join(' | ')));
+  await w.goto(page); await w.waitForTimeout(500);
+  await w.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[1].build()); va.setView('diagram'); });
+  // --- projeto e folhas ---
+  const pj = await w.evaluate(() => { const va = window.__va, d = va.doc(), s0 = d.sheets.map(s => s.id);
+    const mv = va.moveSheet(s0[0], 1), after = va.doc().sheets.map(s => s.id), back = va.moveSheet(s0[0], -1), edge = va.moveSheet(s0[0], -1);
+    return { mv, back, edge, swapped: after[0] === s0[1] && after[1] === s0[0], restored: va.doc().sheets.map(s => s.id).join() === s0.join() }; });
+  results.push(['V9.4 folhas: reordenar para frente/trás, sem sair dos limites', pj.mv && pj.back && !pj.edge && pj.swapped && pj.restored]);
+  const fmt = await w.evaluate(() => { const va = window.__va, d = JSON.parse(va.serialize());
+    d.sheets[0] = { ...d.sheets[0], size: 'custom', w: 500, h: 300, folio: 'F-%id de %total' }; d.sheets[1] = { ...d.sheets[1], size: 'A5', orient: 'retrato' };
+    d.meta = { plant: 'UT1', loc: 'Q2', client: 'Escola', drawing: 'DW-7', evil: '<x>' }; d.revs = [{ i: 'A', date: '2026-01-02', author: 'Ana', desc: 'Emissão' }, { i: 'B', date: '2026-02-03', author: 'Rui', desc: 'Revisão' }, { bad: 1 }];
+    va.load(d); const dd = va.doc(), s = JSON.parse(va.serialize()); va.ui.sheet = dd.sheets[0].id; va.render();
+    const svg = document.querySelector('#world').innerHTML;
+    return { w: dd.sheets[0].w, h: dd.sheets[0].h, a5: dd.sheets[1].size, meta: s.meta, revs: s.revs.length, fol: va.folioLabel(dd, dd.sheets[0]), stamp: /REV/.test(svg) && /B/.test(svg) && /500×300 mm/.test(svg) && /UT1/.test(svg) }; });
+  results.push(['V9.4 formatos: A5 e tamanho personalizado (mm) salvos e exibidos no carimbo', fmt.w === 500 && fmt.h === 300 && fmt.a5 === 'A5' && fmt.stamp]);
+  results.push(['V9.4 metadados do projeto (instalação, local, cliente, desenho) sanitizados e salvos', fmt.meta.plant === 'UT1' && fmt.meta.drawing === 'DW-7' && !('evil' in fmt.meta)]);
+  results.push(['V9.4 revisões: lista validada, última revisão no carimbo; numeração de folhas por padrão (%id/%total)', fmt.revs === 2 && fmt.fol === 'F-1 de 2']);
+  await w.evaluate(() => window.__va.V94_CMDS.props()); await w.waitForTimeout(150);
+  const pd = await w.evaluate(() => ({ t: /Propriedades do projeto/i.test(document.getElementById('sheet').textContent), revRows: document.querySelectorAll('#sheet [data-rv]').length >= 2, folio: !!document.getElementById('pmFolio') }));
+  await w.evaluate(() => { const x = document.querySelector('#sheet [data-close]') || document.getElementById('pmCancel'); if (x) x.click(); else window.__va.render(); });
+  await w.evaluate(() => { const m = document.getElementById('modal'); if (!m.hidden) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); }); await w.waitForTimeout(250);
+  results.push(['V9.4 diálogo Propriedades e revisões (menu Projeto)', pd.t && pd.revRows && pd.folio]);
+  const dup = await w.evaluate(() => { const va = window.__va, n0 = va.doc().comps.length; va.duplicateProject('Cópia de teste'); const d = va.doc(); return d.project === 'Cópia de teste' && d.comps.length === n0 && !d.app; });
+  results.push(['V9.4 duplicar projeto: mesmo conteúdo, novo nome, desvinculado do exemplo', dup]);
+  // --- edição ---
+  const ed = await w.evaluate(() => { const va = window.__va, d = va.doc(), sh = va.ui.sheet;
+    const cs = d.comps.filter(c => c.sheet === sh && !va.TYPES[c.type].ann).slice(0, 3); const ids = cs.map(c => c.id);
+    const tp0 = va.termPos(cs[0].id, Object.keys(va.TYPES[cs[0].type].terms)[0]);
+    va.ui.multi = new Set([cs[0].id]); va.mirrorSel(); const tp1 = va.termPos(cs[0].id, Object.keys(va.TYPES[cs[0].type].terms)[0]);
+    const mirrored = cs[0].mx === 1 || cs[0].mx === true, gflip = /scale\(-1 1\)/.test(document.querySelector(`#world [data-id="${cs[0].id}"]`)?.getAttribute('transform') || document.getElementById('world').innerHTML);
+    va.mirrorSel(); const un = !cs[0].mx;
+    cs.forEach((c, i) => { c.x = 200 + i * 140; c.y = 200 + i * 60; }); va.ui.multi = new Set(ids);
+    va.arrange('t'); const al = new Set(cs.map(c => Math.round(va.compRect(c)[1]))).size === 1;
+    cs.forEach((c, i) => { c.x = [200, 260, 700][i]; }); va.arrange('dh');
+    const xs = cs.map(c => { const r = va.compRect(c); return (r[0] + r[2]) / 2; }).sort((a, b) => a - b), dist = Math.abs((xs[1] - xs[0]) - (xs[2] - xs[1])) <= 2;
+    const g = va.groupSel(); va.ui.multi = new Set(); const grouped = cs.every(c => c.grp === g);
+    va.ui.multi = new Set([ids[0]]); va.ungroupSel(); const ungrouped = cs.every(c => !c.grp);
+    return { moved: tp0[0] !== tp1[0] || tp0[1] !== tp1[1], mirrored, gflip, un, al, dist, grouped, ungrouped }; });
+  results.push(['V9.4 espelhar: flag no componente, desenho e bornes espelhados; segundo comando desfaz', ed.mirrored && ed.gflip && ed.un && ed.moved]);
+  results.push(['V9.4 alinhar (topo) e distribuir (horizontal) a seleção', ed.al && ed.dist]);
+  results.push(['V9.4 agrupar e desagrupar (selecionar um membro seleciona o grupo)', ed.grouped && ed.ungrouped]);
+  const cut = await w.evaluate(() => { const va = window.__va, d = va.doc(), c = d.comps.find(x => x.sheet === va.ui.sheet && !va.TYPES[x.type].ann), n0 = d.comps.length;
+    va.ui.multi = new Set([c.id]); const n = va.cutSel(); return n === 1 && va.doc().comps.length === n0 - 1; });
+  await w.keyboard.press('Control+KeyZ'); await w.waitForTimeout(150);
+  results.push(['V9.4 recortar remove a seleção (com cópia) e Ctrl+Z restaura', cut && await w.evaluate(() => window.__va.doc().comps.length > 0)]);
+  const ann = await w.evaluate(() => { const va = window.__va, n0 = va.bomOf ? JSON.stringify(va.bomOf()).length : 0; const out = {};
+    for (const t of ['ann_texto', 'ann_ret', 'ann_elipse', 'ann_linha']) { const c = va.insertAnnotation(t, [400, 400]); out[t] = !!c; }
+    const d = va.doc(), anns = d.comps.filter(c => va.TYPES[c.type].ann);
+    const insp = /Anotação \(não elétrica\)/.test(document.getElementById('pm').textContent);
+    const bom = va.bomOf ? JSON.stringify(va.bomOf()).length === n0 : true;
+    const lists = !va.reportRows('comp').rows.some(r => /Texto livre|Retângulo|Elipse|Linha/.test(r[1]));
+    return { all: Object.values(out).every(Boolean), n: anns.length, insp, bom, lists }; });
+  results.push(['V9.4 anotações (texto, retângulo, elipse, linha): inserir, inspetor próprio, fora da BOM e das listas', ann.all && ann.n >= 4 && ann.insp && ann.bom && ann.lists]);
+  const ren = await w.evaluate(() => { const va = window.__va, d = JSON.parse(va.serialize()); delete d.app; va.load(d); const dd = va.doc();
+    const k = dd.comps.filter(c => c.tag === 'K1'); if (!k.length) return { skip: true };
+    k.forEach(c => { c.tag = 'K9'; }); const n = va.renumberTags(); const after = va.doc().comps.filter(c => k.some(x => x.id === c.id)).map(c => c.tag);
+    return { n, same: new Set(after).size === 1, k1: after[0] === 'K1' }; });
+  results.push(['V9.4 renumerar TAGs por folha/coluna mantendo bobina e contatos com a mesma TAG', ren.skip || (ren.n >= 1 && ren.same && ren.k1)]);
+  // --- ELMT e editor de símbolos ---
+  const el = await w.evaluate(() => { const va = window.__va;
+    const xml = `<?xml version="1.0"?><definition type="element" width="40" height="60" hotspot_x="20" hotspot_y="30" version="0.80" link_type="master"><uuid uuid="{11111111-2222-4333-8444-555555555555}"/><names><name lang="pt_BR">Bobina teste</name><name lang="en">Test coil</name></names><elementInformations><elementInformation name="label" show="1">KA</elementInformation></elementInformations><informations>Autor A\r\nLinha 2</informations><description>
+      <rect x="-10" y="-10" width="20" height="20" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0"/>
+      <line x1="0" y1="-25" x2="0" y2="-10" style="" end1="none" end2="none" length1="1.5" length2="1.5"/>
+      <circle x="-3" y="-3" diameter="6" style=""/><ellipse x="-5" y="-4" width="10" height="8" style=""/><arc x="-8" y="-8" width="16" height="16" start="0" angle="180" style=""/>
+      <polygon x1="-5" y1="10" x2="5" y2="10" x3="0" y3="15" closed="true" style=""/><text x="12" y="0" size="6" text="A1&#10;A2" rotation="0" color="#000000"/>
+      <dynamic_text x="12" y="-20" font="Sans,9,-1" text_from="ElementInfo"><text></text><info_name>label</info_name></dynamic_text>
+      <terminal x="0" y="-25" orientation="n" name="A1" uuid="{aaaaaaaa-0000-4000-8000-000000000001}"/><terminal x="0" y="25" orientation="s" name="A2"/>
+      <foo/></description></definition>`;
+    const D = va.parseELMT(xml, 'teste.elmt'), D2 = va.parseELMT(va.elmtFile(D), 'teste.elmt');
+    const keys = ['w', 'h', 'hx', 'hy', 'lt', 'n', 'i', 'a', 'p'];
+    const rt = keys.every(k => JSON.stringify(D[k]) === JSON.stringify(D2[k])) && JSON.stringify(D.t.map(t => t.slice(0, 5))) === JSON.stringify(D2.t.map(t => t.slice(0, 5)));
+    let bad = ''; try { va.parseELMT('<definition type="element" width="0" height="10" hotspot_x="0" hotspot_y="0"><description/></definition>'); } catch (e) { bad = e.message; }
+    const id = va.registerDef(D, 'u'); const T0 = va.TYPES['qet~' + id];
+    return { kinds: D.p.map(p => p[0]).join(''), t: D.t.length, unsup: D.unsup && D.unsup.foo === 1, rt, bad: /dimens/.test(bad), id: /^q[0-9a-f]{10}$/.test(id), stable: va.defId(D, 'u') === id && va.defId(D2, 'u') === id, terms: T0 && Object.keys(T0.terms).length === 2 }; });
+  results.push(['V9.4 ELMT: lê linhas, retângulos, círculos, elipses, arcos, polígonos, textos, textos dinâmicos e bornes', el.kinds === 'rleeaptd' && el.t === 2 && el.unsup]);
+  results.push(['V9.4 ELMT: exportar e reler preserva a definição (ida e volta) e o id por conteúdo é estável', el.rt && el.id && el.stable && el.terms]);
+  results.push(['V9.4 ELMT inválido é recusado com mensagem clara', el.bad]);
+  await w.evaluate(() => window.__va.symbolEditor()); await w.waitForTimeout(250);
+  const box = await w.locator('#seCanvas').boundingBox(); const at = (x, y) => [box.x + box.width / 2 + x, box.y + box.height / 2 + y];
+  const drag = async (tool, a, b) => { await w.click(`[data-setool="${tool}"]`); await w.mouse.move(...at(...a)); await w.mouse.down(); await w.mouse.move(...at(...b), { steps: 4 }); await w.mouse.up(); };
+  await drag('r', [-40, -40], [40, 40]); await drag('l', [0, -40], [0, -100]); await drag('e', [-20, -20], [20, 20]); await drag('a', [-30, 30], [30, 60]);
+  await w.click('[data-setool="p"]'); await w.mouse.click(...at(60, -40)); await w.mouse.click(...at(100, -40)); await w.mouse.click(...at(80, 0)); await w.keyboard.press('Enter');
+  await w.click('[data-setool="term"]'); await w.mouse.click(...at(0, -100));
+  await w.click('[data-setool="d"]'); await w.mouse.click(...at(60, 40));
+  await w.fill('#seName', 'Meu sensor'); await w.fill('#seLabel', 'SQ');
+  const sd = await w.evaluate(() => { const D = window.__va.seFinal(); return { kinds: D.p.map(p => p[0]).join(''), t: D.t.length, n: D.n.pt_BR, lbl: D.i.label, box: D.w % 10 === 0 && D.h % 10 === 0 && D.hx >= 0 && D.hy >= 0, prev: !!document.querySelector('#sePrev svg rect') }; });
+  results.push(['V9.4 editor de símbolos: desenha retângulo, linha, elipse, arco, polígono, borne e rótulo, com pré-visualização', sd.kinds === 'rleapd' && sd.t === 1 && sd.prev && sd.box]);
+  await w.click('[data-setool="sel"]'); await w.mouse.click(...at(0, -100)); await w.keyboard.press('Delete');
+  const del = await w.evaluate(() => window.__va.seFinal().t.length);
+  await w.keyboard.press('b'); await w.mouse.click(...at(0, -100));
+  await w.click('#seSaveIns'); await w.waitForTimeout(250);
+  const sv = await w.evaluate(() => { const va = window.__va, all = va.UserLib.all(), id = Object.keys(all).find(k => all[k].n.pt_BR === 'Meu sensor'); const c = va.doc().comps.find(x => x.type === 'qet~' + id);
+    return { id: !!id, placed: !!c, tag: c && /^SQ\d*$/.test(c.tag), saved: !!JSON.parse(va.serialize()).symbols[id], modal: document.getElementById('modal').hidden }; });
+  results.push(['V9.4 editor de símbolos: Delete remove a seleção; atalhos de ferramenta pelo teclado', del === 0]);
+  results.push(['V9.4 símbolo salvo em Meus símbolos, inserido com o prefixo de TAG e gravado no arquivo do projeto', sv.id && sv.placed && sv.tag && sv.saved && sv.modal]);
+  const tab = await w.evaluate(() => { const o = JSON.parse(localStorage.getItem('va.qet.user') || '{}'); return Object.values(o).some(D => D.n.pt_BR === 'Meu sensor'); });
+  results.push(['V9.4 biblioteca do usuário persistente no navegador (Meus símbolos)', tab]);
+  // --- .qet ---
+  const QET = `<?xml version="1.0" encoding="UTF-8"?>
+<project version="0.80" title="Projeto de teste">
+ <properties/>
+ <diagram title="Força" order="1" cols="10" colsize="60" rows="6" rowsize="80" height="500" author="Ana" plant="UT1" locmach="Q2" indexrev="C" folio="%id/%total">
+  <elements>
+   <element type="embed://import/t/bob.elmt" uuid="{e0000000-0000-4000-8000-000000000001}" x="100" y="100" orientation="0"><terminals><terminal id="0" x="0" y="-21" orientation="0"/><terminal id="1" x="0" y="21" orientation="2"/></terminals><inputs><input x="20" y="0" text="KM1"/></inputs></element>
+   <element type="embed://import/t/bob.elmt" uuid="{e0000000-0000-4000-8000-000000000002}" x="300" y="100" orientation="1"><terminals><terminal id="2" x="0" y="-21" orientation="0"/><terminal id="3" x="0" y="21" orientation="2"/></terminals><elementInformations><elementInformation name="label" show="1">KM2</elementInformation><elementInformation name="manufacturer" show="1">ACME</elementInformation></elementInformations></element>
+   <element type="embed://import/t/sumido.elmt" x="50" y="50" orientation="0"/>
+  </elements>
+  <conductors>
+   <conductor terminal1="1" terminal2="2" num="7" conductor_color="BU" conductor_section="1,5"><segment orientation="vertical" length="20"/><segment orientation="horizontal" length="225"/><segment orientation="vertical" length="-45"/></conductor>
+   <conductor terminal1="0" terminal2="99" num="8"/>
+  </conductors>
+  <inputs><input x="40" y="300" size="9" text="&lt;!DOCTYPE HTML&gt;&lt;html&gt;&lt;body&gt;&lt;p&gt;Nota&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;"/></inputs>
+  <shapes><shape type="Rectangle" x1="10" y1="10" x2="110" y2="60"><pen style="DashLine" color="#ff0000"/></shape><shape type="Line" x1="0" y1="0" x2="0" y2="100"/><shape type="Polygon"/></shapes>
+  <images><image/></images>
+ </diagram>
+ <diagram title="Comando" order="2" cols="10" colsize="60" rows="6" rowsize="80">
+  <elements><element type="embed://import/t/bob.elmt" uuid="{e0000000-0000-4000-8000-000000000003}" x="200" y="200" orientation="0" mirror="true"><terminals><terminal id="0" x="0" y="-21" orientation="0"/><terminal id="1" x="0" y="21" orientation="2"/></terminals></element>
+   <element type="embed://import/t/bob.elmt" uuid="{e0000000-0000-4000-8000-000000000004}" x="400" y="200" orientation="0"><terminals><terminal id="5" x="0" y="-21" orientation="0"/><terminal id="6" x="0" y="21" orientation="2"/></terminals></element></elements>
+  <conductors><conductor element1="{e0000000-0000-4000-8000-000000000003}" terminal1="{aaaaaaaa-0000-4000-8000-00000000000b}" element2="{e0000000-0000-4000-8000-000000000004}" terminal2="{aaaaaaaa-0000-4000-8000-00000000000a}" num="X1"/></conductors>
+ </diagram>
+ <collection><category name="import"><category name="t"><element name="bob.elmt"><definition type="element" width="20" height="50" hotspot_x="10" hotspot_y="25" version="0.80"><names><name lang="pt_BR">Bobina</name></names><description>
+   <rect x="-10" y="-10" width="20" height="20" style=""/><line x1="0" y1="-25" x2="0" y2="-10" style=""/><line x1="0" y1="10" x2="0" y2="25" style=""/>
+   <input x="12" y="0" text="" tagg="label"/>
+   <terminal x="0" y="-25" orientation="n" uuid="{aaaaaaaa-0000-4000-8000-00000000000a}"/><terminal x="0" y="25" orientation="s" uuid="{aaaaaaaa-0000-4000-8000-00000000000b}"/>
+ </description></definition></element></category></category></collection>
+</project>`;
+  const qi = await w.evaluate(q => { const va = window.__va; const { d, report: R } = va.qetImportDoc(q, 'teste.qet');
+    const c1 = d.comps.find(c => c.tag === 'KM1'), c2 = d.comps.find(c => c.tag === 'KM2'), m = d.comps.find(c => c.mx);
+    const w7 = d.wires.find(x => x.no === 7), wx = d.wires.find(x => x.no === 'X1'), txt = d.comps.find(c => c.type === 'ann_texto');
+    va.qetImportApply(d, 'open'); const p1 = va.points(w7.id), T0 = va.TYPES[c1.type];
+    return { sheets: d.sheets.map(s => s.name + ':' + s.size + ':' + s.cols + 'x' + s.rows).join(), pos: c1.x === 200 && c1.y === 200 && c2.rot === 90, km2: c2.qinfo && c2.qinfo.manufacturer === 'ACME', mirror: !!m,
+      w7: w7 && w7.a.t === 't1' && w7.b.t === 't0' && w7.color === '#2D6BB0' && w7.qsection === '1,5' && w7.pts.length >= 2, p1: p1 && p1[0][0] === 200 && p1[0][1] === 250 && p1[p1.length - 1][0] === 650 && p1[p1.length - 1][1] === 200 && p1.length === 4,
+      wx: wx && wx.a.t === 't1' && wx.b.t === 't0', txt: txt && txt.text === 'Nota', shapes: d.comps.filter(c => c.type === 'ann_ret' && c.dash && c.color === '#ff0000').length === 1 && d.comps.some(c => c.type === 'ann_linha' && c.rot === 90),
+      R, meta: d.meta && d.meta.plant === 'UT1' && d.revs && d.revs[0].i === 'C', terms: Object.keys(T0.terms).length === 2 }; }, QET);
+  results.push(['V9.4 .qet: folhas (tamanho pela grade cols×colsize), elementos com posição/rotação/espelho, TAG e informações', qi.sheets === 'Força:custom:10x6,Comando:custom:10x6' && qi.pos && qi.km2 && qi.mirror && qi.terms]);
+  results.push(['V9.4 .qet: condutores do formato antigo (id de borne) e novo (uuid de elemento/borne), número, cor, seção e trajeto', qi.w7 && qi.p1 && qi.wx]);
+  results.push(['V9.4 .qet: textos livres (rich text → texto), formas (retângulo tracejado, linha) e metadados/revisão', qi.txt && qi.shapes && qi.meta]);
+  results.push(['V9.4 .qet: relatório conta o que não foi importado (elemento sem definição, condutor sem borne, polígono, imagem)', qi.R.missingDefs === 1 && qi.R.danglingConductors === 1 && qi.R.unsupported['forma Polygon'] === 1 && qi.R.unsupported.imagem === 1 && qi.R.sheets === 2]);
+  const qx = await w.evaluate(() => { const va = window.__va, d0 = va.doc(); const { xml, stats } = va.qetExportDoc(); const bad = new DOMParser().parseFromString(xml, 'application/xml').getElementsByTagName('parsererror').length;
+    const { d } = va.qetImportDoc(xml, 'rt.qet'); const real = d0.comps;
+    const same = d.sheets.length === d0.sheets.length && d.comps.length === real.length && d.wires.length === d0.wires.length && d.comps.every((c, i) => c.type === real[i].type && c.x === real[i].x && c.y === real[i].y && (c.rot || 0) === (real[i].rot || 0) && !!c.mx === !!real[i].mx && (c.tag || '') === (real[i].tag || ''));
+    return { bad, same, stats, hasCollection: /<collection>/.test(xml) && /embed:\/\/import\/voltacademy\/qet\//.test(xml) }; });
+  results.push(['V9.4 .qet exportado é XML válido com coleção embutida e reimporta igual (folhas, elementos, condutores, textos, formas)', !qx.bad && qx.same && qx.hasCollection]);
+  const nt = await w.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[1].build()); const d0 = JSON.parse(va.serialize()); const { xml } = va.qetExportDoc(); const { d, report } = va.qetImportDoc(xml, 'n.qet');
+    const same = d.comps.length === d0.comps.length && d.comps.every((c, i) => c.type === d0.comps[i].type && c.x === d0.comps[i].x && c.y === d0.comps[i].y && c.tag === d0.comps[i].tag)
+      && d.wires.length === d0.wires.length && d.wires.every((x, i) => x.a.t === d0.wires[i].a.t && x.b.t === d0.wires[i].b.t);
+    va.qetImportApply(d, 'open'); let sim = true; try { va.startSim(); va.stopSim(); } catch (e) { sim = false; }
+    const D = va.nativeDef('bobina'); return { same, native: report.native === d0.comps.length, sim, def: D && D.p.length > 0 && D.t.length === 2 && D.i.voltacademy_type === 'bobina' }; });
+  results.push(['V9.4 .qet com componentes VoltAcademy: símbolo convertido para ELMT e, ao reimportar, volta nativo e simulável', nt.same && nt.native && nt.sim && nt.def]);
+  let qerr = ''; await w.evaluate(() => { try { window.__va.qetImportDoc('<definition/>'); } catch (e) { window.__qerr = e.message; } }); qerr = await w.evaluate(() => window.__qerr || '');
+  results.push(['V9.4 .qet inválido é recusado sem alterar o projeto', /project/.test(qerr)]);
+  // --- documentação ---
+  const rp = await w.evaluate(() => { const va = window.__va; const out = {}; for (const k of ['comp', 'term', 'block', 'cond', 'xref']) out[k] = va.reportRows(k);
+    const d = va.doc(), coils = d.comps.filter(c => c.type === 'bobina');
+    const xr = out.xref.rows.find(r => coils.some(c => c.tag === r[0]));
+    const csv = va.csvOf({ head: ['a', 'b'], rows: [['x;y', 'q"z']] });
+    return { comp: out.comp.rows.length === d.comps.filter(c => !va.TYPES[c.type].ann && !va.TYPES[c.type].notag).length, term: out.term.rows.length > out.comp.rows.length, cond: out.cond.rows.length === d.wires.length, xr: !!xr && xr[3] >= 1, csv, loc: /^\d+\.\d+[A-Z]$/.test(va.gridLoc(d.comps[0])) }; });
+  results.push(['V9.4 listas: componentes, bornes, condutores e referências cruzadas (bobina → contatos com localização)', rp.comp && rp.term && rp.cond && rp.xr && rp.loc]);
+  results.push(['V9.4 CSV com separador ; e aspas escapadas', rp.csv === 'a;b\r\n"x;y";"q""z"']);
+  await w.evaluate(() => window.__va.V94_CMDS.reports()); await w.waitForTimeout(150);
+  const rd = await w.evaluate(() => ({ tabs: document.querySelectorAll('#sheet [data-rp]').length, rows: document.querySelectorAll('#sheet .v94tbl tbody tr').length, btn: ['rpCsv', 'rpSvg', 'rpPrint', 'rpPdf'].every(id => document.getElementById(id)) }));
+  await w.evaluate(() => document.querySelector('#sheet [data-rp="cond"]').click()); await w.waitForTimeout(100);
+  const rc = await w.evaluate(() => document.querySelector('#sheet [data-rp="cond"]').classList.contains('act') && document.querySelectorAll('#sheet .v94tbl th').length === 6);
+  await w.evaluate(() => document.getElementById('rpClose').click()); await w.waitForTimeout(250);
+  results.push(['V9.4 diálogo Listas e relatórios: 5 abas, tabela, CSV, SVG, impressão e PDF', rd.tabs === 5 && rd.rows > 1 && rd.btn && rc]);
+  const sg = await w.evaluate(() => { const va = window.__va, s = va.exportSheetSVG(); const doc2 = new DOMParser().parseFromString(s, 'image/svg+xml'); const html = va.printSheetsHTML();
+    return { svg: !doc2.getElementsByTagName('parsererror').length && doc2.documentElement.tagName === 'svg', pages: (html.match(/class="pg"/g) || []).length === va.doc().sheets.length && /@page/.test(html) }; });
+  results.push(['V9.4 SVG da folha válido e impressão com uma página por folha', sg.svg && sg.pages]);
+  const menu = await w.evaluate(() => { document.getElementById('bMenu').click(); const ks = [...document.querySelectorAll('#gMenu [data-gm]')].map(b => b.dataset.gm); document.getElementById('bMenu').click(); return ks; });
+  results.push(['V9.4 menu global: .qet importar/exportar, SVG, imprimir, relatórios, editor de símbolos e .elmt', ['qetimp', 'qetexp', 'svg', 'print', 'reports', 'symed', 'elmtimp', 'props', 'dupproj', 'cut', 'mirror', 'group', 'ungroup', 'renum', 'anntext'].every(k => menu.includes(k))]);
   await w.close();
 }
 

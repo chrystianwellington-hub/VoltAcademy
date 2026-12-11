@@ -1,6 +1,6 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-11 · Fase atual: **V9.3 concluída** (área de trabalho profissional Web). Próxima: V9.4 (aguarda autorização do proprietário).
+Atualizado em: 2026-12-11 · Fase atual: **V9.4 concluída** (editor elétrico profissional Web, parcial frente ao QElectroTech — ver `V9_FEATURE_PARITY.md`). Próxima: V9.5 (aguarda autorização do proprietário).
 
 ## Linha de base (checkpoint)
 - Commit da linha de base: `aaa71ed` (V8 0.8.0, versionCode 2). Checkpoint no GitHub: branch `checkpoint/v8-baseline` → `aaa71ed`
@@ -50,6 +50,42 @@ Atualizado em: 2026-12-11 · Fase atual: **V9.3 concluída** (área de trabalho 
   temas, layouts 1024–2560 px em 5 telas); 2 testes V8 de "ferramentas centralizadas" reescritos para o novo cabeçalho.
   Suíte 540/540; linha de base V8 141/141; biblioteca 9/9; lint e build Web OK.
 
+## V9.4 — editor elétrico profissional (concluída com itens parciais, somente Web)
+- Projeto/folhas: formato A5 (além de A4–A0) e **personalizado em mm** (100–2000); reordenar folhas (↑/↓ no Painel);
+  **Propriedades e revisões** (instalação =, localização +, cliente, nº do desenho, padrão de folio `%id/%total`
+  com `%plant`/`%loc`, folio por folha, tabela de revisões); carimbo mostra =/+, folio e revisão atual; **duplicar projeto**.
+- Edição: **espelhar** (M; bornes e desenho, antes da rotação), **alinhar** (esq./centro/dir./topo/meio/base) e
+  **distribuir** (≥ 3), **agrupar/desagrupar** (Ctrl+G / Ctrl+Shift+G; clicar num membro seleciona o grupo),
+  **recortar** (Ctrl+X), **renumerar TAGs** por folha/coluna (bobina e contatos continuam com a mesma TAG; desativado
+  em exemplos/exercícios). **Anotações** não elétricas: texto multilinha, retângulo, elipse, linha (fora da simulação,
+  da BOM, das listas e da verificação).
+- **Editor de símbolos** (menu Editar ou aba Meus da Biblioteca): linha, retângulo, elipse/círculo, arco, polígono,
+  texto, texto do rótulo (TAG), bornes com orientação; selecionar/mover/excluir, estilos QET (tracejado, espessura,
+  preenchimento); nome, prefixo de TAG, fabricante, referência, tipo de vínculo; pré-visualização; "Substituir no projeto".
+  Salva em **Meus símbolos** (`localStorage['va.qet.user']`) e no arquivo do projeto (`symbols`). Id por conteúdo
+  `q` + 10 hex (hash próprio; uuids de borne fora do hash).
+- **ELMT**: leitor/gravador próprios no navegador (DOMParser; mesmo modelo de primitivas do importador V9.2); importar
+  `.elmt` para Meus símbolos e exportar qualquer símbolo. Ida e volta preserva a definição.
+- **`.qet`**: importação (0.80–0.200: coleção embutida, folhas com grade cols×colsize/rows×rowsize → tamanho
+  personalizado, elementos com posição/orientação/espelho/TAG/informações, condutores pelo id de borne do formato antigo
+  e por uuid de elemento/borne do novo, segmentos → dobras, número/cor/seção, textos livres (rich text → texto),
+  linhas/retângulos/elipses → anotações, planta/local/revisão) com **relatório** do que não entrou (imagens, tabelas,
+  polígonos/caminhos livres, elementos sem definição, condutores sem borne); abrir como projeto ou adicionar folhas.
+  Exportação 0.80 com coleção embutida; componentes VoltAcademy viram símbolos ELMT gerados do próprio desenho e levam
+  `voltacademy_type`/propriedades em `elementInformations`, voltando **nativos e simuláveis** ao reimportar.
+  Validação: `scripts/qet-validate.mjs --src <clone>` em 68 projetos reais (fora do Git) — 68/68 importados, 3 288/3 288
+  condutores ligados, 68/68 XML válidos, 68/68 idênticos após exportar e reimportar (tabela em `V9_FEATURE_PARITY.md`).
+- **Listas e relatórios** (menu Projeto): componentes (local folha.coluna+linha, fabricante, referência), bornes,
+  réguas de bornes, condutores (nº, origem, destino, cor, seção), referências cruzadas (bobina/temporizador/símbolo
+  mestre → contatos; contatos sem mestre; renvois), CSV (;) de cada lista, **SVG da folha** e **impressão** direta
+  (uma folha por página); PDF V8 inalterado.
+- Correções encontradas na validação: `QetLib.row` quebrava sem o índice da biblioteca carregado (símbolos do usuário);
+  `nativeSave` (Android) só aceitava .json/.pdf/.csv.
+- Comportamento elétrico, simulação, CLP/Ladder, HMI, formato `version: 6` (campos novos opcionais: `meta`, `revs`,
+  folha `w`/`h`/`folio`, comp `mx`/`grp`/`qinfo`, fio `qcolor`/`qsection`): inalterados para projetos existentes.
+- Testes: bloco V9.4 com 31 testes; teste V9.2 das abas da Biblioteca atualizado (nova aba Meus).
+  Suíte 571/571; linha de base V8 141/141; biblioteca 9/9; lint e build Web OK; `qet-validate` 68/68.
+
 ## Decisões
 1. Integração nativa *clean-room*: nenhum código GPL do QET no VoltAcademy; interoperar via formatos `.qet`/`.elmt`.
 2. Símbolos: tipo dinâmico `qet~<uuid>` pelo mesmo Proxy que já gera `clp~`; símbolos usados vão para
@@ -66,6 +102,13 @@ Atualizado em: 2026-12-11 · Fase atual: **V9.3 concluída** (área de trabalho 
 9. (V9.2) CLP: nenhum perfil novo. Símbolos QET com família reconhecida (Micro800 5, S7-1200 73, M221 5) só apontam
    para a família V8 (`PLC_FAMILIES`); o perfil simulável continua sendo o CLP configurável V8. Sem especificação inventada.
 10. (V9.2) Favoritos/recentes por navegador (`localStorage` `va.qet.fav` / `va.qet.recent`), valendo para peças V8 e QET.
+11. (V9.4) `.qet`/`.elmt` lidos e gravados por código próprio a partir do formato XML observado nos arquivos (nenhum código
+    do QElectroTech); exemplos `.qet` usados só para validação local, nunca versionados.
+12. (V9.4) Mapeamento de coordenadas `.qet`: mundo = QET × 2 (hotspot = origem); borne do arquivo fica 4 u antes da ponta
+    (corrigido pela orientação); folha personalizada = 60 + grade × 2 (+ carimbo VoltAcademy de 84 u).
+13. (V9.4) Elementos QET importados são gráficos (não simulam); só componentes exportados pelo VoltAcademy (com
+    `voltacademy_type`) voltam nativos.
+14. (V9.4) Biblioteca do usuário por navegador (`va.qet.user`); o projeto continua autossuficiente via `symbols`.
 
 ## Conflitos identificados (V8 × QET)
 | # | Conflito | Tratamento proposto |
@@ -91,7 +134,12 @@ Atualizado em: 2026-12-11 · Fase atual: **V9.3 concluída** (área de trabalho 
 - O espelho do QET é a branch de desenvolvimento (não versão estável): recursos podem mudar.
 
 ## Pendências
-- [ ] Autorização da V9.4.
+- [ ] Autorização da V9.5.
+- [ ] Abrir no QElectroTech desktop os `.qet` e `.elmt` exportados pelo VoltAcademy (validação do proprietário).
+- [ ] Validação visual da V9.4 (editor de símbolos, relatórios, projeto `.qet` importado, impressão no navegador).
+- [ ] V9.4 parciais: modelos de carimbo, polígono livre como anotação, imagens/tabelas do `.qet`, fórmulas de
+      numeração, edição de `elementInformations` por instância, filtro de seleção, cabos, PNG/DXF, edição de vértices
+      no editor de símbolos.
 - [ ] Validação visual da V9.3 pelo proprietário no navegador (desktop); decidir se a navegação inferior deve ficar
       oculta por padrão no desktop (hoje: modo V8 com recolhimento automático; opção em Exibir).
 - [ ] Validação visual pelo proprietário de símbolos com textos (fontes são aproximadas).

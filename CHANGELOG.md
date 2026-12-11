@@ -1,5 +1,13 @@
 # Changelog
 
+## Não publicado — V9.4 (editor elétrico profissional, somente Web)
+- Projeto: folha A5 e tamanho personalizado, reordenar folhas, propriedades do projeto (instalação, local, cliente,
+  desenho), tabela de revisões, numeração de folio configurável e duplicar projeto.
+- Edição: espelhar, alinhar, distribuir, agrupar, recortar, renumerar TAGs e anotações (texto, retângulo, elipse, linha).
+- Editor de símbolos com biblioteca "Meus símbolos"; importar e exportar elementos `.elmt`.
+- Importar e exportar projetos QElectroTech `.qet` (validado com 68 projetos reais), com relatório do que não foi importado.
+- Listas e relatórios: componentes, bornes, réguas, condutores e referências cruzadas, com CSV; SVG da folha; impressão.
+
 ## Não publicado — V9.3 (área de trabalho profissional, somente Web)
 - Áreas de trabalho no topo: Elétrica, CLP, HMI, 3D, Simulação e VOLT CORE (Alt+1…6), sem perder o projeto ao trocar.
 - Menu global compacto (Alt+M), comandos contextuais em ícones e cabeçalho mais baixo.
