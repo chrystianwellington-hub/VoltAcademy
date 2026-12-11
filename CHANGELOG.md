@@ -1,5 +1,14 @@
 # Changelog
 
+## Não publicado — V9.7 (validação da versão Web, somente Web)
+- Segurança: sanitização de projetos, `.qet` e `.elmt` (7 vias de injeção corrigidas); XML com DOCTYPE/ENTITY ou acima
+  de 64 MB recusado; build Web com Content-Security-Policy e cabeçalhos de segurança.
+- Confiabilidade: reparo automático ao abrir com relatório, recusa clara de arquivos inválidos, cópia de recuperação do
+  salvamento automático e restauração ao Continuar; aviso de TAG duplicada.
+- Desempenho: VOLT CORE leve em WebGL por software; redesenho adaptativo em diagramas grandes; `scripts/perf-web.mjs`.
+- Testes `npm run test:web`; crédito CC-BY da coleção QET no painel Ajuda; documentos V9_RELEASE_NOTES, V9_TEST_REPORT,
+  V9_KNOWN_LIMITATIONS e V9_WEB_DEPLOYMENT.
+
 ## Não publicado — V9.6 (sistema visual inteligente, somente Web)
 - Modos de exibição Técnico (normativo, monocromático na exportação), Didático (cores semânticas, 2D, bornes, prévia) e
   Simulação (estados dinâmicos com crachás de texto), no painel Visualização e no menu Exibir.

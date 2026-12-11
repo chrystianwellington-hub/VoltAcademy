@@ -19,6 +19,11 @@ fases em `V9_ROADMAP.md`; paridade em `V9_FEATURE_PARITY.md`.
    cada fase. Não marcar teste não executado como aprovado.
 8. Segurança: sem senhas/tokens em código, logs ou commits; pastas privadas de pesquisa nunca vão ao Git;
    sem narração por voz no VOLT CORE.
+9. (V9.7) Todo dado importado é não confiável: XML via `xmlDoc` (sem DOCTYPE/ENTITY, ≤ 64 MB); projeto via
+   `load` → `loadRepair` + sanitizadores (`safeColor`, `safeImageData`, `stripAttrChars`, `qetSafe`); nunca inserir SVG/HTML
+   vindo de arquivo; manter a CSP de `scripts/build-web.mjs` (sem `eval`, sem manipuladores inline).
+10. (V9.7) Estado da V9: `PROJECT_STATE.md`; liberação Web: `V9_RELEASE_NOTES.md`, `V9_TEST_REPORT.md`,
+   `V9_KNOWN_LIMITATIONS.md`, `V9_WEB_DEPLOYMENT.md`.
 
 ## 2. Arquitetura V8 (o que existe)
 Aplicação **offline em arquivo único**. Não há backend, API nem banco implementados
@@ -38,7 +43,8 @@ Aplicação **offline em arquivo único**. Não há backend, API nem banco imple
 | Plataforma | `PLATFORM` (Web/Capacitor), `nativeSave` | Android fora do escopo da V9 |
 | Persistência | arquivo JSON do projeto + `localStorage` (preferências, progresso) | |
 
-Build: `npm run build` → `dist/VoltAcademy-Comandos-Eletricos.html`. Testes: `npm test` (500) e linha de base.
+Build: `npm run build` → `dist/VoltAcademy-Comandos-Eletricos.html`; `npm run build:web` → `www/` (com `_headers`/CSP).
+Testes: `npm test` (607 na V9.7), linha de base, `npm run test:qet`, `npm run test:web`; desempenho: `node scripts/perf-web.mjs`.
 
 ## 3. QElectroTech (referência auditada)
 - Fonte: `qelectrotech-source-mirror` @ `2b9018d` (C++/Qt, GPL-2.0-or-later, ~256 entradas em `sources/`).

@@ -1,6 +1,6 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-11 · Fase atual: **V9.6 concluída** (sistema visual: modos Técnico/Didático/Simulação, somente Web). Próxima: V9.7 (aguarda autorização do proprietário).
+Atualizado em: 2026-12-11 · Fase atual: **V9.7 concluída** (validação da versão Web: regressão, desempenho, confiabilidade, segurança, implantação, licenças). V9 Web pronta para publicação mediante autorização; próxima fase a definir pelo proprietário.
 
 ## Linha de base (checkpoint)
 - Commit da linha de base: `aaa71ed` (V8 0.8.0, versionCode 2). Checkpoint no GitHub: branch `checkpoint/v8-baseline` → `aaa71ed`
@@ -164,6 +164,28 @@ Atualizado em: 2026-12-11 · Fase atual: **V9.6 concluída** (sistema visual: mo
   Suíte 599/599; linha de base V8 141/141; biblioteca 9/9; lint e build Web OK. Atalho Alt+Dígito (área de trabalho)
   deixou de capturar Alt+Shift+Dígito (modos).
 
+## V9.7 — validação da versão Web (concluída, somente Web)
+- **Regressão**: suíte 607/607 (8 testes novos V9.7), linha de base V8 141/141, biblioteca QET 9/9, lint OK,
+  `test:web` 6/6 (novo: build de produção por HTTP com CSP), 68/68 projetos `.qet` reais (ida e volta idêntica).
+  Detalhes em `V9_TEST_REPORT.md`.
+- **Segurança**: harness hostil (522 valores) achou 7 vias reais de injeção (logo, cor de condutor/anotação,
+  coordenadas/rotação, nº de condutor, parâmetros numéricos, nome de borne `.elmt`) — corrigidas com `finNum`,
+  `safeColor`, `safeImageData`, `stripAttrChars` (campos não textuais) e `qetSafe`; XML com DOCTYPE/ENTITY ou > 64 MB
+  recusado. CSP por hash em `www/_headers`/`www/csp.txt` (gerados por `scripts/build-web.mjs`).
+- **Confiabilidade**: `loadRepair` (recusa outro `kind`, `version` > 6 e arquivo sem componente válido; remove condutores
+  sem borne válido; renomeia IDs duplicados; limita coordenadas; relata "Projeto reparado ao abrir"). Salvamento com cópia
+  `voltacademy.ce.doc.prev` (rotação ≥ 60 s) e recuperação em `continueProject` (danificado vai para
+  `voltacademy.ce.doc.damaged`); falha de gravação avisa uma vez e retoma. Aviso `tag-dup` em `v95Checks`.
+- **Desempenho** (`scripts/perf-web.mjs`, Chromium 158 headless/SwiftShader; antes → depois, 3 execuções): pronto
+  802 → 694–793 ms; tela inicial 12 → 34–42 fps (VOLT CORE detecta WebGL por software: níveis menores e 20 fps);
+  biblioteca índice 169 ms, busca ~3–4 ms (máx. 8), primeiro grupo 105 ms; diagrama 1 000 comp./1 320 cond.: carga 19 ms,
+  troca de folha 45–61 ms, passo de simulação ~6 ms, simulação 19 → 21–23 fps (limite = pintura SVG nativa), heap 25 MB;
+  HMI → bobina 12–22 ms; troca de área de trabalho 70–80 ms. `FrameCost`: intervalo de redesenho 33–200 ms pelo custo.
+- **Implantação**: `www/` estático, sem instalação; exemplo nginx e checklist em `V9_WEB_DEPLOYMENT.md`. Nada publicado.
+- **Licenças**: auditoria sem código de terceiros no HTML; crédito CC-BY 3.0 também no painel Ajuda (`#hpCredits`);
+  obrigações em `V9_WEB_DEPLOYMENT.md` §4. Sem `LICENSE` do próprio app (decisão do proprietário).
+- Navegadores: só Chromium testado; Chrome/Edge/Firefox/Safari não testados (`V9_KNOWN_LIMITATIONS.md`).
+
 ## Decisões
 1. Integração nativa *clean-room*: nenhum código GPL do QET no VoltAcademy; interoperar via formatos `.qet`/`.elmt`.
 2. Símbolos: tipo dinâmico `qet~<uuid>` pelo mesmo Proxy que já gera `clp~`; símbolos usados vão para
@@ -223,7 +245,9 @@ Atualizado em: 2026-12-11 · Fase atual: **V9.6 concluída** (sistema visual: mo
 - O espelho do QET é a branch de desenvolvimento (não versão estável): recursos podem mudar.
 
 ## Pendências
-- [ ] Autorização da V9.7.
+- [ ] Autorização para publicar a V9 Web (hospedagem) e definir a próxima fase.
+- [ ] Testar Chrome/Edge, Firefox e Safari reais (só Chromium headless foi testado na V9.7).
+- [ ] Definir a licença do código do VoltAcademy (repositório sem `LICENSE`).
 - [ ] Validação visual da V9.6 pelo proprietário (três modos, temas claro/escuro, impressão monocromática, prévia).
 - [ ] V9.6 parciais: prévia de componente só com mouse (sem toque longo no celular); aparência de fabricante do CLP é
       paleta (sem marcas/logotipos); PDF continua no estilo V8 (o modo monocromático vale para SVG e impressão).

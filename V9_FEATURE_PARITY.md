@@ -3,7 +3,7 @@
 Fonte auditada: `qelectrotech-source-mirror` @ `2b9018d` (menus/ações extraídos de `sources/qetdiagrameditor.cpp`;
 362 textos de interface) e `qelectrotech-elements` @ `661f5e9`.
 Status: **OK** = equivalente já existe (V8 ou V9.x indicada) · **PARC** = parcial · **NÃO** = ausente · **N/A** = fora do alvo Web.
-"Fase" = fase do `V9_ROADMAP.md` que fecha o item. Atualizado na V9.6 (2026-12-11).
+"Fase" = fase do `V9_ROADMAP.md` que fecha o item. Atualizado na V9.7 (2026-12-11).
 
 ## Projeto e folios (menu Projeto)
 | Recurso QET | V8 | Fase | Observação |
@@ -142,3 +142,12 @@ Pendente: abrir os arquivos exportados no QElectroTech desktop (validação do p
 | Modo Didático (cores semânticas, 2D, rótulos de bornes, prévia) | **OK (V9.6)** | Sem equivalente no QET |
 | Modo Simulação (estados dinâmicos com crachás de texto) | **OK (V9.6)** | Sem equivalente no QET |
 | Perfis visuais por categoria + override por componente | **OK (V9.6)** | `c.vis` opcional; símbolos QET herdam pelo perfil de comportamento |
+
+## V9.7 — plataforma Web (VoltAcademy além do QET)
+| Recurso | Estado | Observação |
+|---|---|---|
+| Execução no navegador sem instalação | **OK (V9.7)** | Arquivo único `file://` ou `www/` estático; testado em Chromium 158 |
+| Importação segura de XML/SVG (`.qet`/`.elmt`) | **OK (V9.7)** | DOCTYPE/ENTITY recusados, limite 64 MB, SVG gerado pelo renderizador próprio |
+| Reparo de projeto corrompido + recuperação do salvamento | **OK (V9.7)** | QET desktop tem backup de arquivo; aqui cópia anterior no navegador |
+| Firefox / Safari / Edge | NÃO TESTADO | Sem navegador disponível no ambiente de teste |
+| Base de projeto `.qetdb` | NÃO | Fora do roadmap |

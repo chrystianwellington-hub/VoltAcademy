@@ -1,7 +1,8 @@
 // Build Web de produção (www/) — mesma fonte usada pelo Android (Capacitor copia www/ para dentro do APK).
 // Valida o resultado num navegador real: abre sem erros, informa a versão e não depende de rede para funcionar.
 import { execSync } from 'node:child_process';
-import { readFileSync, existsSync, statSync, cpSync, rmSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, cpSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
@@ -19,6 +20,14 @@ rmSync(join(root, 'www/qet-lib'), { recursive: true, force: true });
 if (existsSync(join(root, 'dist/qet-lib/index.js'))) cpSync(join(root, 'dist/qet-lib'), join(root, 'www/qet-lib'), { recursive: true });
 else console.warn('Aviso: dist/qet-lib ausente — build Web sem a biblioteca QElectroTech.');
 if (!existsSync(file) || statSync(file).size < 100000) { console.error('Build Web inválido: www/index.html ausente ou incompleto.'); process.exit(1); }
+// V9.7: cabeçalhos de segurança para hospedagem estática (Netlify/Cloudflare Pages: _headers; outros: ver V9_WEB_DEPLOYMENT.md).
+// CSP sem 'unsafe-inline' para scripts: os dois <script> embutidos entram por hash SHA-256, recalculado a cada build.
+const html = readFileSync(file, 'utf8'), hashes = [];
+for (const m of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)) hashes.push(`'sha256-${createHash('sha256').update(m[1], 'utf8').digest('base64')}'`);
+export const CSP = [`default-src 'none'`, `script-src 'self' ${hashes.join(' ')}`, `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`, `font-src 'self' data: https://fonts.gstatic.com`,
+  `img-src 'self' data: blob:`, `connect-src 'self'`, `frame-src 'self' blob:`, `manifest-src 'self'`, `media-src 'self' data: blob:`, `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`, `frame-ancestors 'self'`].join('; ');
+writeFileSync(join(root, 'www/_headers'), `# Gerado por scripts/build-web.mjs — não editar à mão (hashes mudam a cada build)\n/*\n  Content-Security-Policy: ${CSP}\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=()\n  Cross-Origin-Opener-Policy: same-origin\n/qet-lib/*\n  Cache-Control: public, max-age=604800\n/index.html\n  Cache-Control: no-cache\n`);
+writeFileSync(join(root, 'www/csp.txt'), CSP + '\n');
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch(); const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });

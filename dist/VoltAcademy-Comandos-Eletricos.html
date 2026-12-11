@@ -1222,7 +1222,7 @@ body.ws-resizing .pm, body.ws-resizing .drawer { transition: none !important; }
           </svg>
           <div class="hint"><span id="hint"></span></div>
           <div class="alignbar" id="alignBar" hidden role="status"></div>
-          <div class="helppop" id="helpPop" hidden role="dialog" aria-label="Ajuda da ferramenta"><div class="hp-h"><b id="hpTitle"></b><button class="x" id="hpClose" aria-label="Fechar ajuda">×</button></div><p id="hpNow" class="muted small"></p><ul id="hpKeys"></ul><p class="muted small" style="margin:0">Atalhos gerais: Espaço simula · Ctrl+Z/Y desfaz/refaz · Ctrl+S salva · ⛶ enquadra a folha.</p><p class="hp-ver mono small" id="hpVer"></p></div>
+          <div class="helppop" id="helpPop" hidden role="dialog" aria-label="Ajuda da ferramenta"><div class="hp-h"><b id="hpTitle"></b><button class="x" id="hpClose" aria-label="Fechar ajuda">×</button></div><p id="hpNow" class="muted small"></p><ul id="hpKeys"></ul><p class="muted small" style="margin:0">Atalhos gerais: Espaço simula · Ctrl+Z/Y desfaz/refaz · Ctrl+S salva · ⛶ enquadra a folha.</p><p class="hp-ver mono small" id="hpVer"></p><p class="muted small" id="hpCredits" style="margin:2px 0 0">Símbolos QElectroTech: coleção oficial de elementos (equipe QElectroTech e contribuidores), licença CC-BY 3.0 (creativecommons.org/licenses/by/3.0), convertidos automaticamente para JSON pelo VoltAcademy — atribuição completa em qet-lib/NOTICE.md.</p></div>
           <div class="view3d" id="view3d" hidden aria-label="Vista 3D de inspeção"><div class="v3-scene" id="v3Scene"></div>
             <div class="v3-bar"><button class="btn" id="v3Back">Vista 2D</button><button class="btn act" id="v3Orbit" aria-pressed="true">Orbitar</button><button class="btn" id="v3Front">Frontal</button><span class="muted small">Arraste para orbitar · botão do meio move · roda aproxima · edição só na vista 2D</span></div></div>
           <div class="waitboard" id="waitDiagram" hidden role="status"><div class="wb-paper"><div class="wb-msg"><p class="wb-k">AGUARDANDO INICIALIZAÇÃO DO PROJETO</p><p>Selecione Novo projeto, Continuar projeto, Abrir projeto, Exemplos ou Exercícios na tela inicial.</p><button class="btn pri" type="button" data-gohome>Ir para o início</button></div></div></div>
@@ -1827,6 +1827,19 @@ function wireKind(w) {
 }
 const wireSection = w => w.section || (wireKind(w) === 'potencia' ? 2.5 : 1);
 const fmtSec = v => (+v).toLocaleString('pt-BR') + ' mm²';
+// V9.7: valores vindos de arquivo que vão para atributos SVG/HTML
+const finNum = (v, def = 0) => { const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? +v : NaN; return Number.isFinite(n) ? n : def; };
+// campos de texto livre são sempre escapados na renderização; os demais (números, códigos, endereços) não podem conter
+// caracteres que fechem um atributo ou abram uma marca
+const FREE_TEXT = new Set(['tag', 'text', 'label', 'desc', 'description', 'note', 'comment', 'name', 'title', 'qinfo', 'info', 'pdesc', 'project', 'author', 'company']);
+function stripAttrChars(o, depth = 0) {
+  if (depth > 6 || !o || typeof o !== 'object') return o;
+  for (const k of Object.keys(o)) { if (FREE_TEXT.has(k) || k === 'pts') continue; const v = o[k];
+    if (typeof v === 'string') { if (/[<>"'`]/.test(v)) o[k] = v.replace(/[<>"'`]/g, ''); } else if (v && typeof v === 'object') stripAttrChars(v, depth + 1); }
+  return o;
+}
+const safeColor = (v, def = '') => typeof v === 'string' && /^#[0-9a-f]{3,8}$/i.test(v.trim()) ? v.trim() : def;
+const safeImageData = v => typeof v === 'string' && v.length < 4e6 && /^data:image\/(png|jpeg|jpg|gif|webp|bmp|svg\+xml);base64,[A-Za-z0-9+/]+={0,2}$/.test(v) ? v : '';
 const colorName = c => (WIRE_COLORS.find(x => x[0] === c) || [, 'Outra'])[1];
 function nextWireNo() { return 1 + Math.max(0, ...doc.wires.map(w => +w.no || 0)); }
 // A wire number names an electrical point: every wire joined through terminals, connection points or
@@ -1863,13 +1876,28 @@ function serialize() { for (const c of doc.comps) if (c._plcNew && $('#modal').h
 // ---------- Global session state (single source of truth) ----------
 // sessionStatus: idle | active · activeProject: name or null · simulationRunning mirrors the engine · lastSavedProject: persisted reference only
 const Session = { status: 'idle', activeProject: null, lastSavedProject: null, get active() { return this.status === 'active'; }, get simulationRunning() { return !!sim.running; } };
-function readSavedRef() { try { const s = localStorage.getItem('voltacademy.ce.doc'); if (!s) return null; const d = JSON.parse(s); if (!d || !Array.isArray(d.comps)) return null; return { project: d.project || 'Projeto sem nome', sheets: Array.isArray(d.sheets) && d.sheets.length ? d.sheets.length : 1, comps: d.comps.length, savedAt: d.savedAt || '' }; } catch (e) { return null; } }
+function readSavedRef() { try { const s = savedText(); if (!s) return null; const d = JSON.parse(s); if (!d || !Array.isArray(d.comps)) return null; return { project: d.project || 'Projeto sem nome', sheets: Array.isArray(d.sheets) && d.sheets.length ? d.sheets.length : 1, comps: d.comps.length, savedAt: d.savedAt || '' }; } catch (e) { return null; } }
 function activateSession(animate = true) {
   const first = !Session.active; Session.status = 'active'; Session.activeProject = doc.project;
   if (animate) VoltState.sequence([['INITIALIZING', .8], ['SUCCESS', .9]]);
   if (first && animate && !HOLO.reduced) { document.body.classList.remove('just-active'); void document.body.offsetWidth; document.body.classList.add('just-active'); setTimeout(() => document.body.classList.remove('just-active'), 1200); }
 }
-function saveLocal() { if (!Session.active) return; Session.lastSavedProject = { project: doc.project, sheets: doc.sheets.length, comps: doc.comps.length, savedAt: '' }; try { localStorage.setItem('voltacademy.ce.doc', serialize()); localStorage.setItem('voltacademy.ce.sheet', ui.sheet || ''); } catch (e) {} }
+// V9.7: salvamento automático com cópia anterior (rotação ≥ 60 s) e aviso quando o armazenamento recusa a gravação.
+// setItem é atômico: uma falha nunca deixa o projeto salvo pela metade; a cópia anterior só é trocada por um JSON válido.
+const SAVE_KEY = 'voltacademy.ce.doc', PREV_KEY = 'voltacademy.ce.doc.prev', AutoSave = { fail: 0, prevAt: 0, lastOk: 0 };
+function savedText() { let s = null, p = null; try { s = localStorage.getItem(SAVE_KEY); p = localStorage.getItem(PREV_KEY); } catch (e) { return null; } try { if (s && Array.isArray(JSON.parse(s).comps)) return s; } catch (e) {} return p || s; }
+function saveLocal() {
+  if (!Session.active) return; Session.lastSavedProject = { project: doc.project, sheets: doc.sheets.length, comps: doc.comps.length, savedAt: '' };
+  const js = serialize(), now = Date.now();
+  try {
+    if (now - AutoSave.prevAt > 60000) { const cur = localStorage.getItem(SAVE_KEY); if (cur && cur !== js) { try { if (Array.isArray(JSON.parse(cur).comps)) { localStorage.setItem(PREV_KEY, cur); AutoSave.prevAt = now; } } catch (e) {} } }
+    localStorage.setItem(SAVE_KEY, js); localStorage.setItem('voltacademy.ce.sheet', ui.sheet || ''); AutoSave.lastOk = now;
+    if (AutoSave.fail) { AutoSave.fail = 0; flashInfo('Salvamento automático restabelecido.'); }
+  } catch (e) {
+    try { localStorage.removeItem(PREV_KEY); localStorage.setItem(SAVE_KEY, js); AutoSave.lastOk = now; AutoSave.fail = 0; return; } catch (e2) {}   // cota: libera a cópia anterior e tenta de novo
+    if (!AutoSave.fail++) flashInfo('O navegador recusou o salvamento automático (armazenamento cheio ou bloqueado). Salve o projeto em arquivo para não perder alterações.');
+  }
+}
 let docRev = 0;   // project revision: every confirmed change, undo/redo, import or restore bumps it
 function commit() {
   docRev++;
@@ -1896,15 +1924,16 @@ function sanitizeHmi(h, project) {   // projects without HMI migrate to the gene
 function load(json, { keepHistory = false, activate = true } = {}) {
   const d = typeof json === 'string' ? JSON.parse(json) : json;
   if (!d || !Array.isArray(d.comps) || !Array.isArray(d.wires)) throw new Error('Arquivo sem componentes ou fios.');
+  const LR = loadRepair(d);   // V9.7: entradas inválidas são descartadas/corrigidas e relatadas, nunca derrubam o projeto
   for (const c of d.comps) migratePlcComp(c);
   if (qetPrepareLoad(d)) setTimeout(() => flash('Projeto com símbolo QElectroTech sem definição: marcado com "?".'), 0);
   for (const c of d.comps) if (!TYPES[c.type]) throw new Error(`Componente desconhecido: ${c.type}`);
   const sheets = (Array.isArray(d.sheets) && d.sheets.length ? d.sheets : [{ id: 's1', name: 'Folha 1' }]).map(s => ({ id: s.id, name: s.name || 'Folha', desc: s.desc || '', size: SIZES[s.size] || s.size === 'custom' ? s.size : 'A3', ...(s.size === 'custom' ? { w: Math.min(2000, Math.max(100, Math.round(+s.w) || 420)), h: Math.min(2000, Math.max(100, Math.round(+s.h) || 297)) } : {}), ...(s.folio ? { folio: String(s.folio).slice(0, 24) } : {}), orient: s.orient === 'retrato' ? 'retrato' : 'paisagem', cols: Math.min(40, Math.max(2, +s.cols || 12)), rows: Math.min(26, Math.max(2, +s.rows || 6)) }));
   const ids = new Set(sheets.map(s => s.id));
   const ap = d.app && typeof d.app === 'object' && ApplicationRegistry.get(d.app.id) ? { id: d.app.id, mode: d.app.mode === 'exercise' ? 'exercise' : 'example', session: d.app.session || '', started: d.app.started || '', results: d.app.results && typeof d.app.results === 'object' ? d.app.results : {}, hints: d.app.hints && typeof d.app.hints === 'object' ? d.app.hints : {}, validatedAt: d.app.validatedAt || '' } : null;
-  doc = { pid: /^P[0-9a-f]{10}$/.test(d.pid || '') ? d.pid : undefined,   /* V9.5: criado sob demanda por EngModel.projectId (projetos V8 salvam idênticos) */ app: ap, elec: ProjectElectricalConfig.sanitize(d.elec), project: d.project || 'Projeto sem nome', author: d.author || '', hmi: sanitizeHmi(d.hmi, d.project), logoSize: Array.isArray(d.logoSize) && d.logoSize.length === 2 && d.logoSize.every(v => v > 0 && v < 10000) ? d.logoSize.map(Math.round) : undefined, company: String(d.company || '').slice(0, 60), pdesc: String(d.pdesc || '').slice(0, 160), pdfFmt: d.pdfFmt && SIZES[d.pdfFmt.size] ? { size: d.pdfFmt.size, orient: d.pdfFmt.orient === 'retrato' ? 'retrato' : 'paisagem' } : undefined, logo: typeof d.logo === 'string' && d.logo.startsWith('data:image/') ? d.logo : '', dateAuto: d.dateAuto !== false, date: d.date || '', dateIso: d.dateIso || '', meta: sanitizeMeta(d.meta), revs: sanitizeRevs(d.revs), sheets,
-    comps: d.comps.map(c => { const o = { ...c, sheet: ids.has(c.sheet) ? c.sheet : sheets[0].id }; if (o.spec !== undefined) { const sp = o.type === 'bobina' ? DeviceCatalog.sanitize(o.spec) : null; if (sp) o.spec = sp; else delete o.spec; } return o; }),
-    wires: d.wires.map(w => ({ ...w, pts: w.pts ? w.pts.map(p => [...p]) : [] })) };
+  doc = { pid: /^P[0-9a-f]{10}$/.test(d.pid || '') ? d.pid : undefined,   /* V9.5: criado sob demanda por EngModel.projectId (projetos V8 salvam idênticos) */ app: ap, elec: ProjectElectricalConfig.sanitize(d.elec), project: d.project || 'Projeto sem nome', author: d.author || '', hmi: sanitizeHmi(d.hmi, d.project), logoSize: Array.isArray(d.logoSize) && d.logoSize.length === 2 && d.logoSize.every(v => v > 0 && v < 10000) ? d.logoSize.map(Math.round) : undefined, company: String(d.company || '').slice(0, 60), pdesc: String(d.pdesc || '').slice(0, 160), pdfFmt: d.pdfFmt && SIZES[d.pdfFmt.size] ? { size: d.pdfFmt.size, orient: d.pdfFmt.orient === 'retrato' ? 'retrato' : 'paisagem' } : undefined, logo: safeImageData(d.logo), dateAuto: d.dateAuto !== false, date: d.date || '', dateIso: d.dateIso || '', meta: sanitizeMeta(d.meta), revs: sanitizeRevs(d.revs), sheets,
+    comps: d.comps.map(c => { const o = { ...c, sheet: ids.has(c.sheet) ? c.sheet : sheets[0].id, x: Math.max(-COORD_MAX, Math.min(COORD_MAX, finNum(c.x))), y: Math.max(-COORD_MAX, Math.min(COORD_MAX, finNum(c.y))), rot: finNum(c.rot) };   /* V9.7: números e cores de arquivo validados */ if ('color' in o && !(typeof o.color === 'string' && Object.prototype.hasOwnProperty.call(LAMP_COLORS, o.color))) o.color = safeColor(o.color, undefined); if (o.color === undefined) delete o.color; stripAttrChars(o); if (o.spec !== undefined) { const sp = o.type === 'bobina' ? DeviceCatalog.sanitize(o.spec) : null; if (sp) o.spec = sp; else delete o.spec; } return o; }),
+    wires: d.wires.map(w => stripAttrChars({ ...w, color: safeColor(w.color, WIRE_COLORS[0][0]), pts: Array.isArray(w.pts) ? w.pts.filter(p => Array.isArray(p) && p.length >= 2 && p.every(Number.isFinite)).map(p => [+p[0], +p[1]]) : [] })) };   // V9.7: cor e vértices validados (sem injeção em atributos)
   const num = x => +String(x).replace(/\D/g, '') || 0;
   nextId = 1 + Math.max(0, ...doc.comps.map(c => num(c.id)), ...doc.wires.map(w => num(w.id)), ...doc.sheets.map(s => num(s.id)));
   normalizeWireNumbers();
@@ -1912,6 +1941,25 @@ function load(json, { keepHistory = false, activate = true } = {}) {
   ui.sel = null; ui.multi.clear();
   if (!keepHistory) { hist.stack = []; hist.idx = -1; commit(); } else docRev++;
   if (activate) { const was = Session.active; activateSession(!keepHistory || !was); Session.activeProject = doc.project; if (!was) saveLocal(); }
+  lastLoadReport = LR; if (LR.total && !keepHistory) setTimeout(() => flashInfo('Projeto reparado ao abrir: ' + LR.text), 0);
+}
+// ---------- V9.7: reparo e validação estrutural de arquivos de projeto ----------
+let lastLoadReport = null;
+const COORD_MAX = 1e6;
+function loadRepair(d) {
+  if (typeof d.kind === 'string' && d.kind !== 'comandos-eletricos') throw new Error(`este arquivo não é um projeto de comandos elétricos do VoltAcademy (tipo "${String(d.kind).slice(0, 40)}")`);
+  if (Number.isFinite(+d.version) && +d.version > 6) throw new Error(`projeto criado por uma versão mais nova do formato (${+d.version}); atualize o VoltAcademy para abri-lo`);
+  const R = { comps: 0, wires: 0, dup: 0, clamp: 0, sheets: 0 }, okId = v => typeof v === 'string' || Number.isFinite(v);
+  const n0 = d.comps.length; d.comps = d.comps.filter(c => c && typeof c === 'object' && !Array.isArray(c) && typeof c.type === 'string' && okId(c.id)); R.comps = n0 - d.comps.length;
+  if (n0 && !d.comps.length) throw new Error('nenhum componente válido no arquivo (todos sem tipo ou identificador)');
+  const seen = new Set(); for (const c of d.comps) { if (seen.has(String(c.id))) { let k = 2; while (seen.has(`${c.id}_${k}`)) k++; c.id = `${c.id}_${k}`; R.dup++; } seen.add(String(c.id));
+    for (const k of ['x', 'y']) if (typeof c[k] === 'number' && !(Math.abs(c[k]) <= COORD_MAX)) { c[k] = Number.isFinite(c[k]) ? Math.sign(c[k]) * COORD_MAX : 0; R.clamp++; } }
+  if (Array.isArray(d.sheets)) { const s0 = d.sheets.length; d.sheets = d.sheets.filter(x => x && typeof x === 'object' && okId(x.id)); R.sheets = s0 - d.sheets.length; }
+  const byId = new Map(d.comps.map(c => [String(c.id), c]));
+  const termOk = e => { if (!e || typeof e !== 'object' || !okId(e.c) || typeof e.t !== 'string') return false; const c = byId.get(String(e.c)); if (!c) return false; if (String(c.type).startsWith('qet~')) return true; const T0 = TYPES[c.type]; return !T0 || !T0.terms || e.t in T0.terms; };
+  const w0 = d.wires.length; d.wires = d.wires.filter(w => w && typeof w === 'object' && okId(w.id) && termOk(w.a) && termOk(w.b)); R.wires = w0 - d.wires.length;
+  const parts = []; if (R.comps) parts.push(`${R.comps} componente(s) inválido(s) removido(s)`); if (R.wires) parts.push(`${R.wires} condutor(es) sem borne válido removido(s)`); if (R.dup) parts.push(`${R.dup} ID(s) duplicado(s) renomeado(s)`); if (R.clamp) parts.push(`${R.clamp} coordenada(s) fora da área limitada(s)`); if (R.sheets) parts.push(`${R.sheets} folha(s) inválida(s) removida(s)`);
+  R.total = R.comps + R.wires + R.dup + R.clamp + R.sheets; R.text = parts.join('; ') + '.'; return R;
 }
 function undo() { if (hist.idx > 0 && !sim.running) { hist.idx--; load(hist.stack[hist.idx], { keepHistory: true }); saveLocal(); render(); } }
 function redo() { if (hist.idx < hist.stack.length - 1 && !sim.running) { hist.idx++; load(hist.stack[hist.idx], { keepHistory: true }); saveLocal(); render(); } }
@@ -2852,11 +2900,13 @@ function tick(ts) {
   if (sim.short) { stopSim(shortMsg()); return; }
   SfxWatch.update();
   if (changed) { if (ui.view === 'diagram' && ui.vmode === 'tech') { renderInspector(); renderStatus(); updateTop(); } else render(); }   // V9.6: no Técnico o desenho não muda com o estado
-  else if (ts - lastFrame > (HOLO.reduced ? 250 : 33)) { lastFrame = ts; frameUpdate(); }   // V9.6: 4 Hz com movimento reduzido
+  else if (ts - lastFrame > (HOLO.reduced ? 250 : FrameCost.gap)) { lastFrame = ts; const t0 = performance.now(); frameUpdate(); FrameCost.note(performance.now() - t0); }   // V9.6: 4 Hz com movimento reduzido; V9.7: intervalo adaptativo ao custo
   updateSound();
   $('#clock').textContent = fmtTime(sim.t);
   raf = requestAnimationFrame(tick);
 }
+// V9.7: diagramas grandes — o redesenho animado nunca ocupa mais que ~1/3 do tempo (intervalo 33–200 ms)
+const FrameCost = { avg: 0, gap: 33, note(ms) { this.avg = this.avg ? this.avg * .8 + ms * .2 : ms; this.gap = Math.max(33, Math.min(200, Math.round(this.avg * 3))); } };
 function frameUpdate() {
   if (ui.view === 'diagram') { if (ui.vmode !== 'tech') renderWorld(); renderStatus(); }
   else if (ui.view === 'monitor') updateMonitorLive();
@@ -3698,12 +3748,13 @@ function qetSVG(D, c, key) {
   if (D.missing) s += `<text class="qt" x="0" y="4" font-size="10" fill="#c0392b" stroke="none" text-anchor="middle">?</text>`;
   return s;
 }
-const qetNameOf = D => (D.n && (D.n.pt_BR || D.n.pt || D.n.en || D.n.fr || Object.values(D.n)[0])) || String(D.path || 'símbolo').split('/').pop().replace(/\.elmt$/, '');
+const qetSafe = v => String(v ?? '').replace(/[<>"'`&]/g, '').slice(0, 120);   // V9.7: nomes/bornes de arquivos externos nunca carregam marcação
+const qetNameOf = D => qetSafe((D.n && (D.n.pt_BR || D.n.pt || D.n.en || D.n.fr || Object.values(D.n)[0])) || String(D.path || 'símbolo').split('/').pop().replace(/\.elmt$/, ''));
 function qetTypeOf(id) {
   let T0 = QetLib.types.get(id); if (T0) return T0;
   const D = QetLib.defs.get(id); if (!D) return undefined;
   const S = QET_S, terms = {}, nums = {}, tdirs = {};
-  (D.t || []).forEach((t, i) => { const k = 't' + i; terms[k] = [qn(t[1] * S), qn(t[2] * S)]; nums[k] = t[0] || String(i + 1); tdirs[k] = QET_DIRS[t[3]] || [0, -1]; });
+  (D.t || []).forEach((t, i) => { const k = 't' + i; terms[k] = [qn(t[1] * S), qn(t[2] * S)]; nums[k] = qetSafe(t[0]) || String(i + 1); tdirs[k] = QET_DIRS[t[3]] || [0, -1]; });
   const tagInSym = (D.p || []).some(p => p[0] === 'd' && ((p[4] === 'label') || (p[4] === 'info' && p[5] === 'label') || (p[4] === 'comp' && /%\{label\}/.test(p[5]))));
   const bx = -D.hx * S, by = -D.hy * S, bw = Math.max(D.w * S, 24), bh = Math.max(D.h * S, 24);
   const lab = /^-?([A-Z]{1,3})\d*$/.exec(String(D.i && D.i.label || '').trim());
@@ -9467,8 +9518,12 @@ void main(){ vec2 uv=vUv,d=uv-.5; float r2=dot(d,d); vec2 off=d*(.0012+r2*.01);
   }
   const freeTarget = x => { if (x) { gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); } };
   let scene = null, mips = [];
-  const TIERS = [{ n: 16000, s: 1 }, { n: 10000, s: .8 }, { n: 6000, s: .65 }, { n: 3000, s: .5 }];
-  let tier = 1, W = 0, H = 0, CW = 0, CH = 0, lastKey = '', slowFor = 0, fastFor = 0;
+  // V9.7: WebGL por software (SwiftShader/llvmpipe/WARP — VMs, RDP, GPU bloqueada) não aguenta a cena cheia: começa em
+  // resolução baixa, ganha dois degraus extras e desenha no máximo a 20 quadros/s. Com GPU nada muda.
+  const SOFT = (() => { try { const d = gl.getExtension('WEBGL_debug_renderer_info'); return /swiftshader|llvmpipe|softpipe|software|basic render|warp/i.test(String(gl.getParameter(d ? d.UNMASKED_RENDERER_WEBGL : gl.RENDERER))); } catch (e) { return false; } })();
+  const TIERS = [{ n: 16000, s: 1 }, { n: 10000, s: .8 }, { n: 6000, s: .65 }, { n: 3000, s: .5 }].concat(SOFT ? [{ n: 2000, s: .35 }, { n: 1200, s: .25 }] : []);
+  let softAcc = 0;
+  let tier = SOFT ? 4 : 1, W = 0, H = 0, CW = 0, CH = 0, lastKey = '', slowFor = 0, fastFor = 0;
   function resize() {
     const r = cv.getBoundingClientRect(), dpr = Math.min(1.5, window.devicePixelRatio || 1), sc = dpr * TIERS[tier].s;
     const nw = Math.max(2, r.width), nh = Math.max(2, r.height), cw = Math.max(2, Math.round(nw * sc)), ch = Math.max(2, Math.round(nh * sc)), key = cw + 'x' + ch;
@@ -9487,6 +9542,7 @@ void main(){ vec2 uv=vUv,d=uv-.5; float r2=dot(d,d); vec2 off=d*(.0012+r2*.01);
   let mood = [.55, 0, 0, 1], moodT = mood.slice();
   function frame(dt) {
     if (document.hidden) return;
+    if (SOFT) { softAcc += dt; if (softAcc < 1 / 20) return; dt = Math.min(.1, softAcc); softAcc = 0; }
     resize(); time += dt;
     for (let i = 0; i < 4; i++) mood[i] += (moodT[i] - mood[i]) * (1 - Math.exp(-dt * 2.5));
     const energy = mood[0] * (1 + mood[3] * .14 * Math.sin(time * 1.1));
@@ -9553,7 +9609,7 @@ void main(){ vec2 uv=vUv,d=uv-.5; float r2=dot(d,d); vec2 off=d*(.0012+r2*.01);
     if (HOLO.avg > 30) { slowFor += dt; fastFor = 0; } else if (HOLO.avg < 18) { fastFor += dt; slowFor = 0; } else { slowFor = 0; fastFor = 0; }
     if (slowFor > 1.5 && tier < TIERS.length - 1) { tier++; slowFor = 0; lastKey = ''; } else if (fastFor > 8 && tier > 0) { tier--; fastFor = 0; lastKey = ''; }
   }
-  return { ok: true, frame, setMood(s) { if (MOODS[s]) moodT = MOODS[s].slice(); }, setAnchor(el) { anchorEl = el; }, pulse(v = 1) { pulseV = Math.max(pulseV, v); }, flash(v = 1) { flashV = Math.max(flashV, v); }, tier: () => ['ULTRA', 'ALTA', 'MÉDIA', 'BAIXA'][tier] };
+  return { ok: true, soft: SOFT, frame, setMood(s) { if (MOODS[s]) moodT = MOODS[s].slice(); }, setAnchor(el) { anchorEl = el; }, pulse(v = 1) { pulseV = Math.max(pulseV, v); }, flash(v = 1) { flashV = Math.max(flashV, v); }, tier: () => ['ULTRA', 'ALTA', 'MÉDIA', 'BAIXA'][tier] };
 })();
 // ---------- Solid 2D module icons (metallic gold, light and soft shadow) ----------
 const goldDefs = k => `<defs><linearGradient id="${k}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE98A"/><stop offset=".45" stop-color="#F7B92B"/><stop offset="1" stop-color="#B46F08"/></linearGradient>
@@ -9927,10 +9983,11 @@ const HOME_COUNT = {
 const Home = { sel: 2, rot: 2 * 2 * Math.PI / 5, objs: [], drag: null, hits: [], booted: false, core: null, parts: null, confirming: false };
 function continueProject() {
   if (!Session.active) {
-    let s = null, sh = null; try { s = localStorage.getItem('voltacademy.ce.doc'); sh = localStorage.getItem('voltacademy.ce.sheet'); } catch (e) {}
-    if (!s) { Session.lastSavedProject = null; renderHomeHUD(); return; }
-    try { const d = JSON.parse(s); ui.sheet = sh || null; load(d); }
-    catch (e) { Session.status = 'idle'; Session.activeProject = null; ui.view = 'home'; render(); flashInfo('Não foi possível restaurar o projeto salvo: ' + e.message); return; }
+    let s = null, sh = null, p = null; try { s = localStorage.getItem(SAVE_KEY); p = localStorage.getItem(PREV_KEY); sh = localStorage.getItem('voltacademy.ce.sheet'); } catch (e) {}
+    if (!s && !p) { Session.lastSavedProject = null; renderHomeHUD(); return; }
+    try { if (!s) throw new Error('vazio'); const d = JSON.parse(s); ui.sheet = sh || null; load(d); }
+    catch (e) { let ok = false; if (p) try { if (s) try { localStorage.setItem('voltacademy.ce.doc.damaged', s); } catch (e3) {} load(JSON.parse(p)); ok = true; setTimeout(() => flashInfo('O projeto salvo no navegador estava danificado; restaurei a cópia anterior (no máximo 1 minuto mais antiga). O dado danificado não foi apagado.'), 0); } catch (e2) {}   // V9.7: recuperação
+    if (!ok) { Session.status = 'idle'; Session.activeProject = null; ui.view = 'home'; render(); flashInfo('Não foi possível restaurar o projeto salvo: ' + e.message); return; } }
   }
   ui.view = 'diagram'; render(); requestAnimationFrame(fit);
 }
@@ -10612,8 +10669,12 @@ const xNames = n => { const o = {}; for (const x of xKids(n, 'name')) if (x.getA
 const xr2 = v => Math.round(v * 100) / 100;
 function xNum(el, k, def) { const s = el.getAttribute(k); if (s === null || s === '') { if (def !== undefined) return def; throw new Error(`atributo ${k} ausente em <${el.tagName}>`); } const v = +s; if (!Number.isFinite(v)) throw new Error(`atributo ${k} inválido: ${s}`); return xr2(v); }
 const xFontPt = el => { if (el.getAttribute('size')) return +el.getAttribute('size') || 9; const f = el.getAttribute('font'); if (f) { const v = parseFloat(f.split(',')[1]); return v > 0 ? v : 9; } return 9; };
+const XML_MAX = 64 * 1024 * 1024;
 function xmlDoc(text) {
-  const x = new DOMParser().parseFromString(String(text).replace(/^﻿/, ''), 'application/xml');
+  text = String(text).replace(/^﻿/, '');
+  if (text.length > XML_MAX) throw new Error(`arquivo grande demais (${Math.round(text.length / 1048576)} MB; limite ${XML_MAX / 1048576} MB)`);
+  if (/<!(DOCTYPE|ENTITY)\b/i.test(text)) throw new Error('XML com DOCTYPE/ENTITY não é aceito (arquivos .elmt/.qet não usam; bloqueado por segurança)');   // V9.7
+  const x = new DOMParser().parseFromString(text, 'application/xml');
   const err = x.getElementsByTagName('parsererror')[0]; if (err) throw new Error('XML inválido: ' + err.textContent.trim().split('\n')[0].slice(0, 120));
   return x;
 }
@@ -11446,6 +11507,11 @@ function v95Checks(d = doc) {
   const nets = EngModel.nets(d), byId = new Map(d.comps.map(c => [c.id, c])), netComps = k => { const id = nets.of(k), L = id ? nets.list.find(n => n.signalId === id) : null; return L ? L.terminals.map(x => { const [cid, t] = x.split(':'); return { c: byId.get(cid), t }; }).filter(e => e.c) : []; };
   const plcs = d.comps.filter(c => TYPES[c.type] && TYPES[c.type].plc);
   const tags = {}; for (const c of plcs) (tags[c.tag] = tags[c.tag] || []).push(c.id);
+  // V9.7: dispositivos físicos únicos (bobina, motor, sinalização, fonte, proteção) com a mesma TAG ficam ambíguos no motor,
+  // na lista de materiais e no registro de TAGs da HMI. Contatos/blocos auxiliares que repetem a TAG do dispositivo são legítimos.
+  const UNIQ = /^(bobina|temporizador|temporizador_off|motor_|sinaleiro|buzzer|buzina|sirene|fonte_|trafo_|autotrafo|disjuntor|fusivel|fusiveis_|contator_forca|rele_seguranca)/;
+  const dt = {}; for (const c of d.comps) if (c.tag && UNIQ.test(c.type)) { const k = (/^(bobina|contator_forca)$/.test(c.type) ? 'K' : /^temporizador/.test(c.type) ? 'T' : c.type.replace(/_.*/, '')) + '|' + c.tag; (dt[k] = dt[k] || []).push(c); }
+  for (const L of Object.values(dt)) { const types = new Set(L.map(c => c.type)); if (L.length > 1 && !(L.length === 2 && types.has('bobina') && types.has('contator_forca'))) { const sig = [...types].every(t => /^(sinaleiro|buzzer|buzina|sirene)$/.test(t)); add(sig ? 'info' : 'warn', 'tag-dup', `TAG ${L[0].tag} repetida em ${L.length} dispositivos (${[...types].map(t => TYPES[t].name).join(', ')}): ${sig ? 'confirme se é o mesmo sinalizador desenhado em dois ramos' : 'identificação ambígua'}`, L.map(c => c.id)); } }
   for (const [t, ids] of Object.entries(tags)) if (ids.length > 1) add('error', 'plc-tag', `${ids.length} CLPs com a mesma TAG ${t}: os endereços ${t}.I0.0… ficariam ambíguos`, ids);
   const qOwner = new Map();
   for (const c of plcs) { const io = plcIO(c.type), cfg = PLC_VOLT[io.sup], icfg = PLC_VOLT[io.inp];
@@ -11649,7 +11715,8 @@ render();
 requestAnimationFrame(fit);
 window.addEventListener('resize', () => fit());
 window.__va = { setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, QUI, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
-Object.assign(window.__va, V94_API, V95_API, V96_API);
+const V97_API = { AutoSave, FrameCost, lastLoadReport: () => lastLoadReport, commit: () => commit(), loadRepair, safeColor, safeImageData, stripAttrChars, qetSafe, XML_MAX, problems: () => problems() };
+Object.assign(window.__va, V94_API, V95_API, V96_API, V97_API);
 visBindPreview();
 document.addEventListener('keydown', e => { if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey) return; const m = { Digit1: 'tech', Digit2: 'edu', Digit3: 'sim' }[e.code]; if (!m || e.target.closest('input, textarea, select, [contenteditable]')) return; e.preventDefault(); setVisualMode(m); });   // V9.6: Alt+Shift+1/2/3
 })();

@@ -13,7 +13,8 @@
     "lint": "node scripts/lint.mjs",
     "build:web": "node scripts/build-web.mjs",
     "android:sync": "node scripts/build-web.mjs && npx cap sync android",
-    "release:all": "node scripts/release.mjs"
+    "release:all": "node scripts/release.mjs",
+    "test:web": "node scripts/build-web.mjs && node tests/web-deploy.test.mjs"
   },
   "devDependencies": {
     "@capacitor/cli": "7.6.11",

@@ -2310,6 +2310,83 @@ await jr.close();
   results.push([`V9.6 desempenho: Técnico em simulação sem re-render do diagrama (${pTech.n}/s vs Simulação ${pSim.n}/s, ${pSim.avg.toFixed(1)} ms); movimento reduzido ≤ 5/s (${pRed.n}); nenhum canvas/WebGL novo`, pTech.n <= 1 && pSim.n >= 10 && pRed.n <= 5 && pRed.n >= 1 && gl.a === gl.b]);
   await w.close();
 }
+// ---- V9.7: segurança (injeção por arquivos), confiabilidade (arquivos corrompidos, salvamento, recuperação, navegação) ----
+{
+  const w = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  w.on('pageerror', e => errors.push('V9.7 ' + e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 4).join(' | ')));
+  const ext97 = new Set(); w.on('request', r => { const u = r.url(); if (/^https?:/.test(u) && !/fonts\.(googleapis|gstatic)\.com/.test(u)) ext97.add(u); });
+  await w.goto(page); await w.waitForTimeout(500);
+  // --- injeção: todo texto, número e cor de um projeto adulterado, anotações, símbolo embutido, .qet e .elmt ---
+  const inj = await w.evaluate(async () => { const va = window.__va; window.__pwned = []; const o = { hits: [], n: 0 };
+    const pay = p => `"'><img src=x onerror="top.__pwned.push('${p}')"><svg onload="top.__pwned.push('${p}')">`;
+    const PROT = new Set(['id', 'type', 'c', 't', 'sheet', 'kind', 'version', 'app', 'sym', 'pid', 'plcfam', 'applicationId', 'scene', 'op', 'unit']);
+    const walk = (x, nums) => Array.isArray(x) ? x.map(v => walk(v, nums)) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, PROT.has(k) ? v : walk(v, nums)])) : typeof x === 'string' ? (o.n++, pay('s')) : nums && typeof x === 'number' ? (o.n++, pay('n')) : x;
+    const views = async () => { for (const sh of va.doc().sheets) { va.ui.sheet = sh.id; for (const m of ['tech', 'edu', 'sim']) { va.setVisualMode(m, { save: false }); va.render(); } }
+      for (const v of ['operate', 'tags', 'monitor', 'ladder', 'home', 'lab', 'diagram']) { va.setView(v); va.render(); await new Promise(r => setTimeout(r, 20)); }
+      for (const c of va.doc().comps) { va.ui.sel = { kind: 'comp', id: c.id }; va.ui.inspOpen = true; va.ui.pmTab = 'insp'; va.render(); }
+      va.startSim(); for (let i = 0; i < 10; i++) va.simStep(0.02); va.render(); va.stopSim(); va.reportsDialog(); document.querySelector('#modal [data-close]')?.click();
+      const fr = document.createElement('iframe'); document.body.appendChild(fr); fr.contentWindow.document.open(); fr.contentWindow.document.write(va.printSheetsHTML()); fr.contentWindow.document.close(); await new Promise(r => setTimeout(r, 150)); fr.remove();
+      const bad = s => [...new DOMParser().parseFromString(s, 'image/svg+xml').querySelectorAll('*')].some(e => /^(script|img|foreignObject|iframe)$/i.test(e.localName) || [...e.attributes].some(a => /^on/i.test(a.name)));
+      return va.doc().sheets.some(sh => bad(va.sheetStandaloneSVG(sh)) || bad(va.sheetStandaloneSVG(sh, { mono: true }))); };
+    for (const [ex, nums] of [[1, false], [12, false], [1, true], [20, true]]) {
+      va.load(va.EXAMPLES[ex].build()); const js = walk(JSON.parse(va.serialize()), nums); js.logo = 'data:image/png;base64,AAA" onerror="top.__pwned.push(\'logo\')';
+      for (const [i, ty] of ['ann_texto', 'ann_ret', 'ann_elipse', 'ann_linha'].entries()) js.comps.push({ id: 'an' + i, type: ty, x: 100 + i * 50, y: 500, rot: 0, tag: '', sheet: js.sheets[0].id, text: pay('t'), color: pay('c'), fill: pay('f'), w: pay('w'), h: 40 });
+      js.symbols = { qbad: { w: 20, h: 20, hx: 10, hy: 10, n: { pt_BR: pay('sn') }, i: { label: pay('sl') }, p: [['l', 0, 0, 10, 10, pay('st'), pay('e'), 'none', 1, 1], ['t', 0, 0, 9, pay('tx'), 0, pay('co')], ['d', 0, 0, 9, 'text', pay('dy'), 0, 0, 0, '', pay('dc')]], t: [[pay('tn'), 0, 0, 'n', 'Generic', '']] } };
+      js.comps.push({ id: 'qx', type: 'qet~qbad', x: 300, y: 300, rot: 0, tag: pay('qt'), sheet: js.sheets[0].id });
+      va.load(js); if (await views()) o.hits.push('export' + ex);
+      const { d } = va.qetImportDoc(va.qetExportDoc().xml, 'hostil.qet'); va.qetImportApply(d, 'open'); if (await views()) o.hits.push('qet' + ex); }
+    const P = t => `&quot;&gt;&lt;img src=x onerror=&quot;top.__pwned.push('${t}')&quot;&gt;`;
+    const D = va.parseELMT(`<definition type="element" width="40" height="40" hotspot_x="20" hotspot_y="20"><names><name lang="pt_BR">${P('en')}</name></names><description><text x="0" y="0" size="9" text="${P('et')}" color="${P('ec')}"/><terminal x="0" y="-20" orientation="n" name="${P('etn')}"/><terminal x="0" y="20" orientation="s"/></description></definition>`, 'user/x.elmt');
+    const id = va.registerDef(D, 'u'); va.UserLib.put(id, va.QetLib.defs.get(id)); va.load(va.EXAMPLES[1].build()); va.setView('diagram'); va.addComp('qet~' + id, 400, 300); await views();
+    document.querySelectorAll('[data-folder="Biblioteca"]').forEach(b => b.click()); await new Promise(r => setTimeout(r, 300)); document.querySelector('[data-qtab="user"]')?.click(); await new Promise(r => setTimeout(r, 300));
+    await new Promise(r => setTimeout(r, 300)); o.pw = [...new Set(window.__pwned)]; o.dom = !!document.querySelector('img[src="x"], [onerror], [onload]'); return o; });
+  results.push([`V9.7 injeção: ${inj.n} valores hostis (texto, número, cor, logotipo, anotações, símbolo embutido, .qet, .elmt) em todas as telas, relatórios, impressão e exportações sem executar script`, inj.pw.length === 0 && !inj.dom && inj.hits.length === 0 && inj.n > 300 && ext97.size === 0]);
+  // --- XML inválido / hostil ---
+  const xm = await w.evaluate(() => { const va = window.__va, e = f => { try { f(); return ''; } catch (x) { return String(x.message || x); } };
+    va.load(va.EXAMPLES[1].build()); const before = va.serialize();
+    const r = { malformed: e(() => va.parseELMT('<definition type="element"><description>', 'a.elmt')), root: e(() => va.parseELMT('<project/>', 'b.elmt')), dims: e(() => va.parseELMT('<definition type="element" width="x" height="1" hotspot_x="0" hotspot_y="0"><description/></definition>')),
+      bomb: e(() => va.parseELMT('<?xml version="1.0"?><!DOCTYPE d [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">]><definition type="element" width="1" height="1" hotspot_x="0" hotspot_y="0"><description><text x="0" y="0" text="&b;"/></description></definition>')),
+      xxe: e(() => va.qetImportDoc('<!DOCTYPE p [<!ENTITY x SYSTEM "file:///etc/passwd">]><project version="0.80">&x;</project>', 'x.qet')), qetBad: e(() => va.qetImportDoc('<project version="0.80"><diagram', 'c.qet')), notQet: e(() => va.qetImportDoc('<html/>', 'd.qet')) };
+    r.kept = va.serialize() === before; return r; });
+  results.push(['V9.7 XML inválido: malformado, raiz errada, atributo inválido, DOCTYPE/ENTITY (bomba de expansão, XXE) e .qet quebrado recusados com mensagem; projeto aberto intacto', xm.kept && /XML inválido/.test(xm.malformed) && /definition/.test(xm.root) && /width/.test(xm.dims) && /DOCTYPE/.test(xm.bomb) && /DOCTYPE/.test(xm.xxe) && !!xm.qetBad && !!xm.notQet]);
+  // --- projetos corrompidos, componentes não suportados, bornes inválidos ---
+  const cp = await w.evaluate(() => { const va = window.__va, C = x => JSON.parse(JSON.stringify(x)); va.load(va.EXAMPLES[1].build()); const good = va.serialize(), base = JSON.parse(good), o = {};
+    const tryLoad = s => { va.load(JSON.parse(good)); let err = ''; try { va.load(typeof s === 'string' ? JSON.parse(s) : s); } catch (e) { err = e.message; } let ok = true; try { va.setView('diagram'); va.render(); va.startSim(); va.simStep(0.02); va.stopSim(); } catch (e) { ok = false; } return { err, kept: va.serialize() === good, ok, rep: va.lastLoadReport() }; };
+    o.trunc = tryLoad.call(null, (() => { try { return JSON.parse(good.slice(0, good.length / 2)); } catch (e) { return { comps: 1 }; } })());
+    o.kind = tryLoad({ ...C(base), kind: 'outra' }); o.ver = tryLoad({ ...C(base), version: 99 }); o.unk = tryLoad((() => { const d = C(base); d.comps[0].type = 'reator'; return d; })());
+    o.dang = tryLoad((() => { const d = C(base); d.wires[0].a = { c: 'nao', t: 'a' }; d.wires[1].b = { c: d.comps[0].id, t: 'zz' }; d.wires.push(null, { id: 'wq' }); d.comps.push(null, 7, { id: 'x' }); return d; })());
+    o.dup = tryLoad((() => { const d = C(base); d.comps[1].id = d.comps[0].id; d.comps[2].x = 1e300; return d; })());
+    o.proto = (() => { tryLoad('{"__proto__":{"polluted":1},"kind":"comandos-eletricos","version":6,"comps":[],"wires":[],"sheets":[]}'); return ({}).polluted === undefined; })();
+    return o; });
+  results.push(['V9.7 projeto corrompido: truncado, de outro tipo ou de versão futura e componente desconhecido recusados com mensagem e sem perder o projeto aberto', cp.trunc.kept && cp.trunc.ok && /outro|não é um projeto/.test(cp.kind.err) && cp.kind.kept && /versão mais nova/.test(cp.ver.err) && cp.ver.kept && /desconhecido: reator/.test(cp.unk.err) && cp.unk.kept && cp.proto]);
+  results.push(['V9.7 reparo: condutores sem borne válido, entradas nulas, IDs duplicados e coordenadas absurdas corrigidos, relatados e simuláveis', cp.dang.ok && cp.dang.rep && cp.dang.rep.wires === 4 && cp.dang.rep.comps === 3 && cp.dup.ok && cp.dup.rep.dup === 1 && cp.dup.rep.clamp === 1]);
+  // --- TAG duplicada e conflito de endereçamento de CLP continuam detectados ---
+  const dg = await w.evaluate(() => { const va = window.__va; va.load(va.v95AcceptanceDoc()); const d = va.doc(), a = d.comps.find(c => c.tag === 'A1'), k = d.comps.filter(c => c.type === 'contato_na' || c.type === 'botao_na');
+    const A2 = JSON.parse(JSON.stringify(a)); A2.id = 'cA2'; A2.x += 900; d.comps.push(A2); const k1 = d.comps.find(c => c.type === 'bobina'); const K2 = JSON.parse(JSON.stringify(k1)); K2.id = 'cK2'; K2.x += 300; d.comps.push(K2);
+    const ck = va.v95Checks().map(x => x.code + ':' + x.level), pr = (va.problems ? va.problems() : []).map(p => p.text || p.msg || String(p)).join(' | ');
+    let ex = 0; for (const E of va.EXAMPLES) { va.load(E.build()); ex += va.v95Checks().filter(x => x.code === 'tag-dup' && x.level !== 'info').length; } return { ck, pr: pr.slice(0, 300), ex }; });
+  results.push(['V9.7 TAG duplicada: bobina repetida (aviso novo da V9.7) e CLP com a mesma TAG (erro) detectados; nenhum falso positivo nos exemplos', dg.ck.includes('tag-dup:warn') && dg.ck.includes('plc-tag:error') && dg.ex === 0]);
+  // --- salvamento interrompido (armazenamento recusa) e recuperação ---
+  const sv = await w.evaluate(() => { const va = window.__va, o = {}; va.load(va.EXAMPLES[1].build()); va.setView('diagram'); va.commit && va.commit(); const saved = localStorage.getItem('voltacademy.ce.doc');
+    const orig = Storage.prototype.setItem; Storage.prototype.setItem = function () { const e = new Error('cota'); e.name = 'QuotaExceededError'; throw e; };
+    const c = va.doc().comps[0]; c.x += 40; va.commit(); o.msg = (document.getElementById('banner') || {}).textContent || ''; o.intact = localStorage.getItem('voltacademy.ce.doc') === saved;
+    Storage.prototype.setItem = orig; c.x += 40; va.commit(); o.after = JSON.parse(localStorage.getItem('voltacademy.ce.doc')).comps[0].x === c.x; o.fail = va.AutoSave.fail; return o; });
+  results.push(['V9.7 salvamento interrompido: armazenamento recusado não corrompe o último projeto salvo, avisa o usuário e retoma sozinho', sv.intact && sv.after && sv.fail === 0 && /salvamento automático|armazenamento/i.test(sv.msg)]);
+  await w.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[1].build()); va.AutoSave.prevAt = 0; va.commit(); va.doc().comps[0].x += 20; va.AutoSave.prevAt = 0; va.commit(); localStorage.setItem('voltacademy.ce.doc', '{"comps":[{"id":"c1","type":'); });
+  await w.reload(); await w.waitForTimeout(600);
+  const rc = await w.evaluate(() => { const va = window.__va; va.continueProject(); return { active: va.Session.active, comps: va.doc().comps.length, damaged: (localStorage.getItem('voltacademy.ce.doc.damaged') || '').startsWith('{"comps"'), saved: (() => { try { return Array.isArray(JSON.parse(localStorage.getItem('voltacademy.ce.doc')).comps); } catch (e) { return false; } })() }; });
+  results.push(['V9.7 recuperação: projeto salvo danificado é restaurado da cópia anterior, a cópia danificada é preservada e o salvamento volta a ser válido', rc.active && rc.comps > 10 && rc.damaged && rc.saved]);
+  // --- navegação repetida entre áreas de trabalho e telas ---
+  const nv = await w.evaluate(async () => { const va = window.__va; va.load(va.v95AcceptanceDoc()); va.startSim(); const gc = () => new Promise(r => setTimeout(r, 50));
+    const cycle = async () => { for (const k of va.WS.map(x => x.k)) { va.setWorkspace(k); await new Promise(r => requestAnimationFrame(r)); } for (const v of ['diagram', 'operate', 'tags', 'monitor', 'ladder', 'home', 'diagram']) { va.setView(v); await new Promise(r => requestAnimationFrame(r)); } };
+    for (let i = 0; i < 5; i++) await cycle(); await gc(); const n0 = document.getElementsByTagName('*').length, h0 = performance.memory ? performance.memory.usedJSHeapSize : 0, c0 = document.querySelectorAll('canvas').length;
+    for (let i = 0; i < 40; i++) await cycle(); await gc(); const n1 = document.getElementsByTagName('*').length, h1 = performance.memory ? performance.memory.usedJSHeapSize : 0, c1 = document.querySelectorAll('canvas').length; va.stopSim();
+    return { n0, n1, h0: Math.round(h0 / 1048576), h1: Math.round(h1 / 1048576), c0, c1, k1: va.sim.coils ? 1 : 0 }; });
+  console.log('V9.7 navegação repetida:', JSON.stringify(nv));
+  results.push([`V9.7 navegação repetida: 40 ciclos por todas as áreas e telas com a simulação rodando sem erro, sem acumular DOM (${nv.n0}→${nv.n1} nós) nem canvas (${nv.c0}→${nv.c1}); heap ${nv.h0}→${nv.h1} MB`, nv.n1 <= nv.n0 * 1.1 + 50 && nv.c1 === nv.c0 && (!nv.h0 || nv.h1 <= nv.h0 * 1.5 + 20)]);
+  await w.close();
+}
+
 // ---- Plataforma móvel/Android: ponte nativa simulada (Capacitor), botão Voltar, arquivos, toque e telas pequenas ----
 {
   const ctx = await browser.newContext({ viewport: { width: 915, height: 412 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
