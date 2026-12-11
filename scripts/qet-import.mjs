@@ -179,10 +179,12 @@ const shards = []; let cur = [], size = 0;
 const defOf = e => ({ u: e.uuid, n: e.names, k: e.kind, lt: e.lt, w: e.w, h: e.h, hx: e.hx, hy: e.hy, i: e.info, a: e.author, p: e.P, t: e.T, path: e.path });
 for (const e of entries) { const s = JSON.stringify(defOf(e)).length; if (size + s > 300000 && cur.length) { shards.push(cur); cur = []; size = 0; } cur.push(e); size += s; e.shard = shards.length; }
 if (cur.length) shards.push(cur);
+// U+FFFD vem de arquivos originais com codificação quebrada: gravado como escape JSON (conteúdo idêntico).
+const J = o => JSON.stringify(o).replace(/\uFFFD/g, '\\ufffd');
 const LIBV = createHash('sha1').update(COMMIT + JSON.stringify(styles) + ELMTS.length).digest('hex').slice(0, 12);
 shards.forEach((list, n) => {
   const body = { v: LIBV, n, d: Object.fromEntries(list.map(e => [e.id, defOf(e)])) };
-  writeFileSync(join(OUT, `shard-${String(n).padStart(3, '0')}.js`), `window.__qetLib&&window.__qetLib.shard(${n},${JSON.stringify(body)});\n`);
+  writeFileSync(join(OUT, `shard-${String(n).padStart(3, '0')}.js`), `window.__qetLib&&window.__qetLib.shard(${n},${J(body)});\n`);
 });
 
 // ---------- índice + busca ----------
@@ -201,7 +203,7 @@ const index = {
   catKeys,
   shards: shards.length,
 };
-writeFileSync(join(OUT, 'index.js'), `window.__qetLib&&window.__qetLib.index(${JSON.stringify(index)});\n`);
+writeFileSync(join(OUT, 'index.js'), `window.__qetLib&&window.__qetLib.index(${J(index)});\n`);
 
 // ---------- licença e relatório ----------
 writeFileSync(join(OUT, 'LICENSE-ELEMENTS.txt'), readFileSync(join(SRC, 'ELEMENTS.LICENSE'), 'utf8'));
