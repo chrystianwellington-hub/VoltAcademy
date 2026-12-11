@@ -1,6 +1,6 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-11 · Fase atual: **V9.2 concluída** (biblioteca unificada). Próxima: V9.3 (aguarda autorização e escopo do proprietário).
+Atualizado em: 2026-12-11 · Fase atual: **V9.3 concluída** (área de trabalho profissional Web). Próxima: V9.4 (aguarda autorização do proprietário).
 
 ## Linha de base (checkpoint)
 - Commit da linha de base: `aaa71ed` (V8 0.8.0, versionCode 2). Checkpoint no GitHub: branch `checkpoint/v8-baseline` → `aaa71ed`
@@ -26,6 +26,29 @@ Atualizado em: 2026-12-11 · Fase atual: **V9.2 concluída** (biblioteca unifica
 - Runtime (`comandos-eletricos.html`, seção "V9.2 Biblioteca unificada"): `QetLib` (lazy por `<script>`, cache memória +
   IndexedDB por versão), tipo `qet~<id>` pelo Proxy de `TYPES`, renderizador SVG próprio, gaveta "Biblioteca".
 - Build Web (`scripts/build-web.mjs`) copia `dist/qet-lib` para `www/`; ZIP Web do release inclui `qet-lib/`.
+
+## V9.3 — área de trabalho profissional (concluída, somente Web)
+- Topo: menu global compacto (☰, Alt+M: Projeto, Editar, Exibir, Área de trabalho, Simulação, Ajuda), barra de áreas
+  **Elétrica | CLP | HMI | 3D | Simulação | VOLT CORE** (Alt+1…6) e comandos contextuais à direita (ícones compactos,
+  `TOPBAR` por tela; Ladder sem o Painel do diagrama). Cabeçalho mais baixo (≈ 42 px) = mais área de folha.
+- Áreas mapeadas sobre as telas V8 (sem duplicar telas): Elétrica → Diagrama; CLP → Ladder do CLP do projeto (sem CLP:
+  abre a pasta CLP); HMI → Operação; 3D → Vista 3D do diagrama; Simulação → Monitoramento; VOLT CORE → Início.
+  Trocar de área só muda a tela: projeto, folha, seleção e sessão preservados (teste compara o arquivo salvo).
+- Esquerda: barra lateral única = trilho + gaveta. Nova entrada **Projeto** (árvore: folhas → componentes por TAG,
+  programas CLP, aplicação/HMI, filtro) ao lado das pastas V8 e da Biblioteca V9.2 (busca, favoritos, categorias
+  recolhíveis, fabricante/família CLP). Gaveta fixável ao lado da folha (📌) e redimensionável (220–520 px).
+- Direita: inspetor (Painel do projeto/Propriedades) redimensionável (280–600 px). Ctrl+B oculta a barra lateral,
+  Ctrl+J o inspetor. Menu de contexto na folha (componente, fio, área vazia); o botão direito com ferramenta ativa
+  continua cancelando a ferramenta (V8).
+- Rodapé: barra de status com estado da simulação, diagnósticos, leituras, **área ativa** e **zoom** (clique enquadra).
+  A navegação inferior V8 (Modo Foco) permanece; pode ser ocultada no desktop (Exibir › Navegação inferior).
+- Preferências em `localStorage['va.ws.prefs']` (larguras, fixada, oculta, navegação), com try/catch; nada no projeto.
+- Correções de layout encontradas na validação (defeitos V8): abaixo de 1100 px o Painel fechado ocupava uma célula da
+  grade e jogava as ferramentas para baixo; conteúdo largo do Monitoramento alargava a página em 1024 px.
+- Comportamento elétrico, formatos de arquivo, exemplos, exercícios, VOLT CORE e simulação: inalterados.
+- Testes: bloco V9.3 com 26 testes (navegação, persistência, barra lateral, painéis, atalhos, menus, contexto, status,
+  temas, layouts 1024–2560 px em 5 telas); 2 testes V8 de "ferramentas centralizadas" reescritos para o novo cabeçalho.
+  Suíte 540/540; linha de base V8 141/141; biblioteca 9/9; lint e build Web OK.
 
 ## Decisões
 1. Integração nativa *clean-room*: nenhum código GPL do QET no VoltAcademy; interoperar via formatos `.qet`/`.elmt`.
@@ -68,7 +91,9 @@ Atualizado em: 2026-12-11 · Fase atual: **V9.2 concluída** (biblioteca unifica
 - O espelho do QET é a branch de desenvolvimento (não versão estável): recursos podem mudar.
 
 ## Pendências
-- [ ] Autorização e escopo da V9.3 (a V9.2 absorveu a biblioteca/busca previstas para a V9.3 no roadmap original).
+- [ ] Autorização da V9.4.
+- [ ] Validação visual da V9.3 pelo proprietário no navegador (desktop); decidir se a navegação inferior deve ficar
+      oculta por padrão no desktop (hoje: modo V8 com recolhimento automático; opção em Exibir).
 - [ ] Validação visual pelo proprietário de símbolos com textos (fontes são aproximadas).
 - [ ] Decidir C9 (APK nas entregas V9).
 - [ ] Instalador mencionado no pedido não foi anexado (opcional; a fonte oficial já cobre a auditoria).

@@ -31,6 +31,10 @@ Status: **OK** = equivalente já existe (V8 ou V9.x indicada) · **PARC** = parc
 | Substituir símbolos, recarregar/atualizar elementos da coleção | NÃO | — | Detecção de duplicatas: OK (V9.2) |
 | Buscar/substituir, navegar até elemento, busca de comandos | PARC | 9.4 | V8 tem busca na biblioteca Ladder e no diagrama limitada |
 | Barra de atalhos, repetir último comando | PARC | — | V8 tem atalhos e barra rápida no Ladder |
+| Painéis acopláveis (coleção, propriedades, árvore do projeto), redimensionáveis e com estado salvo | OK (V9.3) | — | Barra lateral única (Projeto + Biblioteca) fixável/redimensionável, inspetor redimensionável, preferências no navegador |
+| Explorador do projeto (árvore folhas → elementos) | OK (V9.3) | — | Entrada "Projeto" da barra lateral, com filtro por TAG; programas CLP e HMI |
+| Menu de contexto na área de desenho | OK (V9.3) | — | Componente, fio e área vazia |
+| Barra de status com zoom | OK (V9.3) | — | Área ativa, simulação, diagnósticos e zoom |
 | Mira (crosshair), cabeçalhos fixos | NÃO | fora | |
 
 ## Condutores

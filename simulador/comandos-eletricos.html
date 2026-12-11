@@ -1054,6 +1054,88 @@ body.hmi-wait #vOperate { background: transparent; }
 .emptywait p { margin: 0 0 8px; } .emptywait .hw-k { color: var(--accent-ink); }
 .hmi-enter { animation: hmiEnter .6s ease-out both; } @keyframes hmiEnter { from { opacity: 0; transform: translateY(6px) scale(.99); } }
 body.just-active .stage { animation: actPulse 1.1s ease-out; } @keyframes actPulse { 0% { box-shadow: inset 0 0 0 0 rgba(255,214,0,0); } 30% { box-shadow: inset 0 0 0 3px rgba(255,214,0,.55), inset 0 0 40px rgba(59,167,255,.25); } 100% { box-shadow: inset 0 0 0 0 rgba(255,214,0,0); } }
+/* =====================================================================
+   V9.3 Professional Web Workspace: workspaces · menu global · painéis
+   redimensionáveis/persistentes · menu de contexto · barra de status
+   ===================================================================== */
+.gmbtn { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; color: var(--fg); flex: none; }
+.gmbtn svg { width: 20px; height: 20px; } .gmbtn:hover, .gmbtn[aria-expanded="true"] { background: var(--surface-2); }
+.wsbar { display: flex; align-items: center; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; justify-self: center; padding: 2px; border-radius: 10px; background: color-mix(in srgb, var(--surface-2) 80%, transparent); border: 1px solid var(--line); }
+.wsbar::-webkit-scrollbar { display: none; }
+.wsb { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.wsb svg { width: 16px; height: 16px; flex: none; } .wsb:hover { color: var(--fg); background: var(--surface); }
+.wsb.act { color: var(--accent-ink); background: var(--surface); box-shadow: 0 0 0 1px var(--accent), var(--shadow); }
+.wsb kbd { font: 600 9.5px var(--font-mono); color: var(--muted); opacity: .7; }
+@media (min-width: 641px) {
+  .top { grid-template-columns: auto minmax(0, 1fr) auto auto; padding-block: 4px; gap: 10px; }
+  .acts { justify-self: end; gap: 2px; }
+  .logo { width: 32px; height: 32px; border-radius: 8px; } .brand { gap: 8px; }
+  .top .tbtn { flex-direction: row; min-width: 0; height: 34px; padding: 0 8px; gap: 0; font-size: 0; border-radius: 8px; }
+  .top .tbtn svg { width: 19px; height: 19px; }
+  .top .tbtn.runb { font-size: 12.5px; gap: 6px; padding: 0 12px; border: 1px solid currentColor; }
+  .top .clock { padding: 4px 8px; font-size: 12px; } .top .sep { margin: 6px 2px; }
+  .tools { gap: 4px; padding: 6px 0; } .tool { width: 38px; height: 38px; border-radius: 8px; } .tool svg { width: 19px; height: 19px; }
+  #vDiagram { grid-template-columns: 64px 1fr auto 50px; } .drawer { left: 64px; }
+  .rail { padding: 8px 5px; } .railb { padding: 6px 2px; font-size: 10.5px; }
+}
+@media (max-width: 1100px) and (min-width: 641px) { .wsb span { display: none; } .wsb { padding: 6px 8px; } .wsb kbd { display: none; } #vDiagram { grid-template-columns: 64px 1fr 50px; } .pm.open { right: 50px; } }
+@media (max-width: 640px) { .wsbar, .gmbtn { display: none; } }
+@media (max-width: 1440px) { .wsb kbd { display: none; } }
+/* barra lateral única: árvore do projeto + biblioteca; fixável e redimensionável */
+.drawer { width: var(--side-w, 276px); }
+.rsz { position: absolute; top: 0; bottom: 0; width: 7px; z-index: 30; cursor: col-resize; touch-action: none; }
+.rsz::after { content: ''; position: absolute; top: 0; bottom: 0; left: 3px; width: 1px; background: transparent; transition: background .15s; }
+.rsz:hover::after, .rsz.drag::after { background: var(--accent); width: 2px; }
+.rsz-side { right: -3px; } .rsz-pm { left: -1px; }
+.pm { position: relative; } .pm:not(.open) .rsz { display: none; }
+@media (max-width: 1100px) { .pm:not(.open) { position: absolute; top: 0; bottom: 0; right: 0; } }   /* fechado fora do fluxo: as ferramentas não quebram de linha (defeito V8 ≤1100 px) */
+body.ws-resizing, body.ws-resizing * { cursor: col-resize !important; user-select: none !important; }
+body.ws-resizing .pm, body.ws-resizing .drawer { transition: none !important; }
+.dtitle .pin { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; color: var(--muted); margin-left: auto; }
+.dtitle .pin svg { width: 15px; height: 15px; } .dtitle .pin:hover { background: var(--surface-2); color: var(--fg); }
+.dtitle .pin[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent-soft); }
+.dtitle .pin + .x { margin-left: 0; }
+@media (min-width: 1101px) {
+  #vDiagram.side-docked { grid-template-columns: 64px var(--side-w, 276px) 1fr auto 50px; }
+  #vDiagram.side-docked .drawer { position: relative; left: 0; box-shadow: none; transform: none; backdrop-filter: none; background: var(--surface); }
+}
+#vDiagram.side-off { grid-template-columns: minmax(0, 1fr) auto 50px; } #vDiagram.side-off .rail, #vDiagram.side-off .drawer { display: none; }
+@media (max-width: 1100px) { #vDiagram.side-off { grid-template-columns: minmax(0, 1fr) 50px; } }
+.app { grid-template-columns: minmax(0, 1fr); }   /* conteúdo largo de uma tela não alarga cabeçalho/página */
+.railb.tree .ricon { background: var(--brand) !important; }
+.railsep { height: 1px; background: var(--line); margin: 2px 6px; flex: none; }
+/* árvore do projeto */
+.ptree { display: flex; flex-direction: column; gap: 2px; padding: 0 8px 12px; font-size: 12.5px; }
+.ptree details > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 5px 6px; border-radius: 7px; font-weight: 600; }
+.ptree details > summary::-webkit-details-marker { display: none; }
+.ptree details > summary::before { content: '›'; width: 10px; color: var(--muted); transition: transform .15s; }
+.ptree details[open] > summary::before { transform: rotate(90deg); }
+.ptree summary:hover, .ptree .tn:hover { background: var(--surface-2); }
+.ptree summary.cur { color: var(--accent-ink); }
+.ptree summary i, .ptree .tn i { margin-left: auto; font-style: normal; font-size: 11px; color: var(--muted); }
+.ptree .tl { display: flex; flex-direction: column; padding-left: 14px; }
+.ptree .tn { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 7px; text-align: left; min-width: 0; color: var(--fg); }
+.ptree .tn b { font: 600 11.5px var(--font-mono); min-width: 44px; } .ptree .tn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.ptree .tn.act { background: var(--accent-soft); color: var(--accent-ink); }
+.ptree .tsec { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 10px 6px 2px; }
+/* barra de status: área de trabalho e zoom */
+.status { display: flex !important; align-items: stretch; } .status > .status-in { flex: 1; min-width: 0; }
+.stws, .stzoom { flex: none; display: flex; align-items: center; padding: 0 10px; font: 600 11.5px var(--font-mono); color: var(--muted); border-left: 1px solid var(--line); white-space: nowrap; }
+.stzoom:hover { color: var(--fg); background: var(--surface-2); }
+@media (max-width: 900px) { .stws { display: none; } }
+/* menu global e menu de contexto */
+.gmenu, .ctxmenu { position: fixed; z-index: 60; min-width: 230px; max-height: calc(100vh - 24px); overflow-y: auto; padding: 6px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 10px 34px rgba(0,0,0,.28); font-size: 13px; color: var(--fg); }
+.gmenu { top: 48px; left: 10px; display: grid; grid-template-columns: repeat(3, minmax(180px, 1fr)); gap: 2px 8px; min-width: 0; width: min(640px, calc(100vw - 20px)); }
+.gmenu .mg { display: flex; flex-direction: column; } .gmenu .mh { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 8px 10px 4px; }
+.gmi { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 10px; border-radius: 7px; text-align: left; color: var(--fg); }
+.gmi:hover:not([disabled]), .gmi:focus-visible { background: var(--surface-2); outline: none; } .gmi[disabled] { opacity: .4; cursor: default; }
+.gmi kbd { margin-left: auto; font: 500 11px var(--font-mono); color: var(--muted); }
+.gmi[aria-checked="true"]::before { content: '✓'; width: 12px; color: var(--accent-ink); } .gmi[aria-checked="false"]::before { content: ''; width: 12px; }
+.ctxmenu .msep { height: 1px; background: var(--line); margin: 4px 6px; } .ctxmenu .mh { font: 600 11.5px var(--font-mono); color: var(--muted); padding: 4px 10px 6px; }
+.gmi.danger { color: var(--stop); }
+@media (max-width: 760px) { .gmenu { grid-template-columns: 1fr; } }
+.app.nav-off .bottom { display: none; } .app.nav-off #navToggle { display: none; }
+.kbtab { width: 100%; border-collapse: collapse; font-size: 13px; } .kbtab td { padding: 5px 8px; border-bottom: 1px solid var(--line); } .kbtab td:first-child { font-family: var(--font-mono); white-space: nowrap; width: 38%; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 
@@ -1061,9 +1143,11 @@ body.just-active .stage { animation: actPulse 1.1s ease-out; } @keyframes actPul
 <div class="app">
   <header class="top">
     <div class="brand">
+      <button class="gmbtn" id="bMenu" type="button" title="Menu (Alt+M)" aria-label="Menu" aria-haspopup="menu" aria-expanded="false" aria-controls="gMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#E2B656" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 5 13h6l-1 9 8-12h-6z"/></svg></div>
       <div><b>VOLTACADEMY</b><small id="projName"></small></div>
     </div>
+    <nav class="wsbar" id="wsBar" role="tablist" aria-label="Áreas de trabalho"></nav>
     <div class="acts" id="topActs">
       <button class="tbtn runb" id="bRun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"></svg><span class="lbl">Simular</span></button>
       <span class="clock" id="clock">00:00.0</span>
@@ -1071,9 +1155,9 @@ body.just-active .stage { animation: actPulse 1.1s ease-out; } @keyframes actPul
       <button class="tbtn hide-s" id="bUndo" title="Desfazer (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Desfazer</button>
       <button class="tbtn hide-s" id="bRedo" title="Refazer (Ctrl+Y)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg>Refazer</button>
       <button class="tbtn" id="bFile" title="Salvar ou abrir projeto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path class="solid" d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg>Projeto</button>
-      <button class="tbtn hide-s" id="bHelp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle class="solid" cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Ajuda</button>
+      <button class="tbtn hide-s" id="bHelp" title="Ajuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle class="solid" cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Ajuda</button>
       <button class="tbtn hide-s" id="bSound" title="Ligar ou desligar o som dos alarmes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="solid" d="M4 9v6h4l5 4V5L8 9z"/><path class="snd-on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="snd-off" d="M16 9l5 6M21 9l-5 6"/></svg><span id="bSoundL">Som</span></button>
-      <button class="tbtn hide-s" id="bTheme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path class="solid" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Tema</button>
+      <button class="tbtn hide-s" id="bTheme" title="Tema claro / escuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path class="solid" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Tema</button>
       <button class="only-m" id="bPal" hidden></button>
     </div>
     <div class="topr">
@@ -1085,7 +1169,8 @@ body.just-active .stage { animation: actPulse 1.1s ease-out; } @keyframes actPul
     <section class="view" data-view="diagram" id="vDiagram">
       <nav class="rail" id="rail" aria-label="Pastas de componentes"></nav>
       <aside class="drawer" id="drawer">
-        <div class="dh"><div class="dtitle"><span class="ricon sm" id="drIcon"></span><b id="drName"></b><span class="cnt" id="drCount"></span><button class="x" id="dClose" aria-label="Fechar biblioteca">×</button></div>
+        <div class="rsz rsz-side" id="rszSide" role="separator" aria-orientation="vertical" aria-label="Redimensionar barra lateral" title="Arraste para redimensionar · duplo clique restaura"></div>
+        <div class="dh"><div class="dtitle"><span class="ricon sm" id="drIcon"></span><b id="drName"></b><span class="cnt" id="drCount"></span><button class="pin" id="dPin" type="button" title="Fixar barra lateral ao lado da folha" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 16v5"/></svg></button><button class="x" id="dClose" aria-label="Fechar biblioteca">×</button></div>
           <label class="search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="search" type="search" placeholder="Buscar componente" aria-label="Buscar componente"></label></div>
         <div id="folders"></div>
       </aside>
@@ -1107,9 +1192,9 @@ body.just-active .stage { animation: actPulse 1.1s ease-out; } @keyframes actPul
             <div class="v3-bar"><button class="btn" id="v3Back">Vista 2D</button><button class="btn act" id="v3Orbit" aria-pressed="true">Orbitar</button><button class="btn" id="v3Front">Frontal</button><span class="muted small">Arraste para orbitar · botão do meio move · roda aproxima · edição só na vista 2D</span></div></div>
           <div class="waitboard" id="waitDiagram" hidden role="status"><div class="wb-paper"><div class="wb-msg"><p class="wb-k">AGUARDANDO INICIALIZAÇÃO DO PROJETO</p><p>Selecione Novo projeto, Continuar projeto, Abrir projeto, Exemplos ou Exercícios na tela inicial.</p><button class="btn pri" type="button" data-gohome>Ir para o início</button></div></div></div>
         </div>
-        <footer class="status" id="status"><div class="status-in" id="statusIn"></div><button class="navtog" id="navToggle" type="button" aria-expanded="true" aria-controls="bnav" title="Recolher navegação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></footer>
+        <footer class="status" id="status"><div class="status-in" id="statusIn"></div><span class="stws" id="stWs" aria-live="polite"></span><button class="stzoom" id="stZoom" type="button" title="Zoom: clique para enquadrar a folha">100%</button><button class="navtog" id="navToggle" type="button" aria-expanded="true" aria-controls="bnav" title="Recolher navegação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></footer>
       </div>
-      <aside class="pm" id="pm" aria-label="Painel do projeto"><div class="pmin">
+      <aside class="pm" id="pm" aria-label="Painel do projeto"><div class="rsz rsz-pm" id="rszPm" role="separator" aria-orientation="vertical" aria-label="Redimensionar inspetor" title="Arraste para redimensionar · duplo clique restaura"></div><div class="pmin">
         <div class="pmh"><div><p class="eyebrow" style="margin:0">Project Manager</p><b>Painel do projeto</b></div><button class="x" id="pmClose" aria-label="Fechar painel">×</button></div>
         <div class="seg pmtabs" role="tablist" aria-label="Seções do painel"><button data-pmtab="proj" class="act" role="tab">Projeto</button><button data-pmtab="props" role="tab">Propriedades</button><button data-pmtab="app" role="tab" id="pmTabApp" hidden>Exercício</button></div>
         <div class="pmbody" id="pmProj">
@@ -1191,6 +1276,8 @@ body.just-active .stage { animation: actPulse 1.1s ease-out; } @keyframes actPul
     <section class="view scrollview" data-view="ladder" id="vLadder" hidden aria-label="Programação Ladder"></section>
   </main>
 
+  <div class="gmenu" id="gMenu" role="menu" aria-label="Menu global" hidden></div>
+  <div class="ctxmenu" id="ctxMenu" role="menu" aria-label="Menu de contexto" hidden></div>
   <nav class="bottom" id="bnav" aria-label="Seções">
     <button class="nav act" data-nav="diagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 9l2 2-2 2M11 13h5"/></svg>Diagrama</button>
     <button class="nav" data-nav="operate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="9" r="2.5"/><circle cx="15.5" cy="9" r="2.5"/><path d="M7 16h10"/></svg>Operação / HMI</button>
@@ -3114,7 +3201,7 @@ function renderWorld() {
   s += '</g>';
   $('#world').innerHTML = s;
   if (ui.v3on) schedule3D();
-  $('#zoomv').textContent = Math.round(ui.zoom * 100) + '%';
+  $('#zoomv').textContent = Math.round(ui.zoom * 100) + '%'; $('#stZoom').textContent = Math.round(ui.zoom * 100) + '%';
 }
 function renderDiagram() {
   if (ui.v3on && !Session.active) set3D(false);
@@ -3395,6 +3482,7 @@ const TOPBAR = {
   home: ['file', 'help', 'sound', 'theme'], lab: ['file', 'help', 'sound', 'theme'], exlab: ['file', 'help', 'sound', 'theme'],
   tags: ['file', 'help', 'sound', 'theme'],
   monitor: ['run', 'clock', 'file', 'help', 'sound', 'theme'],
+  ladder: ['run', 'clock', 'sep', 'undo', 'redo', 'file', 'help', 'sound', 'theme'],   // V9.3: sem o Painel do diagrama (o Ladder tem painel próprio)
 };
 const TOP_EL = { run: '#bRun', clock: '#clock', sep: '#topSep', undo: '#bUndo', redo: '#bRedo', file: '#bFile', help: '#bHelp', sound: '#bSound', theme: '#bTheme', insp: '#bInsp' };
 function applyTopbar() { const want = new Set(TOPBAR[ui.view] || TOPBAR.diagram); for (const [k, sel] of Object.entries(TOP_EL)) { const e = $(sel); if (e) e.hidden = !want.has(k); } document.body.dataset.view = ui.view; }
@@ -3408,6 +3496,7 @@ function updateTop() {
   document.body.classList.toggle('no-project', !Session.active); document.body.classList.toggle('hmi-wait', !Session.active && ui.view === 'operate');
   $('#bInsp').classList.toggle('act', !!ui.inspOpen && ui.view === 'diagram'); $('#clock').classList.toggle('act', sim.running);
   $('#bSound').classList.toggle('muted', !!ui.mute); $('#bSoundL').textContent = ui.mute ? 'Mudo' : 'Som';
+  wsSync();
 }
 
 // ---------- Folders (palette) ----------
@@ -3420,7 +3509,7 @@ const CAT_META = {
   'Cargas e sinalização': { color: 'var(--c-load)', icon: '<circle cx="12" cy="12" r="8"/><path d="M7 7l10 10M17 7 7 17"/>' },
 };
 function buildRail() {
-  $('#rail').innerHTML = [...CATS, QET_RAIL].map(cat => `<button class="railb${ui.activeCategory === cat ? ' act' : ''}" data-folder="${cat}" title="${cat}" aria-pressed="${ui.activeCategory === cat}" aria-controls="drawer">
+  $('#rail').innerHTML = `<button class="railb tree${ui.activeCategory === TREE_RAIL ? ' act' : ''}" data-side="tree" title="Árvore do projeto: folhas, componentes e programas" aria-pressed="${ui.activeCategory === TREE_RAIL}" aria-controls="drawer"><span class="ricon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CAT_META[TREE_RAIL].icon}</svg></span><span class="rl">Projeto</span></button><div class="railsep"></div>` + [...CATS, QET_RAIL].map(cat => `<button class="railb${ui.activeCategory === cat ? ' act' : ''}" data-folder="${cat}" title="${cat}" aria-pressed="${ui.activeCategory === cat}" aria-controls="drawer">
     <span class="ricon" style="background:${CAT_META[cat].color}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CAT_META[cat].icon}</svg></span>
     <span class="rl">${cat.replace(' e sinalização', '')}</span></button>`).join('');
 }
@@ -3428,7 +3517,9 @@ function buildFolders(swap = false) {
   const cat = ui.activeCategory;
   $('#drawer').classList.toggle('open', !!cat);
   $('#drawer').setAttribute('aria-hidden', cat ? 'false' : 'true');
+  wsSideSync();
   if (!cat) return;
+  if (cat === TREE_RAIL) return treeBuildDrawer();
   if (cat === QET_RAIL) return qetBuildDrawer();
   const q = ui.search.trim().toLowerCase();
   const all = Object.entries(TYPES).filter(([, T0]) => T0.cat === cat && !T0.hidden), items = all.filter(([, T0]) => !q || T0.name.toLowerCase().includes(q));
@@ -3623,6 +3714,8 @@ const QetPrefs = {
 // ---------- painel "Biblioteca" (gaveta lateral) ----------
 const QUI = { tab: 'el', group: '', cat: 0, limit: 60 };
 CAT_META[QET_RAIL] = { color: '#2F6F8F', icon: '<path d="M4 5h6v14H4zM10 5h4v14h-4zM15 6l4-1 2 13-4 1z"/>' };
+const TREE_RAIL = 'Projeto';   // V9.3: árvore do projeto na mesma barra lateral (não é pasta de componentes)
+CAT_META[TREE_RAIL] = { color: 'var(--brand)', icon: '<path d="M4 4h6v5H4zM14 10h6v5h-6zM14 17h6v4h-6zM7 9v10h7M7 12.5h7"/>' };
 function qetPartHTML(key) {
   const fav = QetPrefs.get('fav').includes(key);
   let T0 = null, row = null, sub = '';
@@ -10076,6 +10169,218 @@ function syncEnergy() {
 new MutationObserver(syncEnergy).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
 
 // =====================================================================
+// V9.3 Professional Web Workspace
+// Áreas de trabalho (Elétrica · CLP · HMI · 3D · Simulação · VOLT CORE) sobre as telas V8 existentes: trocar de área
+// só muda a tela (setView/openLadder/set3D), nunca o projeto. Menu global compacto, barra lateral única (árvore do
+// projeto + biblioteca) fixável/redimensionável, inspetor redimensionável, preferências persistidas, atalhos e menu
+// de contexto. Nenhum comportamento elétrico é alterado aqui.
+// =====================================================================
+var WS_READY = false;
+const WS = [
+  { k: 'el', n: 'Elétrica', i: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 9l2 2-2 2M11 13h5"/>' },
+  { k: 'plc', n: 'CLP', i: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 5V3M12 5V3M16 5V3M8 21v-2M12 21v-2M16 21v-2M8 12h8"/>' },
+  { k: 'hmi', n: 'HMI', i: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="9" r="2.5"/><circle cx="15.5" cy="9" r="2.5"/><path d="M7 16h10"/>' },
+  { k: '3d', n: '3D', i: '<path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>' },
+  { k: 'sim', n: 'Simulação', i: '<path d="M3 12h4l2-5 4 10 2-5h6"/>' },
+  { k: 'core', n: 'VOLT CORE', i: '<path d="M13 2 5 13h6l-1 9 8-12h-6z"/>' },
+];
+const WS_NAME = Object.fromEntries(WS.map(w => [w.k, w.n]));
+const WsPrefs = {
+  key: 'va.ws.prefs', def: { sideW: 276, pmW: 340, docked: false, sideOff: false, nav: 'auto' },
+  get() { let o = {}; try { o = JSON.parse(localStorage.getItem(this.key) || '{}') || {}; } catch (e) { o = {}; } return { ...this.def, ...o }; },
+  set(patch) { const o = { ...this.get(), ...patch }; try { localStorage.setItem(this.key, JSON.stringify(o)); } catch (e) {} wsApplyPrefs(); return o; },
+};
+const clampW = (v, lo, hi, d) => Number.isFinite(+v) ? Math.min(hi, Math.max(lo, Math.round(+v))) : d;
+function wsApplyPrefs() {
+  const P = WsPrefs.get(), vd = $('#vDiagram');
+  vd.style.setProperty('--side-w', clampW(P.sideW, 220, 520, 276) + 'px');
+  $('#pm').style.setProperty('--pm-w', clampW(P.pmW, 280, 600, 340) + 'px');
+  vd.classList.toggle('side-off', !!P.sideOff);
+  $('.app').classList.toggle('nav-off', P.nav === 'off');
+  $('#dPin').setAttribute('aria-pressed', String(!!P.docked));
+  wsSideSync();
+}
+function wsSideSync() { if (!WS_READY) return; const P = WsPrefs.get(); $('#vDiagram').classList.toggle('side-docked', !!P.docked && !!ui.activeCategory && !P.sideOff); }
+function currentWorkspace() {
+  const v = ui.view;
+  if (v === 'ladder') return 'plc'; if (v === 'operate') return 'hmi'; if (v === 'monitor') return 'sim';
+  if (v === 'home' || v === 'lab' || v === 'exlab') return 'core';
+  return v === 'diagram' && ui.v3on ? '3d' : 'el';
+}
+function plcCompsOf() { return Session.active ? doc.comps.filter(c => TYPES[c.type] && TYPES[c.type].plc) : []; }
+function setWorkspace(k) {
+  if (!WS_NAME[k]) return false;
+  wsCloseMenus();
+  if (k !== '3d' && ui.v3on) set3D(false);
+  if (k === 'el') { ui.view = 'diagram'; render(); requestAnimationFrame(fit); }
+  else if (k === 'plc') {
+    const pl = plcCompsOf(), cur = pl.find(c => c.id === LAD.id) || pl[0];
+    if (cur) openLadder(cur.id);
+    else { ui.view = 'diagram'; render(); if (Session.active) { setActiveCategory('CLP'); flashInfo('Nenhum CLP no projeto: insira um CLP da categoria CLP para programar em Ladder.'); } }
+  }
+  else if (k === 'hmi') { ui.view = 'operate'; render(); }
+  else if (k === '3d') { ui.view = 'diagram'; render(); if (Session.active) set3D(true); else flashInfo('Abra um projeto para inspecionar em 3D.'); }
+  else if (k === 'sim') { ui.view = 'monitor'; render(); }
+  else if (k === 'core') { ui.view = 'home'; render(); }
+  return currentWorkspace();
+}
+function wsBuildBar() {
+  $('#wsBar').innerHTML = WS.map((w, i) => `<button class="wsb" role="tab" data-ws="${w.k}" aria-selected="false" title="${w.n} (Alt+${i + 1})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${w.i}</svg><span>${w.n}</span><kbd>${i + 1}</kbd></button>`).join('');
+}
+let wsTreeKey = '';
+function wsSync() {
+  if (!WS_READY) return;
+  const k = currentWorkspace(); document.body.dataset.ws = k;
+  $$('#wsBar [data-ws]').forEach(b => { const on = b.dataset.ws === k; b.classList.toggle('act', on); b.setAttribute('aria-selected', String(on)); });
+  const st = $('#stWs'); if (st) st.textContent = WS_NAME[k] + (Session.active ? ' · ' + (sim.running ? 'simulando' : 'edição') : '');
+  if (ui.activeCategory === TREE_RAIL && ui.view === 'diagram') { const key = [docRev, ui.sheet, ui.sel && ui.sel.id, ui.search, Session.active].join('|'); if (key !== wsTreeKey) treeBuildDrawer(); }
+  wsSideSync();
+}
+// ---- árvore do projeto (barra lateral) ----
+function treeBuildDrawer() {
+  const q = ui.search.trim().toLowerCase(), hit = s => !q || String(s || '').toLowerCase().includes(q);
+  wsTreeKey = [docRev, ui.sheet, ui.sel && ui.sel.id, ui.search, Session.active].join('|');
+  $('#drIcon').style.background = 'var(--brand)';
+  $('#drIcon').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CAT_META[TREE_RAIL].icon}</svg>`;
+  $('#drName').textContent = 'Projeto'; $('#search').placeholder = 'Filtrar por TAG ou nome';
+  if (!Session.active) { $('#drCount').textContent = ''; $('#folders').innerHTML = '<p class="muted small" style="padding:0 12px">Nenhum projeto ativo.</p>'; return; }
+  const sheets = doc.sheets || [], plc = plcCompsOf(); let total = 0;
+  let h = `<div class="ptree" role="tree" aria-label="Árvore do projeto"><p class="tsec">${esc(doc.project || 'Projeto')}</p>`;
+  sheets.forEach((s, i) => {
+    const cs = doc.comps.filter(c => c.sheet === s.id && (hit(c.tag) || hit(TYPES[c.type] && TYPES[c.type].name)));
+    total += cs.length;
+    h += `<details ${s.id === ui.sheet || q ? 'open' : ''}><summary class="${s.id === ui.sheet ? 'cur' : ''}" data-tsheet="${esc(s.id)}">Folha ${i + 1} · ${esc(s.name || '')}<i>${cs.length}</i></summary><div class="tl" role="group">`
+      + cs.map(c => `<button class="tn${ui.sel && ui.sel.id === c.id ? ' act' : ''}" data-tcomp="${esc(c.id)}" role="treeitem" title="${esc(TYPES[c.type] ? TYPES[c.type].name : c.type)}"><b>${esc(c.tag || '—')}</b><span>${esc(TYPES[c.type] ? TYPES[c.type].name : c.type)}</span></button>`).join('') + '</div></details>';
+  });
+  if (plc.length) h += `<p class="tsec">Programas CLP</p>` + plc.map(c => `<button class="tn" data-tlad="${esc(c.id)}" role="treeitem"><b>${esc(c.tag)}</b><span>Ladder · ${esc(TYPES[c.type].name)}</span></button>`).join('');
+  if (doc.app) h += `<p class="tsec">Aplicação / HMI</p><button class="tn" data-tws="hmi" role="treeitem"><b>HMI</b><span>${esc(doc.app.title || doc.app.name || 'Operação')}</span></button>`;
+  h += '</div>';
+  $('#drCount').textContent = total; $('#folders').innerHTML = h;
+}
+function wsCenterOn(c) {
+  const r = $('#stage').getBoundingClientRect(), [x0, y0, w, h] = compRect(c);
+  ui.px = r.width / 2 - (x0 + w / 2) * ui.zoom; ui.py = r.height / 2 - (y0 + h / 2) * ui.zoom;
+}
+$('#folders').addEventListener('click', ev => {
+  if (ui.activeCategory !== TREE_RAIL) return;
+  const sh = ev.target.closest('[data-tsheet]'), cp = ev.target.closest('[data-tcomp]'), ld = ev.target.closest('[data-tlad]'), tw = ev.target.closest('[data-tws]');
+  if (sh) { ev.preventDefault(); const d = sh.parentElement; if (ui.sheet !== sh.dataset.tsheet) { ui.sheet = sh.dataset.tsheet; ui.sel = null; ui.multi.clear(); render(); requestAnimationFrame(fit); } else d.open = !d.open; return; }
+  if (cp) { const c = compById(cp.dataset.tcomp); if (!c) return; ui.sheet = c.sheet; ui.multi.clear(); openProps({ kind: 'comp', id: c.id }); wsCenterOn(c); render(); return; }
+  if (ld) { openLadder(ld.dataset.tlad); return; }
+  if (tw) setWorkspace(tw.dataset.tws);
+}, true);
+// ---- redimensionar painéis (barra lateral e inspetor) ----
+function wsResizer(handle, { get, set, min, max, dir, reset }) {
+  handle.addEventListener('pointerdown', ev => {
+    if (ev.button !== 0) return; ev.preventDefault(); ev.stopPropagation();
+    const x0 = ev.clientX, w0 = get(); handle.setPointerCapture(ev.pointerId); handle.classList.add('drag'); document.body.classList.add('ws-resizing');
+    const mv = e => set(Math.min(max, Math.max(min, w0 + dir * (e.clientX - x0))), false);
+    const up = e => { handle.removeEventListener('pointermove', mv); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up); handle.classList.remove('drag'); document.body.classList.remove('ws-resizing'); set(Math.min(max, Math.max(min, w0 + dir * (e.clientX - x0))), true); };
+    handle.addEventListener('pointermove', mv); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
+  });
+  handle.addEventListener('dblclick', ev => { ev.preventDefault(); reset(); });
+}
+wsResizer($('#rszSide'), { min: 220, max: 520, dir: 1, get: () => WsPrefs.get().sideW,
+  set: (w, save) => { $('#vDiagram').style.setProperty('--side-w', w + 'px'); if (save) WsPrefs.set({ sideW: w }); }, reset: () => WsPrefs.set({ sideW: WsPrefs.def.sideW }) });
+wsResizer($('#rszPm'), { min: 280, max: 600, dir: -1, get: () => WsPrefs.get().pmW,
+  set: (w, save) => { $('#pm').style.setProperty('--pm-w', w + 'px'); if (save) WsPrefs.set({ pmW: w }); }, reset: () => WsPrefs.set({ pmW: WsPrefs.def.pmW }) });
+$('#dPin').addEventListener('click', () => { const d = !WsPrefs.get().docked; WsPrefs.set({ docked: d }); flashInfo(d ? 'Barra lateral fixada ao lado da folha.' : 'Barra lateral flutuante sobre a folha.'); });
+function wsToggleSide(force) { const off = typeof force === 'boolean' ? !force : !WsPrefs.get().sideOff; WsPrefs.set({ sideOff: off }); return !off; }
+function wsToggleInspector() { if (!Session.active) return; ui.inspOpen = !ui.inspOpen; if (ui.view !== 'diagram' && ui.inspOpen) ui.view = 'diagram'; render(); }
+$('#rail').addEventListener('click', ev => { const b = ev.target.closest('[data-side="tree"]'); if (!b) return; setActiveCategory(prev => prev === TREE_RAIL ? null : TREE_RAIL); });
+$('#stZoom').addEventListener('click', () => fit());
+// ---- menu global compacto ----
+const isDark = () => { const r = document.documentElement; return r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+function wsMenuItems() {
+  const a = Session.active, P = WsPrefs.get();
+  return [
+    ['Projeto', [['file', 'Novo, abrir ou salvar…', 'Ctrl+O', true], ['save', 'Salvar arquivo do projeto', 'Ctrl+S', a], ['pdf', 'Exportar PDF…', 'Ctrl+P', a], ['tags', 'Listas e TAGs', '', a], ['home', 'Exemplos e exercícios', '', true]]],
+    ['Editar', [['undo', 'Desfazer', 'Ctrl+Z', !$('#bUndo').disabled], ['redo', 'Refazer', 'Ctrl+Y', !$('#bRedo').disabled], ['selall', 'Selecionar tudo', 'Ctrl+A', a && ui.view === 'diagram' && !sim.running], ['newsheet', 'Nova folha…', '', a && !sim.running]]],
+    ['Exibir', [['side', 'Barra lateral', 'Ctrl+B', true, !P.sideOff], ['dock', 'Fixar barra lateral', '', true, !!P.docked], ['insp', 'Inspetor de propriedades', 'Ctrl+J', a, !!ui.inspOpen], ['nav', 'Navegação inferior', '', true, P.nav !== 'off'], ['fit', 'Enquadrar folha', '', a && ui.view === 'diagram'], ['theme', isDark() ? 'Tema claro' : 'Tema escuro', '', true]]],
+    ['Área de trabalho', WS.map((w, i) => ['ws:' + w.k, w.n, 'Alt+' + (i + 1), true, currentWorkspace() === w.k])],
+    ['Simulação', [['run', sim.running ? 'Parar simulação' : 'Iniciar simulação', 'Espaço', a], ['monitor', 'Monitoramento e diagnóstico', '', true]]],
+    ['Ajuda', [['keys', 'Atalhos do teclado', '', true], ['help', 'Como usar', '', true]]],
+  ];
+}
+function wsOpenMenu() {
+  const m = $('#gMenu');
+  m.innerHTML = wsMenuItems().map(([g, its]) => `<div class="mg" role="group" aria-label="${g}"><p class="mh">${g}</p>${its.map(([k, l, kb, en, chk]) => `<button class="gmi" role="${chk === undefined ? 'menuitem' : 'menuitemcheckbox'}" data-gm="${k}" ${chk === undefined ? '' : `aria-checked="${!!chk}"`} ${en ? '' : 'disabled'}>${l}${kb ? `<kbd>${kb}</kbd>` : ''}</button>`).join('')}</div>`).join('');
+  m.hidden = false; $('#bMenu').setAttribute('aria-expanded', 'true');
+  const f = m.querySelector('.gmi:not([disabled])'); if (f) f.focus();
+}
+function wsCloseMenus() { const m = $('#gMenu'); if (m && !m.hidden) { m.hidden = true; $('#bMenu').setAttribute('aria-expanded', 'false'); } const c = $('#ctxMenu'); if (c) c.hidden = true; }
+function wsRunCmd(k) {
+  wsCloseMenus();
+  if (k.startsWith('ws:')) return setWorkspace(k.slice(3));
+  const P = WsPrefs.get();
+  ({
+    file: () => $('#bFile').click(), save: () => saveProjectFile(), pdf: () => openPdfDialog(), tags: () => { if (ui.v3on) set3D(false); ui.view = 'tags'; render(); }, home: () => setWorkspace('core'),
+    undo: () => undo(), redo: () => redo(), selall: () => { selectAll(); render(); }, newsheet: () => { ui.view = 'diagram'; render(); addSheetDialog(); },
+    side: () => wsToggleSide(), dock: () => WsPrefs.set({ docked: !P.docked }), insp: () => wsToggleInspector(), nav: () => WsPrefs.set({ nav: P.nav === 'off' ? 'auto' : 'off' }), fit: () => fit(), theme: () => $('#bTheme').click(),
+    run: () => $('#bRun').click(), monitor: () => setWorkspace('sim'), keys: () => wsShortcuts(), help: () => openHelp(),
+  }[k] || (() => {}))();
+}
+const WS_KEYS = [['Alt+1 … Alt+6', 'Áreas: Elétrica, CLP, HMI, 3D, Simulação, VOLT CORE'], ['Alt+M', 'Menu global'], ['Ctrl+B', 'Mostrar/ocultar a barra lateral'], ['Ctrl+J', 'Mostrar/ocultar o inspetor'],
+  ['Espaço', 'Simular / parar'], ['Ctrl+S · Ctrl+O · Ctrl+P', 'Salvar · abrir · PDF'], ['Ctrl+Z · Ctrl+Y', 'Desfazer · refazer'], ['V · W · Shift+W · Alt+W', 'Selecionar · fio · barramento · alinhamento'],
+  ['R · Del', 'Girar · excluir'], ['Ctrl+C · Ctrl+V · Ctrl+D · Ctrl+A', 'Copiar · colar · duplicar · selecionar tudo'], ['Botão direito', 'Menu de contexto na folha'], ['Esc', 'Cancela ferramenta, fecha menus e a vista 3D']];
+function wsShortcuts() { openModal(`<div class="row" style="justify-content:space-between;align-items:center"><p class="title-lg">Atalhos do teclado</p><button class="btn" data-close>Fechar</button></div><table class="kbtab">${WS_KEYS.map(([k, d]) => `<tr><td>${k}</td><td>${d}</td></tr>`).join('')}</table>`); }
+$('#bMenu').addEventListener('click', ev => { ev.stopPropagation(); $('#gMenu').hidden ? wsOpenMenu() : wsCloseMenus(); });
+$('#gMenu').addEventListener('click', ev => { const b = ev.target.closest('[data-gm]'); if (b && !b.disabled) wsRunCmd(b.dataset.gm); });
+$('#wsBar').addEventListener('click', ev => { const b = ev.target.closest('[data-ws]'); if (b) setWorkspace(b.dataset.ws); });
+document.addEventListener('pointerdown', ev => { if (!ev.target.closest('#gMenu,#bMenu,#ctxMenu')) wsCloseMenus(); }, true);
+function wsMenuKeys(ev, m) {
+  const its = [...m.querySelectorAll('.gmi:not([disabled])')], i = its.indexOf(document.activeElement);
+  if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); const n = its.length; if (n) its[(i + (ev.key === 'ArrowDown' ? 1 : -1) + n) % n].focus(); return true; }
+  return false;
+}
+document.addEventListener('keydown', ev => {
+  const gm = $('#gMenu'), cm = $('#ctxMenu');
+  if (!gm.hidden || !cm.hidden) { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); wsCloseMenus(); if (!gm.hidden) $('#bMenu').focus(); return; } if (wsMenuKeys(ev, gm.hidden ? cm : gm)) { ev.stopImmediatePropagation(); return; } }
+  if (ev.target.closest('input,textarea,select') || !$('#modal').hidden) return;
+  if (ev.altKey && !ev.ctrlKey && !ev.metaKey && /^Digit[1-6]$/.test(ev.code)) { ev.preventDefault(); ev.stopImmediatePropagation(); setWorkspace(WS[+ev.code.slice(5) - 1].k); return; }
+  if (ev.altKey && !ev.ctrlKey && ev.code === 'KeyM') { ev.preventDefault(); ev.stopImmediatePropagation(); gm.hidden ? wsOpenMenu() : wsCloseMenus(); return; }
+  if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && !ev.shiftKey && ev.code === 'KeyB') { ev.preventDefault(); ev.stopImmediatePropagation(); wsToggleSide(); return; }
+  if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && !ev.shiftKey && ev.code === 'KeyJ') { ev.preventDefault(); ev.stopImmediatePropagation(); wsToggleInspector(); }
+}, true);
+// ---- menu de contexto na folha (só fora de ferramentas ativas; a ferramenta continua cancelando com o botão direito) ----
+function wsCtxItems(hit) {
+  const run = sim.running, it = [];
+  if (hit && hit.kind === 'comp') {
+    const c = compById(hit.id), T0 = c && TYPES[c.type]; if (!c) return it;
+    it.push(['h', `${c.tag || ''} · ${T0 ? T0.name : c.type}`], ['props', 'Propriedades', ''], ...(T0 && T0.plc ? [['lad', 'Abrir programação Ladder', '']] : []), ['sep'],
+      ['rot', 'Girar 90°', 'R', !run], ['dup', 'Duplicar', 'Ctrl+D', !run], ['copy', 'Copiar', 'Ctrl+C', true], ['sep'], ['del', 'Excluir', 'Del', !run, 'danger']);
+  } else if (hit && hit.kind === 'wire') it.push(['h', 'Fio'], ['props', 'Propriedades do condutor', ''], ['sep'], ['del', 'Excluir fio', 'Del', !run, 'danger']);
+  else it.push(['paste', 'Colar', 'Ctrl+V', !run && !!ui.clip], ['selall', 'Selecionar tudo', 'Ctrl+A', !run], ['sep'], ['fit', 'Enquadrar folha', '', true], ['newsheet', 'Nova folha…', '', !run], ['sep'], ['insp', ui.inspOpen ? 'Ocultar inspetor' : 'Mostrar inspetor', 'Ctrl+J', true]);
+  return it;
+}
+let wsCtxHit = null;
+function wsOpenCtx(x, y, hit) {
+  wsCtxHit = hit; const m = $('#ctxMenu');
+  m.innerHTML = wsCtxItems(hit).map(([k, l, kb, en = true, cls = '']) => k === 'sep' ? '<div class="msep" role="separator"></div>' : k === 'h' ? `<p class="mh">${esc(l)}</p>` : `<button class="gmi ${cls}" role="menuitem" data-cm="${k}" ${en ? '' : 'disabled'}>${l}${kb ? `<kbd>${kb}</kbd>` : ''}</button>`).join('');
+  m.hidden = false; const r = m.getBoundingClientRect();
+  m.style.left = Math.max(6, Math.min(x, innerWidth - r.width - 6)) + 'px'; m.style.top = Math.max(6, Math.min(y, innerHeight - r.height - 6)) + 'px';
+  const f = m.querySelector('.gmi:not([disabled])'); if (f) f.focus({ preventScroll: true });
+}
+svg.addEventListener('contextmenu', ev => {
+  if (ev.defaultPrevented || !Session.active || ui.v3on || ui.view !== 'diagram') return;
+  ev.preventDefault();
+  const compEl = ev.target.closest('[data-comp]'), wireEl = ev.target.closest('[data-wire]');
+  let hit = null;
+  if (compEl) { hit = { kind: 'comp', id: compEl.dataset.comp }; if (!ui.multi.has(hit.id)) { ui.multi.clear(); ui.sel = hit; } }
+  else if (wireEl) { hit = { kind: 'wire', id: wireEl.dataset.wire }; ui.multi.clear(); ui.sel = hit; }
+  render(); wsOpenCtx(ev.clientX, ev.clientY, hit);
+});
+$('#ctxMenu').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-cm]'); if (!b || b.disabled) return; const k = b.dataset.cm, hit = wsCtxHit; wsCloseMenus();
+  ({
+    props: () => { if (hit) { openProps(hit); render(); } }, lad: () => hit && openLadder(hit.id), rot: () => rotateSel(), dup: () => duplicateSel(),
+    copy: () => { const n = copySel(); if (n) flashInfo(`${n} componente${n > 1 ? 's copiados' : ' copiado'}`); }, del: () => deleteSel(),
+    paste: () => { pasteClip(); commit(); render(); }, selall: () => { selectAll(); render(); }, fit: () => fit(), newsheet: () => addSheetDialog(), insp: () => wsToggleInspector(),
+  }[k] || (() => {}))();
+});
+wsBuildBar(); WS_READY = true; wsApplyPrefs();
+
+// =====================================================================
 // Boot
 // =====================================================================
 try { const th = localStorage.getItem('voltacademy.theme'); if (th) document.documentElement.dataset.theme = th; } catch (e) {}
@@ -10089,6 +10394,6 @@ if (matchMedia('(max-width: 1100px)').matches) ui.inspOpen = false;
 render();
 requestAnimationFrame(fit);
 window.addEventListener('resize', () => fit());
-window.__va = { QetLib, QetPrefs, QUI, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
+window.__va = { setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, QUI, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
 })();
 </script>

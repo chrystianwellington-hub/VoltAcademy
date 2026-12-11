@@ -1,5 +1,14 @@
 # Changelog
 
+## Não publicado — V9.3 (área de trabalho profissional, somente Web)
+- Áreas de trabalho no topo: Elétrica, CLP, HMI, 3D, Simulação e VOLT CORE (Alt+1…6), sem perder o projeto ao trocar.
+- Menu global compacto (Alt+M), comandos contextuais em ícones e cabeçalho mais baixo.
+- Barra lateral única com árvore do projeto (folhas, componentes, programas CLP) e biblioteca; pode ser fixada ao lado
+  da folha, redimensionada e ocultada (Ctrl+B). Inspetor redimensionável (Ctrl+J). Preferências salvas no navegador.
+- Menu de contexto na folha (Propriedades, Girar, Duplicar, Copiar, Excluir, Colar, Enquadrar, Nova folha).
+- Barra de status com área ativa e zoom; navegação inferior pode ser ocultada no desktop.
+- Correções: ferramentas não quebram mais de linha abaixo de 1100 px; Monitoramento não alarga a página em 1024 px.
+
 ## Não publicado — V9.2 (biblioteca unificada, somente Web)
 - Biblioteca: coleção oficial QElectroTech importada automaticamente (9 028 de 9 028 símbolos, 0 falhas), desenhada em SVG
   nativo com geometria, proporções, bornes e orientações originais; categorias originais e grupos Elétrica/Automação.

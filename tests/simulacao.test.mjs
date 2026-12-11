@@ -489,7 +489,8 @@ await pm.waitForTimeout(450);
 const geo = () => pm.evaluate(() => { const va = window.__va, r = document.getElementById('cv').getBoundingClientRect(), d = va.doc();
   return { w: r.width, z: va.ui.zoom, px: va.ui.px, py: va.ui.py, data: JSON.stringify([d.comps, d.wires, d.sheets.map(s => s.id)]), pmW: document.getElementById('pm').getBoundingClientRect().width, open: va.ui.inspOpen }; });
 results.push(['Painel: segunda barra removida e folhas dentro do Painel do projeto', await pm.evaluate(() => !document.querySelector('.sheetbar') && !!document.querySelector('#pm #tabs') && !!document.querySelector('#pm [data-look="2d"]') && ['sNew', 'sCfg', 'sRen', 'sDel'].every(id => document.getElementById(id).closest('#pm')))]);
-results.push(['Cabeçalho: ferramentas centralizadas na largura da tela e Painel à direita', await pm.evaluate(() => { const a = document.getElementById('topActs').getBoundingClientRect(), b = document.getElementById('bInsp').getBoundingClientRect(); return Math.abs((a.left + a.right) / 2 - innerWidth / 2) < 3 && b.right > innerWidth - 40 && a.right < b.left; })]);
+// V9.3: o centro do cabeçalho passou a ser a barra de áreas de trabalho; os comandos contextuais ficam à direita.
+results.push(['Cabeçalho (V9.3): áreas de trabalho ao centro, comandos à direita e Painel na borda', await pm.evaluate(() => { const br = document.querySelector('.brand').getBoundingClientRect(), w = document.getElementById('wsBar').getBoundingClientRect(), a = document.getElementById('topActs').getBoundingClientRect(), b = document.getElementById('bInsp').getBoundingClientRect(); return w.left >= br.right && w.right <= a.left && a.right <= b.left + 1 && b.right > innerWidth - 40 && Math.abs((w.left + w.right) / 2 - innerWidth / 2) < innerWidth * .12; })]);
 const c0 = await geo();
 results.push(['Painel: começa fechado, sem espaço reservado', !c0.open && c0.pmW < 1]);
 await pm.click('#bInsp'); await pm.waitForTimeout(500);
@@ -705,7 +706,7 @@ results.push(['Barra superior: Diagrama com as ferramentas completas', tb.diagra
 results.push(['Barra superior: Operação / HMI só Simular, Ajuda e Tema', tb.operate === '#bRun #bHelp #bTheme']);
 results.push(['Barra superior: Início e Listas com Projeto, Ajuda, Som e Tema', tb.home === '#bFile #bHelp #bSound #bTheme' && tb.tags === tb.home]);
 results.push(['Barra superior: Monitoramento com Simular, Projeto, Ajuda, Som e Tema', tb.monitor === '#bRun #clock #bFile #bHelp #bSound #bTheme']);
-results.push(['Barra superior: ferramentas centralizadas na tela em todas as visões', await sn.evaluate(() => ['home', 'operate', 'diagram'].every(v => { window.__va.setView(v); const a = document.getElementById('topActs').getBoundingClientRect(); return Math.abs((a.left + a.right) / 2 - innerWidth / 2) < 3; }))]);
+results.push(['Barra superior (V9.3): áreas de trabalho visíveis, sem sobreposição e cabeçalho compacto em todas as visões', await sn.evaluate(() => ['home', 'operate', 'diagram', 'tags', 'monitor'].every(v => { window.__va.setView(v); const w = document.getElementById('wsBar').getBoundingClientRect(), a = document.getElementById('topActs').getBoundingClientRect(), t = document.querySelector('header.top').getBoundingClientRect(); return w.width > 300 && w.right <= a.left && t.height <= 52; }))]);
 await sn.close();
 
 // ---- Fases 5 a 10: IHM com entradas/saídas, sensores, sons, falhas, semáforo e monitoramento ----
@@ -1822,6 +1823,128 @@ await jr.close();
   await q.setViewportSize({ width: 390, height: 844 }); await q.waitForTimeout(300);
   results.push(['V9.2 celular: biblioteca sem rolagem horizontal', await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)]);
   await q.close();
+}
+
+// ---- V9.3: área de trabalho profissional (áreas, menu global, barra lateral, inspetor, atalhos, contexto) ----
+{
+  const w = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  w.on('pageerror', e => errors.push('V9.3 ' + e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 4).join(' | ')));
+  await w.goto(page); await w.waitForTimeout(500);
+  const bar = await w.evaluate(() => ({ ws: [...document.querySelectorAll('#wsBar [data-ws]')].map(b => b.dataset.ws + ':' + b.querySelector('span').textContent), act: (document.querySelector('#wsBar .act') || {}).dataset?.ws, cur: window.__va.currentWorkspace() }));
+  results.push(['V9.3 áreas: Elétrica | CLP | HMI | 3D | Simulação | VOLT CORE, abrindo no VOLT CORE', bar.ws.join() === 'el:Elétrica,plc:CLP,hmi:HMI,3d:3D,sim:Simulação,core:VOLT CORE' && bar.act === 'core' && bar.cur === 'core']);
+  // sem projeto: as áreas levam às telas de espera existentes, sem criar projeto
+  await w.click('[data-ws="hmi"]'); await w.waitForTimeout(250);
+  results.push(['V9.3 sem projeto: HMI abre a tela de espera V8 e nenhum projeto é ativado', await w.evaluate(() => window.__va.ui.view === 'operate' && !window.__va.Session.active && document.body.classList.contains('hmi-wait'))]);
+  // projeto com CLP: alternar todas as áreas não altera o projeto
+  const plcEx = await w.evaluate(() => { const va = window.__va; return va.EXAMPLES.findIndex(e => e.build().comps.some(c => va.TYPES[c.type] && va.TYPES[c.type].plc)); });
+  await w.evaluate(i => { const va = window.__va; va.load(va.EXAMPLES[i].build()); va.setView('diagram'); }, plcEx); await w.waitForTimeout(400);
+  // a tela Operação V8 cria hmi.xf vazio na primeira visita (padrão preguiçoso, não é alteração do projeto)
+  const snap = () => w.evaluate(() => { const va = window.__va, d = JSON.parse(va.serialize()); if (d.hmi && d.hmi.xf && !Object.keys(d.hmi.xf).length) delete d.hmi.xf; return { json: JSON.stringify(d), sheet: va.ui.sheet, active: va.Session.active }; });
+  const before = await snap(), seen = [];
+  for (const k of ['el', 'plc', 'hmi', '3d', 'sim', 'core', 'el']) { await w.click(`[data-ws="${k}"]`); await w.waitForTimeout(k === '3d' ? 600 : 300); seen.push(await w.evaluate(k => { const va = window.__va; return { k, view: va.ui.view, v3: !!va.ui.v3on, ws: document.body.dataset.ws, act: document.querySelector('#wsBar .act').dataset.ws, sel: document.querySelector(`#wsBar [data-ws="${k}"]`).getAttribute('aria-selected') }; }, k)); }
+  const want = { el: 'diagram', plc: 'ladder', hmi: 'operate', '3d': 'diagram', sim: 'monitor', core: 'home' };
+  results.push(['V9.3 navegação: cada área abre a tela V8 correspondente (Diagrama, Ladder, Operação, Vista 3D, Monitoramento, Início) e marca a aba ativa', plcEx >= 0 && seen.every(s => s.view === want[s.k] && s.ws === s.k && s.act === s.k && s.sel === 'true' && s.v3 === (s.k === '3d'))]);
+  const after = await snap();
+  results.push(['V9.3 persistência: projeto, folha e sessão preservados ao alternar as seis áreas', after.json === before.json && after.sheet === before.sheet && after.active]);
+  // atalhos Alt+1…6
+  const keys = [];
+  for (const [n, v] of [[2, 'ladder'], [3, 'operate'], [5, 'monitor'], [6, 'home'], [1, 'diagram']]) { await w.keyboard.press(`Alt+Digit${n}`); await w.waitForTimeout(250); keys.push(await w.evaluate(() => window.__va.ui.view) === v); }
+  results.push(['V9.3 atalhos: Alt+1…6 trocam de área', keys.every(Boolean)]);
+  // CLP sem CLP no projeto: fica no diagrama e abre a categoria CLP
+  await w.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[0].build()); va.setView('diagram'); }); await w.waitForTimeout(300);
+  await w.click('[data-ws="plc"]'); await w.waitForTimeout(400);
+  results.push(['V9.3 CLP sem controlador: permanece na Elétrica e abre a pasta CLP para inserir um', await w.evaluate(() => { const va = window.__va; return va.ui.view === 'diagram' && va.ui.activeCategory === 'CLP'; })]);
+  // barra lateral única: árvore do projeto
+  await w.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[1].build()); va.setView('diagram'); }); await w.waitForTimeout(350);
+  await w.click('[data-side="tree"]'); await w.waitForTimeout(400);
+  const tr = await w.evaluate(() => { const va = window.__va, d = va.doc(); return { open: document.getElementById('drawer').classList.contains('open'), cat: va.ui.activeCategory, n: document.querySelectorAll('#folders [data-tcomp]').length, comps: d.comps.length, sheets: document.querySelectorAll('#folders [data-tsheet]').length, ds: d.sheets.length, only: document.querySelectorAll('.drawer, .rail').length }; });
+  results.push(['V9.3 barra lateral: árvore do projeto lista todas as folhas e componentes na mesma barra da biblioteca', tr.open && tr.cat === 'Projeto' && tr.n === tr.comps && tr.sheets === tr.ds && tr.only === 2]);
+  const s2 = await w.evaluate(() => { const va = window.__va, s = va.doc().sheets[1].id; document.querySelector(`#folders [data-tsheet="${s}"]`).click(); return s; }); await w.waitForTimeout(300);
+  const tc = await w.evaluate(() => { const b = document.querySelector('#folders details[open] [data-tcomp]'), id = b.dataset.tcomp; b.click(); return id; }); await w.waitForTimeout(400);
+  results.push(['V9.3 árvore: clicar na folha troca a folha; clicar no componente seleciona e abre o inspetor de propriedades', await w.evaluate(([s2, tc]) => { const va = window.__va; return va.ui.sheet === s2 && va.ui.sel && va.ui.sel.id === tc && va.ui.inspOpen && va.ui.pmTab === 'props' && document.getElementById('pm').classList.contains('open'); }, [s2, tc])]);
+  await w.fill('#search', 'K1'); await w.waitForTimeout(250);
+  results.push(['V9.3 árvore: filtro por TAG', await w.evaluate(() => { const t = [...document.querySelectorAll('#folders [data-tcomp] b')].map(b => b.textContent); return t.length >= 1 && t.length < window.__va.doc().comps.length; })]);
+  await w.fill('#search', ''); await w.waitForTimeout(200);
+  // fixar e redimensionar a barra lateral (persistente)
+  const cvL0 = await w.evaluate(() => document.getElementById('cv').getBoundingClientRect().left);
+  await w.click('#dPin'); await w.waitForTimeout(400);
+  const dock = await w.evaluate(() => ({ docked: document.getElementById('vDiagram').classList.contains('side-docked'), cvL: document.getElementById('cv').getBoundingClientRect().left, pref: JSON.parse(localStorage.getItem('va.ws.prefs')).docked }));
+  results.push(['V9.3 fixar barra lateral: ocupa coluna própria ao lado da folha (sem cobrir o desenho) e a preferência é salva', dock.docked && dock.cvL > cvL0 + 200 && dock.pref === true]);
+  const h = await w.locator('#rszSide').boundingBox();
+  await w.mouse.move(h.x + 3, h.y + 200); await w.mouse.down(); await w.mouse.move(h.x + 43, h.y + 200, { steps: 4 }); await w.mouse.move(h.x + 83, h.y + 200, { steps: 4 }); await w.mouse.up(); await w.waitForTimeout(200);
+  const rz = await w.evaluate(() => ({ dw: document.getElementById('drawer').getBoundingClientRect().width, pref: JSON.parse(localStorage.getItem('va.ws.prefs')).sideW }));
+  results.push(['V9.3 redimensionar barra lateral: arrastar a borda muda a largura e salva', Math.abs(rz.pref - 356) <= 2 && Math.abs(rz.dw - 356) <= 3]);
+  await w.dblclick('#rszSide'); await w.waitForTimeout(200);
+  results.push(['V9.3 duplo clique na borda restaura a largura padrão', await w.evaluate(() => JSON.parse(localStorage.getItem('va.ws.prefs')).sideW === 276)]);
+  // inspetor redimensionável
+  const hp = await w.locator('#rszPm').boundingBox();
+  await w.mouse.move(hp.x + 2, hp.y + 300); await w.mouse.down(); await w.mouse.move(hp.x - 30, hp.y + 300, { steps: 4 }); await w.mouse.move(hp.x - 58, hp.y + 300, { steps: 4 }); await w.mouse.up(); await w.waitForTimeout(450);
+  const pr = await w.evaluate(() => ({ pw: document.getElementById('pm').getBoundingClientRect().width, pref: JSON.parse(localStorage.getItem('va.ws.prefs')).pmW }));
+  results.push(['V9.3 inspetor redimensionável: arrastar a borda esquerda alarga o painel e salva', Math.abs(pr.pref - 400) <= 2 && Math.abs(pr.pw - 400) <= 3]);
+  // atalhos de painel
+  const cw0 = await w.evaluate(() => document.getElementById('cv').getBoundingClientRect().width);
+  await w.keyboard.press('Control+KeyB'); await w.waitForTimeout(300);
+  const off = await w.evaluate(() => ({ off: document.getElementById('vDiagram').classList.contains('side-off'), rail: document.getElementById('rail').getBoundingClientRect().width, cw: document.getElementById('cv').getBoundingClientRect().width }));
+  await w.keyboard.press('Control+KeyJ'); await w.waitForTimeout(450);
+  const ins = await w.evaluate(() => ({ open: window.__va.ui.inspOpen, cw: document.getElementById('cv').getBoundingClientRect().width }));
+  results.push(['V9.3 Ctrl+B oculta a barra lateral e Ctrl+J o inspetor: a folha ganha a área liberada', off.off && off.rail === 0 && off.cw > cw0 + 300 && !ins.open && ins.cw > off.cw + 300]);
+  // preferências sobrevivem ao recarregar
+  await w.reload(); await w.waitForTimeout(500);
+  await w.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[1].build()); va.setView('diagram'); }); await w.waitForTimeout(300);
+  results.push(['V9.3 preferências dos painéis persistem após recarregar (oculta, fixada, largura do inspetor)', await w.evaluate(() => { const v = document.getElementById('vDiagram'); return v.classList.contains('side-off') && document.getElementById('dPin').getAttribute('aria-pressed') === 'true' && document.getElementById('pm').style.getPropertyValue('--pm-w') === '400px'; })]);
+  await w.keyboard.press('Control+KeyB'); await w.waitForTimeout(250);
+  results.push(['V9.3 Ctrl+B devolve a barra lateral', await w.evaluate(() => !document.getElementById('vDiagram').classList.contains('side-off') && document.getElementById('rail').getBoundingClientRect().width > 40)]);
+  await w.evaluate(() => window.__va.WsPrefs.set({ docked: false })); await w.waitForTimeout(200);
+  // menu global
+  await w.keyboard.press('Alt+KeyM'); await w.waitForTimeout(200);
+  const mn = await w.evaluate(() => ({ open: !document.getElementById('gMenu').hidden, groups: [...document.querySelectorAll('#gMenu .mh')].map(e => e.textContent), focus: document.activeElement.classList.contains('gmi') }));
+  await w.keyboard.press('ArrowDown'); const f2 = await w.evaluate(() => document.activeElement.dataset.gm);
+  await w.keyboard.press('Escape'); await w.waitForTimeout(100);
+  results.push(['V9.3 menu global: Alt+M abre Projeto/Editar/Exibir/Área/Simulação/Ajuda, setas navegam e Esc fecha', mn.open && mn.groups.join() === 'Projeto,Editar,Exibir,Área de trabalho,Simulação,Ajuda' && mn.focus && !!f2 && await w.evaluate(() => document.getElementById('gMenu').hidden)]);
+  const th0 = await w.evaluate(() => document.documentElement.dataset.theme || '');
+  await w.click('#bMenu'); await w.click('#gMenu [data-gm="theme"]'); await w.waitForTimeout(150);
+  const th1 = await w.evaluate(() => ({ t: document.documentElement.dataset.theme, bg: getComputedStyle(document.querySelector('#wsBar .act')).backgroundColor }));
+  await w.click('#bMenu'); await w.click('#gMenu [data-gm="theme"]'); await w.waitForTimeout(150);
+  const th2 = await w.evaluate(() => ({ t: document.documentElement.dataset.theme, bg: getComputedStyle(document.querySelector('#wsBar .act')).backgroundColor }));
+  results.push(['V9.3 tema claro/escuro pelo menu, com a barra de áreas seguindo o tema', th1.t !== th0 && th2.t !== th1.t && th1.bg !== th2.bg]);
+  await w.click('#bMenu'); await w.click('#gMenu [data-gm="nav"]'); await w.waitForTimeout(150);
+  const nv = await w.evaluate(() => ({ off: document.querySelector('.app').classList.contains('nav-off'), h: document.querySelector('nav.bottom').getBoundingClientRect().height, pref: JSON.parse(localStorage.getItem('va.ws.prefs')).nav }));
+  await w.click('#bMenu'); await w.click('#gMenu [data-gm="nav"]'); await w.waitForTimeout(150);
+  results.push(['V9.3 navegação inferior pode ser ocultada no desktop (preferência salva) e volta ao modo V8', nv.off && nv.h === 0 && nv.pref === 'off' && await w.evaluate(() => !document.querySelector('.app').classList.contains('nav-off'))]);
+  await w.click('#bMenu'); await w.click('#gMenu [data-gm="keys"]'); await w.waitForTimeout(200);
+  results.push(['V9.3 atalhos do teclado documentados no menu Ajuda', await w.evaluate(() => /Alt\+1/.test(document.getElementById('sheet').textContent) && /Ctrl\+B/.test(document.getElementById('sheet').textContent))]);
+  await w.evaluate(() => document.querySelector('#sheet [data-close]').click()); await w.waitForTimeout(250);
+  // menu de contexto na folha
+  await w.evaluate(() => { const va = window.__va; va.ui.inspOpen = false; va.ui.sel = null; va.render(); }); await w.waitForTimeout(400);
+  const cp = await w.evaluate(() => { const va = window.__va, c = va.doc().comps.find(x => x.sheet === va.ui.sheet && x.tag === 'K1') || va.doc().comps.find(x => x.sheet === va.ui.sheet); const r = document.querySelector(`#cv [data-comp="${c.id}"]`).getBoundingClientRect(); return { id: c.id, rot: c.rot || 0, x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await w.mouse.click(cp.x, cp.y, { button: 'right' }); await w.waitForTimeout(200);
+  const cm = await w.evaluate(id => ({ open: !document.getElementById('ctxMenu').hidden, items: [...document.querySelectorAll('#ctxMenu [data-cm]')].map(b => b.dataset.cm), sel: window.__va.ui.sel && window.__va.ui.sel.id === id }), cp.id);
+  results.push(['V9.3 menu de contexto no componente: Propriedades, Girar, Duplicar, Copiar e Excluir', cm.open && cm.sel && ['props', 'rot', 'dup', 'copy', 'del'].every(k => cm.items.includes(k))]);
+  await w.click('#ctxMenu [data-cm="rot"]'); await w.waitForTimeout(200);
+  const rot = await w.evaluate(id => window.__va.doc().comps.find(c => c.id === id).rot || 0, cp.id);
+  await w.keyboard.press('Control+KeyZ'); await w.waitForTimeout(200);
+  results.push(['V9.3 contexto: Girar usa a mesma ação do editor e Ctrl+Z desfaz', rot === (cp.rot + 90) % 360 && await w.evaluate(([id, r]) => (window.__va.doc().comps.find(c => c.id === id).rot || 0) === r, [cp.id, cp.rot]) && await w.evaluate(() => document.getElementById('ctxMenu').hidden)]);
+  const box = await w.locator('#cv').boundingBox();
+  await w.mouse.click(box.x + box.width - 40, box.y + box.height - 40, { button: 'right' }); await w.waitForTimeout(200);
+  const ce = await w.evaluate(() => ({ items: [...document.querySelectorAll('#ctxMenu [data-cm]')].map(b => b.dataset.cm + (b.disabled ? '-' : '')) }));
+  await w.keyboard.press('Escape'); await w.waitForTimeout(100);
+  results.push(['V9.3 contexto na área vazia: Colar (desativado sem cópia), Selecionar tudo, Enquadrar, Nova folha; Esc fecha', ['paste-', 'selall', 'fit', 'newsheet'].every(k => ce.items.includes(k)) && await w.evaluate(() => document.getElementById('ctxMenu').hidden)]);
+  await w.evaluate(() => { const va = window.__va; va.ui.placing = 'bobina'; va.render(); });
+  await w.mouse.move(box.x + 300, box.y + 300); await w.mouse.click(box.x + 300, box.y + 300, { button: 'right' }); await w.waitForTimeout(200);
+  results.push(['V9.3 botão direito com ferramenta ativa continua cancelando a inserção (sem abrir o menu)', await w.evaluate(() => !window.__va.ui.placing && document.getElementById('ctxMenu').hidden)]);
+  // barra de status: área, estado da simulação e zoom
+  const st = await w.evaluate(() => { const va = window.__va; va.ui.zoom = 1.25; va.render(); const a = { ws: document.getElementById('stWs').textContent, z: document.getElementById('stZoom').textContent }; va.startSim(); va.render(); a.run = document.getElementById('stWs').textContent; a.pill = !!document.querySelector('#statusIn .pill.run'); va.stopSim(); va.render(); return a; });
+  results.push(['V9.3 barra de status: área ativa, estado da simulação, diagnósticos e zoom', st.ws === 'Elétrica · edição' && st.z === '125%' && /simulando/.test(st.run) && st.pill]);
+  // layouts de desktop
+  const lay = [];
+  for (const [vw, vh] of [[1024, 768], [1280, 720], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440]]) {
+    await w.setViewportSize({ width: vw, height: vh }); await w.waitForTimeout(250);
+    for (const v of ['diagram', 'operate', 'monitor', 'home', 'tags']) lay.push(await w.evaluate(([vw, v]) => { const va = window.__va; va.setView(v); const ws = document.getElementById('wsBar').getBoundingClientRect(), a = document.getElementById('topActs').getBoundingClientRect(), br = document.querySelector('.brand').getBoundingClientRect(), cv = document.getElementById('cv').getBoundingClientRect();
+      return { vw, v, ok: document.documentElement.scrollWidth <= innerWidth + 1 && ws.left >= br.right - 1 && ws.right <= a.left + 1 && (v !== 'diagram' || cv.width > innerWidth * .55) }; }, [vw, v]));
+  }
+  const bad = lay.filter(l => !l.ok);
+  results.push(['V9.3 layouts de desktop 1024–2560 px: sem rolagem horizontal, cabeçalho sem sobreposição e folha com a maior área' + (bad.length ? ' — ' + bad.map(b => b.vw + '/' + b.v).join(' ') : ''), !bad.length]);
+  await w.close();
 }
 
 // ---- Plataforma móvel/Android: ponte nativa simulada (Capacitor), botão Voltar, arquivos, toque e telas pequenas ----
