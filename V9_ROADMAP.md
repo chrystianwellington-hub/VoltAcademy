@@ -5,7 +5,7 @@ Uma fase por vez; cada fase termina com `npm test` + `tests/baseline-v8.test.mjs
 
 | Fase | Escopo | Critério de saída |
 |---|---|---|
-| **V9.1 Auditoria** (concluída) | Inventário V8, engenharia reversa do QET, matriz de paridade, licenças, estratégia, modelo unificado, conflitos, checkpoint e linha de base | Docs persistentes + tag `checkpoint/v8-baseline` + teste de linha de base |
+| **V9.1 Auditoria** (concluída) | Inventário V8, engenharia reversa do QET, matriz de paridade, licenças, estratégia, modelo unificado, conflitos, checkpoint e linha de base | Docs persistentes + branch `checkpoint/v8-baseline` + teste de linha de base |
 | **V9.2 Leitor de símbolos** | Parser `.elmt` → SVG nativo (primitivas, textos dinâmicos, bornes com orientação); tipo `qet~<uuid>` via Proxy (mesmo padrão de `clp~`); `doc.symbols` opcional | Símbolos de amostra renderizam idênticos à referência; projeto V8 inalterado (linha de base) |
 | **V9.3 Biblioteca** | Índice da coleção oficial (árvore de categorias, nomes pt_BR/en, busca, favoritos) carregado sob demanda; atribuição CC-BY na tela Sobre e no PDF | Busca e inserção de símbolo no diagrama; arquivo único continua funcionando offline com o subconjunto embutido |
 | **V9.4 Referências e identificação** | `info` (elementInformations), mestre/escravo (bobina ↔ contatos), renvois de folha (next/previous report), autonumeração de rótulos e fios, identificação planta/local | Tabela de contatos sob a bobina; navegação entre referências; motor elétrico intacto |

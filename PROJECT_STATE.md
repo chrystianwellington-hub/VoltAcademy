@@ -3,8 +3,9 @@
 Atualizado em: 2026-12-11 · Fase atual: **V9.1 concluída**. Próxima: V9.2 (aguarda autorização do proprietário).
 
 ## Linha de base (checkpoint)
-- Commit da linha de base: `aaa71ed` (V8 0.8.0, versionCode 2). Tag Git: `checkpoint/v8-baseline` → `aaa71ed`.
-- Reversão: `git checkout checkpoint/v8-baseline` (inspeção) ou `git revert` dos commits V9 (preserva histórico).
+- Commit da linha de base: `aaa71ed` (V8 0.8.0, versionCode 2). Checkpoint no GitHub: branch `checkpoint/v8-baseline` → `aaa71ed`
+  (o envio de tags foi recusado pelo proxy da sessão com HTTP 403; a tag homônima existe só no clone local).
+- Reversão: `git checkout origin/checkpoint/v8-baseline` (inspeção) ou `git revert` dos commits V9 (preserva histórico).
 - Suíte completa em `aaa71ed`: 500/500 aprovados (execução de 2026-12-11).
 - Linha de base: `tests/baseline-v8.test.mjs` + `tests/baseline/v8-baseline.json`: 141/141.
   Congela 27 exemplos (hash do formato salvo, comps, fios, bobinas/sinaleiros em repouso), 58 tipos,
