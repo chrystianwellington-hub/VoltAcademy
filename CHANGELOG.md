@@ -1,5 +1,14 @@
 # Changelog
 
+## Não publicado — V9.5 (integração unificada de engenharia, somente Web)
+- Símbolos QElectroTech podem receber comportamento validado (botões, emergência, contatores, relés, temporizadores,
+  disjuntores, motores, sensores, transformadores, fontes, sinalização) e passam a simular com o motor elétrico V8.
+- Identificadores estáveis do projeto, dispositivos, bornes, sinais, TAGs, CLPs e endereços de E/S, derivados do projeto.
+- Vários CLPs no mesmo projeto com validação de TAG, endereços, escrita conflitante e tensão de alimentação.
+- Registro único de TAGs com permissões de leitura/escrita e painel "TAGs compartilhadas" na HMI.
+- Verificação de integração (menu Projeto) e projeto de aceitação "Partida de motor integrada (CLP + HMI)".
+- Aviso: a emergência simulada é didática, não certificada; o VoltAcademy não comanda hardware real.
+
 ## Não publicado — V9.4 (editor elétrico profissional, somente Web)
 - Projeto: folha A5 e tamanho personalizado, reordenar folhas, propriedades do projeto (instalação, local, cliente,
   desenho), tabela de revisões, numeração de folio configurável e duplicar projeto.

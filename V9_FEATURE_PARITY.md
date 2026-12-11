@@ -3,7 +3,7 @@
 Fonte auditada: `qelectrotech-source-mirror` @ `2b9018d` (menus/ações extraídos de `sources/qetdiagrameditor.cpp`;
 362 textos de interface) e `qelectrotech-elements` @ `661f5e9`.
 Status: **OK** = equivalente já existe (V8 ou V9.x indicada) · **PARC** = parcial · **NÃO** = ausente · **N/A** = fora do alvo Web.
-"Fase" = fase do `V9_ROADMAP.md` que fecha o item. Atualizado na V9.4 (2026-12-11).
+"Fase" = fase do `V9_ROADMAP.md` que fecha o item. Atualizado na V9.5 (2026-12-11).
 
 ## Projeto e folios (menu Projeto)
 | Recurso QET | V8 | Fase | Observação |
@@ -123,3 +123,15 @@ Status: **OK** = equivalente já existe (V8 ou V9.x indicada) · **PARC** = parc
 | Não importado (relatado ao usuário) | 134 imagens, 21 tabelas, 11 polígonos e 3 caminhos livres |
 
 Pendente: abrir os arquivos exportados no QElectroTech desktop (validação do proprietário).
+
+## V9.5 — integração com o motor de simulação (VoltAcademy além do QET)
+| Recurso | Estado | Observação |
+|---|---|---|
+| Símbolo QET com comportamento executável | **OK (V9.5)** | Perfil validado → tipo nativo V8 + `sym`/`smap`; mapa de bornes automático e verificado |
+| Perfis: botões, emergência, seletora, contator/relé, temporizador, disjuntor/fusível, térmico, motor, sensor, transformador, fonte, sinalização | **OK (V9.5)** | Reuso dos tipos V8 (nenhum modelo novo) |
+| E/S de CLP | **OK (V8/V9.5)** | CLP configurável V8; símbolos de CLP do QET continuam gráficos |
+| Inversores / soft-starters | NÃO (relatado) | Sem modelo elétrico validado |
+| Pneumática / hidráulica | NÃO (relatado) | Sem motor de fluido |
+| Vários CLPs, endereços qualificados, conflitos | **OK (V9.5)** | |
+| Registro de TAGs HMI com permissões | **OK (V9.5)** | |
+

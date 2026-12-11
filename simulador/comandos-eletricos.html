@@ -1715,15 +1715,26 @@ const curDims = () => sheetDims(doc.sheets.find(s => s.id === ui.sheet));
 const sheetNo = (d, sid) => d.sheets.findIndex(s => s.id === sid) + 1;
 const refOf = (d, c) => `${sheetNo(d, c.sheet)}.${colOf(c, d)}`;
 
+// V9.5: símbolo gráfico (c.sym, QElectroTech) separado do comportamento (c.type nativo); bornes nativos ↔ bornes do símbolo via c.smap
+const V95G = new Map();
+function symGeom(c) {
+  if (!c || !c.sym || !c.smap || String(c.type).startsWith('qet~')) return null;
+  const D = QetLib.defs.get(c.sym); if (!D || D.missing) return null;
+  const key = c.type + '|' + c.sym + '|' + JSON.stringify(c.smap); let G = V95G.get(key); if (G) return G;
+  const Q = qetTypeOf(c.sym), N = TYPES[c.type]; if (!Q || !N) return null; const terms = {}, tdirs = {};
+  for (const k of Object.keys(N.terms)) { const q = 't' + c.smap[k]; if (!Q.terms[q]) return null; terms[k] = Q.terms[q]; tdirs[k] = Q.tdirs[q]; }
+  G = { Q, terms, tdirs, box: Q.box, tagAt: Q.tagAt, tagInSym: Q.tagInSym }; V95G.set(key, G); return G;
+}
+const termsOf = c => { const G = c.sym && symGeom(c); return G ? G.terms : TYPES[c.type].terms; };
 function termPos(c, t) {
-  const [lx0, ly] = TYPES[c.type].terms[t], lx = c.mx ? -lx0 : lx0;   // V9.4: espelho horizontal (antes da rotação)
+  const [lx0, ly] = termsOf(c)[t], lx = c.mx ? -lx0 : lx0;   // V9.4: espelho horizontal (antes da rotação)
   const r = (c.rot || 0) * Math.PI / 180;
   return [c.x + Math.round(lx * Math.cos(r) - ly * Math.sin(r)), c.y + Math.round(lx * Math.sin(r) + ly * Math.cos(r))];
 }
 const compById = id => doc.comps.find(c => c.id === id);
-const boxOf = c => { const T0 = TYPES[c.type]; return T0.boxOf ? T0.boxOf(c) : T0.box; };
+const boxOf = c => { const G = c.sym && symGeom(c); if (G) return G.box; const T0 = TYPES[c.type]; return T0.boxOf ? T0.boxOf(c) : T0.box; };
 function termDir(c, t) {
-  const T0 = TYPES[c.type], [lx, ly] = T0.terms[t];
+  const G = c.sym && symGeom(c), T0 = G || TYPES[c.type], [lx, ly] = T0.terms[t];
   let d = (T0.tdirs && T0.tdirs[t]) || T0.tdir || (ly !== 0 ? [0, Math.sign(ly)] : lx !== 0 ? [Math.sign(lx), 0] : [0, 0]);
   if (c.mx) d = [-d[0], d[1]];
   const r = ((c.rot || 0) % 360 + 360) % 360;
@@ -1819,7 +1830,7 @@ function normalizeWireNumbers() {
 const netOfWire = w => wireNets().find(n => n.includes(w)) || [w];
 function endLabel(e) { const c = compById(e.c); if (!c) return '?'; const T0 = TYPES[c.type], n = T0.nums[e.t] || (Object.keys(T0.terms).length > 1 ? e.t.toUpperCase() : ''); return `${c.tag || T0.name}${n ? ':' + n : ''}`; }
 // ---------- History & persistence ----------
-function serialize() { for (const c of doc.comps) if (c._plcNew && $('#modal').hidden) delete c._plcNew; return JSON.stringify({ app: PLATFORM, kind: 'comandos-eletricos', version: 6, elec: doc.elec || undefined, app: doc.app || undefined, project: doc.project, author: doc.author, company: doc.company || '', pdesc: doc.pdesc || '', pdfFmt: doc.pdfFmt || undefined, hmi: doc.hmi ? { ...doc.hmi, _open: undefined } : undefined, logoSize: doc.logo && doc.logoSize ? doc.logoSize : undefined, logo: doc.logo || '', dateAuto: doc.dateAuto !== false, date: doc.date || '', dateIso: doc.dateIso || '', meta: doc.meta || undefined, revs: doc.revs && doc.revs.length ? doc.revs : undefined, sheets: doc.sheets, comps: doc.comps, wires: doc.wires, symbols: qetUsedDefs() }); }
+function serialize() { for (const c of doc.comps) if (c._plcNew && $('#modal').hidden) delete c._plcNew; return JSON.stringify({ app: PLATFORM, kind: 'comandos-eletricos', version: 6, pid: doc.pid || undefined, elec: doc.elec || undefined, app: doc.app || undefined, project: doc.project, author: doc.author, company: doc.company || '', pdesc: doc.pdesc || '', pdfFmt: doc.pdfFmt || undefined, hmi: doc.hmi ? { ...doc.hmi, _open: undefined } : undefined, logoSize: doc.logo && doc.logoSize ? doc.logoSize : undefined, logo: doc.logo || '', dateAuto: doc.dateAuto !== false, date: doc.date || '', dateIso: doc.dateIso || '', meta: doc.meta || undefined, revs: doc.revs && doc.revs.length ? doc.revs : undefined, sheets: doc.sheets, comps: doc.comps, wires: doc.wires, symbols: qetUsedDefs() }); }
 // ---------- Global session state (single source of truth) ----------
 // sessionStatus: idle | active · activeProject: name or null · simulationRunning mirrors the engine · lastSavedProject: persisted reference only
 const Session = { status: 'idle', activeProject: null, lastSavedProject: null, get active() { return this.status === 'active'; }, get simulationRunning() { return !!sim.running; } };
@@ -1862,7 +1873,7 @@ function load(json, { keepHistory = false, activate = true } = {}) {
   const sheets = (Array.isArray(d.sheets) && d.sheets.length ? d.sheets : [{ id: 's1', name: 'Folha 1' }]).map(s => ({ id: s.id, name: s.name || 'Folha', desc: s.desc || '', size: SIZES[s.size] || s.size === 'custom' ? s.size : 'A3', ...(s.size === 'custom' ? { w: Math.min(2000, Math.max(100, Math.round(+s.w) || 420)), h: Math.min(2000, Math.max(100, Math.round(+s.h) || 297)) } : {}), ...(s.folio ? { folio: String(s.folio).slice(0, 24) } : {}), orient: s.orient === 'retrato' ? 'retrato' : 'paisagem', cols: Math.min(40, Math.max(2, +s.cols || 12)), rows: Math.min(26, Math.max(2, +s.rows || 6)) }));
   const ids = new Set(sheets.map(s => s.id));
   const ap = d.app && typeof d.app === 'object' && ApplicationRegistry.get(d.app.id) ? { id: d.app.id, mode: d.app.mode === 'exercise' ? 'exercise' : 'example', session: d.app.session || '', started: d.app.started || '', results: d.app.results && typeof d.app.results === 'object' ? d.app.results : {}, hints: d.app.hints && typeof d.app.hints === 'object' ? d.app.hints : {}, validatedAt: d.app.validatedAt || '' } : null;
-  doc = { app: ap, elec: ProjectElectricalConfig.sanitize(d.elec), project: d.project || 'Projeto sem nome', author: d.author || '', hmi: sanitizeHmi(d.hmi, d.project), logoSize: Array.isArray(d.logoSize) && d.logoSize.length === 2 && d.logoSize.every(v => v > 0 && v < 10000) ? d.logoSize.map(Math.round) : undefined, company: String(d.company || '').slice(0, 60), pdesc: String(d.pdesc || '').slice(0, 160), pdfFmt: d.pdfFmt && SIZES[d.pdfFmt.size] ? { size: d.pdfFmt.size, orient: d.pdfFmt.orient === 'retrato' ? 'retrato' : 'paisagem' } : undefined, logo: typeof d.logo === 'string' && d.logo.startsWith('data:image/') ? d.logo : '', dateAuto: d.dateAuto !== false, date: d.date || '', dateIso: d.dateIso || '', meta: sanitizeMeta(d.meta), revs: sanitizeRevs(d.revs), sheets,
+  doc = { pid: /^P[0-9a-f]{10}$/.test(d.pid || '') ? d.pid : undefined,   /* V9.5: criado sob demanda por EngModel.projectId (projetos V8 salvam idênticos) */ app: ap, elec: ProjectElectricalConfig.sanitize(d.elec), project: d.project || 'Projeto sem nome', author: d.author || '', hmi: sanitizeHmi(d.hmi, d.project), logoSize: Array.isArray(d.logoSize) && d.logoSize.length === 2 && d.logoSize.every(v => v > 0 && v < 10000) ? d.logoSize.map(Math.round) : undefined, company: String(d.company || '').slice(0, 60), pdesc: String(d.pdesc || '').slice(0, 160), pdfFmt: d.pdfFmt && SIZES[d.pdfFmt.size] ? { size: d.pdfFmt.size, orient: d.pdfFmt.orient === 'retrato' ? 'retrato' : 'paisagem' } : undefined, logo: typeof d.logo === 'string' && d.logo.startsWith('data:image/') ? d.logo : '', dateAuto: d.dateAuto !== false, date: d.date || '', dateIso: d.dateIso || '', meta: sanitizeMeta(d.meta), revs: sanitizeRevs(d.revs), sheets,
     comps: d.comps.map(c => { const o = { ...c, sheet: ids.has(c.sheet) ? c.sheet : sheets[0].id }; if (o.spec !== undefined) { const sp = o.type === 'bobina' ? DeviceCatalog.sanitize(o.spec) : null; if (sp) o.spec = sp; else delete o.spec; } return o; }),
     wires: d.wires.map(w => ({ ...w, pts: w.pts ? w.pts.map(p => [...p]) : [] })) };
   const num = x => +String(x).replace(/\D/g, '') || 0;
@@ -1888,13 +1899,9 @@ function nextTag(type) {
 }
 function addComp(type, x, y, extra = {}) {
   const c = { id: uid('c'), type, x: snap(x), y: snap(y), rot: 0, tag: nextTag(type), sheet: ui.sheet, ...extra };
-  if (type === 'sinaleiro' && !c.color) c.color = 'verde';
   if (type === 'temporizador' && !c.preset) c.preset = 3;
   if (type === 'fase' && !c.phase) c.phase = 'L1';
-  if (RATED_TYPES.has(type) && c.vn === undefined) Object.assign(c, { vn: ElectricalNetwork.controlDefault(), vk: 'CA', hzn: ProjectElectricalConfig.of().hz });
-  if (type.startsWith('motor') && c.vn === undefined) c.vn = type === 'motor_6p' ? 380 : ElectricalNetwork.lineDefault();
-  if (TX_DEFAULTS[type] && c.vp === undefined) Object.assign(c, TX_DEFAULTS[type]());
-  if (type === 'fonte_24' && c.vout === undefined) Object.assign(c, { vout: 24, iout: 2.5, vinMin: 85, vinMax: 264 });
+  applyDefaults(c);
   if (type === 'clp') { c.cfg = { ...plcCfgDefault(), ...(extra.cfg || {}) }; c.type = plcSig(c.cfg); c._plcNew = !extra.cfg; }
   else if (isPlcType(type) && !c.cfg) c.cfg = { ...plcCfgDefault(), ...plcCfgFromSig(type) };
   doc.comps.push(c); return c;
@@ -2773,7 +2780,7 @@ function plcScan(dt) {
     const io = plcIO(c.type), S = plcState(c), powered = !!(sim.plcpwr && sim.plcpwr[c.id]), before = JSON.stringify(S.q) + S.powered + S.mode + S.fault;
     if (!S._init) { S._init = 1; const errs = plcValidate(c).filter(x => !x.warn); if (errs.length) { S.mode = 'STOP'; S.blocked = errs.map(x => `${plcRungName(c, x.ri)}: ${x.msg}`); } ladInit(c, S, true); }
     if (!powered) { if (S.powered) { ladInit(c, S, false); S.powerLoss = (S.powerLoss || 0) + 1; } S.powered = false; S.q = {}; S.acc = 0; }
-    else { S.powered = true;
+    else { S.powered = true; v95ApplyHmi(c, S);
       if (S.mode === 'RUN' && !S.fault) { S.acc += dt; let n = 0; while (S.acc >= LAD_SCAN - 1e-9 && n < 50) { S.acc -= LAD_SCAN; n++; ladScanCore(c, S, (sim.plcin && sim.plcin[c.id]) || {}, LAD_SCAN); S.scans++; if (S.fault) break; } }
       else if (S.mode === 'PAUSE' && S.step > 0) { S.step--; ladScanCore(c, S, (sim.plcin && sim.plcin[c.id]) || {}, LAD_SCAN); S.scans++; }
       if (S.mode === 'STOP' || S.fault) S.q = {}; else if (S.mode === 'RUN' || S.mode === 'PAUSE') { const q = {}; for (const x of io.Q) q[x.t] = !!S.v[x.a]; S.q = q; } }
@@ -3112,7 +3119,8 @@ function plcScene2D(x, y, w = 330) {
     <text x="14" y="44" class="hs-sub l">Entradas</text>${row(io.I, inp, 58)}<text x="14" y="98" class="hs-sub l">Saídas</text>${row(io.Q, q, 112)}${P && P.fb ? `<text x="${w - 10}" y="40" class="hs-sub r">${esc(Object.entries(P.fb).slice(0, 3).map(([k, f]) => f.ET != null ? `${k} ${(f.ET / 1000).toFixed(1)}/${((f.PT || 0) / 1000).toFixed(1)} s` : `${k} ${f.CV}`).join(' · '))}</text>` : ''}</g>`;
 }
 function symbolSVG(c, st, d, look = ui.look) {
-  const T0 = TYPES[c.type], is2d = look === '2d' && d2Of(c.type);
+  const T0 = TYPES[c.type], G = c.sym && symGeom(c), is2d = !G && look === '2d' && d2Of(c.type);
+  if (G) { let s = `<g class="sym">${G.Q.draw(c, st)}</g>` + v95StateMark(c, st, G); if (d) s += crossRefs(d, c); return s; }
   let s = is2d ? `<g class="d2">${d2Of(c.type)(c, st)}</g>` : `<g class="sym">${T0.draw(c, st)}</g>`;
   for (const [t, [x, y]] of Object.entries(T0.terms)) { const n = T0.nums[t]; if (n && !T0.qet) s += `<text x="${x + 6}" y="${y < 0 ? y + 12 : y - 4}" class="num">${n}</text>`; }
   if (d) s += crossRefs(d, c);
@@ -3156,11 +3164,12 @@ function sheetSVG(d, sheetId, live, look = 'sym') {
     s += `<g class="comp${sel ? ' sel' : ''}${multi ? ' msel' : ''}${inter}${T0.ann ? ' ann' : ''}${c.grp ? ' grouped' : ''}" data-comp="${c.id}" transform="translate(${c.x} ${c.y}) rotate(${c.rot || 0})${c.mx ? ' scale(-1 1)' : ''}">`;
     s += `<rect class="chit" x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6"/>`;
     s += symbolSVG(c, st, d, live ? ui.look : look);
-    if (!T0.notag && !T0.tagInSym) s += `<text x="${T0.tagAt[0]}" y="${T0.tagAt[1]}" class="tag">${esc(c.tag)}</text>`;
+    const GS = c.sym && symGeom(c), TG = GS || T0;
+    if (!T0.notag && !TG.tagInSym) s += `<text x="${TG.tagAt[0]}" y="${TG.tagAt[1]}" class="tag">${esc(c.tag)}</text>`;
     if (c.type === 'bobina' && c.spec) { const sh = DeviceCatalog.short(c.spec); if (sh) s += `<text x="${T0.tagAt[0]}" y="${T0.tagAt[1] + 12}" class="devid">${esc(sh)}</text>`; }
     if (TIMER_T.has(c.type)) s += `<text x="22" y="20" class="num">${(+c.preset || 0).toFixed(1)} s</text>`;
     const tgt = live && !sim.running && (ui.mode === 'wire' || ui.wireStart);
-    for (const [t, [x, y]] of Object.entries(T0.terms)) {
+    for (const [t, [x, y]] of Object.entries(termsOf(c))) {
       const hov = tgt && ui.hoverTerm && ui.hoverTerm.c === c.id && ui.hoverTerm.t === t, start = ui.wireStart && ui.wireStart.c === c.id && ui.wireStart.t === t;
       s += `<circle class="term ${live ? netInfo(c.id, t) : ''}${tgt ? ' tgt' : ''}${hov || start ? ' hov' : ''}" cx="${x}" cy="${y}" r="${hov || start ? 8 : tgt ? 6 : 4}" data-term="${c.id}|${t}"/>`;
     }
@@ -3297,6 +3306,7 @@ function problems() {
   }
   for (const s of TagBindingManager.issues()) out.push(s);
   for (const d of ElectricalDiagnostics.static()) out.push(`${d.title}: ${d.comp.tag || TYPES[d.comp.type].name} · ${d.msg}`);
+  for (const x of v95Checks().filter(x => x.level === 'error')) out.push(`Integração: ${x.msg}`);
   if (!doc.comps.some(c => TYPES[c.type].src && c.type !== 'fonte_24' && !TYPES[c.type].tx)) out.push('Falta alimentação: insira Fase (L) e Neutro (N) ou a fonte trifásica');
   return out;
 }
@@ -3327,6 +3337,7 @@ function renderInspector() {
     const T0 = TYPES[c.type], dis = sim.running ? 'disabled' : '';
     h += `<p class="title-lg">${esc(T0.name)}</p><p class="muted small">Folha ${refOf(doc, c)} · ${esc(T0.cat)}</p>`;
     if (T0.qet) h += qetInspectorHTML(c, T0);
+    if (T0.qet || c.sym) h += v95BehaviorHTML(c, T0, dis);
     if (T0.ann) h += annInspectorHTML(c, dis);
     if (!T0.notag) h += `<div class="field"><label for="fTag">Tag${T0.ref ? ' (igual à da bobina que comanda este contato)' : T0.linkGroup ? ' (igual à da outra ponta, em qualquer folha)' : ''}</label><input id="fTag" class="mono" value="${esc(c.tag)}" ${dis}></div>`;
     h += bindFieldHTML(c, dis);
@@ -3397,6 +3408,7 @@ function bindInspector() {
   on('fMode', 'change', e => { c.mode = e.target.value; commit(); render(); });
   on('aPrev', 'click', () => previewSound(c));
   on('fKw', 'change', e => { c.kw = Math.max(0.25, Math.min(75, +e.target.value || 1.5)); commit(); render(); });
+  if (c) v95InspectorBind(document.getElementById("insp") || document, c);
   on('fPreset', 'change', e => { const v = Math.max(0.1, Math.min(600, +e.target.value || 1)); c.preset = Math.round(v * 10) / 10; commit(); render(); });
   on('aRot', 'click', () => rotateSel()); on('gRot', 'click', () => rotateSel()); on('gAlign', 'click', () => { showAlign(selIds(), { within: true }); ui.align.keep = true; }); on('gDup', 'click', () => duplicateSel()); on('gDel', 'click', () => deleteSel());
   if (c && c.type === 'bobina') bindSpecSection(c);
@@ -3704,7 +3716,7 @@ const QetLib = {
 window.__qetLib = { index: d => QetLib.onIndex(d), shard: (n, d) => QetLib.onShard(n, d) };
 // Projeto: definições usadas (gravadas no arquivo) e marcadores para símbolos ausentes (arquivo editado à mão).
 function qetUsedDefs(d = doc) {
-  const o = {}; for (const c of d.comps) if (String(c.type).startsWith('qet~')) { const id = c.type.slice(4), D = QetLib.defs.get(id); if (D && !D.missing) { const { rs, ...rest } = D; o[id] = rest; } }
+  const o = {}; for (const c of d.comps) { const id = String(c.type).startsWith('qet~') ? c.type.slice(4) : c.sym; if (!id) continue; const D = QetLib.defs.get(id); if (D && !D.missing) { const { rs, ...rest } = D; o[id] = rest; } }
   return Object.keys(o).length ? o : undefined;
 }
 function qetPrepareLoad(d) {
@@ -3860,7 +3872,8 @@ function renderOperate() {
   $('#opBar').innerHTML = I3BAR(); const st3 = $('#op3dStage'), on3 = !!(ui.hmi3d && I3D.ok); st3.classList.toggle('is3d', on3); st3.classList.toggle('is2d', !on3); st3.hidden = false;
   if (on3) mountInto(st3); else { if (I3D.root && I3D.root.parentNode === st3) I3D.root.remove(); st3.innerHTML = genScene2D(); bindG2D(st3); }
   const cfgH = hmiCfgHTML(); if ($('#opCfg')._h !== cfgH) { $('#opCfg').innerHTML = cfgH; $('#opCfg')._h = cfgH; bindHmiCfg($('#opCfg')); }
-  $('#opHtml').innerHTML = h; $('#opHtml').hidden = hmiCfg().showIO === false;
+  h += v95TagPanelHTML();
+  $('#opHtml').innerHTML = h; $('#opHtml').hidden = hmiCfg().showIO === false; v95BindTagPanel($('#opHtml'));
   $('#opRun').addEventListener('click', () => sim.running ? stopSim() : startSim());
   $$('#vOperate [data-op]').forEach(b => {
     const c = compById(b.dataset.op), T0 = TYPES[c.type];
@@ -10309,7 +10322,7 @@ const isDark = () => { const r = document.documentElement; return r.dataset.them
 function wsMenuItems() {
   const a = Session.active, P = WsPrefs.get();
   return [
-    ['Projeto', [['file', 'Novo, abrir ou salvar…', 'Ctrl+O', true], ['save', 'Salvar arquivo do projeto', 'Ctrl+S', a], ['props', 'Propriedades e revisões…', '', a], ['dupproj', 'Duplicar projeto…', '', a], ['qetimp', 'Importar projeto .qet…', '', true], ['qetexp', 'Exportar projeto .qet', '', a], ['pdf', 'Exportar PDF…', 'Ctrl+P', a], ['svg', 'Exportar SVG da folha', '', a], ['print', 'Imprimir…', '', a], ['tags', 'Área Listas', '', a], ['reports', 'Listas e relatórios…', '', a], ['home', 'Exemplos e exercícios', '', true]]],
+    ['Projeto', [['file', 'Novo, abrir ou salvar…', 'Ctrl+O', true], ['save', 'Salvar arquivo do projeto', 'Ctrl+S', a], ['props', 'Propriedades e revisões…', '', a], ['dupproj', 'Duplicar projeto…', '', a], ['qetimp', 'Importar projeto .qet…', '', true], ['qetexp', 'Exportar projeto .qet', '', a], ['pdf', 'Exportar PDF…', 'Ctrl+P', a], ['svg', 'Exportar SVG da folha', '', a], ['print', 'Imprimir…', '', a], ['tags', 'Área Listas', '', a], ['reports', 'Listas e relatórios…', '', a], ['v95chk', 'Integração: verificar projeto…', '', a], ['v95acc', 'Projeto de aceitação V9.5 (CLP + HMI)', '', true], ['home', 'Exemplos e exercícios', '', true]]],
     ['Editar', [['undo', 'Desfazer', 'Ctrl+Z', !$('#bUndo').disabled], ['redo', 'Refazer', 'Ctrl+Y', !$('#bRedo').disabled], ['cut', 'Recortar', 'Ctrl+X', a && !sim.running && selIds().length > 0], ['selall', 'Selecionar tudo', 'Ctrl+A', a && ui.view === 'diagram' && !sim.running], ['mirror', 'Espelhar', 'M', a && !sim.running && selIds().length > 0], ['group', 'Agrupar', 'Ctrl+G', a && selIds().length > 1], ['ungroup', 'Desagrupar', 'Ctrl+Shift+G', a && selIds().length > 0], ['renum', 'Renumerar TAGs', '', a && !sim.running && !doc.app], ['newsheet', 'Nova folha…', '', a && !sim.running], ['anntext', 'Inserir texto', '', a && !sim.running], ['annrect', 'Inserir retângulo', '', a && !sim.running], ['annell', 'Inserir elipse', '', a && !sim.running], ['annline', 'Inserir linha', '', a && !sim.running], ['symed', 'Editor de símbolos…', '', true], ['elmtimp', 'Importar símbolo .elmt…', '', true]]],
     ['Exibir', [['side', 'Barra lateral', 'Ctrl+B', true, !P.sideOff], ['dock', 'Fixar barra lateral', '', true, !!P.docked], ['insp', 'Inspetor de propriedades', 'Ctrl+J', a, !!ui.inspOpen], ['nav', 'Navegação inferior', '', true, P.nav !== 'off'], ['fit', 'Enquadrar folha', '', a && ui.view === 'diagram'], ['theme', isDark() ? 'Tema claro' : 'Tema escuro', '', true]]],
     ['Área de trabalho', WS.map((w, i) => ['ws:' + w.k, w.n, 'Alt+' + (i + 1), true, currentWorkspace() === w.k])],
@@ -10921,6 +10934,7 @@ function qetImportDoc(text, fileName = 'projeto.qet') {
       if (e.getAttribute('mirror') === 'true') c.mx = 1;
       const qi = { ...info }; delete qi.label; delete qi.voltacademy_type; if (D && Object.keys(qi).length) c.qinfo = qi;
       if (nat && info.voltacademy_props) { try { const pp = JSON.parse(info.voltacademy_props); if (pp && typeof pp === 'object') for (const [k, v] of Object.entries(pp)) if (!(k in c)) c[k] = v; } catch (err) {} }
+      if (nat && c.sym && c.smap && typeof c.smap === 'object') { const inv = []; for (const [k, i] of Object.entries(c.smap)) if (Number.isInteger(i)) inv[i] = k; keys = inv; if (!symbols[c.sym] && idOfKey.has(type)) c.sym = idOfKey.get(type); }   // V9.5: símbolo QET com comportamento
       comps.push(c);
       const uu = (e.getAttribute('uuid') || '').replace(/[{}]/g, '').toLowerCase(); if (uu) compByUuid.set(uu, c);
       const dT = D ? D.t : []; const usedT = new Set();
@@ -10933,7 +10947,7 @@ function qetImportDoc(text, fileName = 'projeto.qet') {
           dT.forEach((q, qi2) => { const dd = Math.hypot(q[1] - tx, q[2] - ty) + (q[3] === o ? 0 : .01) + (usedT.has(qi2) ? .02 : 0); if (dd < best) { best = dd; k = qi2; } });
           if (best > 1.05) k = -1; else usedT.add(k);
         }
-        if (k >= 0) termById.set(t.getAttribute('id'), { c, t: keys ? keys[k] : 't' + k });
+        if (k >= 0 && (!keys || keys[k])) termById.set(t.getAttribute('id'), { c, t: keys ? keys[k] : 't' + k });
       });
       if (D) D.t.forEach((q, qi2) => { if (q[5]) termByUuid.set(uu + '|' + q[5].replace(/[{}]/g, '').toLowerCase(), { c, t: 't' + qi2 }); });
     }
@@ -10984,7 +10998,7 @@ function qetImportDoc(text, fileName = 'projeto.qet') {
 // posição de borne antes de o projeto existir (usa as definições recém-lidas)
 function termPosAt(c, t) {
   const T0 = TYPES[c.type]; if (!T0 || !T0.terms[t]) return [c.x, c.y];
-  const [lx0, ly] = T0.terms[t], lx = c.mx ? -lx0 : lx0, r = (c.rot || 0) * Math.PI / 180;
+  const [lx0, ly] = termsOf(c)[t], lx = c.mx ? -lx0 : lx0, r = (c.rot || 0) * Math.PI / 180;
   return [c.x + Math.round(lx * Math.cos(r) - ly * Math.sin(r)), c.y + Math.round(lx * Math.sin(r) + ly * Math.cos(r))];
 }
 function qetImportApply(d, mode) {
@@ -11054,7 +11068,7 @@ function qetExportDoc(d = doc) {
   const S = QET_S, out = ['<?xml version="1.0" encoding="UTF-8"?>', `<project version="0.80" title="${xa(d.project)}">`];
   out.push(` <properties><property name="saveddate">${xt(new Date().toISOString().slice(0, 10))}</property><property name="voltacademy">${xt(BUILD && BUILD.version || '')}</property></properties>`);
   const defs = new Map();   // caminho embed → definição
-  const pathOf = c => { if (c.type.startsWith('qet~')) { const id = c.type.slice(4), D = QetLib.defs.get(id); if (!D || D.missing) return null; const p = 'import/voltacademy/qet/' + id + '.elmt'; if (!defs.has(p)) defs.set(p, D); return p; }
+  const pathOf = c => { if (c.type.startsWith('qet~') || (c.sym && symGeom(c))) { const id = c.type.startsWith('qet~') ? c.type.slice(4) : c.sym, D = QetLib.defs.get(id); if (!D || D.missing) return null; const p = 'import/voltacademy/qet/' + id + '.elmt'; if (!defs.has(p)) defs.set(p, D); return p; }
     const p = 'import/voltacademy/nativos/' + c.type + '.elmt'; if (!defs.has(p)) { const D = nativeDef(c.type); if (!D) return null; defs.set(p, D); } return p; };
   const total = d.sheets.length, stats = { comps: 0, wires: 0, skipped: 0, texts: 0, shapes: 0 };
   d.sheets.forEach((sh, si) => {
@@ -11068,7 +11082,7 @@ function qetExportDoc(d = doc) {
     for (const c of cs) {
       const T0 = TYPES[c.type]; if (!T0 || T0.ann) continue;
       const p = pathOf(c); if (!p) { stats.skipped++; continue; }
-      const D = defs.get(p), keys = c.type.startsWith('qet~') ? D.t.map((_, i) => 't' + i) : Object.keys(T0.terms);
+      const D = defs.get(p), inv = c.sym && c.smap ? Object.fromEntries(Object.entries(c.smap).map(([k, i]) => [i, k])) : null, keys = c.type.startsWith('qet~') ? D.t.map((_, i) => 't' + i) : inv ? D.t.map((_, i) => inv[i] || '~' + i) : Object.keys(T0.terms);
       const tl = keys.map((k, i) => { const id = tid++; termId.set(c.id + ':' + k, id); const t = D.t[i], v = QET_DV[t && t[3]] || [0, -1]; return t ? `<terminal id="${id}" x="${xr2(t[1] - 4 * v[0])}" y="${xr2(t[2] - 4 * v[1])}" orientation="${Math.max(0, QET_ORI.indexOf(t[3]))}"/>` : ''; }).join('');
       const info = { ...(c.qinfo || {}), label: c.tag || '' }; if (!c.type.startsWith('qet~')) { info.voltacademy_type = c.type; const pp = {}; for (const [k, v] of Object.entries(c)) if (!['id', 'type', 'x', 'y', 'rot', 'tag', 'sheet', 'mx', 'grp'].includes(k) && v !== undefined && typeof v !== 'function' && !k.startsWith('_')) pp[k] = v; if (Object.keys(pp).length) info.voltacademy_props = JSON.stringify(pp); }
       out.push(`   <element type="embed://${xa(p)}" uuid="{${uuidOf(d.project + ':' + c.id)}}" x="${xr2(c.x / S)}" y="${xr2(c.y / S)}" orientation="${(((c.rot || 0) / 90 | 0) % 4 + 4) % 4}"${c.mx ? ' mirror="true"' : ''} z="10" freezeLabel="false" prefix=""><terminals>${tl}</terminals><inputs/><elementInformations>${Object.entries(info).filter(([, v]) => v !== '').map(([k, v]) => `<elementInformation name="${xa(k)}" show="${k === 'label' ? 1 : 0}">${xt(v)}</elementInformation>`).join('')}</elementInformations><dynamic_texts/></element>`);
@@ -11185,6 +11199,276 @@ UserLib.boot();
 const V94_API = { sanitizeMeta, sanitizeRevs, folioLabel, moveSheet, duplicateProject, projectPropsDialog, insertAnnotation, mirrorSel, cutSel, arrange, groupSel, ungroupSel, renumberTags, V94_CMDS,
   hash10, defId, parseELMT, defToELMT, elmtFile, UserLib, registerDef, symbolEditor, SE, seFinal, seSave, seBounds, qetImportDoc, qetImportApply, qetExportDoc, nativeDef, reportRows, csvOf, reportsDialog, exportSheetSVGFile, printSheetsHTML, gridLoc, compRect };
 // @@V94_MORE@@
+// =====================================================================
+// V9.5 — Integração unificada de engenharia
+// Um único modelo canônico (doc): símbolo gráfico (c.sym) separado do comportamento executável (c.type nativo V8).
+// IDs estáveis derivados do próprio doc; nenhum gerenciador de estado paralelo nem cópia de dispositivo.
+// =====================================================================
+const V95_DISCLAIMER = 'Simulação didática: a parada de emergência e os demais recursos de segurança modelados aqui não são um controle de segurança certificado e não substituem um projeto conforme normas (por exemplo IEC 60204-1 / ISO 13850). O VoltAcademy não comanda hardware real.';
+const BEHAVIOR_PROFILES = [   // ordem = prioridade em empate (do mais específico ao mais genérico)
+  { id: 'estop', label: 'Parada de emergência', types: ['emergencia', 'emergencia_na'], kw: /emerg|urgence|e-?stop|not-?aus|coup de poing|cogumelo/i, safety: true },
+  { id: 'timer', label: 'Temporizador', types: ['temporizador', 'temporizador_off', 'temp_na', 'temp_nf'], kw: /tempori|timer|retard|delay|zeit/i },
+  { id: 'overload', label: 'Relé térmico', types: ['rele_termico', 'ft_nf', 'ft_na'], kw: /t[eé]rmic|thermal|overload|thermique|surcharge/i },
+  { id: 'breaker', label: 'Disjuntor / fusível', types: ['disjuntor', 'disjuntor_bi', 'disjuntor_tm3', 'disjuntor_motor', 'fusivel', 'fusiveis_3'], kw: /disjunt|breaker|disjonct|fus[ií]v|fuse|fusible|sicherung|leistungsschalter/i, pre: /^[QF]/ },
+  { id: 'sensor', label: 'Sensor / fim de curso', types: ['sensor', 'sensor_ind_nf', 'sensor_cap_na', 'sensor_cap_nf', 'fim_curso_na', 'fim_curso_nf', 'boia_na', 'boia_nf', 'fotocelula_na', 'fotocelula_nf'], kw: /sensor|capteur|d[eé]tect|proxim|fim de curso|fin de course|limit|bo[ií]a|float|flotteur|fotoc|photo|indutiv|inductive|capacit/i, pre: /^B/ },
+  { id: 'transformer', label: 'Transformador', types: ['trafo_1f', 'trafo_cmd', 'trafo_3f_iso', 'autotrafo'], kw: /transfo|trafo/i, pre: /^T/ },
+  { id: 'psu', label: 'Fonte de alimentação', types: ['fonte_24'], kw: /fonte|alimenta|power supply|alimentation|netzteil/i, pre: /^[GU]/ },
+  { id: 'lamp', label: 'Sinalização', types: ['sinaleiro', 'buzzer', 'buzina', 'sirene'], kw: /l[aâ]mpada|lamp|sinaleir|voyant|signal|indicat|buzz|sirene|klaxon|buzina/i, pre: /^H/ },
+  { id: 'motor', label: 'Motor', types: ['motor_3f', 'motor_6p'], kw: /motor|moteur/i, pre: /^M/ },
+  { id: 'push', label: 'Botão de comando', types: ['botao_na', 'botao_nf', 'pulsador_na_nf', 'pulsador_comum'], kw: /pedal|p[eé]dale|foot ?switch|bot[aã]o|bouton|pouss|push|button|pulsador|taster|drucktaster/i, pre: /^S/ },
+  { id: 'selector', label: 'Chave seletora', types: ['seletora', 'seletora_nf'], kw: /seletor|selector|commutateur|interrupteur|switch|chave/i },
+  { id: 'contactor', label: 'Contator / relé (bobina e contatos)', types: ['bobina', 'contato_na', 'contato_nf', 'contato_comum', 'contator_forca'], kw: /contat|contact|bobin|coil|relai|rel[eé]|relay|contactor|contacteur|sch[uü]tz/i, pre: /^K/ },
+];
+// Sem comportamento validado no motor V8: ficam passivos e são relatados (não se inventa modelo).
+const V95_UNSUPPORTED = [
+  { id: 'plcio', re: /\bplc\b|automate|\bapi\b|\bclp\b|carte d'?(entr|sort)|input card|output card|module d'?(entr|sort)/i, why: 'Módulo/cartão de CLP do QElectroTech: use o CLP configurável VoltAcademy (o mesmo hardware aparece no Ladder e na HMI).' },
+  { id: 'drive', re: /inversor|variat|\bdrive\b|\bvfd\b|frequenc|soft-?start|d[eé]marreur/i, why: 'Inversor de frequência / soft-starter: sem modelo elétrico validado no motor V8.' },
+  { id: 'fluid', re: /pneum|hydraul|hidr[aá]ul|v[aá]lvul|valve|v[eé]rin|cilindr|cylind|distribut|compress/i, why: 'Componente pneumático ou hidráulico: o V8 não tem motor de simulação de fluido.' },
+];
+const BEH_TYPES = new Set(BEHAVIOR_PROFILES.flatMap(p => p.types));
+const NC_RE = /(\bNF\b|\bNC\b|normal(ly|ement)? (closed|ferm)|fechad|repos|ouverture|[oó]ffner|\bstop\b|arr[eê]t|desl)/i;
+const v95Base = D => String(D.path || '').split('/').pop().replace(/\.elmt$/i, '').replace(/[_-]+/g, ' ');
+// textos principais (pt-BR, inglês, francês — idioma de origem do QET — e nome do arquivo); as demais traduções são inconsistentes e geram falsos positivos
+const v95Text = (D, langs = ['pt_BR', 'pt', 'en', 'fr']) => [...langs.map(l => (D.n || {})[l] || ''), v95Base(D), String(D.i && D.i.description || '')].join(' | ');
+function v95Unsupported(D) { const tx = v95Text(D, ['pt_BR', 'en']); return V95_UNSUPPORTED.find(u => u.re.test(tx)) || null; }
+// Sugestão de perfil a partir do grupo/nome/rótulo do símbolo; o usuário confirma (nada é aplicado sozinho).
+function v95Suggest(D) {
+  if (!D) return null; const un = v95Unsupported(D); if (un) return { unsupported: un };
+  const tx = v95Text(D), pre = String(D.i && D.i.label || '').trim().replace(/^-/, ''), nt = (D.t || []).length;
+  let best = null;
+  for (const p of BEHAVIOR_PROFILES) { let s = 0; if (p.kw.test(tx)) s += 2; if (p.pre && p.pre.test(pre)) s += 1; if (!s) continue;
+    const fit = p.types.filter(t => Object.keys(TYPES_BASE[t].terms).length <= nt); if (!fit.length) continue;
+    if (!best || s > best.s) best = { s, p, fit }; }
+  if (!best) return null;
+  const n = t => Object.keys(TYPES_BASE[t].terms).length, exact = best.fit.filter(t => n(t) === nt), mx = Math.max(...best.fit.map(n)), pool = exact.length ? exact : best.fit.filter(t => n(t) === mx);
+  if (best.p.id === 'timer' && /bobin|coil|spule/i.test(tx)) return { profile: 'timer', type: /\boff\b|repos|desenerg|r[uü]ckfall|apagad/i.test(tx) && !/on\/off/i.test(tx) ? 'temporizador_off' : 'temporizador' };   // bobina temporizada: retardo na energização ou na desenergização
+  const nc = NC_RE.test(tx), type = pool.find(t => nc === /(_nf|^emergencia)$/.test(t)) || pool[0];
+  return { profile: best.p.id, type };
+}
+const v95Norm = s => String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+// Mapeamento automático de bornes: primeiro pelo número/nome do borne (A1, 13, U…), depois pela posição.
+function v95AutoMap(D, type) {
+  const T0 = TYPES_BASE[type]; if (!T0 || !D) return null; const keys = Object.keys(T0.terms), qt = D.t || []; if (qt.length < keys.length) return null;
+  const smap = {}, used = new Set();
+  for (const k of keys) { const n = v95Norm(T0.nums && T0.nums[k]); if (!n) continue; const i = qt.findIndex((t, j) => !used.has(j) && v95Norm(t[0]) === n); if (i >= 0) { smap[k] = i; used.add(i); } }
+  const rk = keys.filter(k => smap[k] === undefined).sort((a, b) => T0.terms[a][1] - T0.terms[b][1] || T0.terms[a][0] - T0.terms[b][0]);
+  const rq = qt.map((t, i) => i).filter(i => !used.has(i)).sort((a, b) => qt[a][2] - qt[b][2] || qt[a][1] - qt[b][1]);
+  rk.forEach((k, j) => { smap[k] = rq[j]; });
+  return smap;
+}
+function v95CheckMap(D, type, smap) {
+  const T0 = TYPES_BASE[type]; if (!T0 || !BEH_TYPES.has(type)) return 'perfil de comportamento desconhecido';
+  if (!D || D.missing) return 'definição do símbolo ausente';
+  const keys = Object.keys(T0.terms), seen = new Set();
+  for (const k of keys) { const i = smap && smap[k]; if (!Number.isInteger(i) || i < 0 || i >= (D.t || []).length) return `borne ${T0.nums[k] || k} sem correspondência no símbolo`; if (seen.has(i)) return `dois bornes do perfil no mesmo borne do símbolo (${i + 1})`; seen.add(i); }
+  if (smap && Object.keys(smap).some(k => !keys.includes(k))) return 'mapa com borne que o perfil não tem';
+  return '';
+}
+function applyDefaults(c) {
+  const type = c.type;
+  if (type === 'sinaleiro' && !c.color) c.color = 'verde';
+  if ((type === 'temporizador' || type === 'temporizador_off') && !c.preset) c.preset = 3;
+  if (RATED_TYPES.has(type) && c.vn === undefined) Object.assign(c, { vn: ElectricalNetwork.controlDefault(), vk: 'CA', hzn: ProjectElectricalConfig.of().hz });
+  if (type.startsWith('motor') && c.vn === undefined) c.vn = type === 'motor_6p' ? 380 : ElectricalNetwork.lineDefault();
+  if (TX_DEFAULTS[type] && c.vp === undefined) Object.assign(c, TX_DEFAULTS[type]());
+  if (type === 'fonte_24' && c.vout === undefined) Object.assign(c, { vout: 24, iout: 2.5, vinMin: 85, vinMax: 264 });
+  return c;
+}
+// Atribui comportamento a um símbolo QET passivo: o componente passa a ter o tipo nativo (motor V8 inalterado) e guarda o símbolo para o desenho.
+function bindBehavior(c, type, smap, d = doc) {
+  if (!c || !String(c.type).startsWith('qet~')) return { err: 'o componente não é um símbolo QElectroTech passivo' };
+  const id = c.type.slice(4), D = QetLib.defs.get(id); smap = smap || v95AutoMap(D, type);
+  const er = v95CheckMap(D, type, smap); if (er) return { err: er };
+  const inv = {}; for (const [k, i] of Object.entries(smap)) inv['t' + i] = k;
+  const ends = d.wires.flatMap(w => [w.a, w.b]).filter(e => e.c === c.id);
+  const orphan = ends.filter(e => !inv[e.t]); if (orphan.length) return { err: `borne(s) ${[...new Set(orphan.map(e => +e.t.slice(1) + 1))].join(', ')} do símbolo têm fio e não fazem parte do perfil` };
+  for (const e of ends) e.t = inv[e.t];
+  c.sym = id; c.smap = { ...smap }; c.type = type; applyDefaults(c);
+  if (!c.tag) c.tag = typeof nextTag === 'function' && d === doc ? nextTag(type) : (TYPES_BASE[type].pre || 'X') + '1';
+  V95G.clear(); return { ok: true, type, smap: c.smap };
+}
+function unbindBehavior(c, d = doc) {
+  if (!c || !c.sym || !c.smap) return { err: 'o componente não tem comportamento atribuído a um símbolo' };
+  for (const w of d.wires) for (const e of [w.a, w.b]) if (e.c === c.id && c.smap[e.t] !== undefined) e.t = 't' + c.smap[e.t];
+  c.type = 'qet~' + c.sym; delete c.sym; delete c.smap; V95G.clear(); return { ok: true };
+}
+const v95ProfileOf = type => BEHAVIOR_PROFILES.find(p => p.types.includes(type)) || null;
+function v95StateMark(c, st, G) {
+  if (!st || !st.running) return '';
+  const on = !!(st.on || st.act || (st.motor && st.motor.run)), [bx, by, bw] = G.box;
+  return `<g class="v95st"><circle cx="${bx + bw - 6}" cy="${by + 6}" r="5" fill="${on ? '#2BD96B' : 'none'}" stroke="${on ? '#178A43' : '#8899AA'}" stroke-width="1.2"/></g>`;
+}
+function v95BehaviorHTML(c, T0, dis) {
+  const sym = c.sym || (T0.qet ? T0.qet : null); if (!sym) return '';
+  const D = QetLib.defs.get(sym); if (!D || D.missing) return '';
+  if (c.sym) { const p = v95ProfileOf(c.type), T1 = TYPES_BASE[c.type];
+    return `<div class="qinsp v95"><p class="h">Comportamento executável</p><p class="muted small">Símbolo QElectroTech ligado ao motor elétrico como <b>${esc(T1.name)}</b>${p ? ` (${esc(p.label)})` : ''}. Bornes: ${Object.keys(T1.terms).map(k => `${esc(T1.nums[k] || k)}→${esc((D.t[c.smap[k]] || [])[0] || c.smap[k] + 1)}`).join(' · ')}</p>
+      ${p && p.safety ? `<p class="muted small v95warn">${esc(V95_DISCLAIMER)}</p>` : ''}<div class="row"><button class="btn" id="v95Unbind" ${dis}>Voltar a somente gráfico</button></div></div>`; }
+  const sg = v95Suggest(D);
+  if (sg && sg.unsupported) return `<div class="qinsp v95 warn"><p class="h">Comportamento</p><p class="muted small"><b>Sem comportamento suportado.</b> ${esc(sg.unsupported.why)}</p></div>`;
+  const nt = (D.t || []).length, opts = BEHAVIOR_PROFILES.map(p => `<optgroup label="${esc(p.label)}">${p.types.filter(t => Object.keys(TYPES_BASE[t].terms).length <= nt).map(t => `<option value="${t}" ${sg && sg.type === t ? 'selected' : ''}>${esc(TYPES_BASE[t].name)}</option>`).join('')}</optgroup>`).join('');
+  return `<div class="qinsp v95"><p class="h">Comportamento</p><p class="muted small">Atribua um perfil validado do motor V8 para que este símbolo participe da simulação${sg ? ' (sugestão pelo nome/grupo do símbolo)' : ''}. Os bornes são associados pelo número e depois pela posição.</p>
+    <div class="field"><label for="v95Type">Perfil</label><select id="v95Type" ${dis}><option value="">— somente gráfico —</option>${opts}</select></div><div class="row"><button class="btn pri" id="v95Bind" ${dis}>Atribuir comportamento</button></div><p class="muted small" id="v95Msg"></p></div>`;
+}
+function v95InspectorBind(el, c) {
+  const b = el.querySelector('#v95Bind'), u = el.querySelector('#v95Unbind');
+  if (b) b.addEventListener('click', () => { const t = el.querySelector('#v95Type').value; if (!t) return; const r = bindBehavior(c, t); if (r.err) { el.querySelector('#v95Msg').textContent = 'Não aplicado: ' + r.err; return; } commit(); render(); flashInfo(`${c.tag}: comportamento ${TYPES_BASE[t].name} atribuído ao símbolo`); });
+  if (u) u.addEventListener('click', () => { const r = unbindBehavior(c); if (r.ok) { commit(); render(); } });
+}
+
+// ---------- Modelo canônico: identificadores estáveis (derivados, sem cópia de estado) ----------
+const v95NewPid = () => 'P' + hash10(Date.now() + ':' + Math.random());
+const EngModel = {
+  projectId(d = doc) { if (!/^P[0-9a-f]{10}$/.test(d.pid || '')) d.pid = v95NewPid(); return d.pid; },
+  terminalId: (c, t) => `${c.id || c}:${t}`,
+  nets(d = doc) {   // signalId = menor terminalId da rede (estável enquanto a ligação não muda)
+    const P = new Map(), f = k => { if (!P.has(k)) P.set(k, k); let r = k; while (P.get(r) !== r) r = P.get(r); P.set(k, r); return r; }, u = (a, b) => { const ra = f(a), rb = f(b); if (ra !== rb) P.set(ra, rb); };
+    for (const w of d.wires) u(`${w.a.c}:${w.a.t}`, `${w.b.c}:${w.b.t}`);
+    const groups = {}; for (const c of d.comps) { const g = TYPES[c.type] && TYPES[c.type].linkGroup; if (g && c.tag) (groups[g + '|' + c.tag] = groups[g + '|' + c.tag] || []).push(c); }
+    for (const list of Object.values(groups)) for (let i = 1; i < list.length; i++) for (const t of Object.keys(TYPES[list[i].type].terms)) if (TYPES[list[0].type].terms[t]) u(`${list[0].id}:${t}`, `${list[i].id}:${t}`);
+    const byRoot = new Map(); for (const k of P.keys()) { const r = f(k); if (!byRoot.has(r)) byRoot.set(r, []); byRoot.get(r).push(k); }
+    const of = new Map(), list = [];
+    for (const ks of byRoot.values()) { ks.sort(); const id = 'N:' + ks[0]; list.push({ signalId: id, terminals: ks }); for (const k of ks) of.set(k, id); }
+    return { list, of: k => of.get(k) || null };
+  },
+  devices(d = doc) {
+    const by = new Map();
+    for (const c of d.comps) { const T0 = TYPES[c.type]; if (!T0 || T0.ann || !c.tag || c.type === 'juncao' || T0.linkGroup) continue; if (!by.has(c.tag)) by.set(c.tag, []); by.get(c.tag).push(c); }
+    return [...by.entries()].map(([tag, cs]) => { const m = cs.find(c => TYPES[c.type].plc) || cs.find(c => TYPES[c.type].loads) || cs.find(c => !TYPES[c.type].ref) || cs[0];
+      return { deviceId: 'D:' + m.id, tag, master: m.id, type: m.type, comps: cs.map(c => c.id), plc: !!TYPES[m.type].plc }; });
+  },
+  plcs(d = doc) {
+    return d.comps.filter(c => TYPES[c.type] && TYPES[c.type].plc).map(c => { const io = plcIO(c.type), cfg = c.cfg || plcCfgFromSig(c.type) || {};
+      const ch = (x, dir) => ({ ioAddress: `${c.id}/${x.a}`, display: `${c.tag}.${x.a}`, addr: x.a, dir, terminalId: `${c.id}:${x.t}`, com: x.com });
+      return { plcId: c.id, tag: c.tag, deviceId: 'D:' + c.id, cpu: { di: io.di, dq: io.dq, sup: io.sup, inp: io.inp, out: io.out, maker: cfg.maker || '', model: cfg.model || '' }, modules: [], io: [...io.I.map(x => ch(x, 'I')), ...io.Q.map(x => ch(x, 'Q'))] }; });
+  },
+  snapshot(d = doc) {
+    const nets = this.nets(d), comps = d.comps.filter(c => TYPES[c.type] && !TYPES[c.type].ann);
+    const terminals = comps.flatMap(c => Object.keys(TYPES[c.type].terms).map(t => ({ terminalId: `${c.id}:${t}`, componentId: c.id, signalId: nets.of(`${c.id}:${t}`) })));
+    return { projectId: this.projectId(d), components: comps.map(c => ({ componentId: c.id, type: c.type, sym: c.sym || null, tag: c.tag || '' })), devices: this.devices(d), terminals, signals: nets.list.map(n => n.signalId), plcs: this.plcs(d), tags: TagRegistry.list(d).map(t => ({ tagId: t.tagId, name: t.name, access: t.access })) };
+  },
+};
+
+// ---------- Registro único de TAGs (HMI, Ladder e circuito leem a mesma fonte) ----------
+function v95LadderWrites(c) {   // chaves escritas pelo Ladder (bobinas e destinos de blocos)
+  const sym = plcSymbols(c), keys = new Set();
+  for (const p of plcProgs(c)) { if (p.lang !== 'LD') continue; const s = p.vars && p.vars.length ? plcSymbols(c, p) : sym;
+    for (const r of p.rungs || []) ladWalk(r.net, e => { const d = LAD_OPS[e.op]; if (!d) return; for (const [k, spec] of d.pins) if (spec.replace('?', '').endsWith('!') && e.a[k]) { const R = ladResolve(s, e.a[k]); if (!R.err && R.key != null) keys.add(String(R.key)); } }); }
+  return keys;
+}
+const TagRegistry = {
+  list(d = doc) {
+    const out = [], seen = new Set();
+    for (const c of d.comps) { const T0 = TYPES[c.type]; if (!T0 || !c.tag || seen.has('dev|' + c.tag + '|' + (T0.inter || (T0.loads && T0.loads[0][2]) || ''))) continue;
+      if (T0.inter) { seen.add('dev|' + c.tag + '|' + T0.inter); out.push({ tagId: `T:D:${c.tag}`, name: c.tag, source: 'field', kind: T0.inter, type: 'BOOL', access: 'RW', why: T0.inter === 'trip' ? 'falha simulada (sobrecarga)' : 'comando do operador', comp: c.id, safety: /^emergencia/.test(c.type) }); }
+      else if (T0.loads && ['coil', 'lamp', 'timer'].includes(T0.loads[0][2])) { seen.add('dev|' + c.tag + '|' + T0.loads[0][2]); out.push({ tagId: `T:D:${c.tag}`, name: c.tag, source: 'field', kind: T0.loads[0][2], type: 'BOOL', access: 'R', why: 'estado do circuito', comp: c.id }); }
+      else if (sim && c.type.startsWith('motor')) out.push({ tagId: `T:D:${c.tag}`, name: c.tag, source: 'field', kind: 'motor', type: 'BOOL', access: 'R', why: 'estado do motor', comp: c.id }); }
+    for (const c of d.comps) { if (!TYPES[c.type] || !TYPES[c.type].plc) continue; const P = plcProgram(c), w = v95LadderWrites(c), sym = plcSymbols(c);
+      for (const v of P.vars || []) { if (!v.name || LAD_FB.includes(v.type)) continue; const R = ladResolve(sym, v.name); if (R.err) continue; const addr = String(v.addr || '').toUpperCase(), k = String(R.key);
+        let access = 'RW', why = 'memória do CLP';
+        if (/^I/.test(addr)) { access = 'R'; why = 'entrada física: escrita pelo circuito elétrico'; }
+        else if (/^Q/.test(addr)) { access = 'R'; why = 'saída: escrita pelo Ladder'; }
+        else if (v.const || R.kconst || R.ro) { access = 'R'; why = 'constante'; }
+        else if (w.has(k)) { access = 'R'; why = 'escrita pelo Ladder (evita escrita concorrente)'; }
+        out.push({ tagId: `T:${c.id}/${v.name.toUpperCase()}`, name: `${c.tag}.${v.name}`, source: 'plc', plcId: c.id, addr: addr || '', key: k, type: v.type || 'BOOL', access, why }); } }
+    return out;
+  },
+  get(id, d = doc) { return this.list(d).find(t => t.tagId === id) || null; },
+  read(id) {
+    const t = this.get(id); if (!t || !sim.running) return t && t.type === 'BOOL' ? false : t ? 0 : undefined;
+    if (t.source === 'plc') { const S = sim.plc[t.plcId]; return S && S.v ? S.v[t.key] ?? (t.type === 'BOOL' ? false : 0) : (t.type === 'BOOL' ? false : 0); }
+    const c = compById(t.comp); if (!c) return false;
+    if (t.kind === 'push') return doc.comps.some(x => x.tag === t.name && TYPES[x.type].inter === 'push' && sim.pressed.has(x.id));
+    if (t.kind === 'toggle') return doc.comps.some(x => x.tag === t.name && TYPES[x.type].inter === 'toggle' && sim.toggled.has(x.id));
+    if (t.kind === 'trip') return sim.tripped.has(t.name);
+    if (t.kind === 'coil') return !!sim.coils[t.name]; if (t.kind === 'timer') return !!sim.timerOn[t.name]; if (t.kind === 'lamp') return !!sim.lamps[c.id];
+    if (t.kind === 'motor') return !!(sim.motors[c.id] && sim.motors[c.id].run); return false;
+  },
+  // escrita: só simulação (nunca hardware); permissões validadas; CLP recebe a escrita no início da próxima varredura
+  write(id, v) {
+    const t = this.get(id); if (!t) return { err: 'TAG inexistente' }; if (t.access !== 'RW') return { err: `${t.name} é somente leitura (${t.why})` }; if (!sim.running) return { err: 'simulação parada' };
+    if (t.source === 'plc') { const S = sim.plc[t.plcId]; if (!S || !S.powered || S.mode === 'STOP' || S.fault) return { err: 'CLP sem alimentação, em STOP ou em falha' };
+      let x = v; if (t.type === 'BOOL') x = !!v; else { x = Number(v); if (!Number.isFinite(x)) return { err: 'valor numérico inválido' }; const L = LAD_T[t.type]; if (L && L.int) { x = Math.round(x); if (x < L.min || x > L.max) return { err: `fora da faixa de ${t.type}` }; } }
+      ((sim.hmiq = sim.hmiq || {})[t.plcId] = sim.hmiq[t.plcId] || {})[t.key] = x; return { ok: true, queued: true }; }
+    const cs = doc.comps.filter(x => x.tag === t.name && TYPES[x.type].inter === t.kind);
+    if (t.kind === 'push') for (const c of cs) v ? sim.pressed.add(c.id) : sim.pressed.delete(c.id);
+    else if (t.kind === 'toggle') { for (const c of cs) if (sim.toggled.has(c.id) !== !!v) interact(c); }
+    else if (t.kind === 'trip') { if (sim.tripped.has(t.name) !== !!v && cs[0]) interact(cs[0]); }
+    resolve(); updateElectrical(0); return { ok: true };
+  },
+};
+function v95ApplyHmi(c, S) { const q = sim.hmiq && sim.hmiq[c.id]; if (!q) return; for (const [k, x] of Object.entries(q)) S.v[k] = x; delete sim.hmiq[c.id]; }
+
+// ---------- Validações de integração (CLP, endereçamento, tensões, conexões, componentes sem suporte) ----------
+function v95Checks(d = doc) {
+  const out = [], add = (level, code, msg, ids = []) => out.push({ level, code, msg, ids });
+  const nets = EngModel.nets(d), byId = new Map(d.comps.map(c => [c.id, c])), netComps = k => { const id = nets.of(k), L = id ? nets.list.find(n => n.signalId === id) : null; return L ? L.terminals.map(x => { const [cid, t] = x.split(':'); return { c: byId.get(cid), t }; }).filter(e => e.c) : []; };
+  const plcs = d.comps.filter(c => TYPES[c.type] && TYPES[c.type].plc);
+  const tags = {}; for (const c of plcs) (tags[c.tag] = tags[c.tag] || []).push(c.id);
+  for (const [t, ids] of Object.entries(tags)) if (ids.length > 1) add('error', 'plc-tag', `${ids.length} CLPs com a mesma TAG ${t}: os endereços ${t}.I0.0… ficariam ambíguos`, ids);
+  const qOwner = new Map();
+  for (const c of plcs) { const io = plcIO(c.type), cfg = PLC_VOLT[io.sup], icfg = PLC_VOLT[io.inp];
+    const pw = netComps(`${c.id}:l1`).filter(e => e.c.id !== c.id);
+    if (!pw.length) add('warn', 'plc-pwr', `${c.tag}: alimentação da CPU (L+/L) não ligada`, [c.id]);
+    else { const dc = pw.some(e => e.c.type === 'fonte_24' && e.t === 'o1'), ac = pw.some(e => e.c.type === 'fase');
+      if (cfg.vk === 'CC' && ac && !dc) add('error', 'plc-volt', `${c.tag}: CPU ${cfg.txt} ligada direto à rede CA`, [c.id]);
+      if (cfg.vk === 'CA' && dc && !ac) add('error', 'plc-volt', `${c.tag}: CPU ${cfg.txt} ligada à saída CC da fonte`, [c.id]); }
+    for (const cm of io.icoms) { const e = netComps(`${c.id}:${cm}`).filter(x => x.c.id !== c.id); if (icfg.vk === 'CC' && e.some(x => x.c.type === 'neutro')) add('error', 'plc-in-volt', `${c.tag}: comum ${cm.toUpperCase()} de entradas ${icfg.txt} ligado ao neutro CA`, [c.id]); }
+    for (const x of io.Q) for (const e of netComps(`${c.id}:${x.t}`)) if (e.c && TYPES[e.c.type].plc && /^q\d/.test(e.t) && !(e.c.id === c.id && e.t === x.t)) { const k = [c.id + ':' + x.t, e.c.id + ':' + e.t].sort().join('|'); if (!qOwner.has(k)) { qOwner.set(k, 1); add('error', 'plc-q-conflict', `Escrita conflitante: ${c.tag}.${x.a} e ${e.c.tag}.${plcIO(e.c.type).Q.find(y => y.t === e.t).a} acionam o mesmo sinal`, [c.id, e.c.id]); } }
+    const addr = {}; for (const v of plcProgram(c).vars || []) { const a = String(v.addr || '').toUpperCase(); if (!a) continue; (addr[a] = addr[a] || []).push(v.name); }
+    for (const [a, ns] of Object.entries(addr)) if (ns.length > 1) add('warn', 'plc-addr-dup', `${c.tag}: endereço ${a} declarado ${ns.length} vezes (${ns.join(', ')})`, [c.id]);
+    const okA = new Set([...io.I, ...io.Q].map(x => x.a)); for (const a of Object.keys(addr)) if (/^[IQ]\d+\.\d$/.test(a) && !okA.has(a)) add('error', 'plc-addr-range', `${c.tag}: endereço ${a} não existe neste hardware (${io.di} ED / ${io.dq} SD)`, [c.id]); }
+  for (const c of d.comps) { if (!String(c.type).startsWith('qet~')) continue; const D = QetLib.defs.get(c.type.slice(4)); const wired = d.wires.some(w => w.a.c === c.id || w.b.c === c.id);
+    const un = D && v95Unsupported(D);
+    if (un) add('info', 'unsupported', `${c.tag || qetNameOf(D)}: ${un.why}`, [c.id]);
+    else if (wired && d.wires.some(w => (w.a.c === c.id && byId.get(w.b.c) && !String(byId.get(w.b.c).type).startsWith('qet~')) || (w.b.c === c.id && byId.get(w.a.c) && !String(byId.get(w.a.c).type).startsWith('qet~')))) add('warn', 'passive-link', `${c.tag || (D ? qetNameOf(D) : 'símbolo')}: símbolo somente gráfico ligado a componente simulado — não conduz; atribua um comportamento`, [c.id]); }
+  for (const c of d.comps) if (c.sym && !String(c.type).startsWith('qet~')) { const D = QetLib.defs.get(c.sym); const er = v95CheckMap(D, c.type, c.smap); if (er) add('error', 'sym-map', `${c.tag}: mapa de bornes inválido (${er})`, [c.id]); }
+  if (d === doc) for (const x of ElectricalDiagnostics.static()) add('warn', 'voltage', `${x.title}: ${x.comp.tag || TYPES[x.comp.type].name} · ${x.msg}`, [x.comp.id]);
+  return out;
+}
+// Sequência determinística da varredura (documentada e exposta para testes)
+const V95_SCAN_ORDER = ['Circuito elétrico → imagem de entradas do CLP (sim.plcin)', 'Escritas da HMI aplicadas no início da varredura', 'Execução do Ladder (passo fixo LAD_SCAN)', 'Imagem de saídas (S.q) → contatos de saída', 'Resolução elétrica → bobinas, contatores, motores', 'HMI / 2D / 3D leem o estado resolvido (somente leitura)'];
+function v95TagPanelHTML() {
+  const L = TagRegistry.list(); if (!L.length) return '';
+  const val = t => { const v = TagRegistry.read(t.tagId); return t.type === 'BOOL' ? (v ? '1' : '0') : String(v ?? 0); };
+  return `<section class="v95tags"><p class="h">TAGs compartilhadas (HMI · Ladder · circuito)</p><p class="muted small">${esc(V95_DISCLAIMER)}</p><div class="tablewrap"><table class="v94tbl"><thead><tr><th>TAG</th><th>Origem</th><th>Valor</th><th>Acesso</th><th></th></tr></thead><tbody>${L.map(t => `<tr data-tag="${esc(t.tagId)}"><td class="mono">${esc(t.name)}${t.addr ? ` <small class="muted">${esc(t.addr)}</small>` : ''}</td><td>${t.source === 'plc' ? 'CLP' : 'Campo'}</td><td class="mono">${val(t)}</td><td title="${esc(t.why)}">${t.access}</td><td>${t.access === 'RW' && sim.running ? (t.type === 'BOOL' ? `<button class="btn sm" data-v95w="${esc(t.tagId)}" data-v="${val(t) === '1' ? 0 : 1}">${t.kind === 'push' ? 'Pulso' : val(t) === '1' ? 'Desligar' : 'Ligar'}</button>` : `<input type="number" class="v95num" data-v95n="${esc(t.tagId)}" value="${val(t)}" style="width:80px">`) : ''}</td></tr>`).join('')}</tbody></table></div></section>`;
+}
+function v95BindTagPanel(root) {
+  if (!root) return;
+  root.querySelectorAll('[data-v95w]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.v95w, t = TagRegistry.get(id); if (!t) return;
+    if (t.kind === 'push') { TagRegistry.write(id, true); setTimeout(() => { TagRegistry.write(id, false); render(); }, 250); } else TagRegistry.write(id, +b.dataset.v === 1); render(); }));
+  root.querySelectorAll('[data-v95n]').forEach(n => n.addEventListener('change', () => { const r = TagRegistry.write(n.dataset.v95n, n.value); if (r.err) flashInfo(r.err); render(); }));
+}
+
+// ---------- Projeto de aceitação: partida de motor integrada ----------
+function v95AcceptanceDoc() {
+  const B = plcExample('V9.5 · Partida de motor integrada (CLP + HMI)', ['Força', 'Comando'], { motor: true,
+    inputs: [['botao_na', 'S1', 'i0'], ['botao_nf', 'S0', 'i1'], ['emergencia', 'SE1', 'i2'], ['ft_nf', 'FT1', 'i3']],
+    outputs: [['bobina', 'K1', 'q0'], ['sinaleiro', 'H1', 'q1', { color: 'verde' }], ['sinaleiro', 'H2', 'q2', { color: 'vermelho' }]],
+    program: ldProg([
+      ldRung('Partida com selo; S0 (NF), emergência SE1 (NF) e FT1 (NF) liberam', ldPAR(ldNA('I0.0'), ldNA('Q0.0')), ldNA('I0.1'), ldNA('I0.2'), ldNA('I0.3'), ldNF('BLOQ_HMI'), ldOUT('Q0.0')),
+      ldRung('H1: motor ligado', ldNA('Q0.0'), ldOUT('Q0.1')),
+      ldRung('H2: emergência acionada ou sobrecarga', ldPAR(ldNF('I0.2'), ldNF('I0.3')), ldOUT('Q0.2'))],
+      [ldIO('I0.0', 'S1', 'Liga (NA)'), ldIO('I0.1', 'S0', 'Desliga (NF físico)'), ldIO('I0.2', 'SE1', 'Emergência (NF, didático — não certificado)'), ldIO('I0.3', 'FT1', 'Relé térmico 95-96'),
+        ldIO('Q0.0', 'K1', 'Contator do motor'), ldIO('Q0.1', 'H1', 'Motor ligado'), ldIO('Q0.2', 'H2', 'Emergência/sobrecarga'), { name: 'BLOQ_HMI', type: 'BOOL', init: 'FALSE', desc: 'Bloqueio de partida pela HMI' }]) });
+  const d = B.d; d.pdesc = 'Aceitação V9.5: o mesmo CLP A1 no diagrama, no Ladder e na HMI. Emergência didática, não certificada; sem controle de hardware real.'; return d;
+}
+function v95CheckDialog() {
+  if (!Session.active) return;
+  const X = v95Checks(), M = EngModel.snapshot(), lv = { error: 'Erro', warn: 'Aviso', info: 'Info' };
+  openModal(`<div class="row" style="justify-content:space-between;align-items:center"><p class="h" style="margin:0">Integração do projeto</p><button class="btn" id="v95Close" aria-label="Fechar">✕</button></div>
+    <p class="muted small">Projeto ${esc(M.projectId)} · ${M.components.length} componentes · ${M.devices.length} dispositivos · ${M.signals.length} sinais · ${M.plcs.length} CLP(s) · ${M.plcs.reduce((n, p) => n + p.io.length, 0)} pontos de E/S · ${M.tags.length} TAGs compartilhadas</p>
+    <div class="v94tblw"><table class="v94tbl"><thead><tr><th>Nível</th><th>Verificação</th></tr></thead><tbody>${X.length ? X.map(x => `<tr><td>${lv[x.level]}</td><td>${esc(x.msg)}</td></tr>`).join('') : '<tr><td colspan="2" class="muted">Nenhum conflito de endereço, tensão, conexão ou componente sem suporte.</td></tr>'}</tbody></table></div>
+    <p class="h">Ciclo de varredura (determinístico)</p><ol class="small">${V95_SCAN_ORDER.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="muted small">${esc(V95_DISCLAIMER)}</p>`, 'wide');
+  const b = document.getElementById('v95Close'); if (b) b.addEventListener('click', closeModal);
+  return X;
+}
+Object.assign(V94_CMDS, {
+  v95chk: () => v95CheckDialog(),
+  v95acc: () => { if (sim.running) stopSim(); if (Session.active && doc.comps.length && !confirm('Abrir o projeto de aceitação V9.5? O projeto atual continua salvo localmente apenas se você o salvou.')) return; load(v95AcceptanceDoc()); ui.sheet = doc.sheets[doc.sheets.length - 1].id; ui.view = 'diagram'; render(); flashInfo('Projeto de aceitação V9.5 aberto: CLP A1, S1, S0, SE1, K1, M1, H1/H2 e Ladder.'); },
+});
+const V95_API = { v95CheckDialog, V95_DISCLAIMER, BEHAVIOR_PROFILES, V95_UNSUPPORTED, v95Suggest, v95AutoMap, v95CheckMap, bindBehavior, unbindBehavior, symGeom, termsOf, EngModel, TagRegistry, v95Checks, V95_SCAN_ORDER, v95AcceptanceDoc, v95LadderWrites, applyDefaults };
+// @@V95_MORE@@
 
 // =====================================================================
 // Boot
@@ -11201,6 +11485,6 @@ render();
 requestAnimationFrame(fit);
 window.addEventListener('resize', () => fit());
 window.__va = { setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, QUI, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
-Object.assign(window.__va, V94_API);
+Object.assign(window.__va, V94_API, V95_API);
 })();
 </script>

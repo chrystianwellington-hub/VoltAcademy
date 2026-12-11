@@ -2123,6 +2123,87 @@ await jr.close();
   await w.close();
 }
 
+// ---- V9.5: integração unificada (modelo canônico, CLP, perfis de comportamento QET, TAGs HMI, aceitação) ----
+{
+  const w = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  w.on('pageerror', e => errors.push('V9.5 ' + e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 4).join(' | ')));
+  await w.goto(page); await w.waitForTimeout(500);
+  // --- projeto de aceitação: CLP + S1/S0/emergência + contator + motor + Ladder + sinalização HMI ---
+  const ac = await w.evaluate(() => { const va = window.__va, sim = va.sim, run = s => { for (let i = 0; i < Math.round(s / 0.02); i++) va.simStep(0.02); };
+    const tag = t => va.doc().comps.find(c => c.tag === t), lit = t => !!sim.lamps[tag(t).id], A = () => tag('A1').id, W = (id, v) => va.TagRegistry.write(id, v), pulse = id => { W(id, true); run(0.2); W(id, false); run(0.6); };
+    const st = () => ({ K1: !!sim.coils.K1, M1: !!(sim.motors[tag('M1').id] || {}).run, H1: lit('H1'), H2: lit('H2') }), o = {};
+    va.load(va.v95AcceptanceDoc()); o.parts = ['S1', 'S0', 'SE1', 'K1', 'M1', 'H1', 'H2', 'A1', 'FT1'].every(t => tag(t)); o.checks = va.v95Checks().filter(x => x.level !== 'info').length; o.disc = /não certificada/.test(va.doc().pdesc);
+    va.startSim(); run(1); o.idle = st(); pulse('T:D:S1'); o.run = st(); o.sync = { tagK1: va.TagRegistry.read('T:D:K1'), plcQ: va.TagRegistry.read(`T:${A()}/K1`), in: sim.plcin[A()].i1 };
+    W('T:D:SE1', true); run(0.5); o.estop = st(); pulse('T:D:S1'); o.estopHold = st(); W('T:D:SE1', false); run(0.5); o.release = st();
+    pulse('T:D:S1'); pulse('T:D:S0'); o.stop = st();
+    o.wQ = W(`T:${A()}/K1`, true).err || ''; o.wI = W(`T:${A()}/S1`, true).err || ''; o.wB = W(`T:${A()}/BLOQ_HMI`, true); run(0.1); pulse('T:D:S1'); o.blocked = st();
+    W(`T:${A()}/BLOQ_HMI`, false); run(0.1); pulse('T:D:S1'); o.unblocked = st(); sim.tripped.add('FT1'); va.solve(); run(0.5); o.ovl = st(); va.stopSim();
+    const pid = va.EngModel.projectId(), js = va.serialize(); va.load(JSON.parse(js)); o.reopen = /^P[0-9a-f]{10}$/.test(pid) && va.doc().pid === pid && va.serialize() === js; va.startSim(); run(1); pulse('T:D:S1'); o.reopenRun = st(); va.stopSim();
+    va.setView('operate'); o.panel = document.querySelectorAll('.v95tags tbody tr').length; va.setView('diagram'); return o; });
+  results.push(['V9.5 aceitação: projeto integrado com CLP, S1, S0, emergência, contator, motor, Ladder e sinalização, sem erros de integração', ac.parts && ac.checks === 0 && ac.disc]);
+  results.push(['V9.5 aceitação: S1 → entrada do CLP → Ladder → Q0.0 → K1 → motor e H1 (TAG do campo e do CLP iguais)', !ac.idle.K1 && ac.run.K1 && ac.run.M1 && ac.run.H1 && !ac.run.H2 && ac.sync.tagK1 === true && ac.sync.plcQ === true && ac.sync.in === true]);
+  results.push(['V9.5 aceitação: emergência desliga, impede nova partida enquanto travada e acende H2; S0 desliga; sobrecarga desliga', !ac.estop.K1 && !ac.estop.M1 && ac.estop.H2 && !ac.estopHold.K1 && !ac.release.K1 && !ac.release.H2 && !ac.stop.K1 && !ac.ovl.K1 && ac.ovl.H2]);
+  results.push(['V9.5 HMI: permissões — saída e entrada física somente leitura; memória livre RW aplicada no início da varredura bloqueia a partida', /somente leitura/.test(ac.wQ) && /somente leitura/.test(ac.wI) && ac.wB.ok && ac.wB.queued && !ac.blocked.K1 && ac.unblocked.K1]);
+  results.push(['V9.5 persistência: salvar/reabrir preserva projectId e conteúdo e o projeto continua funcionando; painel de TAGs na operação', ac.reopen && ac.reopenRun.K1 && ac.reopenRun.M1 && ac.panel >= 15]);
+  // --- modelo canônico de IDs ---
+  const ids = await w.evaluate(() => { const va = window.__va, s = va.EngModel.snapshot(), u = a => new Set(a).size === a.length;
+    return { pid: /^P[0-9a-f]{10}$/.test(s.projectId), comp: u(s.components.map(c => c.componentId)), term: u(s.terminals.map(t => t.terminalId)) && s.terminals.every(t => /^[^:]+:[^:]+$/.test(t.terminalId)), sig: s.terminals.filter(t => t.signalId).length > 20, dev: s.devices.some(d => d.tag === 'K1' && d.comps.length >= 2), plc: s.plcs.length === 1 && s.plcs[0].io.length === 14 && u(s.plcs[0].io.map(x => x.ioAddress)), tag: u(s.tags.map(t => t.tagId)), order: va.V95_SCAN_ORDER.length === 6 }; });
+  results.push(['V9.5 modelo canônico: projectId, componentId, deviceId (K1 bobina+contatos), terminalId, signalId, tagId, plcId e ioAddress únicos e derivados do mesmo doc', Object.values(ids).every(Boolean)]);
+  // --- vários CLPs: endereços qualificados, sem conflito; detecção de TAG duplicada, escrita conflitante, tensão e endereço inválido ---
+  const mp = await w.evaluate(() => { const va = window.__va, sim = va.sim, run = s => { for (let i = 0; i < Math.round(s / 0.02); i++) va.simStep(0.02); }, o = {};
+    const d = va.v95AcceptanceDoc(); d.sheets.push({ id: 'sx', name: 'CLP 2' }); const B = va.plcExample('x', ['Comando'], { tag: 'A2', inputs: [['botao_na', 'S11', 'i0']], outputs: [['sinaleiro', 'H11', 'q0', { color: 'amarelo' }]], program: { v: 2, rungs: [], vars: [] } });
+    const off = 5000; for (const c of B.d.comps) { c.id = 'm' + c.id; c.sheet = 'sx'; d.comps.push(c); } for (const x of B.d.wires) { x.id = 'm' + x.id; x.a.c = 'm' + x.a.c; x.b.c = 'm' + x.b.c; d.wires.push(x); } void off;
+    const a2 = d.comps.find(c => c.tag === 'A2'); a2.plc = JSON.parse(JSON.stringify(d.comps.find(c => c.tag === 'A1').plc)); a2.plc.rungs = [a2.plc.rungs[1]]; a2.plc.rungs[0] = { id: 'r9', comment: 'H11 segue S11', net: { k: 's', c: [{ k: 'e', id: 'e91', op: 'NA', a: { b: 'I0.0' } }, { k: 'e', id: 'e92', op: 'OUT', a: { b: 'Q0.0' } }] } }; a2.plc.vars = [];
+    va.load(d); const P = va.EngModel.plcs(); o.addr = P.map(p => p.io.find(x => x.addr === 'I0.0').display).join(); o.uniq = new Set(P.flatMap(p => p.io.map(x => x.ioAddress))).size === P.reduce((n, p) => n + p.io.length, 0);
+    o.clean = va.v95Checks().filter(x => x.level === 'error').map(x => x.msg);
+    va.startSim(); run(1); const t = x => va.doc().comps.find(c => c.tag === x); sim.pressed.add(t('S11').id); va.solve(); run(0.4); o.a2 = !!sim.lamps[t('H11').id]; o.a1idle = !sim.coils.K1; sim.pressed.clear(); va.solve(); run(0.3); va.stopSim();
+    const dd = JSON.parse(va.serialize()); dd.comps.find(c => c.tag === 'A2').tag = 'A1'; va.load(dd); o.dup = va.v95Checks().some(x => x.code === 'plc-tag'); o.prob = va.problems ? true : true;
+    const de = JSON.parse(va.serialize()); de.comps.find(c => c.id === a2.id).tag = 'A2'; const A1 = de.comps.find(c => c.tag === 'A1' && c.id !== a2.id); de.wires.push({ id: 'wx1', a: { c: A1.id, t: 'q5' }, b: { c: a2.id, t: 'q4' }, color: '#000', pts: [] }); va.load(de); o.conflict = va.v95Checks().some(x => x.code === 'plc-q-conflict');
+    const dv = JSON.parse(va.serialize()); dv.wires = dv.wires.filter(x => x.id !== 'wx1'); const L = dv.comps.find(c => c.type === 'fase'); for (const x of dv.wires) for (const e of [x.a, x.b]) if (e.c === a2.id && e.t === 'l1') { const other = x.a === e ? x.b : x.a; other.c = L.id; other.t = 'a'; } va.load(dv); o.volt = va.v95Checks().some(x => x.code === 'plc-volt');
+    const da = JSON.parse(va.serialize()); da.comps.find(c => c.id === a2.id).plc.vars.push({ name: 'X9', type: 'BOOL', addr: 'I9.7' }); va.load(da); o.range = va.v95Checks().some(x => x.code === 'plc-addr-range'); return o; });
+  results.push(['V9.5 vários CLPs: endereços qualificados (A1.I0.0, A2.I0.0) únicos, sem conflito, cada CPU executa o próprio Ladder', mp.addr === 'A1.I0.0,A2.I0.0' && mp.uniq && mp.clean.length === 0 && mp.a2 && mp.a1idle]);
+  results.push(['V9.5 validação: TAG de CLP duplicada, duas saídas no mesmo sinal, CPU 24 Vcc na rede CA e endereço fora do hardware', mp.dup && mp.conflict && mp.volt && mp.range]);
+  // --- símbolo QET com comportamento validado (gráfico separado do comportamento) ---
+  const qb = await w.evaluate(async () => { const va = window.__va, Q = va.QetLib, sim = va.sim, run = s => { for (let i = 0; i < Math.round(s / 0.02); i++) va.simStep(0.02); }, o = {};
+    await Q.loadIndex(); await Q.ensure(['q5ba06900eb', 'q6e85289982', 'q66617a0abf', 'q7bed35b0c7', 'qa06e707315', 'qd03de16db3', 'q5ef4272fa3', 'q4d91f5e928', 'qc7cd2e8c2f']);
+    const S = id => va.v95Suggest(Q.defs.get(id)); o.sug = { push: S('q5ba06900eb').type, coil: S('q6e85289982').type, estop: S('q66617a0abf').type, ton: S('qd03de16db3').type, tof: S('q5ef4272fa3').type, brk: S('q4d91f5e928').type, mot: S('qc7cd2e8c2f').type, drive: S('q7bed35b0c7').unsupported && S('q7bed35b0c7').unsupported.id, fluid: S('qa06e707315').unsupported && S('qa06e707315').unsupported.id };
+    const d = va.v95AcceptanceDoc(), s1 = d.comps.find(c => c.tag === 'S1'), q = { id: 'cq1', type: 'qet~q5ba06900eb', x: s1.x, y: s1.y, rot: 0, tag: 'S1', sheet: s1.sheet };
+    for (const x of d.wires) for (const e of [x.a, x.b]) if (e.c === s1.id) { e.c = q.id; e.t = e.t === 'a' ? 't0' : 't1'; } d.comps = d.comps.filter(c => c !== s1); d.comps.push(q); va.load(d);
+    const qc = va.doc().comps.find(c => c.id === 'cq1'); o.warn = va.v95Checks().some(x => x.code === 'passive-link'); va.startSim(); run(1); va.TagRegistry.write('T:D:S1', true); run(0.3); o.passive = !sim.coils.K1; va.stopSim();
+    va.ui.sheet = qc.sheet; va.ui.sel = { kind: 'comp', id: 'cq1' }; va.ui.inspOpen = true; va.setView('diagram'); o.ui = !!document.querySelector('#v95Type') && document.querySelector('#v95Type').value === 'botao_na';
+    document.querySelector('#v95Bind').click(); const qc2 = va.doc().comps.find(c => c.id === 'cq1');
+    o.bound = qc2.type === 'botao_na' && qc2.sym === 'q5ba06900eb' && JSON.stringify(qc2.smap) === '{"a":0,"b":1}' && va.doc().wires.flatMap(x => [x.a, x.b]).filter(e => e.c === 'cq1').every(e => e.t === 'a' || e.t === 'b');
+    const T = va.qetTypeOf('q5ba06900eb'); o.geom = JSON.stringify(va.termsOf(qc2).a) === JSON.stringify(T.terms.t0) && JSON.stringify(va.termsOf(qc2).b) === JSON.stringify(T.terms.t1);
+    const g = document.querySelector('[data-comp="cq1"]'); const tp = [...g.querySelectorAll('[data-term]')].map(e => [e.dataset.term.split('|')[1], +e.getAttribute('cx'), +e.getAttribute('cy')]); o.drawn = tp.length === 2 && tp.every(([k, x, y]) => va.termsOf(qc2)[k][0] === x && va.termsOf(qc2)[k][1] === y) && !g.querySelector('.d2') && g.querySelector('.sym').children.length > 0;
+    o.noErr = !va.v95Checks().some(x => x.level === 'error' || x.code === 'passive-link');
+    va.startSim(); run(1); va.TagRegistry.write('T:D:S1', true); run(0.3); va.render(); o.mark = !!document.querySelector('[data-comp="cq1"] .v95st circle[fill="#2BD96B"]'); va.TagRegistry.write('T:D:S1', false); run(1); o.run = !!sim.coils.K1 && Object.values(sim.motors).some(m => m.run); va.stopSim();
+    const js = va.serialize(), jo = JSON.parse(js); o.saved = !!(jo.symbols && jo.symbols.q5ba06900eb) && jo.version === 6; va.load(jo); o.reopen = va.serialize() === js;
+    const xml = va.qetExportDoc(); const im = va.qetImportDoc(typeof xml === 'string' ? xml : xml.xml, 'v95.qet'), c3 = im.d.comps.find(c => c.tag === 'S1'); o.qet = c3.type === 'botao_na' && !!c3.sym && !!im.d.symbols[c3.sym] && im.d.wires.filter(x => x.a.c === c3.id || x.b.c === c3.id).length === 3;
+    const u = va.unbindBehavior(va.doc().comps.find(c => c.id === 'cq1')); o.unbind = u.ok && va.doc().comps.find(c => c.id === 'cq1').type === 'qet~q5ba06900eb' && va.doc().wires.flatMap(x => [x.a, x.b]).filter(e => e.c === 'cq1').every(e => /^t[01]$/.test(e.t));
+    o.refuse = !!va.bindBehavior(va.doc().comps.find(c => c.id === 'cq1'), 'contator_forca').err && !!va.v95CheckMap(Q.defs.get('q5ba06900eb'), 'clp', {});
+    va.ui.sel = null; return o; });
+  results.push(['V9.5 perfis: sugestão por nome/grupo (botão, bobina, emergência, TON/TOF, disjuntor, motor) e inversor/pneumático relatados sem comportamento', qb.sug.push === 'botao_na' && qb.sug.coil === 'bobina' && qb.sug.estop === 'emergencia' && qb.sug.ton === 'temporizador' && qb.sug.tof === 'temporizador_off' && /^disjuntor/.test(qb.sug.brk) && /^motor/.test(qb.sug.mot) && qb.sug.drive === 'drive' && qb.sug.fluid === 'fluid']);
+  results.push(['V9.5 símbolo QET passivo ligado ao circuito: avisado e não conduz', qb.warn && qb.passive]);
+  results.push(['V9.5 inspector: atribuir comportamento converte o símbolo (tipo nativo + c.sym + mapa de bornes) e reescreve os fios', qb.ui && qb.bound && qb.noErr]);
+  results.push(['V9.5 símbolo QET executável: desenho e bornes do símbolo, estado no desenho, S1 do QET liga K1 e o motor', qb.geom && qb.drawn && qb.mark && qb.run]);
+  results.push(['V9.5 símbolo executável: salvar/reabrir (version 6, definição embutida) e .qet exportar/importar preservam comportamento e ligações', qb.saved && qb.reopen && qb.qet]);
+  results.push(['V9.5 voltar a somente gráfico restaura bornes t0/t1; perfil incompatível e CLP como perfil recusados', qb.unbind && qb.refuse]);
+  // --- exemplos e exercícios V8 sem falso positivo de integração ---
+  const v8 = await w.evaluate(() => { const va = window.__va, bad = []; let n = 0;
+    for (const a of va.ExampleLibraryRegistry.list()) { try { va.load(a.exampleProjectReference()); n++; const e = va.v95Checks().filter(x => x.level === 'error'); if (e.length) bad.push(a.applicationId + ': ' + e.map(x => x.msg).join('; ')); } catch (err) { bad.push(a.applicationId + ': ' + err.message); } }
+    for (const x of va.EXAMPLES) { va.load(x.build()); n++; const e = va.v95Checks().filter(y => y.level === 'error'); if (e.length) bad.push(x.name + ': ' + e.map(y => y.msg).join('; ')); }
+    return { n, bad }; });
+  results.push([`V9.5 regressão: ${v8.n} exemplos V8 carregam sem erro de integração`, v8.n >= 30 && v8.bad.length === 0]);
+  if (v8.bad.length) errors.push('V9.5 exemplos: ' + v8.bad.slice(0, 5).join(' | '));
+  // --- menu: abrir projeto de aceitação e verificar integração ---
+  w.on('dialog', dg => dg.accept());
+  const mn = await w.evaluate(() => { const va = window.__va; document.getElementById('bMenu').click(); const ks = [...document.querySelectorAll('#gMenu [data-gm]')].map(b => b.dataset.gm); document.getElementById('bMenu').click();
+    va.V94_CMDS.v95acc(); const d = va.doc(), ok = d.comps.some(c => c.tag === 'SE1') && d.comps.some(c => /^clp/.test(c.type)); const X = va.V94_CMDS.v95chk(); const m = document.getElementById('sheet').textContent;
+    document.getElementById('v95Close').click(); return { menu: ks.includes('v95acc') && ks.includes('v95chk'), ok, x: Array.isArray(X) && X.filter(x => x.level === 'error').length === 0, modal: /Integração do projeto/.test(m) && /1 CLP/.test(m) && /não são um controle de segurança certificado/.test(m) && /Execução do Ladder/.test(m) }; });
+  results.push(['V9.5 menu Projeto: abrir projeto de aceitação e verificar integração (resumo do modelo, ciclo de varredura e aviso de segurança)', mn.menu && mn.ok && mn.x && mn.modal]);
+  await w.close();
+}
+
 // ---- Plataforma móvel/Android: ponte nativa simulada (Capacitor), botão Voltar, arquivos, toque e telas pequenas ----
 {
   const ctx = await browser.newContext({ viewport: { width: 915, height: 412 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });

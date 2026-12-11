@@ -1,6 +1,6 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-11 · Fase atual: **V9.4 concluída** (editor elétrico profissional Web, parcial frente ao QElectroTech — ver `V9_FEATURE_PARITY.md`). Próxima: V9.5 (aguarda autorização do proprietário).
+Atualizado em: 2026-12-11 · Fase atual: **V9.5 concluída** (integração unificada de engenharia, somente Web, com itens não suportados relatados). Próxima: V9.6 (aguarda autorização do proprietário).
 
 ## Linha de base (checkpoint)
 - Commit da linha de base: `aaa71ed` (V8 0.8.0, versionCode 2). Checkpoint no GitHub: branch `checkpoint/v8-baseline` → `aaa71ed`
@@ -86,6 +86,54 @@ Atualizado em: 2026-12-11 · Fase atual: **V9.4 concluída** (editor elétrico p
 - Testes: bloco V9.4 com 31 testes; teste V9.2 das abas da Biblioteca atualizado (nova aba Meus).
   Suíte 571/571; linha de base V8 141/141; biblioteca 9/9; lint e build Web OK; `qet-validate` 68/68.
 
+## V9.5 — integração unificada de engenharia (concluída com itens não suportados, somente Web)
+- **Modelo canônico único**: continua sendo o `doc` V8 (nenhum gerenciador de estado novo, nenhuma cópia de dispositivo).
+  `EngModel` só *deriva* identificadores estáveis: `projectId` (`doc.pid`, `P` + 10 hex, criado sob demanda e salvo),
+  `componentId` (= `c.id`), `deviceId` (`D:` + componente mestre do TAG: CLP, bobina/carga ou o primeiro),
+  `terminalId` (`<comp>:<borne>`, a mesma chave do motor elétrico), `signalId` (`N:` + menor terminalId da rede),
+  `tagId` (`T:D:<TAG>` para campo, `T:<plcId>/<VAR>` para CLP), `plcId` (= id do CLP) e `ioAddress` (`<plcId>/I0.0`,
+  exibido `A1.I0.0`). `EngModel.snapshot()` reúne tudo para inspeção/testes.
+- **Hardware de CLP**: modelos V8 preservados (CLP configurável, famílias, presets). O mesmo componente é o hardware no
+  diagrama, a CPU do Ladder e a fonte das TAGs da HMI; E/S reais = bornes `i*/q*` do próprio símbolo. Módulos de
+  expansão: o V8 modela a CPU com até 64 ED/48 SD em um único perfil (lista `modules` vazia — sem modelo novo inventado).
+  **Vários CLPs**: endereços qualificados pelo CLP; validação de TAG de CLP duplicada, duas saídas no mesmo sinal
+  (escrita conflitante), CPU CC ligada direto à rede CA (e CA na saída CC da fonte), comum de entradas CC no neutro,
+  endereço declarado fora do hardware e endereço declarado duas vezes; alimentação não ligada (aviso).
+- **Símbolo × comportamento**: um símbolo QET passivo (`qet~<id>`) recebe um **perfil de comportamento** validado no
+  inspector (Comportamento → Perfil → Atribuir). O componente passa a ter o **tipo nativo V8** (motor elétrico, CLP e
+  HMI inalterados) e guarda o desenho em `c.sym` + mapa de bornes `c.smap` (borne nativo → borne do símbolo); os fios
+  são reescritos (`t0/t1` → `a/b`) e "Voltar a somente gráfico" desfaz. Mapa automático pelo número do borne (A1, 13, U…)
+  e depois pela posição; recusa mapas incompletos/duplicados e fios em bornes fora do perfil. Sugestão pelo nome
+  (pt-BR/inglês/francês) e pelo arquivo do símbolo — o usuário confirma. Perfis: botões, emergência, seletoras,
+  contatores/relés (bobina, contatos, força), temporizadores (TON/TOF e contatos), disjuntores/fusíveis, relé térmico,
+  motores, sensores/fins de curso/boias/fotocélulas, transformadores, fonte CA/CC, sinalização.
+  Estado no desenho (indicador verde) durante a simulação. Salvar/reabrir e `.qet` exportar/importar preservam
+  `sym`/`smap` (definição embutida em `symbols`).
+- **Não suportados (relatados, ficam passivos)**: módulos/cartões de CLP do QET (usar o CLP configurável V8),
+  inversores/soft-starters e componentes pneumáticos/hidráulicos — não há modelo validado no motor V8. Símbolo
+  passivo ligado a componente simulado gera aviso ("não conduz").
+- **Varredura determinística** (inalterada, documentada em `V95_SCAN_ORDER`): circuito → imagem de entradas do CLP →
+  escritas da HMI aplicadas no início da varredura → Ladder (passo fixo) → imagem de saídas → resolução elétrica
+  (bobinas, contatores, motores) → HMI/2D/3D leem o estado resolvido. Escritas ficam em fila (sem laço de eventos).
+- **Registro único de TAGs** (`TagRegistry`): dispositivos de campo (botões, emergência, seletoras, térmico = RW de
+  operação; bobinas, sinaleiros, temporizadores, motores = R) e variáveis do CLP (entradas físicas e saídas = R;
+  memória escrita pelo Ladder = R para evitar escrita concorrente; demais memórias = RW com tipo/faixa validados).
+  Painel "TAGs compartilhadas" na Operação/HMI genérica.
+- **Segurança**: aviso fixo de que a emergência e demais recursos de segurança são didáticos, não certificados, e que o
+  VoltAcademy não comanda hardware real (inspector da emergência vinculada, painel de TAGs, verificação de integração).
+  Escritas da HMI alteram só o estado da simulação. Erros de integração entram na verificação do projeto.
+- **Menu Projeto**: "Integração: verificar projeto…" (resumo do modelo, verificações, ciclo de varredura) e
+  "Projeto de aceitação V9.5 (CLP + HMI)".
+- **Aceitação**: projeto integrado (CLP A1 8/6 relé 24 Vcc, fonte G1, S1 NA em I0.0, S0 NF em I0.1, emergência SE1 NF
+  em I0.2, FT1 em I0.3, K1 em Q0.0, H1 em Q0.1, H2 em Q0.2, força com disjuntor-motor/térmico e motor M1, Ladder com
+  selo, emergência, sobrecarga e bloqueio pela HMI). Verificado: partida, selo, S0, emergência (desliga, impede nova
+  partida, H2), sobrecarga, bloqueio/desbloqueio pela HMI, permissões, salvar/reabrir, mesmo S1 desenhado com símbolo
+  QET vinculado ao perfil "botão NA".
+- Formato `version: 6` com campos opcionais novos: `pid` (projeto), comp `sym`/`smap`. Projetos V8 salvam idênticos
+  (linha de base 141/141 com o hash de formato dos 27 exemplos).
+- Testes: bloco V9.5 com 16 testes. Suíte 587/587; linha de base V8 141/141; biblioteca 9/9; lint e build Web OK;
+  `qet-validate` 68/68 (sem regressão).
+
 ## Decisões
 1. Integração nativa *clean-room*: nenhum código GPL do QET no VoltAcademy; interoperar via formatos `.qet`/`.elmt`.
 2. Símbolos: tipo dinâmico `qet~<uuid>` pelo mesmo Proxy que já gera `clp~`; símbolos usados vão para
@@ -109,6 +157,13 @@ Atualizado em: 2026-12-11 · Fase atual: **V9.4 concluída** (editor elétrico p
 13. (V9.4) Elementos QET importados são gráficos (não simulam); só componentes exportados pelo VoltAcademy (com
     `voltacademy_type`) voltam nativos.
 14. (V9.4) Biblioteca do usuário por navegador (`va.qet.user`); o projeto continua autossuficiente via `symbols`.
+15. (V9.5) Gráfico separado do comportamento: o componente executável mantém `type` nativo (todo o motor V8 segue
+    funcionando sem mudanças) e o símbolo QET fica em `c.sym`/`c.smap`; geometria via `symGeom/termsOf`.
+16. (V9.5) Identificadores derivados do `doc` (sem segundo modelo); só `pid` é persistido, criado sob demanda para não
+    alterar o formato salvo de projetos V8.
+17. (V9.5) Sem comportamento inventado: inversores, pneumática/hidráulica e módulos de CLP do QET ficam passivos e são
+    relatados; a emergência é didática (não certificada) e nada controla hardware real.
+18. (V9.5) HMI escreve só em TAGs RW; entradas físicas, saídas e memórias escritas pelo Ladder são somente leitura.
 
 ## Conflitos identificados (V8 × QET)
 | # | Conflito | Tratamento proposto |
@@ -134,7 +189,11 @@ Atualizado em: 2026-12-11 · Fase atual: **V9.4 concluída** (editor elétrico p
 - O espelho do QET é a branch de desenvolvimento (não versão estável): recursos podem mudar.
 
 ## Pendências
-- [ ] Autorização da V9.5.
+- [ ] Autorização da V9.6.
+- [ ] Validação visual da V9.5 pelo proprietário (inspector Comportamento, painel de TAGs, verificação de integração).
+- [ ] V9.5 não suportado/parcial: inversores, pneumática/hidráulica, módulos de expansão de CLP como hardware separado,
+      E/S analógicas no CLP V8, perfis para símbolos QET de CLP, cena 3D específica do projeto de aceitação (usa a cena
+      genérica da Operação), estado animado do símbolo QET (indicador, não redesenho).
 - [ ] Abrir no QElectroTech desktop os `.qet` e `.elmt` exportados pelo VoltAcademy (validação do proprietário).
 - [ ] Validação visual da V9.4 (editor de símbolos, relatórios, projeto `.qet` importado, impressão no navegador).
 - [ ] V9.4 parciais: modelos de carimbo, polígono livre como anotação, imagens/tabelas do `.qet`, fórmulas de
