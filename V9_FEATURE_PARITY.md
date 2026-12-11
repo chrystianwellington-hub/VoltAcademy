@@ -3,7 +3,7 @@
 Fonte auditada: `qelectrotech-source-mirror` @ `2b9018d` (menus/ações extraídos de `sources/qetdiagrameditor.cpp`;
 362 textos de interface) e `qelectrotech-elements` @ `661f5e9`.
 Status: **OK** = equivalente já existe (V8 ou V9.x indicada) · **PARC** = parcial · **NÃO** = ausente · **N/A** = fora do alvo Web.
-"Fase" = fase do `V9_ROADMAP.md` que fecha o item. Atualizado na V9.5 (2026-12-11).
+"Fase" = fase do `V9_ROADMAP.md` que fecha o item. Atualizado na V9.6 (2026-12-11).
 
 ## Projeto e folios (menu Projeto)
 | Recurso QET | V8 | Fase | Observação |
@@ -135,3 +135,10 @@ Pendente: abrir os arquivos exportados no QElectroTech desktop (validação do p
 | Vários CLPs, endereços qualificados, conflitos | **OK (V9.5)** | |
 | Registro de TAGs HMI com permissões | **OK (V9.5)** | |
 
+## V9.6 — sistema visual (VoltAcademy além do QET)
+| Recurso | Estado | Observação |
+|---|---|---|
+| Modo Técnico (geometria normativa, impressão monocromática) | **OK (V9.6)** | Equivale ao desenho do QET; SVG/impressão em cinzas |
+| Modo Didático (cores semânticas, 2D, rótulos de bornes, prévia) | **OK (V9.6)** | Sem equivalente no QET |
+| Modo Simulação (estados dinâmicos com crachás de texto) | **OK (V9.6)** | Sem equivalente no QET |
+| Perfis visuais por categoria + override por componente | **OK (V9.6)** | `c.vis` opcional; símbolos QET herdam pelo perfil de comportamento |

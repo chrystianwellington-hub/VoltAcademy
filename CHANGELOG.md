@@ -1,5 +1,12 @@
 # Changelog
 
+## Não publicado — V9.6 (sistema visual inteligente, somente Web)
+- Modos de exibição Técnico (normativo, monocromático na exportação), Didático (cores semânticas, 2D, bornes, prévia) e
+  Simulação (estados dinâmicos com crachás de texto), no painel Visualização e no menu Exibir.
+- Perfis visuais por categoria: emergência vermelha/amarela, partida verde, rearme azul, proteção e contatores neutros,
+  motor azul, CLP por fabricante; símbolos QET herdam o perfil automaticamente; override por componente no inspector.
+- Menos animação de fundo durante a engenharia, 4 Hz com movimento reduzido e nenhum redesenho contínuo no modo Técnico.
+
 ## Não publicado — V9.5 (integração unificada de engenharia, somente Web)
 - Símbolos QElectroTech podem receber comportamento validado (botões, emergência, contatores, relés, temporizadores,
   disjuntores, motores, sensores, transformadores, fontes, sinalização) e passam a simular com o motor elétrico V8.

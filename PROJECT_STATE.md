@@ -1,6 +1,6 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-11 · Fase atual: **V9.5 concluída** (integração unificada de engenharia, somente Web, com itens não suportados relatados). Próxima: V9.6 (aguarda autorização do proprietário).
+Atualizado em: 2026-12-11 · Fase atual: **V9.6 concluída** (sistema visual: modos Técnico/Didático/Simulação, somente Web). Próxima: V9.7 (aguarda autorização do proprietário).
 
 ## Linha de base (checkpoint)
 - Commit da linha de base: `aaa71ed` (V8 0.8.0, versionCode 2). Checkpoint no GitHub: branch `checkpoint/v8-baseline` → `aaa71ed`
@@ -134,6 +134,36 @@ Atualizado em: 2026-12-11 · Fase atual: **V9.5 concluída** (integração unifi
 - Testes: bloco V9.5 com 16 testes. Suíte 587/587; linha de base V8 141/141; biblioteca 9/9; lint e build Web OK;
   `qet-validate` 68/68 (sem regressão).
 
+## V9.6 — sistema visual inteligente (concluída, somente Web)
+- **Três modos de exibição** (painel Visualização, menu Exibir, `Alt+Shift+1/2/3` exibidos no menu; status mostra o modo;
+  escolha salva em `voltacademy.vmode`). Os modos mudam só a apresentação: nenhum dado do projeto, nenhum borne e nenhum
+  passo da simulação depende deles.
+  - **Técnico**: geometria normativa (símbolos V8/QET originais), desenho em repouso mesmo simulando, condutores
+    acromáticos, sem placas, crachás ou brilho; exportação SVG e impressão monocromáticas (só cinzas, mesma geometria).
+  - **Didático**: cores semânticas por placa, visual 2D realista existente, rótulos de bornes de símbolos QET, crachá de
+    categoria e prévia do componente ao passar o mouse (cartão gerado sob demanda e em cache).
+  - **Simulação**: estados dinâmicos (condutor energizado, bornes ativos, contato/bobina, motor, falhas, LEDs do CLP),
+    com placa de cor e crachás de **texto** de estado (LIGADO, ACESO, GIRANDO ↻/↺, TRAVADO, DISPARADO, FALHA, RUN/STOP).
+- **Perfis visuais reutilizáveis** (`VISUAL_PROFILES`) aplicados por regra de categoria (`VP_RULES`, tipo nativo) e, para
+  símbolos QET, pelo perfil de comportamento sugerido na V9.5; nenhum símbolo é restilizado à mão. Emergência: atuador
+  vermelho sobre fundo amarelo (sempre identificada por texto "EMERGÊNCIA"); partida verde; rearme azul (por perfil ou
+  TAG `SR…`/"rearme"/"reset"); parada, proteção, contatores/relés e fontes em neutros industriais (contator ganha placa
+  de estado ativo); motor azul industrial; CLP com aparência por fabricante (Siemens petróleo, Schneider verde, Rockwell
+  grafite); sinalização usa a cor da lâmpada.
+- **Override por componente**: campo "Aparência" no inspector grava `c.vis` (perfil ou `none`); "Automática" remove o
+  campo. Campo opcional do formato `version: 6`; projetos sem `vis` salvam idênticos.
+- **Desempenho**: o fundo animado (JarvisNet) fica desligado no Diagrama/TAGs/Monitor (só um traço leve no modo Simulação
+  rodando); VOLT CORE inalterado. No Técnico o diagrama não é redesenhado a cada quadro nem a cada mudança de estado;
+  com `prefers-reduced-motion` o laço de quadros cai para 4 Hz e o fluxo animado dos condutores é ocultado; o
+  `ResizeObserver` do quadro só redesenha quando o tamanho muda. Nenhum contexto WebGL/canvas novo (reuso dos renderizadores).
+- Medições (Chromium headless, 1 s, partida direta com motor girando): Simulação ~30 renderizações/s de ~1,4 ms;
+  Didático ~44/s de ~1,7 ms; Técnico 0/s; movimento reduzido 4/s; canvases 5 → 5 após alternar os modos.
+- Testes: bloco V9.6 com 12 testes (traço de simulação e arquivo idênticos nos três modos, geometria/bornes/condutores,
+  perfis, QET automático, override, crachás sincronizados com TagRegistry, Técnico acromático, contraste WCAG nos temas
+  claro e escuro, exportação idêntica e monocromática, UI/persistência, inspector, desempenho).
+  Suíte 599/599; linha de base V8 141/141; biblioteca 9/9; lint e build Web OK. Atalho Alt+Dígito (área de trabalho)
+  deixou de capturar Alt+Shift+Dígito (modos).
+
 ## Decisões
 1. Integração nativa *clean-room*: nenhum código GPL do QET no VoltAcademy; interoperar via formatos `.qet`/`.elmt`.
 2. Símbolos: tipo dinâmico `qet~<uuid>` pelo mesmo Proxy que já gera `clp~`; símbolos usados vão para
@@ -164,6 +194,10 @@ Atualizado em: 2026-12-11 · Fase atual: **V9.5 concluída** (integração unifi
 17. (V9.5) Sem comportamento inventado: inversores, pneumática/hidráulica e módulos de CLP do QET ficam passivos e são
     relatados; a emergência é didática (não certificada) e nada controla hardware real.
 18. (V9.5) HMI escreve só em TAGs RW; entradas físicas, saídas e memórias escritas pelo Ladder são somente leitura.
+19. (V9.6) Modo de exibição é preferência da interface (localStorage), não do projeto; o arquivo guarda apenas o override
+    opcional `c.vis`. Exportação SVG/impressão nunca leva placas/crachás de tela; no Técnico sai monocromática.
+20. (V9.6) Cor nunca é o único portador de estado ou segurança: todo estado colorido tem crachá de texto, e a emergência
+    tem rótulo fixo.
 
 ## Conflitos identificados (V8 × QET)
 | # | Conflito | Tratamento proposto |
@@ -189,7 +223,10 @@ Atualizado em: 2026-12-11 · Fase atual: **V9.5 concluída** (integração unifi
 - O espelho do QET é a branch de desenvolvimento (não versão estável): recursos podem mudar.
 
 ## Pendências
-- [ ] Autorização da V9.6.
+- [ ] Autorização da V9.7.
+- [ ] Validação visual da V9.6 pelo proprietário (três modos, temas claro/escuro, impressão monocromática, prévia).
+- [ ] V9.6 parciais: prévia de componente só com mouse (sem toque longo no celular); aparência de fabricante do CLP é
+      paleta (sem marcas/logotipos); PDF continua no estilo V8 (o modo monocromático vale para SVG e impressão).
 - [ ] Validação visual da V9.5 pelo proprietário (inspector Comportamento, painel de TAGs, verificação de integração).
 - [ ] V9.5 não suportado/parcial: inversores, pneumática/hidráulica, módulos de expansão de CLP como hardware separado,
       E/S analógicas no CLP V8, perfis para símbolos QET de CLP, cena 3D específica do projeto de aceitação (usa a cena

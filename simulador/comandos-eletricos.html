@@ -1144,6 +1144,25 @@ body.ws-resizing .pm, body.ws-resizing .drawer { transition: none !important; }
 .app.nav-off .bottom { display: none; } .app.nav-off #navToggle { display: none; }
 .kbtab { width: 100%; border-collapse: collapse; font-size: 13px; } .kbtab td { padding: 5px 8px; border-bottom: 1px solid var(--line); } .kbtab td:first-child { font-family: var(--font-mono); white-space: nowrap; width: 38%; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* V9.6 — modos de exibição e perfis visuais */
+#cv .vm-tech .w, #cv .vm-tech .wsel { stroke: var(--ink) !important; }
+#cv .vm-tech .wno rect { fill: var(--paper); stroke: var(--ink); } #cv .vm-tech .wno text { fill: var(--ink); }
+#cv .vm-sim .vpw .sym, #cv .vm-edu .vpw .sym { stroke: var(--vpc); color: var(--vpc); }
+#cv .vp-badge rect { fill: #FFFFFF; stroke: #2A2C24; stroke-width: 1; }
+#cv .vp-badge text { font: 700 9px var(--font-body); fill: #1D1F19; stroke: none; letter-spacing: .04em; }
+#cv .vp-badge.state rect { fill: #DDF5E6; stroke: #13803B; } #cv .vp-badge.state text { fill: #0B4F24; }
+#cv .vp-badge.alarm rect { fill: #FFE1DC; stroke: #B0101F; stroke-width: 1.6; } #cv .vp-badge.alarm text { fill: #7A0B15; }
+#cv .vp-badge.vp-k-estop rect { fill: #FFD600; stroke: #B0101F; } #cv .vp-badge.vp-k-estop text { fill: #5C0710; }
+#cv .vm-edu .num { font-weight: 700; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px; }
+#cv .vp-tn { font: 700 9px var(--font-body); fill: #1C4FA0; stroke: #FFFFFF; stroke-width: 3px; paint-order: stroke; }
+.vpcard { position: fixed; z-index: 60; width: 230px; padding: 10px 12px; border-radius: 12px; background: var(--surface); color: var(--fg); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.25); pointer-events: none; font-size: 12px; }
+.vpcard .vpc-h { display: flex; gap: 8px; align-items: baseline; } .vpcard .vpc-h span { color: var(--muted); }
+.vpcard .vpc-art { width: 100%; height: 110px; margin: 6px 0; background: #FCFBF7; border-radius: 8px; }
+.vpcard .vpc-art .sym { stroke: #2A2C24; stroke-width: 2; fill: none; color: #2A2C24; stroke-linecap: round; }
+.vpcard .vpc-p { margin: 0 0 4px; font-weight: 600; } .vpcard .vpc-s { margin: 6px 0 0; }
+.vpcard .vpc-t { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; } .vpcard .vpc-t li { display: flex; justify-content: space-between; } .vpcard .vpc-t span { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { #cv .wflow { display: none; } }
 </style>
 
 <div class="voltbg" id="voltBg" aria-hidden="true"><canvas class="jgl" id="jarvisGL"></canvas><canvas class="jnet" id="jarvisNet"></canvas><canvas class="jhud" id="jarvisHUD"></canvas></div>
@@ -1199,13 +1218,14 @@ body.ws-resizing .pm, body.ws-resizing .drawer { transition: none !important; }
             <div class="v3-bar"><button class="btn" id="v3Back">Vista 2D</button><button class="btn act" id="v3Orbit" aria-pressed="true">Orbitar</button><button class="btn" id="v3Front">Frontal</button><span class="muted small">Arraste para orbitar · botão do meio move · roda aproxima · edição só na vista 2D</span></div></div>
           <div class="waitboard" id="waitDiagram" hidden role="status"><div class="wb-paper"><div class="wb-msg"><p class="wb-k">AGUARDANDO INICIALIZAÇÃO DO PROJETO</p><p>Selecione Novo projeto, Continuar projeto, Abrir projeto, Exemplos ou Exercícios na tela inicial.</p><button class="btn pri" type="button" data-gohome>Ir para o início</button></div></div></div>
         </div>
-        <footer class="status" id="status"><div class="status-in" id="statusIn"></div><span class="stws" id="stWs" aria-live="polite"></span><button class="stzoom" id="stZoom" type="button" title="Zoom: clique para enquadrar a folha">100%</button><button class="navtog" id="navToggle" type="button" aria-expanded="true" aria-controls="bnav" title="Recolher navegação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></footer>
+        <footer class="status" id="status"><div class="status-in" id="statusIn"></div><span class="stws" id="stWs" aria-live="polite"></span><span class="stws stvm" id="stVm" title="Modo de exibição (menu Exibir)"></span><button class="stzoom" id="stZoom" type="button" title="Zoom: clique para enquadrar a folha">100%</button><button class="navtog" id="navToggle" type="button" aria-expanded="true" aria-controls="bnav" title="Recolher navegação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></footer>
       </div>
       <aside class="pm" id="pm" aria-label="Painel do projeto"><div class="rsz rsz-pm" id="rszPm" role="separator" aria-orientation="vertical" aria-label="Redimensionar inspetor" title="Arraste para redimensionar · duplo clique restaura"></div><div class="pmin">
         <div class="pmh"><div><p class="eyebrow" style="margin:0">Project Manager</p><b>Painel do projeto</b></div><button class="x" id="pmClose" aria-label="Fechar painel">×</button></div>
         <div class="seg pmtabs" role="tablist" aria-label="Seções do painel"><button data-pmtab="proj" class="act" role="tab">Projeto</button><button data-pmtab="props" role="tab">Propriedades</button><button data-pmtab="app" role="tab" id="pmTabApp" hidden>Exercício</button></div>
         <div class="pmbody" id="pmProj">
-          <section class="pmsec"><p class="pmt"><span>01</span>Visualização</p><div class="seg wide" role="group" aria-label="Aparência"><button data-look="sym" class="act">Símbolos</button><button data-look="2d">2D</button></div></section>
+          <section class="pmsec"><p class="pmt"><span>01</span>Visualização</p><div class="seg wide" role="group" aria-label="Aparência"><button data-look="sym" class="act">Símbolos</button><button data-look="2d">2D</button></div>
+            <p class="pmt" style="margin-top:10px">Modo de exibição</p><div class="seg wide vmseg" role="group" aria-label="Modo de exibição"><button data-vmode="tech" title="Geometria normativa, monocromático">Técnico</button><button data-vmode="edu" title="Cores, 2D realista, bornes e prévia">Didático</button><button data-vmode="sim" class="act" title="Estados elétricos dinâmicos">Simulação</button></div><p class="muted small" id="vmDesc"></p></section>
           <section class="pmsec"><p class="pmt"><span>02</span>Folhas do projeto<i id="pmCount"></i></p><div class="sheettab"><div class="srow head" aria-hidden="true"><span>Nº</span><span>Folha</span><span>Comp.</span><span>Formato</span><span></span></div><div id="tabs" role="listbox" aria-label="Folhas"></div></div></section>
           <section class="pmsec"><p class="pmt"><span>03</span>Nova folha</p><button class="btn newsheet" id="sNew" title="Nova folha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>Nova folha</button></section>
           <section class="pmsec"><p class="pmt"><span>04</span>Gerenciar folha<i id="pmCur"></i></p><div class="pmacts four"><button class="sbtn" id="sCfg" title="Configurar folha e projeto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Configurar</span></button><button class="sbtn" id="sRen" title="Renomear folha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Renomear</span></button><button class="sbtn del" id="sDel" title="Apagar folha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Apagar</span></button><button class="sbtn" id="sDup" title="Duplicar folha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Duplicar</span></button></div></section>
@@ -1686,7 +1706,7 @@ TYPES.fonte_3f.tdir = [1, 0]; TYPES.seta_3f.tdir = [-1, 0];
 let doc = null;
 let nextId = 1;
 const ui = { view: 'home', sheet: null, mode: 'select', placing: null, wireColor: WIRE_COLORS[0][0], sel: null, zoom: 1, px: 0, py: 0,
-  wireStart: null, wirePts: [], cursor: null, folder: null, search: '', inspOpen: false, pmTab: 'proj', pmLastSel: '', multi: new Set(), marquee: null, clip: null, look: 'sym', activeCategory: null };
+  wireStart: null, wirePts: [], cursor: null, folder: null, search: '', inspOpen: false, vmode: 'sim', pmTab: 'proj', pmLastSel: '', multi: new Set(), marquee: null, clip: null, look: 'sym', activeCategory: null };
 const hist = { stack: [], idx: -1 };
 // Push buttons: with a PLC in the project, a release is held until at least 30 ms of simulated time have passed since the
 // press, so a quick tap is always seen by at least one scan (the electrical result is the same as a short real press).
@@ -2822,14 +2842,14 @@ function tick(ts) {
   const changed = simStep(dt);
   if (sim.short) { stopSim(shortMsg()); return; }
   SfxWatch.update();
-  if (changed) render();
-  else if (ts - lastFrame > 33) { lastFrame = ts; frameUpdate(); }
+  if (changed) { if (ui.view === 'diagram' && ui.vmode === 'tech') { renderInspector(); renderStatus(); updateTop(); } else render(); }   // V9.6: no Técnico o desenho não muda com o estado
+  else if (ts - lastFrame > (HOLO.reduced ? 250 : 33)) { lastFrame = ts; frameUpdate(); }   // V9.6: 4 Hz com movimento reduzido
   updateSound();
   $('#clock').textContent = fmtTime(sim.t);
   raf = requestAnimationFrame(tick);
 }
 function frameUpdate() {
-  if (ui.view === 'diagram') { renderWorld(); renderStatus(); }
+  if (ui.view === 'diagram') { if (ui.vmode !== 'tech') renderWorld(); renderStatus(); }
   else if (ui.view === 'monitor') updateMonitorLive();
   else if (ui.view === 'operate') { if (ApplicationRegistry.current()) updateHMI(); else updateReadoutsOnly(); }
 }
@@ -3130,14 +3150,15 @@ function sheetSVG(d, sheetId, live, look = 'sym') {
   const sheet = d.sheets.find(s => s.id === sheetId) || d.sheets[0];
   const map = new Map(d.comps.map(c => [c.id, c]));
   const comps = d.comps.filter(c => c.sheet === sheet.id);
-  let s = `<g class="${live && ui.look === '2d' ? 'd2mode' : ''}"><g id="bgHit">${frameSVG(d, sheet)}</g><g class="wires">`;
+  const dyn = live && ui.vmode !== 'tech';   // V9.6: modo Técnico mostra o desenho normativo em repouso (a simulação continua igual)
+  let s = `<g class="${live && ui.look === '2d' ? 'd2mode' : ''}${live ? ' vm-' + ui.vmode : ''}"><g id="bgHit">${frameSVG(d, sheet)}</g><g class="wires">`;
   const rects = comps.map(c => ({ id: c.id, r: compRect(c) }));
   const labels = [];
   for (const w of d.wires) {
     const ca = map.get(w.a.c); if (!ca || ca.sheet !== sheet.id) continue;
     const P = wirePoints(w, map, rects); if (!P) continue;
     const path = 'M' + P.map(p => p.join(' ')).join(' L');
-    const ni = live ? netInfo(w.a.c, w.a.t) : '';
+    const ni = dyn ? netInfo(w.a.c, w.a.t) : '';
     const selw = live && ui.sel && ui.sel.kind === 'wire' && ui.sel.id === w.id;
     if (live) s += `<path d="${path}" class="whit" data-wire="${w.id}"/>`;
     if (ni) s += `<path d="${path}" class="wglow ${ni}"/>`;
@@ -3157,13 +3178,16 @@ function sheetSVG(d, sheetId, live, look = 'sym') {
   }
   s += '</g>' + labels.join('');
   for (const c of comps) {
-    const T0 = TYPES[c.type], st = compState(c, live);
+    const T0 = TYPES[c.type], st = compState(c, dyn), VP = dyn ? visProfile(c) : null;
     const sel = live && isSelComp(c.id), multi = sel && ui.multi.size > 1;
     const inter = live && sim.running && T0.inter ? ' inter' : '';
     const [bx, by, bw, bh] = boxOf(c), mark = s.length;
     s += `<g class="comp${sel ? ' sel' : ''}${multi ? ' msel' : ''}${inter}${T0.ann ? ' ann' : ''}${c.grp ? ' grouped' : ''}" data-comp="${c.id}" transform="translate(${c.x} ${c.y}) rotate(${c.rot || 0})${c.mx ? ' scale(-1 1)' : ''}">`;
     s += `<rect class="chit" x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6"/>`;
-    s += symbolSVG(c, st, d, live ? ui.look : look);
+    if (VP) s += visPlate(c, VP, st);
+    s += VP ? `<g class="vpw vp-${VP.id}" style="--vpc:${VP.acc}">${symbolSVG(c, st, d, ui.look)}</g>` : symbolSVG(c, st, d, live ? ui.look : look);
+    if (dyn) s += visBadges(c, VP, st);
+    if (live && ui.vmode === 'edu') s += visTermLabels(c);
     const GS = c.sym && symGeom(c), TG = GS || T0;
     if (!T0.notag && !TG.tagInSym) s += `<text x="${TG.tagAt[0]}" y="${TG.tagAt[1]}" class="tag">${esc(c.tag)}</text>`;
     if (c.type === 'bobina' && c.spec) { const sh = DeviceCatalog.short(c.spec); if (sh) s += `<text x="${T0.tagAt[0]}" y="${T0.tagAt[1] + 12}" class="devid">${esc(sh)}</text>`; }
@@ -3171,10 +3195,10 @@ function sheetSVG(d, sheetId, live, look = 'sym') {
     const tgt = live && !sim.running && (ui.mode === 'wire' || ui.wireStart);
     for (const [t, [x, y]] of Object.entries(termsOf(c))) {
       const hov = tgt && ui.hoverTerm && ui.hoverTerm.c === c.id && ui.hoverTerm.t === t, start = ui.wireStart && ui.wireStart.c === c.id && ui.wireStart.t === t;
-      s += `<circle class="term ${live ? netInfo(c.id, t) : ''}${tgt ? ' tgt' : ''}${hov || start ? ' hov' : ''}" cx="${x}" cy="${y}" r="${hov || start ? 8 : tgt ? 6 : 4}" data-term="${c.id}|${t}"/>`;
+      s += `<circle class="term ${dyn ? netInfo(c.id, t) : ''}${tgt ? ' tgt' : ''}${hov || start ? ' hov' : ''}" cx="${x}" cy="${y}" r="${hov || start ? 8 : tgt ? 6 : 4}" data-term="${c.id}|${t}"/>`;
     }
     s += '</g>';
-    if (live && sim.faults[c.id]) s += faultFX(c, sim.faults[c.id]);
+    if (dyn && sim.faults[c.id]) s += faultFX(c, sim.faults[c.id]);
     if (live && ui.hoverTerm && ui.hoverTerm.c === c.id && (ui.mode === 'wire' || ui.wireStart)) { const [hx, hy] = termPos(c, ui.hoverTerm.t), lb = endLabel(ui.hoverTerm); s += `<g class="tlabel" transform="translate(${hx + 12} ${hy - 12})"><rect x="0" y="-11" width="${12 + lb.length * 6.6}" height="18" rx="5"/><text x="6" y="2">${esc(lb)}</text></g>`; }
     if (c.mx) { const r = -(c.rot || 0); s = s.slice(0, mark) + s.slice(mark).replace(/<text x="([-\d.]+)" y="([-\d.]+)"/g, (m0, x, y) => `<text transform="translate(${x} ${y}) scale(-1 1) rotate(${r}) translate(${-x} ${-y})" x="${x}" y="${y}"`); }   // V9.4: texto legível no símbolo espelhado
     else if (c.rot) { const r = -c.rot; s = s.slice(0, mark) + s.slice(mark).replace(/<text x="([-\d.]+)" y="([-\d.]+)"/g, (m0, x, y) => `<text transform="rotate(${r} ${x} ${y})" x="${x}" y="${y}"`); }
@@ -3199,6 +3223,7 @@ function render() {
   focusOnView(ui.view);
 }
 function renderWorld() {
+  const t0r = performance.now();
   let s = `<g transform="translate(${ui.px} ${ui.py}) scale(${ui.zoom})">${sheetSVG(doc, ui.sheet, true)}`;
   if (ui.marquee) { const m = ui.marquee, x = Math.min(m.x0, m.x1), y = Math.min(m.y0, m.y1); s += `<rect class="marq${m.x1 < m.x0 ? ' cross' : ''}" x="${x}" y="${y}" width="${Math.abs(m.x1 - m.x0)}" height="${Math.abs(m.y1 - m.y0)}" style="stroke-width:${1.5 / ui.zoom}"/>`; }
   if (ui.wireStart && ui.cursor) {
@@ -3218,7 +3243,7 @@ function renderWorld() {
   if (ui.guides) s += `<g class="sguides">${ui.guides.map(g => g.dir === 'v' ? `<line x1="${g.x}" y1="${g.a}" x2="${g.x}" y2="${g.b}"/>` : `<line x1="${g.a}" y1="${g.y}" x2="${g.b}" y2="${g.y}"/>`).join('')}</g>`;
   if (ui.placing && ui.cursor) s += `<g class="ghost" transform="translate(${snap(ui.cursor[0])} ${snap(ui.cursor[1])})">${symbolSVG({ type: ui.placing, color: 'verde', tag: '', kw: 1.5, preset: 3 }, {})}</g>`;
   s += '</g>';
-  $('#world').innerHTML = s;
+  $('#world').innerHTML = s; RenderStats.add(performance.now() - t0r);
   if (ui.v3on) schedule3D();
   $('#zoomv').textContent = Math.round(ui.zoom * 100) + '%'; $('#stZoom').textContent = Math.round(ui.zoom * 100) + '%';
 }
@@ -3228,6 +3253,7 @@ function renderDiagram() {
   $('#waitDiagram').hidden = Session.active; if (!Session.active) { ui.inspOpen = false; ui.sel = null; ui.multi.clear(); }
   renderWorld();
   $$('[data-look]').forEach(b => b.classList.toggle('act', b.dataset.look === ui.look));
+  $$('button[data-vmode]').forEach(b => { const on = b.dataset.vmode === ui.vmode; b.classList.toggle('act', on); b.setAttribute('aria-pressed', String(on)); }); { const vd = $('#vmDesc'); if (vd) vd.textContent = VMODES[ui.vmode].d; }
   renderSheetTabs(); renderInspector(); renderStatus(); updateHint(); updateTools();
 }
 function renderSheetTabs() {
@@ -3339,6 +3365,7 @@ function renderInspector() {
     if (T0.qet) h += qetInspectorHTML(c, T0);
     if (T0.qet || c.sym) h += v95BehaviorHTML(c, T0, dis);
     if (T0.ann) h += annInspectorHTML(c, dis);
+    if (!T0.ann) { const auto = visProfileId({ ...c, vis: undefined }); h += `<div class="field"><label for="fVis">Aparência (modos Didático e Simulação)</label><select id="fVis" ${dis}><option value="auto" ${!c.vis ? 'selected' : ''}>Automática${auto ? ' · ' + esc(VISUAL_PROFILES[auto].n) : ' · sem perfil'}</option>${Object.entries(VISUAL_PROFILES).map(([k, p]) => `<option value="${k}" ${c.vis === k ? 'selected' : ''}>${esc(p.n)}</option>`).join('')}<option value="none" ${c.vis === 'none' ? 'selected' : ''}>Sem destaque</option></select></div>`; }
     if (!T0.notag) h += `<div class="field"><label for="fTag">Tag${T0.ref ? ' (igual à da bobina que comanda este contato)' : T0.linkGroup ? ' (igual à da outra ponta, em qualquer folha)' : ''}</label><input id="fTag" class="mono" value="${esc(c.tag)}" ${dis}></div>`;
     h += bindFieldHTML(c, dis);
     if (c.type === 'bobina') h += specSectionHTML(c, dis);
@@ -3408,6 +3435,7 @@ function bindInspector() {
   on('fMode', 'change', e => { c.mode = e.target.value; commit(); render(); });
   on('aPrev', 'click', () => previewSound(c));
   on('fKw', 'change', e => { c.kw = Math.max(0.25, Math.min(75, +e.target.value || 1.5)); commit(); render(); });
+  on('fVis', 'change', e => { const v = e.target.value; if (v === 'auto') delete c.vis; else c.vis = v; commit(); render(); });
   if (c) v95InspectorBind(document.getElementById("insp") || document, c);
   on('fPreset', 'change', e => { const v = Math.max(0.1, Math.min(600, +e.target.value || 1)); c.preset = Math.round(v * 10) / 10; commit(); render(); });
   on('aRot', 'click', () => rotateSel()); on('gRot', 'click', () => rotateSel()); on('gAlign', 'click', () => { showAlign(selIds(), { within: true }); ui.align.keep = true; }); on('gDup', 'click', () => duplicateSel()); on('gDel', 'click', () => deleteSel());
@@ -4350,6 +4378,7 @@ function flash(msg) { showBanner(msg); setTimeout(() => showBanner(null), 2200);
 
 $('#bSound').addEventListener('click', () => { ui.mute = !ui.mute; try { localStorage.setItem('voltacademy.mute', ui.mute ? '1' : '0'); } catch (e) {} if (!ui.mute) audioCtx(); updateSound(); Sfx.apply(); updateTop(); });
 // Look (symbols / 2D)
+$$('button[data-vmode]').forEach(b => b.addEventListener('click', () => setVisualMode(b.dataset.vmode)));
 $$('[data-look]').forEach(b => b.addEventListener('click', () => { ui.look = b.dataset.look; try { localStorage.setItem('voltacademy.look', ui.look); } catch (e) {} buildFolders(); render(); }));
 // Sheets
 $('#tabs').addEventListener('click', ev => { const b = ev.target.closest('[data-sheet]'); if (!b) return; ui.sheet = b.dataset.sheet; ui.sel = null; ui.multi.clear(); ui.wireStart = null; saveLocal(); render(); });
@@ -5831,7 +5860,7 @@ function syncAudioUI() { const a = $('#pmSfx'), v = $('#pmVol'); if (a) a.checke
 $('#pmSfx').addEventListener('change', e => { Sfx.on = e.target.checked; Sfx.save(); syncAudioUI(); });
 $('#pmVol').addEventListener('input', e => { Sfx.vol = +e.target.value; Sfx.save(); syncAudioUI(); });
 setTimeout(syncAudioUI);
-if (window.ResizeObserver) new ResizeObserver(() => { if (ui.view === 'diagram') renderWorld(); }).observe($('#cv'));
+if (window.ResizeObserver) { let cvSz = ''; new ResizeObserver(en => { const r = en[0] && en[0].contentRect, k = r ? Math.round(r.width) + 'x' + Math.round(r.height) : ''; if (k === cvSz) return; cvSz = k; if (ui.view === 'diagram') renderWorld(); }).observe($('#cv')); }   // V9.6: só quando o tamanho muda
 
 // ---------- Modals ----------
 let modalTimer = null;
@@ -6611,8 +6640,9 @@ function printCSS() {
     for (const r of rules) if (r.selectorText && /#cv|\.sym|\.stamp|\.rul|\.tag\b|\.devid|\.num\b|\.xref|\.wno|\.d2\b|\.it\b|\.sl\b/.test(r.selectorText)) css += r.cssText + '\n'; }
   return css;
 }
-function sheetStandaloneSVG(sheet, { look = 'sym', grid = false } = {}) {
+function sheetStandaloneSVG(sheet, { look = 'sym', grid = false, mono = false } = {}) {
   const [W, H] = sheetDims(sheet);
+  if (mono) return monoSVG(sheetStandaloneSVG(sheet, { look, grid }));   // V9.6: impressão técnica monocromática, mesma geometria
   return `<svg xmlns="http://www.w3.org/2000/svg" id="cv" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><style>${printCSS()}</style>
     <defs><pattern id="gridp" width="20" height="20" patternUnits="userSpaceOnUse">${grid ? '<circle cx="0" cy="0" r="1.1" fill="#D9D4C6"/>' : ''}</pattern>
     <pattern id="peStripe" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="10" fill="#F3C21F"/></pattern>
@@ -9786,7 +9816,7 @@ const JarvisNet = (() => {
   const VIEW_I = { home: 1, diagram: .3, tags: .2, monitor: .2 };
   function frame(dt) {
     if (document.hidden) return;
-    const hmiWait = ui.view === 'operate' && !Session.active, target = ui.view === 'operate' ? (hmiWait ? .8 : .35) : (VIEW_I[ui.view] || 0);
+    const hmiWait = ui.view === 'operate' && !Session.active, eng = ui.view === 'diagram' || ui.view === 'tags' || ui.view === 'monitor', target = ui.view === 'operate' ? (hmiWait ? .8 : .35) : eng ? (sim.running && ui.vmode === 'sim' ? .12 : 0) : (VIEW_I[ui.view] || 0);   // V9.6: sem fundo animado durante a edição
     I += (target - I) * (1 - Math.exp(-dt * 2.2)); acc += dt;
     const home = ui.view === 'home';
     if (!home && acc < (HOLO.reduced ? .25 : 1 / 30)) return;   // editor screens: lighter refresh
@@ -10261,6 +10291,7 @@ function wsSync() {
   const k = currentWorkspace(); document.body.dataset.ws = k;
   $$('#wsBar [data-ws]').forEach(b => { const on = b.dataset.ws === k; b.classList.toggle('act', on); b.setAttribute('aria-selected', String(on)); });
   const st = $('#stWs'); if (st) st.textContent = WS_NAME[k] + (Session.active ? ' · ' + (sim.running ? 'simulando' : 'edição') : '');
+  const sv = $('#stVm'); if (sv) { sv.textContent = k === 'el' && typeof VMODES !== 'undefined' ? 'modo ' + VMODES[ui.vmode].n : ''; sv.hidden = !sv.textContent; }
   if (ui.activeCategory === TREE_RAIL && ui.view === 'diagram') { const key = [docRev, ui.sheet, ui.sel && ui.sel.id, ui.search, Session.active].join('|'); if (key !== wsTreeKey) treeBuildDrawer(); }
   wsSideSync();
 }
@@ -10324,7 +10355,7 @@ function wsMenuItems() {
   return [
     ['Projeto', [['file', 'Novo, abrir ou salvar…', 'Ctrl+O', true], ['save', 'Salvar arquivo do projeto', 'Ctrl+S', a], ['props', 'Propriedades e revisões…', '', a], ['dupproj', 'Duplicar projeto…', '', a], ['qetimp', 'Importar projeto .qet…', '', true], ['qetexp', 'Exportar projeto .qet', '', a], ['pdf', 'Exportar PDF…', 'Ctrl+P', a], ['svg', 'Exportar SVG da folha', '', a], ['print', 'Imprimir…', '', a], ['tags', 'Área Listas', '', a], ['reports', 'Listas e relatórios…', '', a], ['v95chk', 'Integração: verificar projeto…', '', a], ['v95acc', 'Projeto de aceitação V9.5 (CLP + HMI)', '', true], ['home', 'Exemplos e exercícios', '', true]]],
     ['Editar', [['undo', 'Desfazer', 'Ctrl+Z', !$('#bUndo').disabled], ['redo', 'Refazer', 'Ctrl+Y', !$('#bRedo').disabled], ['cut', 'Recortar', 'Ctrl+X', a && !sim.running && selIds().length > 0], ['selall', 'Selecionar tudo', 'Ctrl+A', a && ui.view === 'diagram' && !sim.running], ['mirror', 'Espelhar', 'M', a && !sim.running && selIds().length > 0], ['group', 'Agrupar', 'Ctrl+G', a && selIds().length > 1], ['ungroup', 'Desagrupar', 'Ctrl+Shift+G', a && selIds().length > 0], ['renum', 'Renumerar TAGs', '', a && !sim.running && !doc.app], ['newsheet', 'Nova folha…', '', a && !sim.running], ['anntext', 'Inserir texto', '', a && !sim.running], ['annrect', 'Inserir retângulo', '', a && !sim.running], ['annell', 'Inserir elipse', '', a && !sim.running], ['annline', 'Inserir linha', '', a && !sim.running], ['symed', 'Editor de símbolos…', '', true], ['elmtimp', 'Importar símbolo .elmt…', '', true]]],
-    ['Exibir', [['side', 'Barra lateral', 'Ctrl+B', true, !P.sideOff], ['dock', 'Fixar barra lateral', '', true, !!P.docked], ['insp', 'Inspetor de propriedades', 'Ctrl+J', a, !!ui.inspOpen], ['nav', 'Navegação inferior', '', true, P.nav !== 'off'], ['fit', 'Enquadrar folha', '', a && ui.view === 'diagram'], ['theme', isDark() ? 'Tema claro' : 'Tema escuro', '', true]]],
+    ['Exibir', [['side', 'Barra lateral', 'Ctrl+B', true, !P.sideOff], ['dock', 'Fixar barra lateral', '', true, !!P.docked], ['insp', 'Inspetor de propriedades', 'Ctrl+J', a, !!ui.inspOpen], ['nav', 'Navegação inferior', '', true, P.nav !== 'off'], ['fit', 'Enquadrar folha', '', a && ui.view === 'diagram'], ['vm:tech', 'Modo Técnico', 'Alt+Shift+1', true, ui.vmode === 'tech'], ['vm:edu', 'Modo Didático', 'Alt+Shift+2', true, ui.vmode === 'edu'], ['vm:sim', 'Modo Simulação', 'Alt+Shift+3', true, ui.vmode === 'sim'], ['theme', isDark() ? 'Tema claro' : 'Tema escuro', '', true]]],
     ['Área de trabalho', WS.map((w, i) => ['ws:' + w.k, w.n, 'Alt+' + (i + 1), true, currentWorkspace() === w.k])],
     ['Simulação', [['run', sim.running ? 'Parar simulação' : 'Iniciar simulação', 'Espaço', a], ['monitor', 'Monitoramento e diagnóstico', '', true]]],
     ['Ajuda', [['keys', 'Atalhos do teclado', '', true], ['help', 'Como usar', '', true]]],
@@ -10340,6 +10371,7 @@ function wsCloseMenus() { const m = $('#gMenu'); if (m && !m.hidden) { m.hidden 
 function wsRunCmd(k) {
   wsCloseMenus();
   if (k.startsWith('ws:')) return setWorkspace(k.slice(3));
+  if (k.startsWith('vm:')) return setVisualMode(k.slice(3));
   const P = WsPrefs.get();
   if (typeof V94_CMDS !== 'undefined' && V94_CMDS[k]) return V94_CMDS[k]();
   ({
@@ -10366,7 +10398,7 @@ document.addEventListener('keydown', ev => {
   const gm = $('#gMenu'), cm = $('#ctxMenu');
   if (!gm.hidden || !cm.hidden) { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); wsCloseMenus(); if (!gm.hidden) $('#bMenu').focus(); return; } if (wsMenuKeys(ev, gm.hidden ? cm : gm)) { ev.stopImmediatePropagation(); return; } }
   if (ev.target.closest('input,textarea,select') || !$('#modal').hidden) return;
-  if (ev.altKey && !ev.ctrlKey && !ev.metaKey && /^Digit[1-6]$/.test(ev.code)) { ev.preventDefault(); ev.stopImmediatePropagation(); setWorkspace(WS[+ev.code.slice(5) - 1].k); return; }
+  if (ev.altKey && !ev.shiftKey && !ev.ctrlKey && !ev.metaKey && /^Digit[1-6]$/.test(ev.code)) { ev.preventDefault(); ev.stopImmediatePropagation(); setWorkspace(WS[+ev.code.slice(5) - 1].k); return; }
   if (ev.altKey && !ev.ctrlKey && ev.code === 'KeyM') { ev.preventDefault(); ev.stopImmediatePropagation(); gm.hidden ? wsOpenMenu() : wsCloseMenus(); return; }
   if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && !ev.shiftKey && ev.code === 'KeyB') { ev.preventDefault(); ev.stopImmediatePropagation(); wsToggleSide(); return; }
   if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && !ev.shiftKey && ev.code === 'KeyJ') { ev.preventDefault(); ev.stopImmediatePropagation(); wsToggleInspector(); }
@@ -11177,12 +11209,12 @@ function reportsDialog(kind = 'comp') {
 }
 function exportSheetSVGFile(id = ui.sheet) {
   if (!Session.active) return null;
-  const sh = doc.sheets.find(s => s.id === id) || doc.sheets[0], svg = sheetStandaloneSVG(sh);
+  const sh = doc.sheets.find(s => s.id === id) || doc.sheets[0], svg = sheetStandaloneSVG(sh, { mono: ui.vmode === 'tech' });
   saveBlob(new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + svg], { type: 'image/svg+xml' }), `${safeName(doc.project)}-${safeName(sh.name)}.svg`, [{ description: 'SVG', accept: { 'image/svg+xml': ['.svg'] } }]);
   return svg;
 }
 function printSheetsHTML() {
-  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(doc.project)}</title><style>@page{margin:8mm}html,body{margin:0;background:#fff}.pg{page-break-after:always;break-after:page;display:flex;align-items:center;justify-content:center;height:100vh}.pg:last-child{page-break-after:auto}.pg svg{max-width:100%;max-height:100%;width:auto;height:auto}</style></head><body>${doc.sheets.map(sh => `<div class="pg">${previewSVG(sheetStandaloneSVG(sh))}</div>`).join('')}</body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(doc.project)}</title><style>@page{margin:8mm}html,body{margin:0;background:#fff}.pg{page-break-after:always;break-after:page;display:flex;align-items:center;justify-content:center;height:100vh}.pg:last-child{page-break-after:auto}.pg svg{max-width:100%;max-height:100%;width:auto;height:auto}</style></head><body>${doc.sheets.map(sh => `<div class="pg">${previewSVG(sheetStandaloneSVG(sh, { mono: ui.vmode === 'tech' }))}</div>`).join('')}</body></html>`;
 }
 function printSheets() {
   if (!Session.active) return false;
@@ -11469,6 +11501,127 @@ Object.assign(V94_CMDS, {
 });
 const V95_API = { v95CheckDialog, V95_DISCLAIMER, BEHAVIOR_PROFILES, V95_UNSUPPORTED, v95Suggest, v95AutoMap, v95CheckMap, bindBehavior, unbindBehavior, symGeom, termsOf, EngModel, TagRegistry, v95Checks, V95_SCAN_ORDER, v95AcceptanceDoc, v95LadderWrites, applyDefaults };
 // @@V95_MORE@@
+// =====================================================================
+// V9.6 — Sistema visual inteligente: modos Técnico / Didático / Simulação + perfis visuais por categoria
+// Só aparência: geometria, bornes, ligações e comportamento elétrico não mudam com o modo (nada é salvo no projeto,
+// exceto o override opcional c.vis). Cor é usada com significado e sempre acompanhada de texto/forma.
+// =====================================================================
+const VMODES = { tech: { n: 'Técnico', d: 'Geometria normativa em repouso, monocromático (documentação e impressão)' }, edu: { n: 'Didático', d: 'Cores por categoria, representação realista 2D, bornes destacados e prévia ao passar o mouse' }, sim: { n: 'Simulação', d: 'Símbolos normativos com estados dinâmicos: condutores energizados, bornes ativos, LEDs do CLP, bobinas, contatos, motores e falhas' } };
+// plate = fundo da peça (tinta clara), acc = traço do símbolo, tag = rótulo textual (nunca só cor)
+const VISUAL_PROFILES = {
+  estop: { n: 'Parada de emergência', plate: '#FFD600', acc: '#B0101F', tag: 'EMERGÊNCIA', always: true },
+  start: { n: 'Partida / liga', plate: '#E1F4E6', acc: '#13803B', tag: 'LIGA' },
+  stop: { n: 'Parada / desliga', plate: '#ECEDEF', acc: '#22231C', tag: 'DESLIGA' },
+  reset: { n: 'Rearme', plate: '#E0EAFA', acc: '#1D5FBF', tag: 'REARME' },
+  push: { n: 'Comando (botão)', plate: '#EEEFF1', acc: '#2A2C24', tag: 'COMANDO' },
+  selector: { n: 'Seletora', plate: '#EEEFF1', acc: '#2A2C24', tag: 'SELETORA' },
+  sensor: { n: 'Sensor / fim de curso', plate: '#EEF0F2', acc: '#3F4A57', tag: 'SENSOR' },
+  protection: { n: 'Proteção', plate: '#EBEDF0', acc: '#4B5563', tag: 'PROTEÇÃO' },
+  device: { n: 'Contator / relé', plate: '#EDEFF2', acc: '#30353D', tag: 'CONTATOR/RELÉ', on: '#D3F0DC' },
+  motor: { n: 'Motor', plate: '#E2ECF8', acc: '#1F5FA8', tag: 'MOTOR' },
+  plc: { n: 'CLP', plate: '#ECEEF1', acc: '#3A4250', tag: 'CLP' },
+  supply: { n: 'Alimentação', plate: '#F3F1EA', acc: '#3D3A30', tag: 'ALIMENTAÇÃO' },
+  signal: { n: 'Sinalização', plate: '#F4F4F2', acc: '#2A2C24', tag: 'SINALIZAÇÃO' },
+};
+const PLC_MAKER_VIS = [[/siemens/i, '#E6F2F2', '#007A7A'], [/schneider/i, '#E7F6EA', '#1D7F35'], [/rockwell|allen/i, '#ECEDEF', '#3A3F44']];
+// regras por categoria/tipo (milhares de símbolos herdam por categoria; nada é restilizado à mão)
+const VP_RULES = [[/^emergencia/, 'estop'], [/^botao_na$/, 'start'], [/^botao_nf$/, 'stop'], [/^(pulsador)/, 'push'], [/^seletora/, 'selector'],
+  [/^(sensor|fim_curso|boia|fotocelula)/, 'sensor'], [/^(disjuntor|fusiv|rele_termico|ft_)/, 'protection'], [/^(bobina|contato|contator|temporizador|temp_|rele_seguranca|rff)/, 'device'],
+  [/^motor/, 'motor'], [/^clp/, 'plc'], [/^(fonte|trafo|autotrafo|fase|neutro|seta_3f)/, 'supply'], [/^(sinaleiro|buzzer|buzina|sirene)/, 'signal']];
+const BEH2VIS = { estop: 'estop', selector: 'selector', contactor: 'device', timer: 'device', breaker: 'protection', overload: 'protection', motor: 'motor', sensor: 'sensor', transformer: 'supply', psu: 'supply', lamp: 'signal' };
+const RESET_RE = /rearm|reset|r[ée]arm|quittier|\bRST\b|^S?R\d|^SR/i;
+const VPQ = new Map();
+function visProfileId(c) {
+  if (!c) return null; if (c.vis === 'none') return null; if (c.vis && VISUAL_PROFILES[c.vis]) return c.vis;
+  const T0 = TYPES[c.type]; if (!T0 || T0.ann) return null;
+  if (String(c.type).startsWith('qet~')) { const id = c.type.slice(4); if (!VPQ.has(id)) { const D = QetLib.defs.get(id); let p = null; if (D && !D.missing) { const sg = v95Suggest(D); if (sg && !sg.unsupported) p = sg.profile === 'push' ? (RESET_RE.test(v95Text(D)) ? 'reset' : /_nf$/.test(sg.type) ? 'stop' : sg.type === 'botao_na' ? 'start' : 'push') : BEH2VIS[sg.profile] || null; } VPQ.set(id, p); } return VPQ.get(id); }
+  for (const [re, p] of VP_RULES) if (re.test(c.type)) { if ((p === 'start' || p === 'push') && RESET_RE.test(c.tag || '')) return 'reset'; return p; }
+  return null;
+}
+function visProfile(c) {
+  const id = visProfileId(c); if (!id) return null; const P = VISUAL_PROFILES[id];
+  if (id === 'plc') { const fam = c.plcfam && PLC_FAMILIES[c.plcfam], mk = (c.cfg && c.cfg.maker) || (fam && fam.maker) || ''; const m = PLC_MAKER_VIS.find(([re]) => re.test(mk)); if (m) return { id, ...P, plate: m[1], acc: m[2], maker: mk }; }
+  if (id === 'signal' && c.color && LAMP_COLORS[c.color]) return { id, ...P, lamp: LAMP_COLORS[c.color] };
+  return { id, ...P };
+}
+// estado textual (redundante à cor): só no modo Simulação/Didático com a simulação rodando
+function visStateText(c, st) {
+  if (!st || !st.running) return '';
+  if (sim.faults[c.id]) return 'FALHA';
+  const T0 = TYPES[c.type];
+  if (st.motor && st.motor.run) return 'GIRANDO ' + (st.motor.dir === 'anti-horário' ? '↺' : '↻');
+  if (T0.inter === 'trip' && st.act) return 'DISPARADO';
+  if (/^emergencia/.test(c.type) && st.act) return 'TRAVADO';
+  if (T0.inter === 'push' && st.act) return 'PRESSIONADO';
+  if (T0.inter === 'toggle' && st.act) return 'ACIONADO';
+  if (T0.loads) { const k = T0.loads[0][2]; if (st.on) return k === 'lamp' ? 'ACESO' : k === 'timer' ? `TEMPO ${Math.round((st.progress || 0) * 100)}%` : 'LIGADO'; }
+  if ((T0.ref === 'coil' || T0.ref === 'timer') && st.act) return 'ATUADO';
+  if (T0.plc) { const S = sim.plc && sim.plc[c.id]; return !S || !S.powered ? 'SEM ALIM.' : S.fault ? 'FALHA' : S.mode; }
+  return '';
+}
+function visPlate(c, P, st) {
+  const [bx, by, bw, bh] = boxOf(c), on = P.on && st && st.running && st.on;
+  return `<rect class="vp-plate vp-${P.id}${on ? ' on' : ''}" x="${bx + 2}" y="${by + 2}" width="${bw - 4}" height="${bh - 4}" rx="7" fill="${on ? P.on : P.plate}"${P.id === 'estop' ? ' fill-opacity=".7"' : ''} pointer-events="none"/>`;
+}
+function visBadges(c, P, st) {
+  const [bx, by, bw, bh] = boxOf(c); let s = '', y = by + bh + 12;
+  const pill = (txt, cls) => { const w = 8 + txt.length * 6.2; const r = `<g class="vp-badge ${cls}" pointer-events="none"><rect x="${bx + 2}" y="${y - 10}" width="${w}" height="14" rx="7"/><text x="${bx + 2 + w / 2}" y="${y}" text-anchor="middle">${esc(txt)}</text></g>`; y += 16; return r; };
+  if (P && (P.always || ui.vmode === 'edu')) s += pill(P.tag, 'vp-k-' + P.id);
+  const stt = visStateText(c, st); if (stt) s += pill(stt, stt === 'FALHA' || stt === 'DISPARADO' || stt === 'TRAVADO' ? 'alarm' : 'state');
+  return s;
+}
+// bornes de símbolos QET identificados no modo Didático (os nativos já trazem o número)
+function visTermLabels(c) {
+  const id = String(c.type).startsWith('qet~') ? c.type.slice(4) : c.sym; if (!id) return '';
+  const D = QetLib.defs.get(id); if (!D || D.missing) return '';
+  return Object.entries(termsOf(c)).map(([k, [x, y]]) => { const i = c.sym ? c.smap[k] : +k.slice(1), n = ((D.t[i] || [])[0] || '') || (TYPES[c.type].nums || {})[k] || String(i + 1); return `<text x="${x + 5}" y="${y - 5}" class="vp-tn">${esc(n)}</text>`; }).join('');
+}
+// ---------- prévia interativa (lazy: montada só ao passar o mouse no modo Didático) ----------
+const VPArt = new Map();
+function visArt(c) {
+  const key = c.type + '|' + (c.sym || '') + '|' + (c.color || '');
+  if (!VPArt.has(key)) { const T0 = TYPES[c.type], G = c.sym && symGeom(c), d2 = !G && d2Of(c.type), [bx, by, bw, bh] = boxOf(c);
+    let art = ''; try { art = d2 ? `<g class="d2">${d2({ ...c, id: undefined }, {})}</g>` : `<g class="sym">${(G ? G.Q : T0).draw({ ...c, id: undefined }, {})}</g>`; } catch (e) { art = ''; }
+    VPArt.set(key, `<svg viewBox="${bx - 8} ${by - 8} ${bw + 16} ${bh + 16}" class="vpc-art" aria-hidden="true">${art}</svg>`); }
+  return VPArt.get(key);
+}
+function visCardHTML(c) {
+  const T0 = TYPES[c.type], P = visProfile(c), st = compState(c, true), nums = Object.keys(termsOf(c)).map(k => { const n = (T0.nums || {})[k] || k, w = doc.wires.filter(x => (x.a.c === c.id && x.a.t === k) || (x.b.c === c.id && x.b.t === k)).length; return `<li><b class="mono">${esc(n)}</b><span>${w ? w + ' fio' + (w > 1 ? 's' : '') : 'livre'}</span></li>`; }).join('');
+  const stt = visStateText(c, st);
+  return `<div class="vpc-h"><b class="mono">${esc(c.tag || '')}</b><span>${esc(T0.name)}</span></div>${visArt(c)}${P ? `<p class="vpc-p">${esc(P.n)}${P.maker ? ' · ' + esc(P.maker) : ''}</p>` : ''}<ul class="vpc-t">${nums}</ul>${stt ? `<p class="vpc-s">Estado: <b>${esc(stt)}</b></p>` : sim.running ? '<p class="vpc-s">Estado: repouso</p>' : ''}`;
+}
+function visBindPreview() {
+  const cv = $('#cv'); if (!cv || cv._vp) return; cv._vp = 1;
+  const card = document.createElement('div'); card.id = 'vpCard'; card.className = 'vpcard'; card.hidden = true; card.setAttribute('role', 'tooltip'); document.body.appendChild(card);
+  let cur = '';
+  cv.addEventListener('pointermove', ev => {
+    if (ui.vmode !== 'edu' || ev.buttons || ui.wireStart || ui.placing) { if (!card.hidden) { card.hidden = true; cur = ''; } return; }
+    const g = ev.target.closest && ev.target.closest('[data-comp]'), c = g && compById(g.dataset.comp);
+    if (!c || TYPES[c.type].ann) { card.hidden = true; cur = ''; return; }
+    const k = c.id + '|' + docRev + '|' + (sim.running ? Math.floor(sim.t * 4) : 0); if (k !== cur) { card.innerHTML = visCardHTML(c); cur = k; }
+    card.hidden = false; const W = innerWidth, H = innerHeight, r = card.getBoundingClientRect();
+    card.style.left = Math.min(W - r.width - 8, ev.clientX + 16) + 'px'; card.style.top = Math.min(H - r.height - 8, ev.clientY + 16) + 'px';
+  });
+  cv.addEventListener('pointerleave', () => { card.hidden = true; cur = ''; });
+}
+// ---------- modo de exibição ----------
+function setVisualMode(m, { save = true } = {}) {
+  if (!VMODES[m]) return false; ui.vmode = m;
+  ui.look = m === 'edu' ? '2d' : 'sym';
+  if (save) { try { localStorage.setItem('voltacademy.vmode', m); localStorage.setItem('voltacademy.look', ui.look); } catch (e) {} }
+  document.body.dataset.vmode = m; const card = $('#vpCard'); if (card) card.hidden = true;
+  if (typeof buildFolders === 'function') buildFolders(); render(); return true;
+}
+// ---------- exportação monocromática (impressão técnica): só cores mudam, a geometria é idêntica ----------
+function monoSVG(s) {
+  const g = h => { const n = parseInt(h, 16), r = n >> 16 & 255, gg = n >> 8 & 255, b = n & 255, y = Math.round(.2126 * r + .7152 * gg + .0722 * b), v = y >= 160 ? y : Math.min(y, 70); const x = v.toString(16).padStart(2, '0'); return x + x + x; };
+  return s.replace(/#([0-9a-fA-F]{6})\b/g, (m, h) => '#' + g(h)).replace(/#([0-9a-fA-F]{3})\b(?![0-9a-fA-F])/g, (m, h) => '#' + g(h.split('').map(ch => ch + ch).join('')))
+    .replace(/rgba?\(([^)]*)\)/g, (m, a) => { const [r, gg, b, al] = a.split(',').map(x => parseFloat(x)); const y = Math.round(.2126 * r + .7152 * gg + .0722 * b), v = y >= 160 ? y : Math.min(y, 70); return al === undefined || isNaN(al) ? `rgb(${v},${v},${v})` : `rgba(${v},${v},${v},${al})`; });
+}
+// ---------- desempenho: contadores de renderização e de contextos WebGL ----------
+const RenderStats = { n: 0, ms: 0, max: 0, reset() { this.n = 0; this.ms = 0; this.max = 0; }, add(t) { this.n++; this.ms += t; if (t > this.max) this.max = t; } };
+const V96_API = { sheetStandaloneSVG, wsRunCmd, VMODES, VISUAL_PROFILES, VP_RULES, visProfileId, visProfile, visStateText, setVisualMode, monoSVG, RenderStats, visCardHTML };
+// @@V96_MORE@@
 
 // =====================================================================
 // Boot
@@ -11476,6 +11629,8 @@ const V95_API = { v95CheckDialog, V95_DISCLAIMER, BEHAVIOR_PROFILES, V95_UNSUPPO
 try { const th = localStorage.getItem('voltacademy.theme'); if (th) document.documentElement.dataset.theme = th; } catch (e) {}
 try { ui.mute = localStorage.getItem('voltacademy.mute') === '1'; } catch (e) {}
 try { const lk = localStorage.getItem('voltacademy.look'); if (lk === '2d' || lk === 'sym') ui.look = lk; } catch (e) {}
+try { const vm = localStorage.getItem('voltacademy.vmode'); ui.vmode = VMODES[vm] ? vm : ui.look === '2d' ? 'edu' : 'sim'; } catch (e) {}
+document.body.dataset.vmode = ui.vmode;
 buildRail(); buildFolders();
 // The session starts idle: the last saved project is only a reference for "Continuar projeto".
 Session.lastSavedProject = readSavedRef();
@@ -11485,6 +11640,8 @@ render();
 requestAnimationFrame(fit);
 window.addEventListener('resize', () => fit());
 window.__va = { setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, QUI, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
-Object.assign(window.__va, V94_API, V95_API);
+Object.assign(window.__va, V94_API, V95_API, V96_API);
+visBindPreview();
+document.addEventListener('keydown', e => { if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey) return; const m = { Digit1: 'tech', Digit2: 'edu', Digit3: 'sim' }[e.code]; if (!m || e.target.closest('input, textarea, select, [contenteditable]')) return; e.preventDefault(); setVisualMode(m); });   // V9.6: Alt+Shift+1/2/3
 })();
 </script>

@@ -2204,6 +2204,112 @@ await jr.close();
   await w.close();
 }
 
+// ---- V9.6: sistema visual (modos Técnico/Didático/Simulação, perfis visuais semânticos, exportação, desempenho) ----
+{
+  const w = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  w.on('pageerror', e => errors.push('V9.6 ' + e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 4).join(' | ')));
+  await w.goto(page); await w.waitForTimeout(500);
+  // --- comportamento idêntico nos três modos (mesma sequência, mesmo traço e mesmo arquivo) ---
+  const be = await w.evaluate(() => { const va = window.__va, sim = va.sim, run = s => { for (let i = 0; i < Math.round(s / 0.02); i++) va.simStep(0.02); };
+    const D0 = JSON.stringify(va.v95AcceptanceDoc()), trace = m => { va.setVisualMode(m, { save: false }); va.load(JSON.parse(D0)); va.setView('diagram'); const tag = t => va.doc().comps.find(c => c.tag === t), W = (id, v) => va.TagRegistry.write(id, v), T = [];
+      const snap = () => T.push(JSON.stringify({ k: sim.coils, l: sim.lamps, m: Object.values(sim.motors).map(x => [x.run, x.dir]), f: Object.keys(sim.faults) }));
+      va.startSim(); run(0.5); snap(); W('T:D:S1', true); run(0.2); va.render(); W('T:D:S1', false); run(0.6); snap(); W('T:D:SE1', true); run(0.4); va.render(); snap(); W('T:D:SE1', false); run(0.4); snap();
+      W('T:D:S1', true); run(0.2); W('T:D:S1', false); run(0.6); sim.tripped.add('FT1'); va.solve(); run(0.4); va.render(); snap(); va.stopSim(); return { T: T.join('|'), js: va.serialize().replace(/"pid":"[^"]*",?/, '') }; };
+    const r = ['tech', 'edu', 'sim'].map(trace); va.setVisualMode('sim', { save: false });
+    return { same: r.every(x => x.T === r[0].T && x.js === r[0].js), nonTrivial: /true/.test(r[0].T) }; });
+  results.push(['V9.6 modos: Técnico, Didático e Simulação produzem o mesmo traço de simulação (bobinas, lâmpadas, motor, falhas) e o mesmo arquivo', be.same && be.nonTrivial]);
+  // --- geometria e conectividade preservadas ---
+  const ge = await w.evaluate(() => { const va = window.__va, d0 = va.EXAMPLES[1].build(); va.load(d0); va.setView('diagram'); va.startSim(); const s1 = va.doc().comps.find(c => c.tag === 'S1'); va.sim.pressed.add(s1.id); va.solve(); va.sim.pressed.clear(); va.solve();
+    const out = {}; for (const sh of va.doc().sheets) { va.ui.sheet = sh.id; for (const m of ['tech', 'edu', 'sim']) { va.setVisualMode(m, { save: false }); va.render();
+      const terms = [...document.querySelectorAll('#world .term')].map(e => e.dataset.term + '@' + e.getAttribute('cx') + ',' + e.getAttribute('cy')).sort().join(';');
+      const wires = [...document.querySelectorAll('#world .w')].map(e => e.getAttribute('d') || e.getAttribute('points')).sort().join(';');
+      const tp = va.doc().comps.map(c => (ts => Array.isArray(ts) ? ts.map(t => t.id || t) : Object.keys(ts || {}))(va.TYPES[c.type].terms).map(t => JSON.stringify(va.termPos(c.id, t))).join()).join('|');
+      (out[sh.id] = out[sh.id] || []).push(terms + '#' + wires + '#' + tp); } }
+    va.stopSim(); va.setVisualMode('sim', { save: false }); return Object.values(out).every(a => a[0].length > 50 && a.every(x => x === a[0])); });
+  results.push(['V9.6 geometria: coordenadas dos bornes, traçado dos condutores e termPos idênticos nos três modos (todas as folhas)', ge]);
+  // --- perfis por categoria, QET e override por componente ---
+  const pf = await w.evaluate(() => { const va = window.__va, mk = (type, tag, extra) => ({ id: 'c' + tag, type, x: 200, y: 200, rot: 0, tag, ...(extra || {}) });
+    va.load({ project: 'perfis', comps: [mk('emergencia', 'SE1'), mk('botao_na', 'S1'), mk('botao_nf', 'S0'), mk('botao_na', 'SR1'), mk('disjuntor_motor', 'Q1'), mk('rele_termico', 'FT1'), mk('bobina', 'K1'), mk('contato_na', 'K1'), mk('motor_3f', 'M1'), mk('sinaleiro', 'H1', { color: 'verde' }), mk('fonte_24', 'G1'), mk('ann_texto', 'N1')], wires: [] });
+    const C = t => va.doc().comps.find(c => c.tag === t), P = t => va.visProfile(C(t)) || {}, o = {};
+    o.estop = P('SE1').plate === '#FFD600' && /^#B0/.test(P('SE1').acc) && P('SE1').always; o.start = P('S1').id === 'start' && P('S1').acc === '#13803B';
+    o.stop = P('S0').id === 'stop'; o.reset = P('SR1').id === 'reset' && P('SR1').acc === '#1D5FBF'; o.prot = P('Q1').id === 'protection' && P('FT1').id === 'protection';
+    o.dev = C('K1') && va.doc().comps.filter(c => c.tag === 'K1').every(c => va.visProfileId(c) === 'device') && !!va.VISUAL_PROFILES.device.on; o.motor = P('M1').id === 'motor' && P('M1').acc === '#1F5FA8';
+    o.lamp = P('H1').id === 'signal'; o.ann = va.visProfileId(C('N1')) === null; o.sup = P('G1').id === 'supply';
+    const neutral = h => { const n = parseInt(h.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255; return Math.max(r, g, b) - Math.min(r, g, b) < 40; };
+    o.neutral = ['protection', 'device'].every(k => neutral(va.VISUAL_PROFILES[k].plate) && neutral(va.VISUAL_PROFILES[k].acc));
+    const plc = m => va.visProfile({ id: 'p', type: 'clp', tag: 'A1', cfg: { maker: m } }) || {}; o.plc = plc('Siemens').acc === '#007A7A' && plc('Schneider Electric').acc === '#1D7F35' && /^#3A/.test(plc('Rockwell Automation').acc);
+    C('S0').vis = 'reset'; o.ovr = va.visProfileId(C('S0')) === 'reset'; C('S1').vis = 'none'; o.none = va.visProfileId(C('S1')) === null;
+    const js = va.serialize(); va.load(JSON.parse(js)); o.persist = C('S0').vis === 'reset' && C('S1').vis === 'none' && !('vis' in C('Q1'));
+    o.rules = va.VP_RULES.length >= 10; return o; });
+  results.push(['V9.6 perfis: emergência vermelho/amarelo, partida verde, rearme azul, parada, proteção e dispositivos neutros, motor azul, fonte, sinalização; anotação sem perfil', pf.estop && pf.start && pf.stop && pf.reset && pf.prot && pf.dev && pf.motor && pf.lamp && pf.ann && pf.sup && pf.neutral]);
+  results.push(['V9.6 perfis: CLP com aparência por fabricante (Siemens, Schneider, Rockwell) e override por componente (c.vis) salvo no arquivo sem tocar nos demais', pf.plc && pf.ovr && pf.none && pf.persist && pf.rules]);
+  // --- QET: perfil automático pelo comportamento sugerido ---
+  const qp = await w.evaluate(async () => { const va = window.__va, Q = va.QetLib; await Q.ensure(['q66617a0abf', 'qc7cd2e8c2f', 'q4d91f5e928']);
+    const P = id => va.visProfileId({ id: 'x', type: 'qet~' + id, tag: 'X' }); return { em: P('q66617a0abf') === 'estop', mo: P('qc7cd2e8c2f') === 'motor', br: P('q4d91f5e928') === 'protection' }; });
+  results.push(['V9.6 QET: símbolos importados recebem perfil automaticamente (emergência, motor, disjuntor) sem restilização manual', qp.em && qp.mo && qp.br]);
+  // --- estado não depende só de cor; Técnico acromático; Didático com bornes e prévia ---
+  const st = await w.evaluate(() => { const va = window.__va, sim = va.sim, run = s => { for (let i = 0; i < Math.round(s / 0.02); i++) va.simStep(0.02); }, o = {};
+    va.load(va.v95AcceptanceDoc()); va.setView('diagram'); va.startSim(); run(0.5); va.TagRegistry.write('T:D:S1', true); run(0.2); va.TagRegistry.write('T:D:S1', false); run(0.6);
+    const sheetOf = t => va.doc().comps.find(c => c.tag === t).sheet, badges = () => [...document.querySelectorAll('#world .vp-badge text')].map(e => e.textContent);
+    const show = (t, m) => { va.ui.sheet = sheetOf(t) || va.ui.sheet; va.setVisualMode(m, { save: false }); va.render(); };
+    show('K1', 'sim'); const bs = badges(); o.text = bs.some(b => /LIGADO|ATUADO/.test(b)) && bs.some(b => /GIRANDO|ACESO|RUN/.test(b)) || bs.filter(b => /LIGADO|ATUADO|ACESO|GIRANDO/.test(b)).length >= 2;
+    o.sync = va.TagRegistry.read('T:D:K1') === true && !!sim.coils.K1 && bs.some(b => /LIGADO|ATUADO/.test(b));
+    va.TagRegistry.write('T:D:SE1', true); run(0.4); show('SE1', 'sim'); o.estop = badges().includes('TRAVADO') && badges().includes('EMERGÊNCIA') && !sim.coils.K1;
+    o.estopSync = va.TagRegistry.read('T:D:K1') === false; va.TagRegistry.write('T:D:SE1', false); run(0.4);
+    show('K1', 'tech'); const wl = document.querySelector('#world'); o.techClean = !wl.querySelector('.vp-plate,.vp-badge,.wglow,.wflow,.vpw') && wl.querySelector('.vm-tech') !== null;
+    const ws = [...wl.querySelectorAll('.w')].map(e => getComputedStyle(e).stroke); o.techInk = ws.length > 3 && ws.every(c => { const [r, g, b] = c.match(/\d+/g).map(Number); return Math.max(r, g, b) - Math.min(r, g, b) < 12; });
+    show('K1', 'edu'); o.edu = va.ui.look === '2d' && wl.querySelectorAll('.vp-plate').length > 3 && badges().some(b => /COMANDO|LIGA|EMERGÊNCIA|CONTATOR/.test(b));
+    show('K1', 'sim'); o.simLook = va.ui.look === 'sym' && wl.querySelectorAll('.vp-plate').length > 3; va.stopSim(); return o; });
+  results.push(['V9.6 estado redundante à cor: crachás de texto (LIGADO/ACESO/GIRANDO, TRAVADO, EMERGÊNCIA) sincronizados com TagRegistry e bobinas', st.text && st.sync && st.estop && st.estopSync]);
+  results.push(['V9.6 Técnico: geometria normativa sem placas, crachás nem brilho, condutores acromáticos; Didático 2D com placas e rótulos; Simulação com símbolos', st.techClean && st.techInk && st.edu && st.simLook]);
+  // --- legibilidade (contraste WCAG) em tema claro e escuro ---
+  const ct = await w.evaluate(() => { const va = window.__va, sim = va.sim, run = s => { for (let i = 0; i < Math.round(s / 0.02); i++) va.simStep(0.02); };
+    const lum = c => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(Number).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); }, res = {};
+    va.load(va.v95AcceptanceDoc()); va.setView('diagram'); va.startSim(); run(0.5); va.TagRegistry.write('T:D:S1', true); run(0.2); va.TagRegistry.write('T:D:S1', false); va.TagRegistry.write('T:D:SE1', true); run(0.4);
+    for (const th of ['light', 'dark']) { document.documentElement.dataset.theme = th; let min = 99;
+      for (const m of ['edu', 'sim']) { for (const sh of va.doc().sheets) { va.ui.sheet = sh.id; va.setVisualMode(m, { save: false }); va.render();
+        for (const g of document.querySelectorAll('#world .vp-badge')) { const r = ratio(getComputedStyle(g.querySelector('text')).fill, getComputedStyle(g.querySelector('rect')).fill); min = Math.min(min, r); } } }
+      res[th] = min; }
+    let accMin = 99; for (const [k, p] of Object.entries(va.VISUAL_PROFILES)) { const hex = h => { const n = parseInt(h.slice(1), 16); return `rgb(${n >> 16 & 255},${n >> 8 & 255},${n & 255})`; }; if (k !== 'estop') accMin = Math.min(accMin, ratio(hex(p.acc), hex(p.plate))); }
+    res.estop = ratio('rgb(176,16,31)', 'rgb(255,214,0)'); res.acc = accMin; delete document.documentElement.dataset.theme; va.TagRegistry.write('T:D:SE1', false); va.stopSim(); va.setVisualMode('sim', { save: false }); return res; });
+  results.push([`V9.6 legibilidade: crachás ≥ 4,5:1 nos temas claro (${ct.light.toFixed(1)}) e escuro (${ct.dark.toFixed(1)}); símbolo sobre placa ≥ 3:1 (${ct.acc.toFixed(1)}), emergência ${ct.estop.toFixed(1)}:1`, ct.light >= 4.5 && ct.dark >= 4.5 && ct.acc >= 3 && ct.estop >= 3]);
+  // --- fidelidade da exportação ---
+  const ex = await w.evaluate(() => { const va = window.__va, o = {}; va.load(va.EXAMPLES[1].build()); va.setView('diagram'); const sh = va.doc().sheets[0];
+    const geo = s => (s.match(/\b(cx|cy|x|y|d|points|transform)="[^"]*"/g) || []).join();
+    va.setVisualMode('edu', { save: false }); const a = va.sheetStandaloneSVG(sh); va.setVisualMode('sim', { save: false }); const b = va.sheetStandaloneSVG(sh); va.setVisualMode('tech', { save: false }); const c = va.sheetStandaloneSVG(sh);
+    o.same = a === b && b === c && !/class="[^"]*\b(vp-plate|vp-badge|wglow|wflow|vpw)\b/.test(a);
+    const m = va.sheetStandaloneSVG(sh, { mono: true }); o.geo = geo(m) === geo(a) && m.length > 2000;
+    const cols = [...m.matchAll(/#([0-9a-fA-F]{6})\b/g)].map(x => x[1]).concat([...m.matchAll(/rgba?\(([^)]*)\)/g)].map(x => x[1]));
+    o.gray = cols.every(h => h.includes(',') ? (([r, g, b]) => r === g && g === b)(h.split(',').map(Number)) : h.slice(0, 2) === h.slice(2, 4) && h.slice(2, 4) === h.slice(4, 6));
+    o.hasColor = /#(?!([0-9a-f]{2})\1\1)[0-9a-f]{6}/i.test(a); va.setVisualMode('sim', { save: false }); return o; });
+  results.push(['V9.6 exportação: SVG da folha idêntico em qualquer modo (sem placas/crachás de tela); impressão técnica monocromática só com cinzas e mesma geometria', ex.same && ex.geo && ex.gray && ex.hasColor]);
+  // --- UI: seletor, menu Exibir, persistência, status, inspector ---
+  await w.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[1].build()); va.setView('diagram'); va.ui.inspOpen = true; va.ui.pmTab = 'proj'; va.render(); }); await w.waitForTimeout(400);
+  const ui1 = await w.evaluate(() => ({ btn: document.querySelectorAll('button[data-vmode]').length, look: document.querySelectorAll('[data-look]').length }));
+  await w.click('button[data-vmode="tech"]'); await w.waitForTimeout(150);
+  const ui2 = await w.evaluate(() => ({ m: window.__va.ui.vmode, ls: localStorage.getItem('voltacademy.vmode'), body: document.body.dataset.vmode, act: document.querySelector('button[data-vmode="tech"]').classList.contains('act'), desc: (document.getElementById('vmDesc') || {}).textContent || '', vm: (document.getElementById('stVm') || {}).textContent || '' }));
+  await w.evaluate(() => window.__va.wsRunCmd('vm:edu'));
+  await w.keyboard.press('Alt+Shift+Digit3'); const kb = await w.evaluate(() => window.__va.ui.vmode); await w.evaluate(() => window.__va.wsRunCmd('vm:edu'));
+  const ui3 = await w.evaluate(() => ({ m: window.__va.ui.vmode, look: window.__va.ui.look }));
+  await w.reload(); await w.waitForTimeout(500);
+  const ui4 = await w.evaluate(() => ({ m: window.__va.ui.vmode, look: window.__va.ui.look, body: document.body.dataset.vmode }));
+  results.push(['V9.6 UI: seletor de modo no painel (mantém Símbolos/2D), menu Exibir, atalhos Alt+Shift+1/2/3, modo na barra de status e escolha persistida após recarregar', ui1.btn === 3 && ui1.look === 2 && ui2.m === 'tech' && ui2.ls === 'tech' && ui2.body === 'tech' && ui2.act && ui2.desc.length > 10 && ui2.vm === 'modo Técnico' && kb === 'sim' && ui3.m === 'edu' && ui3.look === '2d' && ui4.m === 'edu' && ui4.look === '2d' && ui4.body === 'edu']);
+  const ins = await w.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[1].build()); va.setView('diagram'); const c = va.doc().comps.find(x => x.tag === 'S1'); va.ui.sel = { kind: 'comp', id: c.id }; va.ui.inspOpen = true; va.ui.pmTab = 'insp'; va.render();
+    const f = document.getElementById('fVis'); if (!f) return { none: true }; f.value = 'reset'; f.dispatchEvent(new Event('change')); const a = va.doc().comps.find(x => x.tag === 'S1').vis;
+    const f2 = document.getElementById('fVis'); f2.value = 'auto'; f2.dispatchEvent(new Event('change')); const b = 'vis' in va.doc().comps.find(x => x.tag === 'S1'); return { a, b, auto: /Partida/.test(f2.options[0].textContent) }; });
+  results.push(['V9.6 inspector: campo Aparência define e remove o override do componente (Automática mostra o perfil herdado)', ins.a === 'reset' && ins.b === false && ins.auto]);
+  // --- desempenho: renderizações por modo, movimento reduzido, contextos WebGL ---
+  const cnt = async (m, ms) => w.evaluate(async ([m, ms]) => { const va = window.__va; va.setVisualMode(m, { save: false }); await new Promise(r => setTimeout(r, 800)); va.RenderStats.reset(); await new Promise(r => setTimeout(r, ms)); return { n: va.RenderStats.n, avg: va.RenderStats.n ? va.RenderStats.ms / va.RenderStats.n : 0, max: va.RenderStats.max }; }, [m, ms]);
+  await w.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[1].build()); va.setView('diagram'); va.startSim(); const d = va.doc(), s1 = d.comps.find(c => c.tag === 'S1'); va.ui.sheet = s1.sheet; va.sim.pressed.add(s1.id); va.solve(); va.sim.pressed.clear(); va.solve(); });
+  const pSim = await cnt('sim', 1000), pEdu = await cnt('edu', 1000), pTech = await cnt('tech', 1000);
+  await w.emulateMedia({ reducedMotion: 'reduce' }); await w.waitForTimeout(200);
+  const pRed = await cnt('sim', 1000); await w.emulateMedia({ reducedMotion: 'no-preference' });
+  const gl = await w.evaluate(async () => { const va = window.__va, n = () => [...document.querySelectorAll('canvas')].length; const a = n(); for (const m of ['tech', 'edu', 'sim', 'tech', 'sim']) { va.setVisualMode(m, { save: false }); await new Promise(r => setTimeout(r, 60)); } va.stopSim(); return { a, b: n() }; });
+  const perf96 = { sim: pSim, edu: pEdu, tech: pTech, reduced: pRed, canvases: gl }; console.log('V9.6 medições de renderização (1 s):', JSON.stringify(perf96));
+  results.push([`V9.6 desempenho: Técnico em simulação sem re-render do diagrama (${pTech.n}/s vs Simulação ${pSim.n}/s, ${pSim.avg.toFixed(1)} ms); movimento reduzido ≤ 5/s (${pRed.n}); nenhum canvas/WebGL novo`, pTech.n <= 1 && pSim.n >= 10 && pRed.n <= 5 && pRed.n >= 1 && gl.a === gl.b]);
+  await w.close();
+}
 // ---- Plataforma móvel/Android: ponte nativa simulada (Capacitor), botão Voltar, arquivos, toque e telas pequenas ----
 {
   const ctx = await browser.newContext({ viewport: { width: 915, height: 412 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
