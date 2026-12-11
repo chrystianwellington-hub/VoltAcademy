@@ -1,0 +1,17 @@
+# V9_ROADMAP — Integração QElectroTech (somente Web)
+
+Uma fase por vez; cada fase termina com `npm test` + `tests/baseline-v8.test.mjs` aprovados, docs e
+`PROJECT_STATE.md` atualizados. Nenhuma fase remove ou altera comportamento V8.
+
+| Fase | Escopo | Critério de saída |
+|---|---|---|
+| **V9.1 Auditoria** (concluída) | Inventário V8, engenharia reversa do QET, matriz de paridade, licenças, estratégia, modelo unificado, conflitos, checkpoint e linha de base | Docs persistentes + tag `checkpoint/v8-baseline` + teste de linha de base |
+| **V9.2 Leitor de símbolos** | Parser `.elmt` → SVG nativo (primitivas, textos dinâmicos, bornes com orientação); tipo `qet~<uuid>` via Proxy (mesmo padrão de `clp~`); `doc.symbols` opcional | Símbolos de amostra renderizam idênticos à referência; projeto V8 inalterado (linha de base) |
+| **V9.3 Biblioteca** | Índice da coleção oficial (árvore de categorias, nomes pt_BR/en, busca, favoritos) carregado sob demanda; atribuição CC-BY na tela Sobre e no PDF | Busca e inserção de símbolo no diagrama; arquivo único continua funcionando offline com o subconjunto embutido |
+| **V9.4 Referências e identificação** | `info` (elementInformations), mestre/escravo (bobina ↔ contatos), renvois de folha (next/previous report), autonumeração de rótulos e fios, identificação planta/local | Tabela de contatos sob a bobina; navegação entre referências; motor elétrico intacto |
+| **V9.5 Bornes e listas** | Régua de bornes (strips, pontes, níveis), listas: materiais (BOM existente estendida), bornes, cabos, fios, sumário/nomenclatura | Listas no PDF e CSV; BOM V8 idêntica para projetos V8 |
+| **V9.6 Folio e documento** | Carimbo (titleblock) configurável, propriedades de folha (planta, local, índice de revisão), formas/textos livres, exportação SVG/PNG/DXF básica | PDF V8 inalterado para projetos sem carimbo novo |
+| **V9.7 Importar/exportar `.qet`** | Importação `.qet` (folios, elementos via `collection` embutida, condutores, textos) e exportação `.qet` compatível; editor de elementos simples | Ida e volta de projetos exemplo; relatório de itens não suportados |
+
+Fora do roadmap (decisão futura): `.qetdb`/SQLite, scripting, importadores EPLAN/EDZ/AASX/FluidSIM/sPlan,
+SpaceMouse, servidor ao vivo.

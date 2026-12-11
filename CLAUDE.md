@@ -17,5 +17,6 @@
   Se a pasta não estiver acessível na sessão, avisar que ficou pendente e como liberar o acesso.
 
 ## Projeto
+- V9 (integração QElectroTech, somente Web): ler `MASTER_CONTEXT.md` e `PROJECT_STATE.md` antes de trabalhar; fases em `V9_ROADMAP.md`.
 - Fonte única: `simulador/comandos-eletricos.html`; `npm run build` gera `dist/` (arquivo único); `npm test` roda a suíte Playwright.
 - Android: projeto Capacitor em `android/`, assets copiados de `www/` por `npm run android:sync`.

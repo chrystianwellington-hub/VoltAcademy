@@ -6,6 +6,7 @@
   "scripts": {
     "build": "node scripts/build-standalone.mjs",
     "test": "node scripts/build-standalone.mjs && node tests/simulacao.test.mjs",
+    "test:baseline": "node scripts/build-standalone.mjs && node tests/baseline-v8.test.mjs",
     "lint": "node scripts/lint.mjs",
     "build:web": "node scripts/build-web.mjs",
     "android:sync": "node scripts/build-web.mjs && npx cap sync android",
