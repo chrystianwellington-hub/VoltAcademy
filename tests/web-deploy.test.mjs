@@ -38,7 +38,7 @@ results.push([`Aplicação inicia no navegador sem instalação local (${loadMs}
 // biblioteca sob demanda (index + shards), busca e inserção de símbolo QET
 await w.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[1].build()); va.setView('diagram'); });
 await w.evaluate(() => document.querySelector('[data-folder="Biblioteca"]').click()); await w.waitForTimeout(1200);
-await w.evaluate(() => document.querySelector('[data-qgroup="el.contactors"]')?.click()); await w.waitForTimeout(1500);
+await w.evaluate(() => { const va = window.__va; va.LibUI.open.add('el'); va.LibUI.open.add('el.rel'); va.setActiveCategory('Biblioteca'); }); await w.waitForTimeout(1500);
 const lib = await w.evaluate(async () => { const va = window.__va, n = document.querySelectorAll('#folders [data-part^="qet~"]').length, s = va.qetSearch('contacteur').length; const k = document.querySelector('#folders [data-part^="qet~"]').dataset.part; await va.QetLib.ensure([k.slice(4)]); const c = va.addComp(k, 600, 300); va.render(); return { n, s, placed: !!document.querySelector(`#world [data-comp="${c.id}"]`), shards: va.QetLib.shards.size }; });
 results.push([`Biblioteca QElectroTech por HTTP: índice e ${lib.shards} shard(s) sob demanda, busca e inserção`, lib.n > 0 && lib.s > 0 && lib.placed && lib.shards >= 1 && /max-age/.test((hits.get('/qet-lib/index.js') || {})['Cache-Control'] || '')]);
 // simulação, 3D (WebGL), exportações e impressão sob a mesma CSP

@@ -224,9 +224,9 @@ results.push(['Lab: ABRIR PROJETO carrega o exemplo no simulador', await p.evalu
 
 await p.evaluate(() => { const va = window.__va; if (va.sim.running) va.stopSim(); va.load(va.EXAMPLES[1].build()); va.setView('diagram'); });
 await openPanel(p); await p.click('[data-look="2d"]');
-await p.click('[data-folder="Proteção"]');
+await p.evaluate(() => window.__va.setActiveCategory('Proteção')); await p.waitForTimeout(400);
 results.push(['Modo 2D: componentes desenhados como equipamentos', await p.evaluate(() => document.querySelectorAll('#cv .d2').length >= 5 && document.querySelectorAll('.part .d2').length >= 8)]);
-await p.click('[data-folder="Proteção"]');
+await p.evaluate(() => window.__va.setActiveCategory(null));
 await p.click('#bRun');
 await p.evaluate(() => { const va = window.__va; const s1 = va.doc().comps.find(c => c.tag === 'S1'); va.sim.pressed.add(s1.id); va.solve(); va.sim.pressed.clear(); va.solve(); });
 await p.waitForTimeout(1500);
@@ -312,17 +312,18 @@ const fresh = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 await fresh.goto(page); await fresh.waitForTimeout(500); await fresh.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[0].build()); va.setView('diagram'); });
 results.push(['Biblioteca: começa fechada e sem categoria ativa', await fresh.evaluate(() => window.__va.ui.activeCategory === null && !document.getElementById('drawer').classList.contains('open') && !document.querySelector('.railb.act'))]);
 const geo0 = await fresh.evaluate(() => ({ w: document.getElementById('cv').getBoundingClientRect().width, z: window.__va.ui.zoom, px: window.__va.ui.px }));
-await fresh.click('[data-folder="Comando"]'); await fresh.waitForTimeout(350);
-results.push(['Biblioteca: clicar abre só os componentes da categoria', await fresh.evaluate(() => { const parts = [...document.querySelectorAll('#folders [data-part]')].map(b => window.__va.TYPES[b.dataset.part].cat); return document.getElementById('drawer').classList.contains('open') && parts.length === 18 && parts.every(c => c === 'Comando') && !document.querySelector('details.folder'); })]);
+await fresh.click('[data-folder="Biblioteca"]'); await fresh.waitForTimeout(500);
+await fresh.evaluate(() => window.__va.setActiveCategory('Comando')); await fresh.waitForTimeout(400);
+results.push(['Biblioteca única (V9.8): a categoria Comando abre dentro da biblioteca com os componentes VoltAcademy da categoria', await fresh.evaluate(() => { const parts = [...document.querySelectorAll('[data-lnode="el.cmd"] [data-part]')].map(b => b.dataset.part).filter(k => !k.startsWith('qet~')).map(k => window.__va.TYPES[k].cat); return document.getElementById('drawer').classList.contains('open') && window.__va.ui.activeCategory === 'Biblioteca' && parts.length === 18 && parts.every(c => c === 'Comando'); })]);
 results.push(['Biblioteca: abrir não muda tamanho, zoom nem posição do desenho', await fresh.evaluate(g => { const r = document.getElementById('cv').getBoundingClientRect(); return r.width === g.w && window.__va.ui.zoom === g.z && window.__va.ui.px === g.px; }, geo0)]);
-results.push(['Energia: só a categoria ativa acende', await fresh.evaluate(() => { const on = document.querySelectorAll('#rail .energy-active'); return on.length === 1 && on[0].dataset.folder === 'Comando' && on[0].classList.contains('energy-indicator'); })]);
-await fresh.click('[data-folder="Proteção"]'); await fresh.waitForTimeout(350);
-results.push(['Biblioteca: outra categoria troca o conteúdo e mantém aberto', await fresh.evaluate(() => document.getElementById('drawer').classList.contains('open') && [...document.querySelectorAll('#folders [data-part]')].every(b => window.__va.TYPES[b.dataset.part].cat === 'Proteção') && document.querySelectorAll('#rail .energy-active').length === 1)]);
+results.push(['Energia: só o acesso ativo da barra lateral acende (Biblioteca)', await fresh.evaluate(() => { const on = document.querySelectorAll('#rail .energy-active'); return on.length === 1 && on[0].dataset.folder === 'Biblioteca' && on[0].classList.contains('energy-indicator'); })]);
+await fresh.evaluate(() => window.__va.setActiveCategory('Proteção')); await fresh.waitForTimeout(400);
+results.push(['Biblioteca: outra categoria abre o seu nó e mantém a biblioteca aberta', await fresh.evaluate(() => document.getElementById('drawer').classList.contains('open') && [...document.querySelectorAll('[data-lnode="el.prot"] [data-part]')].filter(b => !b.dataset.part.startsWith('qet~')).every(b => window.__va.TYPES[b.dataset.part].cat === 'Proteção') && !!document.querySelector('[data-lnode="el.prot"] [data-part="fusivel"]') && document.querySelectorAll('#rail .energy-active').length === 1)]);
 const before = await fresh.evaluate(() => window.__va.doc().comps.length);
-const src = await fresh.evaluate(() => { const r = document.querySelector('[data-part="fusivel"]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+const src = await fresh.evaluate(() => { const e = document.querySelector('[data-part="fusivel"]'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
 await fresh.mouse.move(src[0], src[1]); await fresh.mouse.down(); await fresh.mouse.move(src[0] + 200, src[1] + 40, { steps: 6 }); await fresh.mouse.move(900, 500, { steps: 8 }); await fresh.mouse.up(); await fresh.waitForTimeout(150);
 results.push(['Biblioteca: arrastar e soltar na folha insere o componente', await fresh.evaluate(n => { const d = window.__va.doc(); return d.comps.length === n + 1 && d.comps[d.comps.length - 1].type === 'fusivel'; }, before)]);
-await fresh.click('[data-folder="Proteção"]'); await fresh.waitForTimeout(350);
+await fresh.click('[data-folder="Biblioteca"]'); await fresh.waitForTimeout(350);
 results.push(['Biblioteca: clicar de novo fecha e apaga a luz', await fresh.evaluate(() => window.__va.ui.activeCategory === null && !document.getElementById('drawer').classList.contains('open') && !document.querySelector('#rail .energy-active'))]);
 results.push(['Energia: ferramenta, aba da folha e navegação ativas acesas', await fresh.evaluate(() => ['.tool.act', '.srow.act', '.nav.act'].every(q => { const e = document.querySelector(q); return e && e.classList.contains('energy-active'); }) && document.querySelectorAll('.tools .energy-active').length === 1)]);
 await fresh.close();
@@ -872,7 +873,7 @@ await jh.close();
   results.push(['Editor: botão Painel continua abrindo manualmente', (await st()).open]);
   await ed.evaluate(() => { const va = window.__va; va.ui.inspOpen = false; va.ui.multi.clear(); va.ui.sel = null; va.render(); }); await ed.waitForTimeout(300);
   // continuous insertion
-  const arm = async () => { await ed.evaluate(() => { if (window.__va.ui.activeCategory !== 'Contatores e relés') document.querySelector('[data-folder="Contatores e relés"]').click(); }); await ed.waitForTimeout(350); await ed.click('#folders [data-part="bobina"]'); await ed.waitForTimeout(150); };
+  const arm = async () => { await ed.evaluate(() => window.__va.setActiveCategory('Contatores e relés')); await ed.waitForTimeout(350); await ed.evaluate(() => document.querySelector('#folders [data-part="bobina"]').scrollIntoView({ block: 'center' })); await ed.click('#folders [data-part="bobina"]'); await ed.waitForTimeout(150); };
   await arm();
   const n0 = (await st()).n, h0 = await ed.evaluate(() => window.__va.rev());
   for (let i = 0; i < 5; i++) { const [x, y] = await scr(700 + i * 60, 760); await ed.mouse.move(x, y); await ed.mouse.click(x, y); await ed.waitForTimeout(90); }
@@ -890,7 +891,7 @@ await jh.close();
   results.push(['Inserção: Esc cancela', !(await st()).placing]);
   await arm(); await ed.click('#folders [data-part="bobina"]'); await ed.waitForTimeout(150);
   results.push(['Inserção: clicar de novo no item ativo cancela', !(await st()).placing]);
-  await arm(); await ed.click('[data-folder="Contatores e relés"]'); await ed.waitForTimeout(350);
+  await arm(); await ed.click('[data-folder="Biblioteca"]'); await ed.waitForTimeout(350);
   [gx, gy] = await scr(1000, 700); await ed.mouse.click(gx, gy); await ed.waitForTimeout(150);
   s1 = await st();
   results.push(['Inserção: fechar a categoria encerra a ferramenta (sem inserção invisível)', !s1.placing && s1.n === n0 + 5 && !await ed.evaluate(() => document.getElementById('drawer').classList.contains('open'))]);
@@ -1099,7 +1100,7 @@ await jh.close();
   await setup(1);
   await cw.evaluate(() => { const va = window.__va, d = va.doc(); d.comps = d.comps.filter(c => c.type !== 'contator_forca'); va.commitNow(); va.render(); });
   await cw.click('#tAuto'); await cw.waitForTimeout(80);
-  await cw.evaluate(() => { if (window.__va.ui.activeCategory !== 'Contatores e relés') document.querySelector('[data-folder="Contatores e relés"]').click(); }); await cw.waitForTimeout(350);
+  await cw.evaluate(() => { window.__va.setActiveCategory('Contatores e relés'); }); await cw.waitForTimeout(350); await cw.evaluate(() => document.querySelector('#folders [data-part="contator_forca"]').scrollIntoView({ block: 'center' }));
   await cw.click('#folders [data-part="contator_forca"]'); await cw.waitForTimeout(100);
   [x, y] = await scr(300, 640); await cw.mouse.move(x, y); await cw.mouse.click(x, y); await cw.waitForTimeout(150); await cw.keyboard.press('Escape');
   const autoN = await cw.evaluate(() => window.__va.doc().wires.length);
@@ -1766,24 +1767,25 @@ await jr.close();
   await q.goto(page); await q.waitForTimeout(500);
   await q.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[0].build()); va.setView('diagram'); }); await q.waitForTimeout(300);
   const clk = async s => { await q.evaluate(s => document.querySelector(s).click(), s); await q.waitForTimeout(700); };
-  const v8 = await q.evaluate(() => { const va = window.__va; return { rail: [...document.querySelectorAll('#rail [data-folder]')].map(b => b.dataset.folder), fam: Object.keys(va.PLC_FAMILIES || {}).length, json: va.serialize() }; });
-  results.push(['V9.2 bibliotecas V8 preservadas: 6 pastas originais + Biblioteca; projeto V8 salvo sem campo novo', v8.rail.join('|') === 'Alimentação|Comando|Contatores e relés|Proteção|Cargas e sinalização|CLP|Biblioteca' && !('symbols' in JSON.parse(v8.json))]);
-  await clk('[data-folder="Biblioteca"]'); await q.waitForTimeout(800);
-  const g = await q.evaluate(() => ({ tabs: [...document.querySelectorAll('#folders [data-qtab]')].map(b => b.textContent), groups: [...document.querySelectorAll('#folders [data-qgroup]')].map(b => b.firstElementChild.textContent), lic: document.querySelector('#folders .qlic').textContent, cnt: document.getElementById('drCount').textContent }));
-  const elNeed = ['Fontes de alimentação', 'Proteção', 'Disjuntores', 'Fusíveis', 'Contatores (bobinas e contatos)', 'Relés', 'Temporizadores', 'Botões e comando', 'Sensores', 'Motores', 'Transformadores', 'Instrumentação', 'Bornes e réguas', 'Pneumática', 'Hidráulica', 'Demais categorias QElectroTech'];
-  results.push(['V9.2 biblioteca: abas Elétrica/Automação/Categorias/Favoritos/Recentes (+ Meus na V9.4); grupos elétricos pedidos; 9028 símbolos; atribuição CC-BY visível', g.tabs.join() === 'Elétrica,Automação,Categorias,Favoritos,Recentes,Meus' && elNeed.every(n => g.groups.includes(n)) && g.cnt === '9028' && /CC-BY 3\.0/.test(g.lic)]);
-  await clk('[data-qtab="auto"]');
-  const a = await q.evaluate(() => [...document.querySelectorAll('#folders [data-qgroup]')].map(b => b.firstElementChild.textContent));
-  results.push(['V9.2 automação: CLP V8 existente, CPUs, E/S digitais e analógicas, expansão, comunicação, IHM, inversores', ['Biblioteca CLP existente (V8)', 'CPUs / controladores', 'E/S digitais', 'E/S analógicas', 'Módulos de expansão', 'Módulos de comunicação', 'IHM (HMI)', 'Inversores e acionamentos'].every(n => a.includes(n))]);
-  await clk('[data-qgroup="plc"]'); await q.waitForTimeout(1200);
+  const v8 = await q.evaluate(() => { const va = window.__va; return { rail: [...document.querySelectorAll('#rail button')].map(b => b.textContent.trim()), cats: Object.values(va.LIB_TREE).flatMap(n => (n.kids || []).map(k => k.cat).filter(Boolean)), json: va.serialize() }; });
+  results.push(['V9.8 barra lateral: só Projeto e Biblioteca; as 6 categorias V8 continuam na biblioteca única; projeto V8 salvo sem campo novo', v8.rail.join('|') === 'Projeto|Biblioteca' && v8.cats.join('|') === 'Alimentação|Comando|Contatores e relés|Proteção|Cargas e sinalização|CLP' && !('symbols' in JSON.parse(v8.json))]);
+  const nodes = async (...ks) => { await q.evaluate(ks => { const va = window.__va; va.LibUI.open.clear(); ks.forEach(k => va.LibUI.open.add(k)); va.setActiveCategory('Biblioteca'); }, ks); await q.waitForTimeout(900); };
+  await clk('[data-folder="Biblioteca"]'); await q.waitForTimeout(800); await nodes('el', 'auto', 'fluid');
+  const g = await q.evaluate(() => ({ sum: [...document.querySelectorAll('#folders summary[data-lsum]')].map(b => b.firstElementChild.textContent), lic: document.querySelector('#folders .qlic').textContent, cnt: document.getElementById('drCount').textContent, txt: document.getElementById('folders').textContent }));
+  const elNeed = ['Favoritos', 'Recentes', 'Elétrica', 'Alimentação', 'Comando', 'Contatores e relés', 'Proteção', 'Cargas e sinalização', 'Bornes e réguas', 'Instrumentos de medição', 'Automação / CLP', 'Pneumática / hidráulica', 'Pneumática', 'Hidráulica', 'Coleção QElectroTech (hierarquia original)', 'Meus componentes'];
+  results.push(['V9.8 biblioteca única: favoritos, recentes, Elétrica (categorias VoltAcademy + grupos QET equivalentes), Automação/CLP, fluidos, hierarquia original e meus componentes; sem "Demais categorias"; 9028 + 58 contados; CC-BY visível', elNeed.every(n => g.sum.includes(n)) && !/Demais categorias/.test(g.txt) && g.cnt === '9086' && /CC-BY 3\.0/.test(g.lic)]);
+  const a = g.sum;
+  results.push(['V9.2 automação: CLP V8 existente, CPUs, E/S digitais e analógicas, expansão, comunicação, IHM, inversores', ['CLP (perfis de hardware VoltAcademy)', 'CPUs / controladores', 'E/S digitais', 'E/S analógicas', 'Módulos de expansão', 'Módulos de comunicação', 'IHM (HMI)', 'Inversores e acionamentos'].every(n => a.includes(n))]);
+  await nodes('auto', 'auto.plc', 'hw.micro800', 'hw.s71200', 'hw.m221'); await q.waitForTimeout(1200);
   const plc = await q.evaluate(() => { const va = window.__va, d = [...document.querySelectorAll('#folders .qplc')]; return { fam: d.map(x => x.querySelector('summary b').textContent), native: d.every(x => x.querySelector('[data-part="clp"]')), sym: d.map(x => x.querySelectorAll('[data-part^="qet~"],[data-qneed]').length), sim: va.TYPES.clp.sim !== false, fams: Object.keys(va.PLC_FAMILIES).join(), presets: JSON.stringify(va.PLC_PRESETS) }; });
   results.push(['V9.2 CLP: fabricante › família com o perfil V8 simulável e símbolos QET vinculados; nenhum perfil novo', plc.fam.length === 3 && plc.native && plc.sym.every(n => n >= 1) && plc.sim && plc.fams === 'micro800,s71200,m221' && plc.presets === '{"8/6":[8,6],"16/6":[16,6],"24/6":[24,6]}']);
-  await clk('[data-qtab="el"]'); await clk('[data-qgroup="el.contactors"]'); await q.waitForTimeout(1200);
-  const lst = await q.evaluate(() => ({ n: document.querySelectorAll('#folders [data-part^="qet~"]').length, svg: document.querySelectorAll('#folders [data-part^="qet~"] svg line, #folders [data-part^="qet~"] svg rect').length, more: !!document.querySelector('#folders [data-qmore]'), shards: window.__va.QetLib.shards.size, total: window.__va.QetLib.idx.shards }));
-  results.push(['V9.2 carregamento sob demanda: grupo lista 60 itens desenhados e carrega só os shards necessários', lst.n === 60 && lst.svg > 60 && lst.more && lst.shards >= 1 && lst.shards < lst.total / 4]);
+  const sh0 = await q.evaluate(() => [...window.__va.QetLib.shards.keys()]);
+  await nodes('el', 'el.rel'); await q.waitForTimeout(1200);
+  const lst = await q.evaluate(sh0 => ({ extra: [...window.__va.QetLib.shards.keys()].filter(k => !sh0.includes(k) && ![...document.querySelectorAll('#folders [data-part^="qet~"]')].some(b => String(window.__va.QetLib.row(b.dataset.part.slice(4))[6]) === String(k).replace(/\D/g, '').replace(/^0+(?=\d)/, ''))).length, n: document.querySelectorAll('#folders [data-part^="qet~"]').length, svg: document.querySelectorAll('#folders [data-part^="qet~"] svg line, #folders [data-part^="qet~"] svg rect').length, more: !!document.querySelector('#folders [data-lmore="el.rel:el.contactors"]'), shards: window.__va.QetLib.shards.size, total: window.__va.QetLib.idx.shards }), sh0);
+  results.push([`V9.2/V9.8 carregamento sob demanda: só o nó aberto é renderizado (40 por grupo + Mostrar mais) e carrega só os shards dos itens visíveis (${lst.shards}/${lst.total} no total)`, lst.n >= 40 && lst.n <= 120 && lst.svg > 40 && lst.more && lst.shards >= 1 && lst.extra === 0 && lst.shards < lst.total / 2]);
   // favoritos
   const fk = await q.evaluate(() => document.querySelector('#folders [data-qfav]').dataset.qfav);
-  await clk(`[data-qfav="${fk}"]`); await clk('[data-qtab="fav"]');
+  await clk(`[data-qfav="${fk}"]`); await nodes('fav');
   results.push(['V9.2 favoritos: estrela guarda o componente e a aba Favoritos o mostra', await q.evaluate(k => !!document.querySelector(`#folders [data-part="${k}"]`) && window.__va.QetPrefs.get('fav')[0] === k, fk)]);
   // busca (sem acento, nos nomes traduzidos e nas bibliotecas V8)
   await q.evaluate(() => { const s = document.getElementById('search'); s.value = 'disjuntor motor'; s.dispatchEvent(new Event('input')); }); await q.waitForTimeout(900);
@@ -1791,7 +1793,7 @@ await jr.close();
   results.push(['V9.2 busca: índice único (VoltAcademy + QET), sem acento e por nome traduzido', se.n > 3 && se.native && se.api > 10 && se.acc > 10]);
   // inserir no diagrama pelo fluxo do usuário (clique na peça + clique na folha)
   await q.evaluate(() => { const s = document.getElementById('search'); s.value = ''; s.dispatchEvent(new Event('input')); }); await q.waitForTimeout(300);
-  await clk('[data-qtab="el"]'); await clk('[data-qgroup="el.contactors"]'); await q.waitForTimeout(1000);
+  await nodes('el', 'el.rel'); await q.waitForTimeout(1000);
   const key = await q.evaluate(() => { const b = document.querySelector('#folders [data-part^="qet~"]'); b.click(); return b.dataset.part; });
   const box = await q.locator('#cv').boundingBox(); await q.mouse.click(box.x + box.width * .55, box.y + box.height * .3); await q.waitForTimeout(400);
   const ins = await q.evaluate(k => { const va = window.__va, c = va.doc().comps.find(x => x.type === k); if (!c) return null; va.ui.sel = { kind: 'comp', id: c.id }; va.ui.inspOpen = true; va.ui.pmTab = 'props'; va.render();
@@ -1853,7 +1855,7 @@ await jr.close();
   // CLP sem CLP no projeto: fica no diagrama e abre a categoria CLP
   await w.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[0].build()); va.setView('diagram'); }); await w.waitForTimeout(300);
   await w.click('[data-ws="plc"]'); await w.waitForTimeout(400);
-  results.push(['V9.3 CLP sem controlador: permanece na Elétrica e abre a pasta CLP para inserir um', await w.evaluate(() => { const va = window.__va; return va.ui.view === 'diagram' && va.ui.activeCategory === 'CLP'; })]);
+  results.push(['V9.3 CLP sem controlador: permanece na Elétrica e abre a pasta CLP para inserir um', await w.evaluate(() => { const va = window.__va; return va.ui.view === 'diagram' && va.ui.activeCategory === 'Biblioteca' && va.LibUI.open.has('auto.plc') && !!document.querySelector('[data-lnode="auto.plc"] [data-part="clp"]'); })]);
   // barra lateral única: árvore do projeto
   await w.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[1].build()); va.setView('diagram'); }); await w.waitForTimeout(350);
   await w.click('[data-side="tree"]'); await w.waitForTimeout(400);
@@ -2338,7 +2340,7 @@ await jr.close();
     const P = t => `&quot;&gt;&lt;img src=x onerror=&quot;top.__pwned.push('${t}')&quot;&gt;`;
     const D = va.parseELMT(`<definition type="element" width="40" height="40" hotspot_x="20" hotspot_y="20"><names><name lang="pt_BR">${P('en')}</name></names><description><text x="0" y="0" size="9" text="${P('et')}" color="${P('ec')}"/><terminal x="0" y="-20" orientation="n" name="${P('etn')}"/><terminal x="0" y="20" orientation="s"/></description></definition>`, 'user/x.elmt');
     const id = va.registerDef(D, 'u'); va.UserLib.put(id, va.QetLib.defs.get(id)); va.load(va.EXAMPLES[1].build()); va.setView('diagram'); va.addComp('qet~' + id, 400, 300); await views();
-    document.querySelectorAll('[data-folder="Biblioteca"]').forEach(b => b.click()); await new Promise(r => setTimeout(r, 300)); document.querySelector('[data-qtab="user"]')?.click(); await new Promise(r => setTimeout(r, 300));
+    document.querySelectorAll('[data-folder="Biblioteca"]').forEach(b => b.click()); await new Promise(r => setTimeout(r, 300)); window.__va.LibUI.open.add('user'); window.__va.setActiveCategory('Biblioteca'); await new Promise(r => setTimeout(r, 300));
     await new Promise(r => setTimeout(r, 300)); o.pw = [...new Set(window.__pwned)]; o.dom = !!document.querySelector('img[src="x"], [onerror], [onload]'); return o; });
   results.push([`V9.7 injeção: ${inj.n} valores hostis (texto, número, cor, logotipo, anotações, símbolo embutido, .qet, .elmt) em todas as telas, relatórios, impressão e exportações sem executar script`, inj.pw.length === 0 && !inj.dom && inj.hits.length === 0 && inj.n > 300 && ext97.size === 0]);
   // --- XML inválido / hostil ---
@@ -2384,6 +2386,70 @@ await jr.close();
     return { n0, n1, h0: Math.round(h0 / 1048576), h1: Math.round(h1 / 1048576), c0, c1, k1: va.sim.coils ? 1 : 0 }; });
   console.log('V9.7 navegação repetida:', JSON.stringify(nv));
   results.push([`V9.7 navegação repetida: 40 ciclos por todas as áreas e telas com a simulação rodando sem erro, sem acumular DOM (${nv.n0}→${nv.n1} nós) nem canvas (${nv.c0}→${nv.c1}); heap ${nv.h0}→${nv.h1} MB`, nv.n1 <= nv.n0 * 1.1 + 50 && nv.c1 === nv.c0 && (!nv.h0 || nv.h1 <= nv.h0 * 1.5 + 20)]);
+  await w.close();
+}
+
+// ---- V9.8 B: TAGs e números de condutores fora de símbolos, bornes e fios ----
+{
+  const w = await browser.newPage({ viewport: { width: 1400, height: 900 } }); const err98 = []; w.on('pageerror', e => err98.push(e.message));
+  await w.goto(page); await w.waitForTimeout(600);
+  // auditoria geométrica independente: caixa real do texto (getBBox + CTM) contra os trechos de fio do DOM
+  await w.evaluate(() => { window.__aud98 = () => { const cv = document.getElementById('cv'), root = cv.querySelector('g.wires').parentNode, M = root.getCTM().inverse();
+    const box = el => { const b = el.getBBox(), m = M.multiply(el.getCTM()), P = [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]); return [Math.min(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[0])), Math.max(...P.map(p => p[1]))]; };
+    const segs = []; for (const p of cv.querySelectorAll('path.w')) { const pts = (p.getAttribute('d').match(/-?[\d.]+ -?[\d.]+/g) || []).map(s => s.split(' ').map(Number)); for (let i = 0; i < pts.length - 1; i++) segs.push({ w: p.dataset.wire, b: [Math.min(pts[i][0], pts[i + 1][0]) - 1, Math.min(pts[i][1], pts[i + 1][1]) - 1, Math.max(pts[i][0], pts[i + 1][0]) + 1, Math.max(pts[i][1], pts[i + 1][1]) + 1] }); }
+    const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+    const o = { tags: 0, tagOnWire: 0, nos: 0, noOnOwn: 0, noOnWire: 0, col: cv.querySelectorAll('.lblcol').length };
+    for (const t of cv.querySelectorAll('text.tag:not(.lblcol), text.qlab')) { o.tags++; const b = box(t); if (segs.some(s => hit(b, s.b))) o.tagOnWire++; }
+    for (const g of cv.querySelectorAll('g.wno:not(.lblcol)')) { o.nos++; const b = box(g.querySelector('rect')); if (segs.some(s => s.w === g.dataset.wire && hit(b, s.b))) o.noOnOwn++; if (segs.some(s => hit(b, s.b))) o.noOnWire++; }
+    return o; }; });
+  // fixture da Evidência 02 (setas de referência E4..E8 e condutores 1/2)
+  const fx = await w.evaluate(async () => {
+    const va = window.__va; await va.QetLib.loadIndex(); await va.QetLib.ensure(['q2e3c3019a6', 'q0a8670bb2e']);
+    va.load(va.blankProject ? va.blankProject() : va.EXAMPLES[0].build()); va.setView('diagram'); const d = va.doc(); d.comps = []; d.wires = [];
+    const add = (k, x, y, tag) => { const c = va.addComp('qet~' + k, x, y); c.tag = tag; return c; };
+    const e6 = add('q2e3c3019a6', 200, 200, 'E6'), e4 = add('q2e3c3019a6', 240, 280, 'E4'), e7 = add('q0a8670bb2e', 520, 300, 'E7'), e5 = add('q2e3c3019a6', 300, 440, 'E5'), e8 = add('q0a8670bb2e', 560, 410, 'E8');
+    d.wires.push({ id: 'wf1', a: { c: e4.id, t: 't0' }, b: { c: e7.id, t: 't0' }, color: '#c0392b', no: '1', pts: [] }, { id: 'wf2', a: { c: e5.id, t: 't0' }, b: { c: e8.id, t: 't0' }, color: '#c0392b', no: '2', pts: [] });
+    va.commitNow(); va.render();
+    const lab = [...document.querySelectorAll('#cv .qlab')].map(t => { const g = t.closest('[data-comp]'), sym = g.querySelector('.sym'), tb = t.getBoundingClientRect(), poly = [...sym.querySelectorAll('path,polygon,line')].map(e => e.getBoundingClientRect()); return { t: t.textContent, a: t.getAttribute('text-anchor'), over: poly.some(r => tb.left < r.right - 1 && tb.right > r.left + 1 && tb.top < r.bottom - 1 && tb.bottom > r.top + 1) }; });
+    return { lab, aud: window.__aud98(), nos: [...document.querySelectorAll('#cv g.wno')].length };
+  });
+  results.push([`V9.8 Evidência 02 (fixture): TAGs E4–E8 fora das setas (alinhamento QET: ${fx.lab.map(l => l.t + '→' + (l.a || 'start')).join(' ')}) e números 1/2 ao lado dos condutores`, fx.lab.length === 5 && fx.lab.every(l => !l.over) && fx.lab.filter(l => l.a === 'end').length === 3 && fx.aud.tagOnWire === 0 && fx.nos === 2 && fx.aud.noOnOwn === 0 && fx.aud.noOnWire === 0]);
+  // correção global: todos os exemplos e folhas
+  const gl = await w.evaluate(() => { const va = window.__va, t = { tags: 0, tagOnWire: 0, nos: 0, noOnOwn: 0, noOnWire: 0, col: 0, sheets: 0 };
+    for (const ex of va.EXAMPLES) { va.load(ex.build()); va.setView('diagram'); for (const sh of va.doc().sheets) { va.ui.sheet = sh.id; va.render(); const o = window.__aud98(); t.sheets++; for (const k of Object.keys(o)) t[k] += o[k]; } }
+    return t; });
+  results.push([`V9.8 correção global: ${gl.sheets} folhas de exemplo, ${gl.tags} TAGs sem cruzar fio, ${gl.nos} números fora do próprio fio e de outros fios; ${gl.col} sem espaço sinalizados para ajuste`, gl.tags > 300 && gl.tagOnWire === 0 && gl.nos > 600 && gl.noOnOwn === 0 && gl.noOnWire === 0 && gl.col < gl.nos * .03]);
+  // mover manualmente, persistir, restaurar
+  const mv = await w.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[0].build()); va.setView('diagram'); va.ui.zoom = 1; va.ui.px = 0; va.ui.py = 0; const c = va.doc().comps.find(x => x.tag === 'Q1'); va.ui.sel = { kind: 'comp', id: c.id }; va.ui.inspOpen = true; va.ui.pmTab = 'props'; va.render(); const r = document.querySelector(`#cv [data-tagof="${c.id}"]`).getBoundingClientRect(); return { id: c.id, x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  await w.mouse.move(mv.x, mv.y); await w.mouse.down(); await w.mouse.move(mv.x + 30, mv.y + 20, { steps: 5 }); await w.mouse.up(); await w.waitForTimeout(150);
+  const mv2 = await w.evaluate(id => { const va = window.__va, c = va.doc().comps.find(x => x.id === id), ofs = c.tagOfs && [...c.tagOfs], pos = [c.x, c.y], conn = JSON.stringify(va.doc().wires.map(x => [x.a, x.b]));
+    const j = va.serialize(); va.load(j); const c2 = va.doc().comps.find(x => x.id === id); va.ui.sel = { kind: 'comp', id }; va.ui.inspOpen = true; va.ui.pmTab = 'props'; va.render(); const kept = JSON.stringify(c2.tagOfs) === JSON.stringify(ofs);
+    document.getElementById('aTagReset').click(); const c3 = va.doc().comps.find(x => x.id === id); return { ofs, kept, moved: c3.x === pos[0] && c3.y === pos[1], conn: conn === JSON.stringify(va.doc().wires.map(x => [x.a, x.b])), reset: !('tagOfs' in c3), json: !('tagOfs' in JSON.parse(va.serialize()).comps.find(x => x.id === id)) }; }, mv.id);
+  results.push(['V9.8 mover TAG: arrastar o texto do componente selecionado grava o deslocamento, não move o componente nem a ligação, persiste ao salvar/reabrir e "Restaurar posição padrão" remove o campo', !!mv2.ofs && Math.abs(mv2.ofs[0] - 30) <= 2 && Math.abs(mv2.ofs[1] - 20) <= 2 && mv2.kept && mv2.moved && mv2.conn && mv2.reset && mv2.json]);
+  // número do condutor: mover, ocultar e mostrar
+  const wn = await w.evaluate(() => { const va = window.__va, wr = va.doc().wires.find(x => x.no && document.querySelector(`#cv [data-wno="${x.id}"]`)); va.ui.sel = { kind: 'wire', id: wr.id }; va.ui.inspOpen = true; va.render(); const r = document.querySelector(`#cv [data-wno="${wr.id}"]`).getBoundingClientRect(); return { id: wr.id, x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  await w.mouse.move(wn.x, wn.y); await w.mouse.down(); await w.mouse.move(wn.x - 25, wn.y - 18, { steps: 5 }); await w.mouse.up(); await w.waitForTimeout(150);
+  const wn2 = await w.evaluate(id => { const va = window.__va, wr = va.doc().wires.find(x => x.id === id), ofs = wr.noOfs && [...wr.noOfs], rr = document.querySelector(`#cv [data-wno="${id}"]`).getBoundingClientRect(), at = [rr.x + rr.width / 2, rr.y + rr.height / 2]; va.ui.sel = { kind: 'wire', id }; va.render(); document.getElementById('fNoShow').click(); const hidden = !document.querySelector(`#cv [data-wno="${id}"]`) && va.doc().wires.find(x => x.id === id).noHide === true;
+    va.ui.sel = { kind: 'wire', id }; va.render(); document.getElementById('fNoShow').click(); const back = !!document.querySelector(`#cv [data-wno="${id}"]`); va.ui.sel = { kind: 'wire', id }; va.render(); document.getElementById('aNoReset').click(); return { ofs, at, hidden, back, reset: !('noOfs' in va.doc().wires.find(x => x.id === id)) }; }, wn.id);
+  results.push(['V9.8 número do condutor: arrastar grava o deslocamento, ocultar/mostrar e restaurar posição padrão', !!wn2.ofs && Math.abs(wn2.at[0] - wn.x + 25) <= 3 && Math.abs(wn2.at[1] - wn.y + 18) <= 3 && wn2.hidden && wn2.back && wn2.reset]);
+  // rotação, espelhamento e zoom
+  const rz = await w.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[1].build()); va.setView('diagram'); const o = [];
+    for (const c of va.doc().comps.filter(x => !va.TYPES[x.type].notag).slice(0, 8)) { c.rot = 90; c.mx = 1; }
+    va.commitNow(); va.render(); const a1 = window.__aud98(), L1 = JSON.stringify([...va.lastLabelLayout().tags]);
+    va.ui.zoom = 2.3; va.ui.px = -400; va.render(); const L2 = JSON.stringify([...va.lastLabelLayout().tags]);
+    const up = [...document.querySelectorAll('#cv [data-comp] text.tag')].every(t => { const m = t.getCTM(); return Math.abs(m.b) < 1e-6 && m.a > 0; });
+    return { a1, same: L1 === L2, up }; });
+  results.push(['V9.8 rotação/espelhamento/zoom: TAGs continuam legíveis (horizontais), fora dos fios, e o posicionamento não depende do zoom', rz.a1.tagOnWire === 0 && rz.same && rz.up]);
+  // exportação SVG = desenho; sem marcações de edição
+  const ex = await w.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[0].build()); va.setView('diagram'); va.render(); const live = [...document.querySelectorAll('#cv g.wno')].map(g => g.getAttribute('transform')).sort().join('|'); const svg = va.exportSheetSVG(); const out = (svg.match(/class="wno[^"]*"[^>]*transform="[^"]+"/g) || []).map(s => s.match(/transform="([^"]+)"/)[1]).sort().join('|'); return { same: live === out && live.length > 0, clean: !/data-tagof=|data-wno=|class="[^"]*lblcol/.test(svg) }; });
+  results.push(['V9.8 exportação SVG: TAGs e números nas mesmas posições do editor, sem marcações de edição', ex.same && ex.clean]);
+  // campos opcionais validados ao abrir; projeto sem os campos inalterado
+  const vf = await w.evaluate(() => { const va = window.__va, j = JSON.parse(JSON.stringify(va.EXAMPLES[0].build())); const before = va.serialize ? null : null;
+    j.comps[0].tagOfs = ['x', 1e9]; j.comps[1].tagOfs = [12.4, -8]; j.comps[2].tagHide = 'sim'; j.comps[3].tagHide = true; j.wires[0].noOfs = [NaN, 3]; j.wires[1].noHide = true;
+    va.load(JSON.stringify(j)); const d = va.doc(); const plain = JSON.parse(JSON.stringify(va.EXAMPLES[1].build())); va.load(JSON.stringify(plain)); const s2 = JSON.parse(va.serialize());
+    return { a: !('tagOfs' in d.comps[0]), b: JSON.stringify(d.comps[1].tagOfs) === '[12,-8]', c: !('tagHide' in d.comps[2]), e: d.comps[3].tagHide === true, f: !('noOfs' in d.wires[0]), g: d.wires[1].noHide === true, plain: !s2.comps.some(c => 'tagOfs' in c || 'tagHide' in c) && !s2.wires.some(x => 'noOfs' in x || 'noHide' in x) }; });
+  results.push(['V9.8 formato: deslocamentos/visibilidade opcionais validados ao abrir (inválidos descartados) e projetos sem ajuste salvam sem campo novo', Object.values(vf).every(Boolean)]);
+  results.push(['V9.8 B sem erros de JavaScript', err98.length === 0]);
   await w.close();
 }
 
