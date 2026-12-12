@@ -1921,8 +1921,8 @@ await jr.close();
   const cp = await w.evaluate(() => { const va = window.__va, c = va.doc().comps.find(x => x.sheet === va.ui.sheet && x.tag === 'K1') || va.doc().comps.find(x => x.sheet === va.ui.sheet); const r = document.querySelector(`#cv [data-comp="${c.id}"]`).getBoundingClientRect(); return { id: c.id, rot: c.rot || 0, x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
   await w.mouse.click(cp.x, cp.y, { button: 'right' }); await w.waitForTimeout(200);
   const cm = await w.evaluate(id => ({ open: !document.getElementById('ctxMenu').hidden, items: [...document.querySelectorAll('#ctxMenu [data-cm]')].map(b => b.dataset.cm), sel: window.__va.ui.sel && window.__va.ui.sel.id === id }), cp.id);
-  results.push(['V9.3 menu de contexto no componente: Propriedades, Girar, Duplicar, Copiar e Excluir', cm.open && cm.sel && ['props', 'rot', 'dup', 'copy', 'del'].every(k => cm.items.includes(k))]);
-  await w.click('#ctxMenu [data-cm="rot"]'); await w.waitForTimeout(200);
+  results.push(['V9.3 menu de contexto no componente: Propriedades, Girar, Duplicar, Copiar e Excluir', cm.open && cm.sel && ['comp.props', 'comp.rotate', 'comp.dup', 'comp.copy', 'comp.del'].every(k => cm.items.includes(k))]);
+  await w.click('#ctxMenu [data-cm="comp.rotate"]'); await w.waitForTimeout(200);
   const rot = await w.evaluate(id => window.__va.doc().comps.find(c => c.id === id).rot || 0, cp.id);
   await w.keyboard.press('Control+KeyZ'); await w.waitForTimeout(200);
   results.push(['V9.3 contexto: Girar usa a mesma ação do editor e Ctrl+Z desfaz', rot === (cp.rot + 90) % 360 && await w.evaluate(([id, r]) => (window.__va.doc().comps.find(c => c.id === id).rot || 0) === r, [cp.id, cp.rot]) && await w.evaluate(() => document.getElementById('ctxMenu').hidden)]);
@@ -1930,7 +1930,7 @@ await jr.close();
   await w.mouse.click(box.x + box.width - 40, box.y + box.height - 40, { button: 'right' }); await w.waitForTimeout(200);
   const ce = await w.evaluate(() => ({ items: [...document.querySelectorAll('#ctxMenu [data-cm]')].map(b => b.dataset.cm + (b.disabled ? '-' : '')) }));
   await w.keyboard.press('Escape'); await w.waitForTimeout(100);
-  results.push(['V9.3 contexto na área vazia: Colar (desativado sem cópia), Selecionar tudo, Enquadrar, Nova folha; Esc fecha', ['paste-', 'selall', 'fit', 'newsheet'].every(k => ce.items.includes(k)) && await w.evaluate(() => document.getElementById('ctxMenu').hidden)]);
+  results.push(['V9.3 contexto na área vazia: Colar (desativado sem cópia), Selecionar tudo, Enquadrar, Nova folha; Esc fecha', ['sheet.paste-', 'sheet.selall', 'sheet.fit', 'sheet.new'].every(k => ce.items.includes(k)) && await w.evaluate(() => document.getElementById('ctxMenu').hidden)]);
   await w.evaluate(() => { const va = window.__va; va.ui.placing = 'bobina'; va.render(); });
   await w.mouse.move(box.x + 300, box.y + 300); await w.mouse.click(box.x + 300, box.y + 300, { button: 'right' }); await w.waitForTimeout(200);
   results.push(['V9.3 botão direito com ferramenta ativa continua cancelando a inserção (sem abrir o menu)', await w.evaluate(() => !window.__va.ui.placing && document.getElementById('ctxMenu').hidden)]);
@@ -2451,6 +2451,81 @@ await jr.close();
   results.push(['V9.8 formato: deslocamentos/visibilidade opcionais validados ao abrir (inválidos descartados) e projetos sem ajuste salvam sem campo novo', Object.values(vf).every(Boolean)]);
   results.push(['V9.8 B sem erros de JavaScript', err98.length === 0]);
   await w.close();
+}
+
+// ---- V9.8-C: folhas, menus de contexto e registro único de ações ----
+{
+  const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } }); const w = await ctx.newPage(); const errs = [];
+  w.on('pageerror', e => errs.push(String(e))); await w.goto(page); await w.waitForFunction(() => window.__va && window.__va.EXAMPLES);
+  await w.evaluate(() => { const va = window.__va; va.load(JSON.parse(JSON.stringify(va.EXAMPLES[0].build()))); va.ui.view = 'diagram'; va.render(); });
+  await w.waitForTimeout(200);
+  // registro: ids únicos, todo item tem handler, ids do QET no formato diagrameditor.*
+  const reg = await w.evaluate(() => { const A = window.__va.ACTIONS; return { n: A.length, uniq: new Set(A.map(a => a.id)).size === A.length, fn: A.every(a => typeof a.run === 'function' && a.label && a.ctx.length), qet: A.filter(a => a.qet).every(a => /^diagrameditor\.[a-z_]+$/.test(a.qet)),
+    ctxs: ['sheet', 'comp', 'wire', 'tree'].map(c => A.filter(a => a.ctx.includes(c)).length) }; });
+  results.push(['V9.8 registro único de ações: ids únicos, todo item com handler e rótulo, ids originais do QET válidos, ações para folha/componente/condutor/árvore', reg.uniq && reg.fn && reg.qet && reg.n >= 25 && reg.ctxs.every(n => n >= 4)]);
+  // menu de contexto na área vazia
+  const empty = await w.evaluate(() => { const r = document.querySelector('#cv').getBoundingClientRect(); for (let y = r.y + 60; y < r.bottom - 60; y += 23) for (let x = r.x + 80; x < r.right - 80; x += 31) if (window.__va.sheetEmptyAt(x, y)) return [x, y]; return null; });
+  await w.mouse.click(empty[0], empty[1], { button: 'right' });
+  const m1 = await w.evaluate(() => [...document.querySelectorAll('#ctxMenu [data-cm]')].map(b => b.dataset.cm + (b.disabled ? '!' : '')));
+  results.push(['V9.8 menu de contexto da folha: selecionar tudo, enquadrar, nova folha, propriedades, colunas/linhas, grade e colar (desabilitado sem área de transferência)', ['sheet.selall', 'sheet.fit', 'sheet.new', 'sheet.props', 'sheet.addcol', 'sheet.delcol', 'sheet.addrow', 'sheet.delrow', 'sheet.grid'].every(k => m1.includes(k)) && m1.includes('sheet.paste!')]);
+  // adicionar/remover coluna e linha pelo menu + desfazer/refazer
+  const z0 = await w.evaluate(() => { const s = window.__va.doc().sheets.find(x => x.id === window.__va.ui.sheet); return [s.cols || 12, s.rows || 6]; });
+  await w.click('#ctxMenu [data-cm="sheet.addcol"]'); await w.mouse.click(empty[0], empty[1], { button: 'right' }); await w.click('#ctxMenu [data-cm="sheet.addrow"]');
+  const z1 = await w.evaluate(() => { const va = window.__va, s = va.doc().sheets.find(x => x.id === va.ui.sheet); return [s.cols, s.rows, document.querySelectorAll('#cv .rul text').length]; });
+  await w.evaluate(() => { window.__va.undo(); window.__va.undo(); }); const z2 = await w.evaluate(() => { const va = window.__va, s = va.doc().sheets.find(x => x.id === va.ui.sheet); return [s.cols, s.rows]; });
+  await w.evaluate(() => window.__va.redo()); const z3 = await w.evaluate(() => { const va = window.__va, s = va.doc().sheets.find(x => x.id === va.ui.sheet); return [s.cols, s.rows]; });
+  await w.evaluate(() => { window.__va.runAction('sheet.delcol'); window.__va.runAction('sheet.delrow'); });
+  const z4 = await w.evaluate(() => { const va = window.__va, s = va.doc().sheets.find(x => x.id === va.ui.sheet); return [s.cols, s.rows]; });
+  results.push(['V9.8 adicionar/remover coluna e linha: quadro de referência atualizado, desfazer e refazer', z1[0] === z0[0] + 1 && z1[1] === z0[1] + 1 && z1[2] === z1[0] + z1[1] && z2[0] === z0[0] && z2[1] === z0[1] && z3[0] === z0[0] + 1 && z4[0] === z0[0] && z4[1] === z0[1] - 1]);
+  // duplo clique em área vazia abre propriedades da folha; salvar persiste por folha
+  await w.evaluate(() => window.__va.redo());
+  await w.mouse.dblclick(empty[0], empty[1]); await w.waitForTimeout(100);
+  const dlg = await w.evaluate(() => !!document.querySelector('#dSheetSec') && !!document.querySelector('#dCols'));
+  await w.fill('#dFolio', '%{area}-%id'); await w.fill('#dSRev', 'C'); await w.fill('#dSAuth', 'Eng. Teste'); await w.fill('#dSDate', '2026-03-04');
+  await w.uncheck('#dSGrid'); await w.uncheck('#dSRul'); await w.fill('#dSVars', 'area=A10\nmalvado=<b>x</b>'); await w.fill('#dPVars', 'cliente=ACME'); await w.click('#dSave'); await w.waitForTimeout(100);
+  const sp = await w.evaluate(() => { const va = window.__va, s = va.doc().sheets.find(x => x.id === va.ui.sheet), J = JSON.parse(va.serialize()), js = J.sheets.find(x => x.id === s.id), st = document.querySelector('#cv .stamp').textContent;
+    return { js, pv: J.vars, version: J.version, other: J.sheets.filter(x => x.id !== s.id).every(x => !x.rev && !x.noGrid), rul: document.querySelectorAll('#cv .rul').length, grid: !!document.querySelector('#cv rect[fill="url(#gridp)"]'), st }; });
+  results.push(['V9.8 duplo clique na área vazia abre Propriedades da folha (numeração, revisão, autor, data, quadro, grade, variáveis) e salva só nesta folha', dlg && sp.js.folio === '%{area}-%id' && sp.js.rev === 'C' && sp.js.author === 'Eng. Teste' && sp.js.date === '2026-03-04' && sp.js.noGrid === true && sp.js.noRul === true && sp.js.vars.area === 'A10' && !/[<>]/.test(sp.js.vars.malvado) && sp.pv.cliente === 'ACME' && sp.version === 6 && sp.other]);
+  results.push(['V9.8 legenda usa variáveis, revisão, autor e data da folha; quadro de referência e grade ocultos conforme a folha', sp.rul === 0 && !sp.grid && /A10-\d/.test(sp.st) && /Eng\. Teste/.test(sp.st) && /04\/03\/2026/.test(sp.st) && /· C/.test(sp.st)]);
+  // salvar/reabrir mantém os campos; projeto antigo continua sem eles
+  const rr = await w.evaluate(() => { const va = window.__va, J = va.serialize(); va.load(JSON.parse(J)); const s = va.doc().sheets.find(x => x.folio === '%{area}-%id'); const old = va.EXAMPLES[0].build(); va.load(JSON.parse(JSON.stringify(old)));
+    const o = JSON.parse(va.serialize()); return { kept: !!s && s.rev === 'C' && s.noRul === true && s.vars.area === 'A10', old: o.sheets.every(x => !('rev' in x) && !('noGrid' in x) && !('vars' in x)) && !('vars' in o), bad: (() => { const b = JSON.parse(J); b.sheets[0].vars = { 'x y': 1, ok: { a: 1 }, z: 'k' }; b.sheets[0].noGrid = 'sim'; b.sheets[0].date = 'ontem'; va.load(b); const s0 = va.doc().sheets[0]; return JSON.stringify(s0.vars) === '{"z":"k"}' && !s0.noGrid && !s0.date; })() }; });
+  results.push(['V9.8 propriedades da folha persistem ao salvar/reabrir, projetos antigos não ganham campos e valores inválidos são descartados', rr.kept && rr.old && rr.bad]);
+  // menus de componente e condutor
+  await w.evaluate(() => { const va = window.__va; va.load(JSON.parse(JSON.stringify(va.EXAMPLES[0].build()))); va.ui.view = 'diagram'; va.render(); });
+  await w.waitForTimeout(150);
+  const cp = await w.evaluate(() => { const c = window.__va.doc().comps.find(x => x.tag && document.querySelector(`#cv [data-comp="${x.id}"]`)); const r = document.querySelector(`#cv [data-comp="${c.id}"] .chit`).getBoundingClientRect(); return { id: c.id, x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  await w.mouse.click(cp.x, cp.y, { button: 'right' });
+  const m2 = await w.evaluate(() => [...document.querySelectorAll('#ctxMenu [data-cm]')].map(b => b.dataset.cm));
+  await w.click('#ctxMenu [data-cm="comp.tag"]'); await w.waitForTimeout(80);
+  const tagF = await w.evaluate(() => document.activeElement && document.activeElement.id);
+  results.push(['V9.8 menu de contexto do componente: propriedades, TAG/textos, girar, espelhar, copiar, recortar, duplicar, excluir, referências cruzadas; "Editar TAG" foca o campo', ['comp.props', 'comp.tag', 'comp.rotate', 'comp.mirror', 'comp.copy', 'comp.cut', 'comp.dup', 'comp.del', 'comp.xref'].every(k => m2.includes(k)) && tagF === 'fTag']);
+  const wr = await w.evaluate(() => { const va = window.__va, wi = va.doc().wires.find(x => document.querySelector(`#cv [data-wno="${x.id}"]`)); wi.pts = [[0, 0]].slice(1); const r = document.querySelector(`#cv [data-wno="${wi.id}"]`).getBoundingClientRect(); return { id: wi.id, x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  await w.mouse.click(wr.x, wr.y, { button: 'right' });
+  const m3 = await w.evaluate(() => [...document.querySelectorAll('#ctxMenu [data-cm]')].map(b => b.dataset.cm + (b.disabled ? '!' : '')));
+  await w.click('#ctxMenu [data-cm="wire.no"]'); const wd = await w.locator('#wSec').count(); await w.evaluate(() => window.__va.closeModal && window.__va.closeModal()); await w.keyboard.press('Escape');
+  results.push(['V9.8 menu de contexto do condutor: propriedades, número/estilo, trajetória (desabilitada se já automática), excluir; abre o editor do condutor', ['wire.props', 'wire.no', 'wire.del'].every(k => m3.includes(k)) && m3.includes('wire.route!') && wd === 1]);
+  // xref: bobina → contato em outra posição
+  const xr = await w.evaluate(() => { const va = window.__va, c = va.doc().comps.find(x => x.type === 'bobina' && va.doc().comps.some(y => y.id !== x.id && y.tag === x.tag)); if (!c) return null; va.runAction('comp.xref', { kind: 'comp', id: c.id }); const s = va.ui.sel; return !!s && s.id !== c.id && va.doc().comps.find(x => x.id === s.id).tag === c.tag; });
+  results.push(['V9.8 referência cruzada: a ação salta da bobina para um contato com a mesma TAG', xr === true]);
+  // árvore do projeto: menu de contexto + reordenar
+  await w.evaluate(() => { const va = window.__va; va.load({ version: 6, project: 'T', sheets: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }], comps: [], wires: [] }); va.ui.sheet = 'a'; va.setActiveCategory(va.TREE_RAIL || 'Projeto'); va.render(); });
+  await w.waitForTimeout(100);
+  const tb = await w.evaluate(() => { const e = document.querySelector('#folders [data-tsheet="b"]'); if (!e) return null; const r = e.getBoundingClientRect(); return [r.x + 20, r.y + r.height / 2]; });
+  let m4 = []; if (tb) { await w.mouse.click(tb[0], tb[1], { button: 'right' }); m4 = await w.evaluate(() => [...document.querySelectorAll('#ctxMenu [data-cm]')].map(b => b.dataset.cm + (b.disabled ? '!' : ''))); }
+  if (m4.includes('tree.up')) await w.click('#ctxMenu [data-cm="tree.up"]');
+  const order = await w.evaluate(() => window.__va.doc().sheets.map(s => s.id).join(''));
+  results.push(['V9.8 menu de contexto da árvore do projeto: nova folha, duplicar, renomear, mover, propriedades, excluir; "Mover para cima" reordena', !!tb && ['sheet.new', 'tree.dup', 'tree.rename', 'tree.up', 'tree.down!', 'sheet.props', 'tree.del'].every(k => m4.includes(k)) && order === 'ba']);
+  // teclado: navegação no menu e atalho F2; menu global usa o mesmo registro
+  await w.evaluate(() => { const va = window.__va; va.load(JSON.parse(JSON.stringify(va.EXAMPLES[0].build()))); va.ui.view = 'diagram'; va.render(); });
+  await w.waitForTimeout(150); const e2 = await w.evaluate(() => { const r = document.querySelector('#cv').getBoundingClientRect(); for (let y = r.y + 60; y < r.bottom - 60; y += 23) for (let x = r.x + 80; x < r.right - 80; x += 31) if (window.__va.sheetEmptyAt(x, y)) return [x, y]; return null; });
+  await w.mouse.click(e2[0], e2[1], { button: 'right' }); const opened = await w.evaluate(() => !document.querySelector('#ctxMenu').hidden); await w.keyboard.press('ArrowDown'); const foc = await w.evaluate(() => document.activeElement && document.activeElement.dataset.cm); await w.keyboard.press('Escape');
+  const closed = await w.evaluate(() => document.querySelector('#ctxMenu').hidden);
+  const f2 = await w.evaluate(() => { const va = window.__va, c = va.doc().comps.find(x => x.tag); va.ui.sel = { kind: 'comp', id: c.id }; va.render(); document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'F2', bubbles: true })); return document.activeElement && document.activeElement.id; });
+  const gm = await w.evaluate(() => { const va = window.__va, s = va.doc().sheets.find(x => x.id === va.ui.sheet), c0 = s.cols || 12; va.wsRunCmd('sheet.addcol'); return s.cols === c0 + 1; });
+  results.push(['V9.8 teclado: setas navegam o menu de contexto, Esc fecha, F2 edita a TAG; menu global executa ações do registro', opened && !!foc && closed && f2 === 'fTag' && gm]);
+  results.push(['V9.8-C sem erros de página', errs.length === 0]); if (errs.length) console.log(errs);
+  await ctx.close();
 }
 
 // ---- Plataforma móvel/Android: ponte nativa simulada (Capacitor), botão Voltar, arquivos, toque e telas pequenas ----

@@ -1,6 +1,6 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-11 · Fase atual: **V9.7 concluída** (validação da versão Web: regressão, desempenho, confiabilidade, segurança, implantação, licenças). V9 Web pronta para publicação mediante autorização; próxima fase a definir pelo proprietário.
+Atualizado em: 2026-12-12 · Fase atual: **V9.8 concluída** (integração nativa QET e refinamento de UX: biblioteca única, TAGs/números sem sobreposição, folhas/menus/registro de ações, paridade classificada). Somente Web. Checkpoints: A+B `7e5040e`; C+D no commit seguinte. Antes da V9.8: branch `checkpoint/v9.7-web` → `5eeda2c`.
 
 ## Linha de base (checkpoint)
 - Commit da linha de base: `aaa71ed` (V8 0.8.0, versionCode 2). Checkpoint no GitHub: branch `checkpoint/v8-baseline` → `aaa71ed`
@@ -244,8 +244,40 @@ Atualizado em: 2026-12-11 · Fase atual: **V9.7 concluída** (validação da ver
 - Expectativa de "paridade total": recursos como `.qetdb`, scripting e importadores EPLAN ficam fora do roadmap.
 - O espelho do QET é a branch de desenvolvimento (não versão estável): recursos podem mudar.
 
+## V9.8 — QET Native Integration & UX Refinement (concluída, somente Web)
+- Checkpoint reversível: branch `checkpoint/v9.7-web` → `5eeda2c` (linha de base: 607/607, 141/141, 9/9, web 6/6, 68/68).
+- **A · Biblioteca única**: barra lateral só com Projeto e Biblioteca; os atalhos Alimentação/Comando/Contatores e
+  relés/Proteção/Cargas/CLP saíram da barra e viraram nós da árvore (`LIB_TREE`); `setActiveCategory('Proteção')` antigo
+  abre a Biblioteca no nó certo (`libFocus`). Nenhum dado, tipo, id ou alias removido. Árvore: Elétrica e Automação/CLP
+  (agrupadores de navegação), Pneumática/hidráulica, **Coleção QElectroTech com a hierarquia original completa** (sem
+  "Demais categorias"), Meus componentes; favoritos, recentes, filtros de fabricante/modelo (134 fabricantes da
+  categoria "Artigos de fabricantes"). Contagem mostrada 9 086 = 9 028 QET (184 duplicatas marcadas) + 58 nativos.
+  Carga sob demanda: 40 itens por nó, "Mostrar mais" +120, shards só das linhas visíveis; estado aberto em
+  `localStorage 'va.lib.open'`. Perfil funcional mostrado por símbolo ("perfil: …" ou "somente gráfico"); módulos de
+  saída de CLP não são mais sugeridos como contator.
+- **B · TAGs e números**: `labelLayout` com caixas aproximadas (`LBX`), candidatos (padrão, direita, esquerda, acima,
+  abaixo para TAG; ao lado do segmento em 5 frações × 2 distâncias para número) e detecção de colisão contra símbolos,
+  bornes, fios e outros rótulos. Halignment do QET respeitado (âncora fixa). Arrastar o texto do item selecionado grava
+  `c.tagOfs` / `w.noOfs` (opcionais, coordenadas locais, giram/espelham com o símbolo), ocultar (`tagHide`/`noHide`) e
+  restaurar no inspector. Colisão sem espaço: contorno tracejado laranja só na tela. Conectividade intocada.
+  Medição nos 27 exemplos (41 folhas): TAGs 2/359 em colisão; números 9/747 (antes 49).
+- **C · Folhas, menus, ações**: registro único `ACTIONS` (31 ações; `QET_ACTION_REGISTRY.md`); menus de contexto de
+  folha, componente, condutor e árvore; duplo clique em área vazia → Propriedades da folha; folha ganhou campos
+  opcionais `rev`, `author`, `date`, `noGrid`, `noRul`, `noStamp`, `vars` e o projeto `vars` (`%{nome}` no título e na
+  numeração); adicionar/remover coluna e linha; F2 / Shift+F2.
+- **D · Paridade**: `V9_FEATURE_PARITY.md` reclassificado (IMPLEMENTED 22 · PARTIAL 25 · MISSING 11 · NOT_APPLICABLE 4);
+  sem declaração de paridade total.
+- Formato: `version: 6` inalterado; só campos opcionais novos, saneados em `load` (`lblFields`, `sheetExtra`,
+  `sanitizeVars`). Projetos antigos salvam idênticos (linha de base 141/141).
+- Testes: ver `V9.8_REGRESSION_REPORT.md`.
+
 ## Pendências
 - [ ] Autorização para publicar a V9 Web (hospedagem) e definir a próxima fase.
+- [ ] Validação visual da V9.8 pelo proprietário: árvore da biblioteca, posição de TAGs/números nas capturas originais,
+      menus de contexto, Propriedades da folha. Fontes no navegador diferem das do QET: posições são aproximadas.
+- [ ] V9.8 parciais: atalhos antigos ainda fora do `ACTION_KEYS`; adicionar coluna não aumenta o formato da folha;
+      variáveis só no título/numeração; 9 números de condutor ainda em colisão nos exemplos (sinalizados para ajuste);
+      virtualização da lista usa paginação por nó (40 + 120), não rolagem virtual.
 - [ ] Testar Chrome/Edge, Firefox e Safari reais (só Chromium headless foi testado na V9.7).
 - [ ] Definir a licença do código do VoltAcademy (repositório sem `LICENSE`).
 - [ ] Validação visual da V9.6 pelo proprietário (três modos, temas claro/escuro, impressão monocromática, prévia).

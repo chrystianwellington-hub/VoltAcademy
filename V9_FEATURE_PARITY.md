@@ -2,98 +2,112 @@
 
 Fonte auditada: `qelectrotech-source-mirror` @ `2b9018d` (menus/ações extraídos de `sources/qetdiagrameditor.cpp`;
 362 textos de interface) e `qelectrotech-elements` @ `661f5e9`.
-Status: **OK** = equivalente já existe (V8 ou V9.x indicada) · **PARC** = parcial · **NÃO** = ausente · **N/A** = fora do alvo Web.
-"Fase" = fase do `V9_ROADMAP.md` que fecha o item. Atualizado na V9.7 (2026-12-11).
+Status (V9.8): **IMPLEMENTED** = equivalente existe e tem teste automatizado · **PARTIAL** = existe com diferença ou lacuna descrita · **MISSING** = ausente · **NOT_APPLICABLE** = fora do alvo Web ou sem sentido no VoltAcademy.
+Evidência = nome do teste em `tests/simulacao.test.mjs` / `scripts/qet-validate.mjs` citado na observação, ou a versão que o entregou (cada versão V9.x tem bloco de testes próprio).
+"Fase" = fase do `V9_ROADMAP.md` que fecha o item. Atualizado na V9.8 (2026-12-12). **Paridade total com o QElectroTech não é declarada.**
+
+## Resumo da classificação (V9.8)
+| Status | Itens |
+|---|---|
+| IMPLEMENTED | 22 |
+| PARTIAL | 25 |
+| MISSING | 11 |
+| NOT_APPLICABLE | 4 |
+| **Total** | **62** |
+
+Inventário das ações do editor do QET: 131 ações registradas no `ShortcutManager` (`qetdiagrameditor.cpp`); as 31 do menu de contexto
+e dos atalhos novos estão mapeadas uma a uma em `QET_ACTION_REGISTRY.md`.
+Novos itens V9.8 sem linha própria acima: variáveis de projeto/folha (**PARTIAL**: `%{nome}` só no título e na numeração da folha; o QET também as usa nos textos dos elementos).
 
 ## Projeto e folios (menu Projeto)
-| Recurso QET | V8 | Fase | Observação |
+| Recurso QET | Status (V9.8) | Fase | Observação |
 |---|---|---|---|
-| Projeto multi-folio, adicionar/excluir/ordenar folha | OK (V9.4) | — | `doc.sheets`; reordenar (↑/↓) e duplicar projeto na V9.4; numeração de folio por padrão `%id/%total` |
-| Propriedades do projeto / da folha (autor, data, título, grade cols×rows) | **OK (V9.4)** | — | Instalação (=), localização (+), cliente, nº do desenho; folha com formato A5–A0 ou personalizado (mm), orientação, grade e folio próprio |
-| Carimbo (titleblock) com modelos e editor de modelos | PARC | 9.6 | Carimbo fixo agora mostra =instalação +local, folio e revisão atual (V9.4); modelos `.titleblock` e editor de modelos: NÃO |
-| Sumário / nomenclatura automáticos | PARC | 9.5 | V8 gera índice no PDF |
-| Tabela de revisões, histórico de salvamentos | PARC (V9.4) | 9.6 | Tabela de revisões (índice, data, autor, descrição) no projeto e revisão atual no carimbo; histórico de salvamentos: NÃO |
-| Limpar projeto (elementos não usados) | OK (V9.2) | — | O arquivo só guarda os símbolos usados |
-| Verificar projeto (fios abertos, potenciais, tipos de dispositivo, duplicados) | PARC | 9.4 | V8 valida elétrica e CLP; não tem verificação de fios abertos/duplicados no estilo QET |
-| Idiomas do projeto (nomes multilíngues) | PARC (V9.2) | — | Nomes de símbolos e categorias em todos os idiomas originais; exibição pt_BR → pt → en → fr |
-| Exportar para entrega / pasta | N/A | — | |
+| Projeto multi-folio, adicionar/excluir/ordenar folha | **IMPLEMENTED** (V9.4) | — | `doc.sheets`; reordenar (↑/↓) e duplicar projeto na V9.4; numeração de folio por padrão `%id/%total` |
+| Propriedades do projeto / da folha (autor, data, título, grade cols×rows) | **IMPLEMENTED** (V9.4) | — | Instalação (=), localização (+), cliente, nº do desenho; folha com formato A5–A0 ou personalizado (mm), orientação, grade e folio próprio · **V9.8**: duplo clique na área vazia abre Propriedades da folha; numeração, revisão, autor e data por folha; quadro de referência, legenda e grade ligáveis por folha (teste "V9.8 duplo clique na área vazia…") |
+| Carimbo (titleblock) com modelos e editor de modelos | **PARTIAL** | 9.6 | Carimbo fixo agora mostra =instalação +local, folio e revisão atual (V9.4); modelos `.titleblock` e editor de modelos: NÃO · **V9.8**: variáveis de projeto/folha `%{nome}` no título e na numeração; revisão/autor/data por folha; legenda pode ser ocultada. Editor de modelos `.titleblock`: continua MISSING |
+| Sumário / nomenclatura automáticos | **PARTIAL** | 9.5 | V8 gera índice no PDF |
+| Tabela de revisões, histórico de salvamentos | **PARTIAL** (V9.4) | 9.6 | Tabela de revisões (índice, data, autor, descrição) no projeto e revisão atual no carimbo; histórico de salvamentos: NÃO |
+| Limpar projeto (elementos não usados) | **IMPLEMENTED** (V9.2) | — | O arquivo só guarda os símbolos usados |
+| Verificar projeto (fios abertos, potenciais, tipos de dispositivo, duplicados) | **PARTIAL** | 9.4 | V8 valida elétrica e CLP; não tem verificação de fios abertos/duplicados no estilo QET |
+| Idiomas do projeto (nomes multilíngues) | **PARTIAL** (V9.2) | — | Nomes de símbolos e categorias em todos os idiomas originais; exibição pt_BR → pt → en → fr |
+| Exportar para entrega / pasta | **NOT_APPLICABLE** | — | |
 
 ## Edição do esquema (menus Editar / Exibição)
-| Recurso QET | V8 | Fase | Observação |
+| Recurso QET | Status (V9.8) | Fase | Observação |
 |---|---|---|---|
-| Recortar/copiar/colar, colar na posição original, duplicar | OK | — | |
-| Desfazer/refazer | OK | — | |
-| Seleção, mover, rotacionar, seleção múltipla, filtro de seleção | PARC | 9.6 | V9.4: espelhar, alinhar (6 modos), distribuir, agrupar/desagrupar, recortar; filtro por tipo: NÃO |
-| Grade, passo de grade, régua de células (linhas/colunas) | OK | — | |
-| Camadas (layers) | NÃO | fora | não planejado |
-| Formas livres (linha, retângulo, elipse, polígono) e texto livre | PARC (V9.4) | 9.6 | Texto multilinha, retângulo, elipse e linha (cor, tracejado, girar/espelhar); polígono livre: NÃO |
-| Copiar/aplicar formato de texto, manter textos afastados dos fios | NÃO | 9.6 | |
-| Substituir símbolos, recarregar/atualizar elementos da coleção | NÃO | — | Detecção de duplicatas: OK (V9.2) |
-| Buscar/substituir, navegar até elemento, busca de comandos | PARC | 9.4 | V8 tem busca na biblioteca Ladder e no diagrama limitada |
-| Barra de atalhos, repetir último comando | PARC | — | V8 tem atalhos e barra rápida no Ladder |
-| Painéis acopláveis (coleção, propriedades, árvore do projeto), redimensionáveis e com estado salvo | OK (V9.3) | — | Barra lateral única (Projeto + Biblioteca) fixável/redimensionável, inspetor redimensionável, preferências no navegador |
-| Explorador do projeto (árvore folhas → elementos) | OK (V9.3) | — | Entrada "Projeto" da barra lateral, com filtro por TAG; programas CLP e HMI |
-| Menu de contexto na área de desenho | OK (V9.3) | — | Componente, fio e área vazia |
-| Barra de status com zoom | OK (V9.3) | — | Área ativa, simulação, diagnósticos e zoom |
-| Mira (crosshair), cabeçalhos fixos | NÃO | fora | |
+| Recortar/copiar/colar, colar na posição original, duplicar | **IMPLEMENTED** | — | |
+| Desfazer/refazer | **IMPLEMENTED** | — | |
+| Seleção, mover, rotacionar, seleção múltipla, filtro de seleção | **PARTIAL** | 9.6 | V9.4: espelhar, alinhar (6 modos), distribuir, agrupar/desagrupar, recortar; filtro por tipo: NÃO |
+| Grade, passo de grade, régua de células (linhas/colunas) | **IMPLEMENTED** | — | · **V9.8**: grade de desenho por folha separada do quadro de referência; adicionar/remover coluna e linha pelo menu de contexto (no QET a folha cresce; aqui o formato é fixo e as zonas se redistribuem) |
+| Camadas (layers) | **MISSING** | fora | não planejado |
+| Formas livres (linha, retângulo, elipse, polígono) e texto livre | **PARTIAL** (V9.4) | 9.6 | Texto multilinha, retângulo, elipse e linha (cor, tracejado, girar/espelhar); polígono livre: NÃO |
+| Copiar/aplicar formato de texto, manter textos afastados dos fios | **PARTIAL (V9.8)** | 9.6 | · **V9.8**: TAGs e números de condutores afastados de símbolos, bornes e fios automaticamente (candidatos + colisão), deslocamento manual persistente e restaurar padrão; copiar/aplicar formato: MISSING |
+| Substituir símbolos, recarregar/atualizar elementos da coleção | **MISSING** | — | Detecção de duplicatas: OK (V9.2) |
+| Buscar/substituir, navegar até elemento, busca de comandos | **PARTIAL** | 9.4 | V8 tem busca na biblioteca Ladder e no diagrama limitada |
+| Barra de atalhos, repetir último comando | **PARTIAL** | — | V8 tem atalhos e barra rápida no Ladder · **V9.8**: registro único de ações; F2 (editar TAG) e Shift+F2 (propriedades da folha); atalhos antigos ainda fora do registro |
+| Painéis acopláveis (coleção, propriedades, árvore do projeto), redimensionáveis e com estado salvo | **IMPLEMENTED** (V9.3) | — | Barra lateral única (Projeto + Biblioteca) fixável/redimensionável, inspetor redimensionável, preferências no navegador |
+| Explorador do projeto (árvore folhas → elementos) | **IMPLEMENTED** (V9.3) | — | Entrada "Projeto" da barra lateral, com filtro por TAG; programas CLP e HMI · **V9.8**: menu de contexto na árvore (nova, duplicar, renomear, mover, propriedades, excluir) |
+| Menu de contexto na área de desenho | **IMPLEMENTED** (V9.3) | — | Componente, fio e área vazia · **V9.8**: itens vindos do registro único `ACTIONS` (31 ações, ver QET_ACTION_REGISTRY.md); menus de folha, componente, condutor e árvore do projeto |
+| Barra de status com zoom | **IMPLEMENTED** (V9.3) | — | Área ativa, simulação, diagnósticos e zoom |
+| Mira (crosshair), cabeçalhos fixos | **MISSING** | fora | |
 
 ## Condutores
-| Recurso QET | V8 | Fase | Observação |
+| Recurso QET | Status (V9.8) | Fase | Observação |
 |---|---|---|---|
-| Condutor entre bornes com roteamento e dobras | OK | — | `wires[].pts`, roteamento ortogonal |
-| Numeração automática de fios (fórmulas, por folio) | PARC | 9.5 | V8 numera fios por potencial; V9.4 renumera TAGs de componentes por folha/coluna; fórmulas configuráveis: NÃO |
-| Propriedades: cor, bicolor, seção, tipo, função, tensão/protocolo, potencial, fase/neutro/terra | PARC | 9.4 | V8 tem cor e propriedades didáticas (ampacidade); faltam função/tensão-protocolo/bicolor |
-| Conexão automática de bornes alinhados | OK | — | "Conexão por alinhamento" V8 |
-| Pontos de ligação (dot), saltos (wire hops), quebra automática | PARC | 9.6 | |
-| Cabos (agrupamento de condutores) e lista de cabos | NÃO | 9.5 | |
-| Exportar nomes de fios / lista de ligações CSV | OK | — | V8 copia lista de ligações em CSV |
+| Condutor entre bornes com roteamento e dobras | **IMPLEMENTED** | — | `wires[].pts`, roteamento ortogonal |
+| Numeração automática de fios (fórmulas, por folio) | **PARTIAL** | 9.5 | V8 numera fios por potencial; V9.4 renumera TAGs de componentes por folha/coluna; fórmulas configuráveis: NÃO |
+| Propriedades: cor, bicolor, seção, tipo, função, tensão/protocolo, potencial, fase/neutro/terra | **PARTIAL** | 9.4 | V8 tem cor e propriedades didáticas (ampacidade); faltam função/tensão-protocolo/bicolor |
+| Conexão automática de bornes alinhados | **IMPLEMENTED** | — | "Conexão por alinhamento" V8 |
+| Pontos de ligação (dot), saltos (wire hops), quebra automática | **PARTIAL** | 9.6 | |
+| Cabos (agrupamento de condutores) e lista de cabos | **MISSING** | 9.5 | |
+| Exportar nomes de fios / lista de ligações CSV | **IMPLEMENTED** | — | V8 copia lista de ligações em CSV |
 
 ## Elementos e biblioteca
-| Recurso QET | V8 | Fase | Observação |
+| Recurso QET | Status (V9.8) | Fase | Observação |
 |---|---|---|---|
-| Coleção oficial (9 028 símbolos `.elmt`, 1 205 categorias com símbolos: elétrica, lógica, hidráulica, pneumática, energia) | **OK (V9.2)** | 9.2 | Importador automático; 9 028/9 028, 0 falhas; verificação independente sem divergências |
-| Coleção embutida no projeto | **OK (V9.2)** | 9.2 | `symbols` no arquivo (definições usadas); coleção do usuário: ver V9.4 abaixo |
-| Painel de elementos com árvore, busca e pré-visualização | **OK (V9.2)** | 9.2 | Gaveta Biblioteca: grupos Elétrica/Automação, árvore original, busca, favoritos, recentes |
-| Informações do elemento (label, função, fabricante, referência, local, planta…) | PARC | 9.5 | Importadas do `.qet` por instância (`qinfo`) e exportadas; aparecem na lista de componentes; edição por instância no inspetor: NÃO |
-| Textos dinâmicos e grupos de textos | PARC (V9.2) | 9.4 | Exibidos (label = TAG, informações, compostos); grupos de textos e edição: 9.4 |
-| Mestre/escravo (bobina ↔ contatos) com referência cruzada | **OK (V9.4)** | — | Liga por TAG; `.xref` sob a bobina; relatório de referências cruzadas com localização folha.coluna+linha e contatos órfãos; símbolos QET `master`/`slave` incluídos |
-| Renvois de folio (next/previous report) | PARC | 9.5 | `cabo_out`/`cabo_in` com seta de referência e listados nas referências cruzadas; renvois QET importados ficam gráficos (sem ligação lógica) |
-| Borne (link_type terminal) | PARC | 9.5 | |
-| Editor de elementos (primitivas, bornes, textos, verificação) | **PARC (V9.4)** | 9.7 | Linha, retângulo, elipse/círculo, arco, polígono, texto, texto do rótulo, bornes com orientação; mover/excluir; tracejado/espessura/preenchimento; nome, prefixo, fabricante, referência, tipo de vínculo; pré-visualização; salva em Meus símbolos e no projeto. Sem: edição de vértices, rotação de primitiva, verificação QET, desfazer completo |
-| Assistente de novo elemento, escalar elemento | NÃO | 9.7 | |
-| Importar/exportar elemento `.elmt` | **OK (V9.4)** | — | Leitor/gravador próprios no navegador (mesmo modelo do importador V9.2); ida e volta preserva a definição |
-| Coleção do usuário | **PARC (V9.4)** | — | "Meus símbolos" por navegador (aba Meus na Biblioteca) + gravados no arquivo do projeto; sem pastas/categorias próprias |
+| Coleção oficial (9 028 símbolos `.elmt`, 1 205 categorias com símbolos: elétrica, lógica, hidráulica, pneumática, energia) | **IMPLEMENTED** (V9.2) | 9.2 | Importador automático; 9 028/9 028, 0 falhas; verificação independente sem divergências |
+| Coleção embutida no projeto | **IMPLEMENTED** (V9.2) | 9.2 | `symbols` no arquivo (definições usadas); coleção do usuário: ver V9.4 abaixo |
+| Painel de elementos com árvore, busca e pré-visualização | **IMPLEMENTED** (V9.2) | 9.2 | Gaveta Biblioteca: grupos Elétrica/Automação, árvore original, busca, favoritos, recentes · **V9.8**: biblioteca única (sem atalhos de categoria duplicados), hierarquia original completa, filtros de fabricante/modelo, carga sob demanda |
+| Informações do elemento (label, função, fabricante, referência, local, planta…) | **PARTIAL** | 9.5 | Importadas do `.qet` por instância (`qinfo`) e exportadas; aparecem na lista de componentes; edição por instância no inspetor: NÃO |
+| Textos dinâmicos e grupos de textos | **PARTIAL (V9.2/V9.8)** | 9.4 | Exibidos (label = TAG, informações, compostos); grupos de textos e edição: 9.4 · **V9.8**: alinhamento horizontal do QET (Halignment) respeitado; TAG movível, ocultável e restaurável |
+| Mestre/escravo (bobina ↔ contatos) com referência cruzada | **IMPLEMENTED** (V9.4) | — | Liga por TAG; `.xref` sob a bobina; relatório de referências cruzadas com localização folha.coluna+linha e contatos órfãos; símbolos QET `master`/`slave` incluídos |
+| Renvois de folio (next/previous report) | **PARTIAL** | 9.5 | `cabo_out`/`cabo_in` com seta de referência e listados nas referências cruzadas; renvois QET importados ficam gráficos (sem ligação lógica) |
+| Borne (link_type terminal) | **PARTIAL** | 9.5 | |
+| Editor de elementos (primitivas, bornes, textos, verificação) | **PARTIAL** (V9.4) | 9.7 | Linha, retângulo, elipse/círculo, arco, polígono, texto, texto do rótulo, bornes com orientação; mover/excluir; tracejado/espessura/preenchimento; nome, prefixo, fabricante, referência, tipo de vínculo; pré-visualização; salva em Meus símbolos e no projeto. Sem: edição de vértices, rotação de primitiva, verificação QET, desfazer completo |
+| Assistente de novo elemento, escalar elemento | **MISSING** | 9.7 | |
+| Importar/exportar elemento `.elmt` | **IMPLEMENTED** (V9.4) | — | Leitor/gravador próprios no navegador (mesmo modelo do importador V9.2); ida e volta preserva a definição |
+| Coleção do usuário | **PARTIAL** (V9.4) | — | "Meus símbolos" por navegador (aba Meus na Biblioteca) + gravados no arquivo do projeto; sem pastas/categorias próprias |
 
 ## Listas, bornes e relatórios (menu Listas / Numeração)
-| Recurso QET | V8 | Fase |
+| Recurso QET | Status (V9.8) | Fase |
 |---|---|---|
-| Lista de materiais / dispositivos | OK (BOM V8) + lista de componentes com local, fabricante e referência e CSV (V9.4) | 9.5 (estender) |
-| Lista de bornes + exportação CSV, gerenciador de régua de bornes, pontes | PARC (V9.4: lista de todos os bornes e das réguas, com fio e destino, CSV; gerenciador/pontes: NÃO) | 9.5 |
-| Lista de cabos, fios, sinais, CLP | PARC (lista de E/S CLP V8; lista de condutores com nº, origem, destino, cor e seção + CSV na V9.4; cabos: NÃO) | 9.5 |
-| Tabela de fiação / wiring list | PARC (relatório de conexões V8) | 9.5 |
-| Autonumeração de bornes e cabos | NÃO | 9.5 |
-| Etiquetas para impressão | NÃO | 9.5 |
-| Canal CLP posicionado (plc channels) | PARC (mapa E/S V8) | 9.4 |
+| Lista de materiais / dispositivos | **IMPLEMENTED** (BOM V8) + lista de componentes com local, fabricante e referência e CSV (V9.4) | 9.5 (estender) |
+| Lista de bornes + exportação CSV, gerenciador de régua de bornes, pontes | **PARTIAL** (V9.4: lista de todos os bornes e das réguas, com fio e destino, CSV; gerenciador/pontes: NÃO) | 9.5 |
+| Lista de cabos, fios, sinais, CLP | **PARTIAL** (lista de E/S CLP V8; lista de condutores com nº, origem, destino, cor e seção + CSV na V9.4; cabos: NÃO) | 9.5 |
+| Tabela de fiação / wiring list | **PARTIAL** (relatório de conexões V8) | 9.5 |
+| Autonumeração de bornes e cabos | **MISSING** | 9.5 |
+| Etiquetas para impressão | **MISSING** | 9.5 |
+| Canal CLP posicionado (plc channels) | **PARTIAL** (mapa E/S V8) | 9.4 |
 
 ## Arquivos, importação e exportação
-| Recurso QET | V8 | Fase |
+| Recurso QET | Status (V9.8) | Fase |
 |---|---|---|
-| Abrir/salvar `.qet` (XML) | **OK (V9.4)** | — | Importa versões 0.80–0.200 (condutores por id de borne e por uuid), exporta 0.80 com coleção embutida; validado com 68 projetos reais (ver abaixo). Tabelas, imagens, polígonos/caminhos livres: relatados como não importados. Abrir o `.qet` exportado no QElectroTech desktop: pendente de validação do proprietário |
-| `.qetdb` (SQLite) e banco interno do projeto | NÃO | fora |
-| Exportar PDF | OK (PDF próprio) | — |
-| Exportar SVG / PNG | PARC (V9.4: SVG da folha no menu; PNG: NÃO) | 9.6 |
-| Exportar DXF | NÃO | 9.6 |
-| Imprimir | OK (V9.4: impressão direta das folhas, uma por página; e via PDF) | — |
-| Importar EPLAN (projeto/DXF), EDZ, AASX, FluidSIM, sPlan, pacotes de macros | NÃO | fora |
-| Linha de comando (exportação em lote) | N/A | — |
+| Abrir/salvar `.qet` (XML) | **IMPLEMENTED** (V9.4) | — | Importa versões 0.80–0.200 (condutores por id de borne e por uuid), exporta 0.80 com coleção embutida; validado com 68 projetos reais (ver abaixo). Tabelas, imagens, polígonos/caminhos livres: relatados como não importados. Abrir o `.qet` exportado no QElectroTech desktop: pendente de validação do proprietário |
+| `.qetdb` (SQLite) e banco interno do projeto | **MISSING** | fora |
+| Exportar PDF | **IMPLEMENTED** (PDF próprio) | — |
+| Exportar SVG / PNG | **PARTIAL** (V9.4: SVG da folha no menu; PNG: NÃO) | 9.6 |
+| Exportar DXF | **MISSING** | 9.6 |
+| Imprimir | **IMPLEMENTED** (V9.4: impressão direta das folhas, uma por página; e via PDF) | — |
+| Importar EPLAN (projeto/DXF), EDZ, AASX, FluidSIM, sPlan, pacotes de macros | **MISSING** | fora |
+| Linha de comando (exportação em lote) | **NOT_APPLICABLE** | — |
 
 ## Outros
-| Recurso QET | V8 | Fase |
+| Recurso QET | Status (V9.8) | Fase |
 |---|---|---|
-| Scripts / gravador de macros / servidor ao vivo | NÃO | fora |
-| SpaceMouse, gestos | N/A | — |
-| Tradução da interface (37 arquivos `lang`, inclui pt_BR) | PARC (V8 em pt-BR) | — |
-| Simulação elétrica, CLP Ladder, HMI 2D/3D, exercícios | **Só na V8** | — | QET não simula; é diferencial do VoltAcademy |
+| Scripts / gravador de macros / servidor ao vivo | **MISSING** | fora |
+| SpaceMouse, gestos | **NOT_APPLICABLE** | — |
+| Tradução da interface (37 arquivos `lang`, inclui pt_BR) | **PARTIAL** (V8 em pt-BR) | — |
+| Simulação elétrica, CLP Ladder, HMI 2D/3D, exercícios | **NOT_APPLICABLE (só VoltAcademy: o QET não simula)** | — | QET não simula; é diferencial do VoltAcademy |
 
 ## V9.2 — validação da importação (fonte `qelectrotech-elements` @ `661f5e9`)
 | Medida | Resultado |
