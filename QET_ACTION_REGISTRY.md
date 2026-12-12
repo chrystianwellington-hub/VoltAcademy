@@ -34,6 +34,7 @@ Atalhos reservados do navegador evitados: Ctrl+N, Ctrl+T, Ctrl+W, Ctrl+Tab, Ctrl
 | `comp.tag` | `diagrameditor.edit_selection` | Editar TAG e textos | — | Componente | `run` + `en` | IMPLEMENTED |
 | `comp.ladder` | — (sem equivalente direto) | Abrir programação Ladder | — | Componente | `run`  | IMPLEMENTED |
 | `comp.xref` | `diagrameditor.jump_to_element` | Ir para referência cruzada | — | Componente | `run` + `en` | IMPLEMENTED |
+| `comp.retag` | — (sem equivalente no QET) | Trocar TAG genérica pelo prefixo da função (V9.9) | — | Componente (símbolo importado com TAG `E<n>`) | `run` + `show` + `en` | IMPLEMENTED (V9.9) |
 | `comp.rotate` | `diagrameditor.rotate_selection` | Girar 90° | R | Componente | `run` + `en` | IMPLEMENTED |
 | `comp.mirror` | `diagrameditor.mirror_horizontal` | Espelhar | M | Componente | `run` + `en` | IMPLEMENTED |
 | `comp.copy` | `diagrameditor.copy` | Copiar | Ctrl+C | Componente | `run`  | IMPLEMENTED |

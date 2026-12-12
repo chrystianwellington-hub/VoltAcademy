@@ -1,6 +1,6 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-12 · Fase atual: **V9.8 concluída** (integração nativa QET e refinamento de UX: biblioteca única, TAGs/números sem sobreposição, folhas/menus/registro de ações, paridade classificada). Somente Web. Checkpoints: A+B `7e5040e`; C+D no commit seguinte. Antes da V9.8: branch `checkpoint/v9.7-web` → `5eeda2c`.
+Atualizado em: 2026-12-12 · Fase atual: **V9.9 concluída** (QET Simulation Integration: sem fundo cinza nos símbolos importados, registro de comportamento compartilhado com inventário de 9 028 símbolos, ligação automática dos símbolos verificados, avisos de circuito aberto). Somente Web. Antes da V9.9: branch `checkpoint/v9.8-web` → `13b43c6`.
 
 ## Linha de base (checkpoint)
 - Commit da linha de base: `aaa71ed` (V8 0.8.0, versionCode 2). Checkpoint no GitHub: branch `checkpoint/v8-baseline` → `aaa71ed`
@@ -271,8 +271,30 @@ Atualizado em: 2026-12-12 · Fase atual: **V9.8 concluída** (integração nativ
   `sanitizeVars`). Projetos antigos salvam idênticos (linha de base 141/141).
 - Testes: ver `V9.8_REGRESSION_REPORT.md`.
 
+## V9.9 — QET Simulation Integration (concluída, somente Web)
+- Checkpoint reversível: branch `checkpoint/v9.8-web` → `13b43c6` (627/627, 141/141, 9/9, web 6/6, 68/68).
+- **A · Renderização**: causa do fundo cinza = placa do perfil visual V9.6 (`vp-plate vp-device`, #EDEFF2) sobre a caixa
+  inteira da definição QET. Agora: sem placa em repouso para símbolos QET; realce só ativo, limitado ao desenho
+  (`qetDrawBox`). Geometria, bornes, transformações, âncoras de texto e espaçamento V9.8 inalterados.
+- **B · Registro compartilhado**: `qetBehaviorOf(D, meta)` (metadado QET → numeração IEC → nome; nunca semelhança gráfica)
+  + `QetBehavior` (mapa verificado em `dist/qet-lib/behavior.js`, carregado com o índice) + `scripts/qet-behavior-coverage.mjs`
+  (testa cada candidato no motor real). Definição (`.elmt`), instância (`c.sym`/`c.smap`), perfil (tipo nativo), estado
+  (`sim`) e perfil visual seguem separados. Inventário: V 389 · P 1 112 · G 3 031 · U 4 496 (`QET_BEHAVIOR_COVERAGE.md`).
+  Ligação automática ao inserir (`qetAutoBind`, TAG com prefixo da função) e ao abrir (`qbMigrate`, TAG preservada);
+  troca de TAG genérica só por `comp.retag` (32ª ação). Novo tipo oculto `borne`. Perfis de CLP V8 intocados.
+- **C · Estado visual**: símbolo importado ligado usa o mesmo `compState` dos nativos: realce semântico quando ativo +
+  crachá textual (LIGADO, TEMPO x %, ATUADO, GIRANDO…); contatos seguem a bobina pela TAG (inclusive entre folhas);
+  parar limpa tudo; Técnico continua normativo; nenhum laço novo de animação.
+- **D · Aceitação**: 21 testes V9.9 (bloco próprio) + `v95Checks` `open-sym`/`coil-short`. Ver `V9.9_REGRESSION_REPORT.md`.
+- Formato: `version: 6` inalterado; nenhum campo novo no arquivo (a ligação usa `sym`/`smap` da V9.5).
+
 ## Pendências
 - [ ] Autorização para publicar a V9 Web (hospedagem) e definir a próxima fase.
+- [ ] Validação visual da V9.9 pelo proprietário com as capturas originais (não anexadas): ausência do cartão cinza,
+      realce das bobinas importadas, avisos de E7–E15. Conferir projetos próprios abertos após a migração automática.
+- [ ] V9.9 parciais: 1 112 símbolos PARTIAL exigem confirmação do perfil no inspetor (seletoras/comutadores sem NA/NF,
+      proteções sem tipo no nome, bobinas com bornes extras, transformadores/fontes sem tensão nominal); mestres
+      comutadores e bornes de vários níveis sem modelo; CLP/inversor/fluido do QET sem simulação.
 - [ ] Validação visual da V9.8 pelo proprietário: árvore da biblioteca, posição de TAGs/números nas capturas originais,
       menus de contexto, Propriedades da folha. Fontes no navegador diferem das do QET: posições são aproximadas.
 - [ ] V9.8 parciais: atalhos antigos ainda fora do `ACTION_KEYS`; adicionar coluna não aumenta o formato da folha;

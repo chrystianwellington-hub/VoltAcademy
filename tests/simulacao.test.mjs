@@ -1794,7 +1794,8 @@ await jr.close();
   // inserir no diagrama pelo fluxo do usuário (clique na peça + clique na folha)
   await q.evaluate(() => { const s = document.getElementById('search'); s.value = ''; s.dispatchEvent(new Event('input')); }); await q.waitForTimeout(300);
   await nodes('el', 'el.rel'); await q.waitForTimeout(1000);
-  const key = await q.evaluate(() => { const b = document.querySelector('#folders [data-part^="qet~"]'); b.click(); return b.dataset.part; });
+  // V9.9: símbolos com perfil verificado viram executáveis ao inserir; este teste usa um símbolo sem perfil verificado (continua somente gráfico)
+  const key = await q.evaluate(() => { const b = [...document.querySelectorAll('#folders [data-part^="qet~"]')].find(x => !window.__va.QetBehavior.of(x.dataset.part.slice(4)).verified); b.click(); return b.dataset.part; });
   const box = await q.locator('#cv').boundingBox(); await q.mouse.click(box.x + box.width * .55, box.y + box.height * .3); await q.waitForTimeout(400);
   const ins = await q.evaluate(k => { const va = window.__va, c = va.doc().comps.find(x => x.type === k); if (!c) return null; va.ui.sel = { kind: 'comp', id: c.id }; va.ui.inspOpen = true; va.ui.pmTab = 'props'; va.render();
     const T0 = va.TYPES[k]; return { tag: c.tag, recent: va.QetPrefs.get('recent')[0] === k, insp: (document.querySelector('#insp .qinsp') || {}).textContent || '', graphical: T0.sim === false && !T0.act && !T0.pairs && !T0.src && !T0.loads, inCv: !!document.querySelector(`#cv [data-comp="${c.id}"] .sym`) }; }, key);
@@ -2525,6 +2526,112 @@ await jr.close();
   const gm = await w.evaluate(() => { const va = window.__va, s = va.doc().sheets.find(x => x.id === va.ui.sheet), c0 = s.cols || 12; va.wsRunCmd('sheet.addcol'); return s.cols === c0 + 1; });
   results.push(['V9.8 teclado: setas navegam o menu de contexto, Esc fecha, F2 edita a TAG; menu global executa ações do registro', opened && !!foc && closed && f2 === 'fTag' && gm]);
   results.push(['V9.8-C sem erros de página', errs.length === 0]); if (errs.length) console.log(errs);
+  await ctx.close();
+}
+
+// ---- V9.9: integração de simulação QET (símbolo importado → registro de comportamento → netlist → motor → estado visual) ----
+{
+  const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } }); const w = await ctx.newPage(); const errs = [];
+  w.on('pageerror', e => errs.push(String(e) + ' @ ' + (e.stack || '').split('\n').slice(1, 3).join(' | ')));
+  await w.goto(page); await w.waitForFunction(() => window.__va && window.__va.EXAMPLES);
+  // símbolos da coleção QET usados como fixtures (ids estáveis = sha1 do caminho do .elmt)
+  const FX = { coil: 'q6e85289982', ton: 'qd03de16db3', tof: 'q5ef4272fa3', na: 'q1f1cacf432', nf: 'q7c42ceb458', tna: 'q81fb3f2930', tnaOff: 'qd4d756699d', out: 'q0a8670bb2e', inn: 'q2e3c3019a6', lamp: 'qea4096d873' };
+  await w.evaluate(async FX => { await window.__va.QetLib.ensure(Object.values(FX)); }, FX);
+  const helpers = `
+    const va = window.__va, sim = va.sim, run = s => { for (let i = 0; i < Math.round(s / 0.05); i++) va.simStep(0.05); };
+    const C = (id, type, x, y, tag = '', sheet = 's1', ex = {}) => ({ id, type, x, y, rot: 0, tag, sheet, ...ex });
+    const W = (id, a, ta, b, tb) => ({ id, a: { c: a, t: ta }, b: { c: b, t: tb }, color: '#C0392B', pts: [] });
+    const B = id => va.QetBehavior.of(id), T = (id, k) => 't' + B(id).smap[k];   // borne físico do símbolo para a função k do perfil
+    const D = (comps, wires, sheets = [{ id: 's1', name: 'Comando', desc: '' }]) => JSON.stringify({ project: 'V9.9', author: '', sheets, comps, wires });
+    const byTag = t => va.doc().comps.find(c => c.tag === t);`;
+  const ev = (fn, arg) => w.evaluate(new Function('arg', helpers + '\nreturn (' + fn.toString() + ')(arg);'), arg);
+  // 1) bobina nativa e importada em paralelo (A1/A2 explícitos); bobina sem ligação; tensão incompatível
+  const t1 = await ev(FX => {
+    const comps = [C('L', 'fase', 100, 80, '', 's1', { phase: 'L1' }), C('N', 'neutro', 100, 700), C('S', 'seletora', 300, 160, 'S1'), C('K', 'bobina', 260, 420, 'K1'), C('E1', 'qet~' + FX.coil, 420, 420, 'E1'), C('E2', 'qet~' + FX.coil, 580, 420, 'E2')];
+    const wires = [W('w1', 'L', 'a', 'S', 'a'), W('w2', 'S', 'b', 'K', 'a'), W('w3', 'K', 'b', 'N', 'a'), W('w4', 'S', 'b', 'E1', T(FX.coil, 'a')), W('w5', 'E1', T(FX.coil, 'b'), 'N', 'a'), W('w6', 'S', 'b', 'E2', T(FX.coil, 'a'))];
+    va.load(D(comps, wires)); const e1 = byTag('E1'), e2 = byTag('E2'), k1 = byTag('K1'), nets = va.EngModel.nets(va.doc());
+    const o = { bound: e1.type === 'bobina' && e1.sym === FX.coil && e2.type === 'bobina', tags: [e1.tag, e2.tag], ends: va.doc().wires.filter(x => x.a.c === e1.id || x.b.c === e1.id).map(x => x.a.c === e1.id ? x.a.t : x.b.t).sort().join(','),
+      netA: nets.of(`${e1.id}:a`) === nets.of(`${k1.id}:a`), netB: nets.of(`${e1.id}:b`) === nets.of(`${k1.id}:b`), open: va.v95Checks().filter(x => x.code === 'open-sym').map(x => x.msg) };
+    va.startSim(); run(.2); o.idle = [!!sim.coils.K1, !!sim.coils.E1, !!sim.coils.E2];
+    va.interact(byTag('S1')); run(.2); o.on = [!!sim.coils.K1, !!sim.coils.E1, !!sim.coils.E2];
+    va.setView('diagram'); va.ui.vmode = 'sim'; va.render(); o.st = [k1, e1].map(c => (document.querySelector(`#cv [data-comp="${c.id}"]`) || {}).textContent || '');
+    va.interact(byTag('S1')); run(.2); o.off = [!!sim.coils.K1, !!sim.coils.E1]; va.stopSim();
+    for (const c of [byTag('K1'), byTag('E1')]) { c.vn = 24; c.vk = 'CC'; } va.commitNow();
+    va.startSim(); va.interact(byTag('S1')); run(.2); o.vk = [!!sim.coils.K1, !!sim.coils.E1]; o.diag = (sim.diag || []).filter(d => d.code === 'acdc').map(d => d.comp.tag).sort().join(','); va.stopSim();
+    return o; }, FX);
+  results.push(['V9.9-1 bobina importada (A1/A2 do perfil) ligada no mesmo nó que a nativa: endpoints da netlist iguais e TAG do projeto preservada', t1.bound && t1.tags.join() === 'E1,E2' && t1.ends === 'a,b' && t1.netA && t1.netB]);
+  results.push(['V9.9-1 nativa K1 e importada E1 energizam e desenergizam juntas; E2 (só A1 ligado) fica desligada', t1.idle.every(v => !v) && t1.on.join() === 'true,true,false' && t1.off.every(v => !v)]);
+  results.push(['V9.9-1 bobina importada sem ligação completa gera aviso de circuito aberto', t1.open.length === 1 && /E2/.test(t1.open[0]) && /A2/.test(t1.open[0])]);
+  results.push(['V9.9-1 tensão incompatível (bobina 24 VCC em rede CA): mesmo diagnóstico e mesmo estado para nativa e importada', t1.vk.every(v => !v) && t1.diag === 'E1,K1']);
+  results.push(['V9.9-1 estado na tela: nativa e importada mostram o mesmo status textual (LIGADO) durante a simulação', t1.st.every(s => /LIGADO/.test(s))]);
+  // 2) bobina importada + contatos NA/NF importados em outra folha; TON/TOF importados; interrupção da alimentação
+  const t2 = await ev(FX => {
+    const sh = [{ id: 's1', name: 'Comando', desc: '' }, { id: 's2', name: 'Sinalização', desc: '' }];
+    const comps = [C('L', 'fase', 100, 80, '', 's1', { phase: 'L1' }), C('N', 'neutro', 100, 700), C('Q', 'disjuntor', 200, 120, 'Q1'), C('S', 'seletora', 300, 220, 'S1'),
+      C('K', 'qet~' + FX.coil, 300, 420, 'KA1'), C('TN', 'qet~' + FX.ton, 460, 420, 'KT1', 's1', { preset: 1 }), C('TF', 'qet~' + FX.tof, 620, 420, 'KT2', 's1', { preset: 1 }),
+      C('L2', 'fase', 100, 80, '', 's2', { phase: 'L1' }), C('N2', 'neutro', 100, 700, '', 's2'),
+      C('A', 'qet~' + FX.na, 300, 200, 'KA1', 's2'), C('F', 'qet~' + FX.nf, 460, 200, 'KA1', 's2'), C('TA', 'qet~' + FX.tna, 620, 200, 'KT1', 's2'), C('TB', 'qet~' + FX.tnaOff, 780, 200, 'KT2', 's2'),
+      ...['1', '2', '3', '4'].map((i, j) => C('H' + i, 'sinaleiro', 300 + j * 160, 420, 'H' + i, 's2'))];
+    const wires = [W('a1', 'L', 'a', 'Q', 'a'), W('a2', 'Q', 'b', 'S', 'a'), W('a3', 'S', 'b', 'K', T(FX.coil, 'a')), W('a4', 'K', T(FX.coil, 'b'), 'N', 'a'), W('a5', 'S', 'b', 'TN', T(FX.ton, 'a')), W('a6', 'TN', T(FX.ton, 'b'), 'N', 'a'),
+      W('a7', 'S', 'b', 'TF', T(FX.tof, 'a')), W('a8', 'TF', T(FX.tof, 'b'), 'N', 'a')];
+    [['A', FX.na], ['F', FX.nf], ['TA', FX.tna], ['TB', FX.tnaOff]].forEach(([id, q], j) => { const H = 'H' + (j + 1); wires.push(W('b' + j, 'L2', 'a', id, T(q, 'a')), W('c' + j, id, T(q, 'b'), H, 'a'), W('d' + j, H, 'b', 'N2', 'a')); });
+    va.load(D(comps, wires, sh)); const lit = () => ['H1', 'H2', 'H3', 'H4'].map(t => !!sim.lamps[byTag(t).id] ? 1 : 0).join('');
+    const o = { types: ['K', 'TN', 'TF', 'A', 'F', 'TA', 'TB'].map(id => va.doc().comps.find(c => c.id === id).type) };
+    va.startSim(); run(.2); o.rest = lit(); va.interact(byTag('S1')); run(.3); o.t03 = lit(); o.prog = Math.round((va.sim.timerAcc.KT1 || 0) * 10) / 10; run(1); o.t13 = lit();
+    va.interact(va.doc().comps.find(c => c.id === 'Q')); run(.3); o.cut03 = lit(); run(1); o.cut13 = lit(); va.stopSim(); o.stopped = lit();
+    return o; }, FX);
+  results.push(['V9.9-2 perfis aplicados por metadado QET: bobina, TON, TOF, contatos NA/NF e temporizados', t2.types.join() === 'bobina,temporizador,temporizador_off,contato_na,contato_nf,temp_na,temp_na']);
+  results.push(['V9.9-2 contatos importados em outra folha seguem a bobina pela TAG: repouso NA aberto / NF fechado; energizada inverte', t2.rest.startsWith('01') && t2.t03.startsWith('10')]);
+  results.push(['V9.9-2 TON importado: contato só fecha após o tempo real (0,3 s aberto; 1,3 s fechado; tempo decorrido medido)', t2.t03[2] === '0' && t2.t13[2] === '1' && t2.prog > 0.2 && t2.prog < 0.5]);
+  results.push(['V9.9-2 TOF importado: fecha ao energizar e mantém por 1 s após a interrupção da alimentação', t2.t03[3] === '1' && t2.cut03[3] === '1' && t2.cut13[3] === '0']);
+  results.push(['V9.9-2 interrupção da alimentação (Q1 aberto): bobina cai, NA abre, NF fecha; parar a simulação apaga os indicadores', t2.cut03.slice(0, 3) === '010' && t2.stopped === '0000']);
+  // 3) reprodução das capturas: E1–E6 ligados em paralelo, E7–E15 sem ligação → inativos e com aviso
+  const t3 = await ev(FX => {
+    const comps = [C('L', 'fase', 60, 80, '', 's1', { phase: 'L1' }), C('N', 'neutro', 60, 760), C('S', 'seletora', 160, 160, 'S1')], wires = [W('w0', 'L', 'a', 'S', 'a')];
+    for (let i = 1; i <= 15; i++) { comps.push(C('E' + i, 'qet~' + FX.coil, 120 + ((i - 1) % 8) * 110, i <= 8 ? 420 : 600, 'E' + i));
+      if (i <= 6) wires.push(W('p' + i, 'S', 'b', 'E' + i, T(FX.coil, 'a')), W('n' + i, 'E' + i, T(FX.coil, 'b'), 'N', 'a')); }
+    va.load(D(comps, wires)); const d = va.doc(), nets = va.EngModel.nets(d), s = d.comps.find(c => c.id === 'S'), n = d.comps.find(c => c.id === 'N');
+    const o = { netOk: [1, 2, 3, 4, 5, 6].every(i => nets.of(`E${i}:a`) && nets.of(`E${i}:a`) === nets.of(`${s.id}:b`) && nets.of(`E${i}:b`) === nets.of(`${n.id}:a`)),
+      free: [7, 8, 9, 10, 11, 12, 13, 14, 15].every(i => !d.wires.some(x => x.a.c === 'E' + i || x.b.c === 'E' + i)), warn: va.v95Checks().filter(x => x.code === 'open-sym').map(x => x.ids[0]).sort().join(','),
+      report: va.lastLoadReport ? va.lastLoadReport.qetBound : null };
+    va.startSim(); va.interact(byTag('S1')); run(.2); o.on = Array.from({ length: 15 }, (_, i) => sim.coils['E' + (i + 1)] ? 1 : 0).join(''); va.stopSim(); return o; }, FX);
+  results.push(['V9.9-3 capturas reproduzidas: E1–E6 com A1 no mesmo nó de S1:14 e A2 no N (endpoints conferidos na netlist)', t3.netOk && t3.free]);
+  results.push(['V9.9-3 E1–E6 energizam; E7–E15 sem ligação permanecem inativos e cada um gera aviso', t3.on === '111111000000000' && t3.warn === ['E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E7', 'E8', 'E9'].join(',')]);
+  // 4) sem fundo cinza indesejado: repouso, simulação, parada, desseleção, exportação e recarga; preenchimentos válidos preservados
+  const t4 = await ev(FX => {
+    const plates = id => document.querySelectorAll(`#cv [data-comp="${id}"] .vp-plate`).length, onPl = id => document.querySelectorAll(`#cv [data-comp="${id}"] .vp-plate.on`).length;
+    const grayRect = id => [...document.querySelectorAll(`#cv [data-comp="${id}"] rect`)].filter(r => /^#(EDEFF2|edeff2|E5E7EB|DDE1E6)$/.test(r.getAttribute('fill') || '')).length;
+    const o = {}; va.setView('diagram');
+    for (const m of ['tech', 'edu', 'sim']) { va.ui.vmode = m; va.render(); o[m + 'Idle'] = plates('E1') + plates('E9') + grayRect('E1') + grayRect('E9'); }
+    va.ui.sel = { kind: 'comp', id: 'E1' }; va.render(); o.selected = !!document.querySelector('#cv [data-comp="E1"].sel, #cv [data-comp="E1"] .selbox, #cv .sel[data-comp="E1"]') || !!document.querySelector('#cv .selbox');
+    va.ui.sel = null; va.render(); o.deselect = plates('E1') + grayRect('E1');
+    va.startSim(); va.interact(byTag('S1')); run(.2); va.render(); o.runOn = onPl('E1'); o.runOff = plates('E9') + grayRect('E9'); va.stopSim(); va.render(); o.stop = plates('E1') + grayRect('E1');
+    const svg = va.exportSheetSVG(); o.export = !/vp-plate/.test(svg) && !/#EDEFF2/i.test(svg.replace(/<rect[^>]*class="[^"]*frame[^"]*"[^>]*>/g, ''));
+    o.symFill = document.querySelectorAll('#cv [data-comp="E1"] path, #cv [data-comp="E1"] line, #cv [data-comp="E1"] rect:not(.vp-plate), #cv [data-comp="E1"] circle, #cv [data-comp="E1"] polygon').length >= 2;
+    const j = va.serialize(); va.load(j); va.ui.vmode = 'sim'; va.render(); o.reload = plates('E1') + grayRect('E1'); o.same = va.serialize() === j;
+    return o; }, FX);
+  results.push(['V9.9-4 símbolo importado sem placa cinza nos modos Técnico, Didático e Simulação (ligado ou não), após desselecionar, parar e recarregar', t4.techIdle === 0 && t4.eduIdle === 0 && t4.simIdle === 0 && t4.deselect === 0 && t4.runOff === 0 && t4.stop === 0 && t4.reload === 0 && t4.same]);
+  results.push(['V9.9-4 realce semântico só quando ativo (bobina energizada) e seleção continua visível', t4.runOn === 1 && t4.selected]);
+  results.push(['V9.9-4 exportação SVG sem placas de estado e com o desenho do símbolo preservado', t4.export && t4.symFill]);
+  // 5) CLP → Ladder → saída → bobina/motor → HMI: o projeto de aceitação V9.5 continua íntegro com os símbolos QET ligados
+  const t5 = await ev(FX => { const d0 = JSON.parse(typeof va.v95AcceptanceDoc() === 'string' ? va.v95AcceptanceDoc() : JSON.stringify(va.v95AcceptanceDoc())), k = d0.comps.find(c => c.tag === 'K1' && c.type === 'bobina');
+    d0.comps.push(C('HQ', 'qet~' + FX.lamp, k.x + 160, k.y, 'H9', k.sheet)); d0.wires.push(W('hq1', k.id, 'a', 'HQ', T(FX.lamp, 'a')), W('hq2', 'HQ', T(FX.lamp, 'b'), k.id, 'b'));
+    va.load(JSON.stringify(d0)); const d = va.doc(), sym = d.comps.filter(c => c.sym).length, hq = () => !!sim.lamps.HQ; let idle; const A = d.comps.find(c => c.tag === 'A1').id, Wt = (id, v) => va.TagRegistry.write(id, v);
+    va.startSim(); run(1); idle = hq(); Wt('T:D:S1', true); run(.2); Wt('T:D:S1', false); run(.6); const o = { sym, idle, hq: hq(), K1: !!sim.coils.K1, M1: !!(sim.motors[byTag('M1').id] || {}).run, tag: va.TagRegistry.read('T:D:K1'), q: va.TagRegistry.read(`T:${A}/K1`) };
+    va.setView('operate'); o.hmi = /K1/.test(document.getElementById('vOperate').textContent); va.setView('diagram'); va.stopSim(); return o; }, FX);
+  results.push(['V9.9-5 CLP: entrada → Ladder → saída → K1 → motor → HMI com estado compartilhado; sinaleiro importado em paralelo com K1 acende junto', t5.sym === 1 && !t5.idle && t5.hq && t5.K1 && t5.M1 && t5.tag === true && t5.q === true && t5.hmi]);
+  // 6) regressão: projetos nativos inalterados, retag explícito, inventário e busca
+  const t6 = await ev(FX => { const o = {}; const j0 = JSON.stringify(va.EXAMPLES[0].build()); va.load(j0); const s0 = va.serialize(); va.load(s0); o.native = va.serialize() === s0 && !va.doc().comps.some(c => c.sym);
+    va.load(D([C('E1', 'qet~' + FX.coil, 300, 300, 'E1'), C('E2', 'qet~' + FX.na, 500, 300, 'E1')], [])); o.kept = va.doc().comps.map(c => c.tag).join();
+    o.generic = va.qbGenericTag(byTag('E1')); va.qetRetag(['E1']); o.retag = va.doc().comps.map(c => c.tag).join(); va.undo(); o.undo = va.doc().comps.map(c => c.tag).join();
+    o.unknown = va.qetBehaviorOf({ t: [['1', 0, 0], ['2', 0, 10]], n: 'círculo decorativo', path: 'x/y.elmt', k: '', lt: 'simple' }).st;
+    o.rep = va.QetBehavior.report; o.search = va.qetSearch('bobine').length; return o; }, FX);
+  results.push(['V9.9-6 projeto nativo abre e salva idêntico (sem símbolos ligados por engano)', t6.native]);
+  results.push(['V9.9-6 TAGs do usuário preservadas na migração; troca de TAG genérica só por ação explícita, atômica e com desfazer', t6.kept === 'E1,E1' && t6.generic && /^K\d+,K\d+$/.test(t6.retag) && t6.retag.split(',')[0] === t6.retag.split(',')[1] && t6.undo === 'E1,E1']);
+  results.push(['V9.9-6 sem inferência por semelhança gráfica: símbolo sem metadado/nome reconhecido fica sem comportamento', t6.unknown !== 'VALIDATED_SIMULATABLE']);
+  results.push(['V9.9-7 inventário publicado com contagens reais (V/P/G/U somam o total da coleção) e busca da biblioteca intacta', t6.rep && t6.rep.count.V + t6.rep.count.P + t6.rep.count.G + t6.rep.count.U === t6.rep.total && t6.rep.total > 9000 && t6.rep.count.V > 300 && t6.search > 10]);
+  results.push(['V9.9 sem erros de página', errs.length === 0]); if (errs.length) console.log(errs);
+  console.log('V9.9 fixtures:', JSON.stringify({ t1, t2, t3, t4: { ...t4 }, t5, t6: { ...t6, rep: t6.rep && t6.rep.count } }));
   await ctx.close();
 }
 

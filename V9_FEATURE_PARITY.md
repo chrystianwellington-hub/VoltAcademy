@@ -4,7 +4,7 @@ Fonte auditada: `qelectrotech-source-mirror` @ `2b9018d` (menus/ações extraíd
 362 textos de interface) e `qelectrotech-elements` @ `661f5e9`.
 Status (V9.8): **IMPLEMENTED** = equivalente existe e tem teste automatizado · **PARTIAL** = existe com diferença ou lacuna descrita · **MISSING** = ausente · **NOT_APPLICABLE** = fora do alvo Web ou sem sentido no VoltAcademy.
 Evidência = nome do teste em `tests/simulacao.test.mjs` / `scripts/qet-validate.mjs` citado na observação, ou a versão que o entregou (cada versão V9.x tem bloco de testes próprio).
-"Fase" = fase do `V9_ROADMAP.md` que fecha o item. Atualizado na V9.8 (2026-12-12). **Paridade total com o QElectroTech não é declarada.**
+"Fase" = fase do `V9_ROADMAP.md` que fecha o item. Atualizado na V9.8 e V9.9 (2026-12-12). **Paridade total com o QElectroTech não é declarada.**
 
 ## Resumo da classificação (V9.8)
 | Status | Itens |
@@ -28,7 +28,7 @@ Novos itens V9.8 sem linha própria acima: variáveis de projeto/folha (**PARTIA
 | Sumário / nomenclatura automáticos | **PARTIAL** | 9.5 | V8 gera índice no PDF |
 | Tabela de revisões, histórico de salvamentos | **PARTIAL** (V9.4) | 9.6 | Tabela de revisões (índice, data, autor, descrição) no projeto e revisão atual no carimbo; histórico de salvamentos: NÃO |
 | Limpar projeto (elementos não usados) | **IMPLEMENTED** (V9.2) | — | O arquivo só guarda os símbolos usados |
-| Verificar projeto (fios abertos, potenciais, tipos de dispositivo, duplicados) | **PARTIAL** | 9.4 | V8 valida elétrica e CLP; não tem verificação de fios abertos/duplicados no estilo QET |
+| Verificar projeto (fios abertos, potenciais, tipos de dispositivo, duplicados) | **PARTIAL** | 9.4 | V8 valida elétrica e CLP · **V9.9**: borne de símbolo importado sem condutor (circuito aberto) e bobina/carga em curto (teste "V9.9-1 … aviso de circuito aberto", "V9.9-3"); duplicados no estilo QET: não |
 | Idiomas do projeto (nomes multilíngues) | **PARTIAL** (V9.2) | — | Nomes de símbolos e categorias em todos os idiomas originais; exibição pt_BR → pt → en → fr |
 | Exportar para entrega / pasta | **NOT_APPLICABLE** | — | |
 
@@ -47,7 +47,7 @@ Novos itens V9.8 sem linha própria acima: variáveis de projeto/folha (**PARTIA
 | Barra de atalhos, repetir último comando | **PARTIAL** | — | V8 tem atalhos e barra rápida no Ladder · **V9.8**: registro único de ações; F2 (editar TAG) e Shift+F2 (propriedades da folha); atalhos antigos ainda fora do registro |
 | Painéis acopláveis (coleção, propriedades, árvore do projeto), redimensionáveis e com estado salvo | **IMPLEMENTED** (V9.3) | — | Barra lateral única (Projeto + Biblioteca) fixável/redimensionável, inspetor redimensionável, preferências no navegador |
 | Explorador do projeto (árvore folhas → elementos) | **IMPLEMENTED** (V9.3) | — | Entrada "Projeto" da barra lateral, com filtro por TAG; programas CLP e HMI · **V9.8**: menu de contexto na árvore (nova, duplicar, renomear, mover, propriedades, excluir) |
-| Menu de contexto na área de desenho | **IMPLEMENTED** (V9.3) | — | Componente, fio e área vazia · **V9.8**: itens vindos do registro único `ACTIONS` (31 ações, ver QET_ACTION_REGISTRY.md); menus de folha, componente, condutor e árvore do projeto |
+| Menu de contexto na área de desenho | **IMPLEMENTED** (V9.3) | — | Componente, fio e área vazia · **V9.8**: itens vindos do registro único `ACTIONS` (31 ações na V9.8; 32 com `comp.retag` da V9.9 — ver QET_ACTION_REGISTRY.md); menus de folha, componente, condutor e árvore do projeto |
 | Barra de status com zoom | **IMPLEMENTED** (V9.3) | — | Área ativa, simulação, diagnósticos e zoom |
 | Mira (crosshair), cabeçalhos fixos | **MISSING** | fora | |
 
@@ -148,6 +148,15 @@ Pendente: abrir os arquivos exportados no QElectroTech desktop (validação do p
 | Pneumática / hidráulica | NÃO (relatado) | Sem motor de fluido |
 | Vários CLPs, endereços qualificados, conflitos | **OK (V9.5)** | |
 | Registro de TAGs HMI com permissões | **OK (V9.5)** | |
+
+## V9.9 — simulação dos símbolos QET (VoltAcademy além do QET)
+| Recurso | Estado | Observação |
+|---|---|---|
+| Símbolo QET simula sem ação manual | **OK (V9.9)** | 389 símbolos VALIDATED ligados ao inserir/abrir; 1 112 PARTIAL com perfil sugerido (confirmação no inspetor). Teste "V9.9-1/2/3" |
+| Inventário de comportamento com contagens reais | **OK (V9.9)** | `QET_BEHAVIOR_COVERAGE.md`; cada VALIDATED aprovado em circuito no motor real |
+| Bobina/contatos/TON/TOF importados entre folhas | **OK (V9.9)** | Associação explícita pela TAG; teste "V9.9-2" |
+| Sem cartão cinza; realce semântico só quando ativo | **OK (V9.9)** | Teste "V9.9-4" (Técnico/Didático/Simulação, parada, recarga, SVG) |
+| Comutadores mestre-escravo, bornes multinível, DR/seccionador, CLP/inversor/fluido do QET | NÃO (relatado) | Ver lacunas em `QET_BEHAVIOR_COVERAGE.md` |
 
 ## V9.6 — sistema visual (VoltAcademy além do QET)
 | Recurso | Estado | Observação |
