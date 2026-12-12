@@ -1,6 +1,31 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-12 · Fase atual: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
+Atualizado em: 2026-12-12 · Fase atual: **V9.10 fase A concluída, aguardando aprovação para a fase B** (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
+
+## V9.10 — simulação e renderização universais (em andamento, somente Web, fases A–E com aprovação entre fases)
+Base real: V9.11 (`f795a02`), não a V9.9 citada na especificação. Ponto de reversão da fase A: `f795a02` (`git revert` do commit da fase A).
+As imagens citadas na especificação (`assets/foto_01..04.png`) não vieram anexadas; as causas foram confirmadas por medição, não pelas fotos.
+
+### Fase A — capa do PDF centralizada (concluída, aguardando aprovação)
+- Causa confirmada (medida em pixels): `coverSVG` estimava a largura do wordmark VOLTACADEMY como `3,1 × tamanho`, mas a largura real
+  em Arial negrito é ~`4,8 × tamanho`. O bloco ícone + texto ficava deslocado para a direita (29–62 mm) e, no retrato, passava da
+  folha (A4 retrato: −12 a 308 mm numa folha de 210 mm). O título era cortado silenciosamente após 3 linhas (`slice(0, 3)`).
+- Correção: um único modelo de layout em coordenadas da página (`coverLayout`), usado pela prévia e pelo PDF (mesmo SVG).
+  - Larguras medidas com `canvas.measureText` na mesma pilha de fontes do rasterizador (`Arial, Helvetica, sans-serif`);
+    tabela de métricas só como alternativa sem canvas.
+  - Logo e título em blocos separados, ambos centrados na área útil.
+  - Wordmark reduzido com escala única até caber em 84% da largura útil.
+  - Logo do usuário mantém o limite de ampliação (`logoSize`).
+  - Título com quebra por largura medida (palavra longa é hifenizada, nunca descartada), até 4 linhas, fonte reduzida só quando preciso.
+  - Prévia remedida após `document.fonts.ready`.
+  - A borda da prévia virou contorno (`box-shadow`), para não alterar a proporção da página.
+- Testes (executados): 4 novos na suíte principal. O teste de centralização abre o **PDF exportado**, decodifica o JPEG da capa e mede
+  os pixels: A4/A3 em retrato e paisagem, títulos curto, longo e de 60 “W”; logo e título dentro de ±1 mm e dentro da área útil.
+  Varredura extra (script de apoio, 24 casos com e sem logo de imagem): maior desvio de 0,82 mm.
+  Prévia na janela real a 360 px e 1280 px: proporção exata do formato, sem rolagem horizontal.
+- Resultados: `npm test` 672/672 · baseline-v8 141/141 · qet-library 9/9 · test:web 6/6 · lint OK.
+- Não testado: navegadores além do Chromium do Playwright; alternativa sem canvas (tabela de métricas) não exercitada isoladamente;
+  zoom do navegador e tamanho de fonte do sistema não alteram o SVG (medidas absolutas), mas não foram testados em aparelho real.
 
 ## Linha de base (checkpoint)
 - Commit da linha de base: `aaa71ed` (V8 0.8.0, versionCode 2). Checkpoint no GitHub: branch `checkpoint/v8-baseline` → `aaa71ed`
