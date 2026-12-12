@@ -1559,7 +1559,7 @@ const TYPES_BASE = {
     nums: { u1: 'U1', v1: 'V1', w1: 'W1', w2: 'W2', u2: 'U2', v2: 'V2' }, box: [-74, -44, 148, 120], tagAt: [46, 40],
     draw: (c, st) => [-60, -40, -20, 20, 40, 60].map(x => L(x, -40, x, -16) + L(x, -16, x * 0.35, -2)).join('') + motorBody(st) },
 };
-const TYPES = new Proxy(TYPES_BASE, { get(t, k) { if (typeof k === 'string' && k.startsWith('clp~') && !(k in t)) { const T0 = plcTypeFromSig(k); if (T0) t[k] = T0; } if (typeof k === 'string' && k.startsWith('qet~') && !(k in t)) return qetTypeOf(k.slice(4)); return t[k]; } });
+const TYPES = new Proxy(TYPES_BASE, { get(t, k) { if (typeof k === 'string' && k.startsWith('clp~') && !(k in t)) { const T0 = plcTypeFromSig(k); if (T0) t[k] = T0; } if (typeof k === 'string' && k.startsWith('mod~') && !(k in t)) { const T0 = modTypeFromSig(k); if (T0) t[k] = T0; } if (typeof k === 'string' && k.startsWith('qet~') && !(k in t)) return qetTypeOf(k.slice(4)); return t[k]; } });
 function fuse(x, blown) {
   return L(x, -40, x, -18) + L(x, 18, x, 40) + `<rect x="${x - 6}" y="-18" width="12" height="36" fill="${blown ? 'var(--live)' : 'none'}" fill-opacity=".25"/>` +
     (blown ? L(x, -18, x, -6) + L(x, 6, x, 18) : L(x, -18, x, 18));
@@ -1677,7 +1677,8 @@ function plcTypeFromSig(sig) {
   const xs = Object.values(terms).map(v => v[0]), xl = Math.min(...xs) - P / 2, xr = Math.max(...xs) + P / 2;
   const name = `CLP ${io.di} ED / ${io.dq} SD · ${tr ? 'transistor ' + io.out.toUpperCase() : 'relé'} · CPU ${PLC_VOLT[io.sup].txt}`;
   const loads = [['l1', 'm', 'plcpwr'], ...io.I.map(x => [x.t, x.com, 'plcin']), ...(tr ? io.ocoms.map(cc => io.out === 'pnp' ? [cc, 'mo', 'plcfield'] : ['mo', cc, 'plcfield']) : [])];
-  return { name, cat: 'CLP', pre: 'A', plc: true, hidden: true, plcCfg: io, terms, nums: {}, plcPhys: phys, plcLbl: lbl, box: [xl - 16, -88, xr - xl + 32, 176], tagAt: [xr + 22, -50], loads,
+  const box = [xl - 16, -88, xr - xl + 32, 176];
+  return { name, cat: 'CLP', pre: 'A', plc: true, hidden: true, plcCfg: io, terms, nums: {}, plcPhys: phys, plcLbl: lbl, box, boxOf: c => hwLookBox(c, box, xr), tagAt: [xr + 22, -50], loads,
     pairs: (act, c, ctx) => { const S = ctx.plc && ctx.plc[c.id]; if (!S || !S.powered || S.mode === 'STOP' || S.fault) return []; const q = S.q || {}, fld = (ctx.plcfield && ctx.plcfield[c.id]) || {};
       return io.Q.filter(x => q[x.t] && (!tr || fld[x.com])).map(x => [x.com, x.t]); },
     draw: (c, st) => plcSymbolSVG(c, st, io, terms, phys, lbl, xl, xr, P) };
@@ -1694,12 +1695,113 @@ function plcSymbolSVG(c, st, io, terms, phys, lbl, xl, xr, P) {
     g += L(x, y, x, up ? -60 : 60) + `<text x="${x + 3}" y="${up ? y + 9 : y - 3}" class="it xs" text-anchor="start">${phys[t]}</text>`;
     g += `<text transform="translate(${x + 3} ${up ? -34 : 34}) rotate(-90)" class="it xs" text-anchor="middle">${A(t)}</text>`;
     if (/^[iq]\d/.test(t)) g += `<rect x="${x - 4}" y="${up ? -22 : 16}" width="8" height="6" rx="1" fill="${on ? '#2BD96B' : 'none'}"/>`; }
-  return g;
+  return g + hwLookSVG(c, xr);
 }
 TYPES_BASE.clp = { ...plcTypeFromSig(plcSig(plcCfgDefault())), name: 'CLP configurável (perfil genérico)', hidden: false, plcBase: true };
 const OLD_PLC = { clp_8_6: [8, 6], clp_16_16: [16, 16], clp_24_16: [24, 16] };
 function migratePlcComp(c) { if (OLD_PLC[c.type]) { const [di, dq] = OLD_PLC[c.type]; c.cfg = { ...plcCfgDefault(), di, dq, gi: di, gq: 4, ...(c.plcfam ? { maker: (PLC_FAMILIES[c.plcfam] || {}).maker || '' } : {}) }; c.type = plcSig(c.cfg); }
   if (isPlcType(c.type) && c.type !== 'clp' && !c.cfg) c.cfg = { ...plcCfgDefault(), ...plcCfgFromSig(c.type) }; return c; }
+// ===================== V9.11: módulos de E/S e instrumentos de campo (perfis genéricos educacionais) =====================
+// Tipo gerado "mod~<tipo>~<n>[~<m>]" (di, dq, ai, ao, tc, rtd, cnt, com, mix = DI+DQ, aio = AI+AO). Bornes estáveis:
+// cm/i0… (DI, contador), c0/q0… (DQ a relé), am/a0… (AI), om/o0… (AO), tm/t0… (TC), rm/r0… (RTD), l1/m (adaptador).
+// Nenhum tipo aqui descreve um modelo comercial: fabricante, modelo e símbolo QET de origem ficam em c.mcfg / c.qlook.
+const MOD_KINDS = {
+  di: { s: 'DI', name: 'entradas digitais 24 Vcc' }, dq: { s: 'DQ', name: 'saídas digitais a relé' }, ai: { s: 'AI', name: 'entradas analógicas' }, ao: { s: 'AO', name: 'saídas analógicas' },
+  tc: { s: 'TC', name: 'entradas de termopar' }, rtd: { s: 'RTD', name: 'entradas RTD (Pt100/Pt1000)' }, cnt: { s: 'CNT', name: 'contador rápido' },
+  com: { s: 'COM', name: 'adaptador de comunicação / E/S remota' }, mix: { s: 'DI/DQ', name: 'E/S digitais mistas' }, aio: { s: 'AI/AO', name: 'E/S analógicas mistas' } };
+const MOD_MAX = { di: 32, dq: 32, ai: 16, ao: 16, tc: 16, rtd: 16, cnt: 8 };
+const MOD_DEF = { di: [8], dq: [8], ai: [4], ao: [2], tc: [4], rtd: [4], cnt: [2], com: [0], mix: [8, 8], aio: [4, 2] };
+const isModType = t => typeof t === 'string' && t.startsWith('mod~');
+const modSig = (kind, a, b) => kind === 'mix' || kind === 'aio' ? `mod~${kind}~${a}~${b}` : `mod~${kind}~${kind === 'com' ? 0 : a}`;
+function modCfgFromSig(sig) {
+  const p = String(sig).split('~'); if (p[0] !== 'mod' || !MOD_KINDS[p[1]]) return null; const k = p[1], a = +p[2] || 0, b = +p[3] || 0;
+  const n = { di: 0, dq: 0, ai: 0, ao: 0, tc: 0, rtd: 0, cnt: 0 };
+  if (k === 'mix') { if (!a || !b) return null; n.di = a; n.dq = b; } else if (k === 'aio') { if (!a || !b) return null; n.ai = a; n.ao = b; } else if (k !== 'com') { if (!a) return null; n[k] = a; }
+  for (const [x, v] of Object.entries(n)) if (!Number.isInteger(v) || v < 0 || v > MOD_MAX[x]) return null;
+  return { kind: k, ...n };
+}
+function modIO(type) {
+  const g = modCfgFromSig(type); if (!g) return null; const ch = [];
+  const add = (n, sig, dir, t, com, virt) => { for (let k = 0; k < n; k++) ch.push({ t: t + k, k, sig, dir, com: typeof com === 'function' ? com(k) : com, virt: !!virt }); };
+  add(g.di, 'DI', 'I', 'i', 'cm'); add(g.cnt, 'CNT', 'I', 'i', 'cm'); add(g.ai, 'AI', 'I', 'a', 'am'); add(g.tc, 'TC', 'I', 't', 'tm'); add(g.rtd, 'RTD', 'I', 'r', 'rm');
+  add(g.dq, 'DQ', 'Q', 'q', k => 'c' + Math.floor(k / 8)); add(g.ao, 'AO', 'Q', 'o', 'om'); add(g.cnt, 'CRST', 'Q', 'rst', '', true);
+  return { ...g, ch, I: ch.filter(x => x.dir === 'I'), Q: ch.filter(x => x.dir === 'Q') };
+}
+const modCountTxt = io => io.kind === 'com' ? '' : io.kind === 'mix' ? `${io.di} DI / ${io.dq} DQ` : io.kind === 'aio' ? `${io.ai} AI / ${io.ao} AO` : `${io[io.kind]} canais`;
+function modTypeFromSig(sig) {
+  const io = modIO(sig); if (!io) return null; const K = MOD_KINDS[io.kind];
+  const grp = list => [...new Set(list.map(x => x.com))].map(cm => [cm, ...list.filter(x => x.com === cm).map(x => x.t)]);
+  const ins = io.I.filter(x => !x.virt), outs = io.Q.filter(x => !x.virt);
+  const top = io.kind === 'com' ? [['l1', 'm']] : grp(ins), bot = grp(outs);
+  const n = Math.max(top.flat().length, bot.flat().length), P = n > 24 ? 30 : 40, GAP = 20;
+  const rowW = rows => rows.flat().length * P + Math.max(0, rows.length - 1) * GAP, W = Math.max(rowW(top), rowW(bot), 200);
+  const x0 = -Math.round(W / 2 / 20) * 20, terms = {}, phys = {}, place = (rows, y) => { let x = x0, k = 1; rows.forEach(r => { r.forEach(t => { terms[t] = [x + P / 2, y]; phys[t] = k++; x += P; }); x += GAP; }); };
+  place(top, -80); place(bot, 80);
+  const lbl = { l1: 'L+', m: 'M', cm: 'M', am: 'COM', om: 'COM', tm: '−', rm: '−' }; for (const x of outs) if (x.sig === 'DQ') lbl[x.com] = (+x.com.slice(1) + 1) + 'L';
+  const xl = x0, xr = Math.max(x0 + W, ...Object.values(terms).map(v => v[0] + P / 2)), box = [xl - 16, -88, xr - xl + 32, 176];
+  const loads = [...(io.kind === 'com' ? [['l1', 'm', 'plcpwr']] : []), ...ins.filter(x => x.sig === 'DI' || x.sig === 'CNT').map(x => [x.t, x.com, 'plcin'])];
+  const name = io.kind === 'com' ? 'Adaptador de comunicação / E/S remota (perfil genérico)' : `Módulo ${K.s} · ${modCountTxt(io)} (perfil genérico)`;
+  return { name, cat: 'CLP', pre: 'A', plcmod: true, hidden: true, modCfg: io, plcCfg: { sup: '24cc', inp: '24cc' }, terms, nums: {}, plcPhys: phys, plcLbl: lbl, box, tagAt: [xr + 22, -50], loads: loads.length ? loads : undefined,
+    boxOf: c => hwLookBox(c, box, xr), pairs: (act, c, ctx) => modPairs(c, ctx, io), draw: (c, st) => modSymbolSVG(c, st, io, terms, phys, lbl, xl, xr) };
+}
+function modPairs(c, ctx, io) {
+  const h = c.hw, S = h && h.plc && ctx.plc && ctx.plc[h.plc]; if (!S || !S.powered || S.mode === 'STOP' || S.fault) return [];
+  const q = S.modq && S.modq[c.id]; if (!q) return []; return io.Q.filter(x => x.sig === 'DQ' && q[x.t]).map(x => [x.com, x.t]);
+}
+const HW_QMARK = { GOOD: '✓', UNCERTAIN: '!', BAD: '✕' };
+function hwLookBox(c, box, xr) {   // símbolo QET de origem desenhado ao lado do bloco: a caixa de seleção inclui a arte
+  const L = c && c.qlook && hwLookGeom(c); if (!L) return box; return [box[0], box[1], Math.max(box[2], xr + 12 + L.w - box[0]), box[3]];
+}
+function hwLookGeom(c) {
+  const D = typeof QetLib !== 'undefined' && /^q[0-9a-f]{10}$/.test(c.qlook) && QetLib.defs.get(c.qlook); if (!D || D.missing || !D.p) return null; const b = qetDrawBox(D); if (!b) return null;
+  const s = Math.min(120 / b[3], 160 / b[2], 1.5); return { D, b, s, w: b[2] * s };
+}
+function hwLookSVG(c, xr) {
+  const L = c.qlook && hwLookGeom(c); if (!L) return '';
+  return `<g class="hwlook" transform="translate(${xr + 12} ${-60 + (120 - L.b[3] * L.s) / 2}) scale(${+L.s.toFixed(4)})"><g transform="translate(${-L.b[0]} ${-L.b[1]})">${qetStatic(L.D, c.qlook)}</g></g>`;
+}
+function modSymbolSVG(c, st, io, terms, phys, lbl, xl, xr) {
+  const K = MOD_KINDS[io.kind], R = st.running && sim.hwio && c.id ? sim.hwio[c.id] : null, inp = st.running && sim.plcin && c.id ? sim.plcin[c.id] || {} : {};
+  const run = !!(R && R.active && R.powered && R.run), err = !!(R && R.err), h = c.hw || {}, mc = c.mcfg || {};
+  const n = v => Number.isFinite(+v) && v !== '' && v != null ? +v : '?', slot = h.plc ? `${esc((compById(h.plc) || {}).tag || '?')} · ${h.bus === 'remote' ? 'nó ' + n(h.rack) + ' · ' : ''}slot ${n(h.slot)}` : 'NÃO ATRIBUÍDO';
+  let g = `<rect x="${xl}" y="-60" width="${xr - xl}" height="120" rx="4" fill="${run ? 'var(--gold-soft)' : 'none'}"/><line x1="${xl}" y1="-12" x2="${xr}" y2="-12" stroke-dasharray="3 3"/><line x1="${xl}" y1="12" x2="${xr}" y2="12" stroke-dasharray="3 3"/>`;
+  g += T(xl + 6, 4, `${K.s}${io.kind === 'com' ? '' : ' · ' + modCountTxt(io)}${mc.model ? ' · ' + esc(String(mc.model).slice(0, 22)) : ''}`, 'it sm', 'start');
+  g += T(xl + 6, -1 + 24, slot, 'it xs', 'start');
+  [['RUN', run, '#2BD96B'], ['ERR', err, '#FF3B3B']].forEach(([t, on, col], k) => { const x = xr - 64 + k * 32; g += `<circle cx="${x}" cy="0" r="3.5" fill="${on ? col : 'none'}"/>` + T(x + 6, 3, t, 'it xs', 'start'); });
+  for (const [t, [x, y]] of Object.entries(terms)) { const up = y < 0, x0 = io.ch.find(v => v.t === t), r = R && R.ch && R.ch[t];
+    g += L(x, y, x, up ? -60 : 60) + `<text x="${x + 3}" y="${up ? y + 9 : y - 3}" class="it xs" text-anchor="start">${phys[t]}</text>`;
+    g += `<text transform="translate(${x + 3} ${up ? -41 : 41}) rotate(-90)" class="it xs" text-anchor="middle">${x0 ? (r && r.addr ? esc(r.addr) : x0.sig + x0.k) : lbl[t] || t}</text>`;
+    if (!x0) continue;
+    if (x0.sig === 'DI' || x0.sig === 'DQ' || x0.sig === 'CNT') { const on = x0.sig === 'DQ' ? !!(r && r.v) : !!inp[t]; g += `<rect x="${x - 4}" y="${up ? -22 : 16}" width="8" height="6" rx="1" fill="${on ? '#2BD96B' : 'none'}"/>`; if (x0.sig === 'CNT' && r) g += T(x, up ? -26 : 30, String(r.v), 'it xs'); }
+    else if (r) g += T(x, up ? -15 : 23, (r.q === 'BAD' ? '—' : r.eng != null ? fmtHw(r.eng) : String(r.raw)) + HW_QMARK[r.q || 'GOOD'], 'it xs');
+  }
+  return g + hwLookSVG(c, xr);
+}
+const fmtHw = v => Math.abs(v) >= 100 ? String(Math.round(v)) : (Math.round(v * 10) / 10).toString();
+TYPES_BASE['mod~di~8'] = { ...modTypeFromSig('mod~di~8'), name: 'Módulo DI 8 × 24 Vcc (perfil genérico)', hwPreset: true };
+TYPES_BASE['mod~di~16'] = { ...modTypeFromSig('mod~di~16'), name: 'Módulo DI 16 × 24 Vcc (perfil genérico)', hwPreset: true };
+TYPES_BASE['mod~dq~8'] = { ...modTypeFromSig('mod~dq~8'), name: 'Módulo DQ 8 × relé (perfil genérico)', hwPreset: true };
+TYPES_BASE['mod~mix~8~8'] = { ...modTypeFromSig('mod~mix~8~8'), name: 'Módulo DI 8 / DQ 8 (perfil genérico)', hwPreset: true };
+TYPES_BASE['mod~ai~4'] = { ...modTypeFromSig('mod~ai~4'), name: 'Módulo AI 4 canais (perfil genérico)', hwPreset: true };
+TYPES_BASE['mod~ao~2'] = { ...modTypeFromSig('mod~ao~2'), name: 'Módulo AO 2 canais (perfil genérico)', hwPreset: true };
+TYPES_BASE['mod~aio~4~2'] = { ...modTypeFromSig('mod~aio~4~2'), name: 'Módulo AI 4 / AO 2 (perfil genérico)', hwPreset: true };
+TYPES_BASE['mod~tc~4'] = { ...modTypeFromSig('mod~tc~4'), name: 'Módulo de termopar 4 canais (perfil genérico)', hwPreset: true };
+TYPES_BASE['mod~rtd~4'] = { ...modTypeFromSig('mod~rtd~4'), name: 'Módulo RTD 4 canais (perfil genérico)', hwPreset: true };
+TYPES_BASE['mod~cnt~2'] = { ...modTypeFromSig('mod~cnt~2'), name: 'Módulo contador rápido 2 canais (perfil genérico)', hwPreset: true };
+TYPES_BASE['mod~com~0'] = { ...modTypeFromSig('mod~com~0'), name: 'Adaptador de comunicação / E/S remota (perfil genérico)', hwPreset: true };
+// Instrumentos de campo (sem carga elétrica: o valor de processo vem do controle de simulação, nunca de escrita da HMI)
+const INST_SIG = { '4-20mA': { lo: 4, hi: 20, u: 'mA', txt: '4–20 mA' }, '0-20mA': { lo: 0, hi: 20, u: 'mA', txt: '0–20 mA' }, '0-10V': { lo: 0, hi: 10, u: 'V', txt: '0–10 V' }, '±10V': { lo: -10, hi: 10, u: 'V', txt: '±10 V' } };
+const instBox = [-30, -44, 60, 88], instTerms = { p: [0, -40], n: [0, 40] };
+function instSVG(c, st, lbl, k) {
+  const v = st.running && sim.hwproc ? sim.hwproc[c.id] : null, open = v ? v.open : c.open;
+  const txt = k === 'ao' ? (sim.hwout && sim.hwout[c.id] ? fmtHw(sim.hwout[c.id].pct) + ' %' : '—') : k === 'ai' ? fmtHw(v ? v.v : +c.pv || 0) + ' %' : fmtHw(v ? v.v : +(c.temp ?? 25)) + ' °C';
+  return L(0, -40, 0, -24) + `<circle r="22" fill="none"/>` + L(-22, 0, 22, 0) + T(0, -6, lbl, 'it sm') + T(0, 14, st.running ? (open ? 'ABERTO' : txt) : (k === 'tc' || k === 'rtd' ? c.stype || '' : INST_SIG[c.sig || '4-20mA'] ? INST_SIG[c.sig || '4-20mA'].txt : ''), 'it xs') + L(0, 22, 0, 40)
+    + T(8, -30, '+', 'it xs', 'start') + T(8, 36, '−', 'it xs', 'start');
+}
+TYPES_BASE.transmissor = { hidden: true, hwPreset: true, name: 'Transmissor analógico (4–20 mA / 0–10 V)', cat: 'Instrumentação', pre: 'BT', inst: 'ai', terms: instTerms, nums: {}, box: instBox, draw: (c, st) => instSVG(c, st, 'TX', 'ai') };
+TYPES_BASE.termopar = { hidden: true, hwPreset: true, name: 'Termopar (J/K/T/E/N)', cat: 'Instrumentação', pre: 'BT', inst: 'tc', terms: instTerms, nums: {}, box: instBox, draw: (c, st) => instSVG(c, st, 'TE', 'tc') };
+TYPES_BASE.pt100 = { hidden: true, hwPreset: true, name: 'Sensor RTD (Pt100/Pt1000)', cat: 'Instrumentação', pre: 'BT', inst: 'rtd', terms: instTerms, nums: {}, box: instBox, draw: (c, st) => instSVG(c, st, 'RTD', 'rtd') };
+TYPES_BASE.atuador_analog = { hidden: true, hwPreset: true, name: 'Atuador analógico (válvula/inversor, entrada 4–20 mA / 0–10 V)', cat: 'Instrumentação', pre: 'Y', inst: 'ao', terms: instTerms, nums: {}, box: instBox, draw: (c, st) => instSVG(c, st, 'Y', 'ao') };
 Object.assign(TYPES.fusivel, { prot: 1 }); Object.assign(TYPES.disjuntor, { prot: 2 }); Object.assign(TYPES.disjuntor_bi, { prot: 3 });
 Object.assign(TYPES.fusiveis_3, { prot: 4 }); Object.assign(TYPES.disjuntor_tm3, { prot: 5 }); Object.assign(TYPES.disjuntor_motor, { prot: 6 });
 { const order = Object.keys(TYPES), moved = ['buzzer', 'buzina', 'sirene'], i = order.indexOf('sinaleiro') + 1;
@@ -1726,7 +1828,7 @@ class PressSet extends Set {
   clear() { for (const id of [...this]) this.delete(id); }
   flush() { let ch = false; for (const id of [...(this.q || [])]) if (sim.t - ((this.t0 && this.t0.get(id)) ?? 0) >= .03) { this.q.delete(id); super.delete(id); ch = true; } return ch; }
 }
-const blankSim = () => ({ plc: {}, plcpwr: {}, plcin: {}, plcfield: {}, running: false, t: 0, pressed: new PressSet(), toggled: new Set(), tripped: new Set(), coils: {}, timerOn: {}, timerAcc: {}, timerDone: {}, lamps: {},
+const blankSim = () => ({ plc: {}, plcpwr: {}, plcin: {}, plcfield: {}, hwio: {}, hwout: {}, hwproc: {}, hwrem: {}, hwremq: {}, running: false, t: 0, pressed: new PressSet(), toggled: new Set(), tripped: new Set(), coils: {}, timerOn: {}, timerAcc: {}, timerDone: {}, lamps: {},
   injShort: new Set(), overload: new Set(), faults: {}, heat: {}, motorStart: {}, angle: {}, series: [], marks: [], meas: {}, lastSample: -1, spike: null,
   psu: {}, sr: {}, rff: {}, tx: {}, welded: new Set(), lastSnap: null, applied: {}, diag: [], labels: new Map(), rootVec: new Map(), vecOf: null, elecNet: null, motors: {}, srPowerById: {}, potOf: null, uf: null, rootPot: new Map(), flow: new Set(), short: null, osc: false, events: [] });
 const sim = blankSim();
@@ -2272,7 +2374,7 @@ function solve(maxIter = 40) {
       const T0 = TYPES[c.type];
       for (const [a, b, kind] of (T0.loads || [])) {
         const d = across(c.id, a, b); applied[c.id] = d;
-        const PR = T0.plc ? plcRating(T0, kind) : null;
+        const PR = T0.plc || T0.plcmod ? plcRating(T0, kind) : null;
         let on = kind === 'psu' ? PowerSupplyModel.check(c, d, diag) : PR ? ComponentVoltageValidator.check({ ...c, vn: PR.vn, vk: PR.vk, hzn: undefined }, kind, d, diag) : ComponentVoltageValidator.check(c, kind, d, diag);
         if ((kind === 'plcpwr' || kind === 'plcfield') && on && d && d.vec && PR.vk === 'CC' && d.vec.dc < 0) { diag.push({ code: 'pol', level: 'crit', comp: c, title: 'POLARIDADE INVERTIDA', rows: [['Componente', c.tag], [kind === 'plcpwr' ? 'Alimentação da CPU' : 'Alimentação de campo', fmtV(d.v, d.kind)]], msg: kind === 'plcpwr' ? `${c.tag}: L+ está no potencial negativo e M no positivo. A CPU não liga com a alimentação invertida.` : `${c.tag}: a alimentação de campo das saídas a transistor está invertida; as saídas não conduzem.`, hint: kind === 'plcpwr' ? 'Ligue L+ ao + e M ao − da fonte 24 Vcc.' : 'PNP: comum +V no positivo e M no negativo. NPN: L+ no positivo e comum no negativo.' }); on = false; }
         if (kind === 'plcin') { on = on && d.v >= PR.vn * .625; (next.plcin[c.id] = next.plcin[c.id] || {})[a] = on; }
@@ -2690,6 +2792,7 @@ function plcSymbols(c, prog) {   // prog: adds that program's local/temp variabl
   const io = plcIO(c.type), P = plcProgram(c), m = new Map(), put = (k, x) => m.set(k.toUpperCase(), x);
   for (const x of io.I) { const s = { key: x.a, type: 'BOOL', io: 'I', addr: x.a }; put(x.a, s); put(x.al, s); }
   for (const x of io.Q) { const s = { key: x.a, type: 'BOOL', io: 'Q', addr: x.a }; put(x.a, s); put(x.al, s); }
+  for (const x of hwChannels(c)) { const s = { key: x.addr, type: x.type, io: x.dir, addr: x.addr, hw: x.chId }; put(x.addr, s); put(x.alias, s); }   // V9.11: canais dos módulos
   const fbs = {}; for (const r of plcAllRungs(c)) ladWalk(r.net, e => { const d = LAD_OPS[e.op]; if (d && d.fb && e.a.inst) fbs[e.a.inst.toUpperCase()] = fbs[e.a.inst.toUpperCase()] || { name: e.a.inst, fb: d.fb }; });
   for (const v of P.vars) { if (!v || !v.name) continue; if (LAD_FB.includes(v.type)) { fbs[v.name.toUpperCase()] = { name: v.name, fb: v.type, retain: !!v.retain, desc: v.desc }; continue; }
     if (v.addr) { const t = m.get(String(v.addr).toUpperCase()) || (/^M\d+$/i.test(v.addr) ? { key: v.addr.toUpperCase(), type: 'BOOL', mem: 1 } : null); if (t) put(v.name, { ...t, name: v.name, retain: !!v.retain, desc: v.desc }); continue; }
@@ -2774,6 +2877,7 @@ function ladScanCore(c, S, inputs, dt) {
   if (S._symRev !== docRev || !S._syms) { S._syms = {}; S._symRev = docRev; }
   const symOf = p => S._syms[p.id] || (S._syms[p.id] = plcSymbols(c, p)); S._sym = symOf(progs[0]);
   for (const x of io.I) S.v[x.a] = x.a in S.force ? !!S.force[x.a] : !!inputs[x.t];
+  if (S.hwin) for (const [k, v] of Object.entries(S.hwin)) S.v[k] = k in S.force ? (typeof v === 'boolean' ? !!S.force[k] : +S.force[k] || 0) : v;   // V9.11: imagem dos módulos
   const get = (r) => r.cnst ? r.v : r.fb ? ladFbOut(S, r) : (S.v[r.key] ?? (r.type === 'BOOL' ? false : 0));
   S.rungOn = []; S.pw = {}; let off = 0;
   for (const p of progs) {
@@ -2863,14 +2967,15 @@ function ladExec(c, S, sym, ri, e, pin, dt, get, R, setJump) {
 function plcScan(dt) {
   let changed = false;
   for (const c of doc.comps) { if (!TYPES[c.type].plc) continue;
-    const io = plcIO(c.type), S = plcState(c), powered = !!(sim.plcpwr && sim.plcpwr[c.id]), before = JSON.stringify(S.q) + S.powered + S.mode + S.fault;
+    const io = plcIO(c.type), S = plcState(c), powered = !!(sim.plcpwr && sim.plcpwr[c.id]), before = JSON.stringify(S.q) + S.powered + S.mode + S.fault + JSON.stringify(S.modq || {}) + JSON.stringify(S.hwin || {});
     if (!S._init) { S._init = 1; const errs = plcValidate(c).filter(x => !x.warn); if (errs.length) { S.mode = 'STOP'; S.blocked = errs.map(x => `${plcRungName(c, x.ri)}: ${x.msg}`); } ladInit(c, S, true); }
-    if (!powered) { if (S.powered) { ladInit(c, S, false); S.powerLoss = (S.powerLoss || 0) + 1; } S.powered = false; S.q = {}; S.acc = 0; }
-    else { S.powered = true; v95ApplyHmi(c, S);
+    if (!powered) { if (S.powered) { ladInit(c, S, false); S.powerLoss = (S.powerLoss || 0) + 1; } S.powered = false; S.q = {}; S.acc = 0; hwScanIn(c, S); }
+    else { S.powered = true; hwScanIn(c, S); v95ApplyHmi(c, S);
       if (S.mode === 'RUN' && !S.fault) { S.acc += dt; let n = 0; while (S.acc >= LAD_SCAN - 1e-9 && n < 50) { S.acc -= LAD_SCAN; n++; ladScanCore(c, S, (sim.plcin && sim.plcin[c.id]) || {}, LAD_SCAN); S.scans++; if (S.fault) break; } }
       else if (S.mode === 'PAUSE' && S.step > 0) { S.step--; ladScanCore(c, S, (sim.plcin && sim.plcin[c.id]) || {}, LAD_SCAN); S.scans++; }
       if (S.mode === 'STOP' || S.fault) S.q = {}; else if (S.mode === 'RUN' || S.mode === 'PAUSE') { const q = {}; for (const x of io.Q) q[x.t] = !!S.v[x.a]; S.q = q; } }
-    if (before !== JSON.stringify(S.q) + S.powered + S.mode + S.fault) changed = true;
+    hwScanOut(c, S);   // V9.11: saídas dos módulos (DQ/AO), zeradas em STOP/falha/sem alimentação
+    if (before !== JSON.stringify(S.q) + S.powered + S.mode + S.fault + JSON.stringify(S.modq || {}) + JSON.stringify(S.hwin || {})) changed = true;
   }
   return changed;
 }
@@ -3859,7 +3964,7 @@ const QetLib = {
   loadIndex() {
     if (this.idx) return Promise.resolve(this.idx); if (this._pi) return this._pi;
     this.state = 'loading';
-    this._pi = this.script('index.js').then(() => { if (!this.idx) throw new Error('index.js'); this.state = 'ready'; QetCache.prune(this.idx.v); return QetBehavior.load().then(() => this.idx); })
+    this._pi = this.script('index.js').then(() => { if (!this.idx) throw new Error('index.js'); this.state = 'ready'; QetCache.prune(this.idx.v); return Promise.all([QetBehavior.load(), QetHW.load()]).then(() => this.idx); })
       .catch(e => { this.state = 'missing'; this.err = e.message; this._pi = null; throw e; });
     return this._pi;
   },
@@ -3883,7 +3988,7 @@ const QetLib = {
 window.__qetLib = { index: d => QetLib.onIndex(d), shard: (n, d) => QetLib.onShard(n, d) };
 // Projeto: definições usadas (gravadas no arquivo) e marcadores para símbolos ausentes (arquivo editado à mão).
 function qetUsedDefs(d = doc) {
-  const o = {}; for (const c of d.comps) { const id = String(c.type).startsWith('qet~') ? c.type.slice(4) : c.sym; if (!id) continue; const D = QetLib.defs.get(id); if (D && !D.missing) { const { rs, ...rest } = D; o[id] = rest; } }
+  const o = {}; for (const c of d.comps) for (const id of [String(c.type).startsWith('qet~') ? c.type.slice(4) : c.sym, c.qlook]) { if (!id) continue; const D = QetLib.defs.get(id); if (D && !D.missing) { const { rs, _db, ...rest } = D; o[id] = rest; } }
   return Object.keys(o).length ? o : undefined;
 }
 function qetPrepareLoad(d) {
@@ -3915,7 +4020,7 @@ function libProfileTag(id) {
 function qetPartHTML(key) {
   const fav = QetPrefs.get('fav').includes(key);
   let T0 = null, row = null, sub = '';
-  if (key.startsWith('qet~')) { row = QetLib.row(key.slice(4)); T0 = QetLib.defs.has(key.slice(4)) ? TYPES[key] : null; if (row) sub = (QetLib.idx.cats[row[1]] || [])[2] || ''; if (row && row[12]) sub += ' · duplicado'; if (T0) sub += libProfileTag(key.slice(4)); }
+  if (key.startsWith('qet~')) { row = QetLib.row(key.slice(4)); T0 = QetLib.defs.has(key.slice(4)) ? TYPES[key] : null; if (row) sub = (QetLib.idx.cats[row[1]] || [])[2] || ''; if (row && row[12]) sub += ' · duplicado'; if (T0) sub += libProfileTag(key.slice(4)); sub += hwLibTag(key.slice(4)); }
   else { T0 = TYPES[key]; if (T0) sub = 'VoltAcademy · ' + (T0.cat || '') + (T0.sim === false ? '' : ' · simulável'); }
   const name = T0 ? T0.name : row ? row[2] : key;
   const star = `<button class="qfav${fav ? ' on' : ''}" data-qfav="${esc(key)}" title="${fav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}" aria-pressed="${fav}">${fav ? '★' : '☆'}</button>`;
@@ -4006,6 +4111,7 @@ function libNodeHTML(n) {
   let body = '';
   if (open) {
     if (nat.length) body += `<p class="lsec">VoltAcademy · simuláveis</p>${libRows(n.k + ':v', nat)}`;
+    if (n.plc) body += `<p class="lsec">Módulos de E/S e instrumentos de campo (perfis genéricos V9.11)</p>${libRows(n.k + ':hw', Object.keys(TYPES_BASE).filter(k => TYPES_BASE[k].hwPreset))}`;   // V9.11: tipos ocultos da paleta V8, listados só aqui
     if (n.plc && I) body += `<p class="lsec">Famílias de CLP (hardware V8)</p>${qetPlcHTML()}`;
     if (!I && n.g) body += `<p class="muted small">${QetLib.state === 'missing' ? 'Coleção QElectroTech indisponível (pasta qet-lib/ ausente).' : 'Carregando símbolos QElectroTech…'}</p>`;
     for (const [g, rows] of groups) if (rows.length) body += `<p class="lsec">QElectroTech · ${esc(I.groups[g] || g)}</p>${libRows(n.k + ':' + g, rows)}`;
@@ -4353,7 +4459,7 @@ svg.addEventListener('pointerdown', ev => {
   if (ui.placing) {   // continuous insertion: every valid left click adds a new instance; the tool stays armed
     if (ev.button !== 0) return;
     const [W, H] = curDims(); if (p[0] < 20 || p[1] < 20 || p[0] > W - 20 || p[1] > H - 20) return;
-    const c = addComp(ui.placing, p[0], p[1]); qetAutoBind(c, { retag: true }); QetPrefs.touch(c.type.startsWith('clp~') ? 'clp' : c.type); ui.sel = { kind: 'comp', id: c.id }; ui.multi.clear(); ui.lastPlaceT = performance.now(); lastTap = null; ui.cursor = p;
+    const c = addComp(ui.placing, p[0], p[1]); hwOnInsert(c); qetAutoBind(c, { retag: true }); QetPrefs.touch(c.type.startsWith('clp~') ? 'clp' : c.type); ui.sel = { kind: 'comp', id: c.id }; ui.multi.clear(); ui.lastPlaceT = performance.now(); lastTap = null; ui.cursor = p;
     if (c._plcNew) { ui.placing = null; ui.mode = 'select'; commit(); render(); openPlcConfig(c.id, { first: true }); return; }
     const nw = autoWireAfter([c.id]); commit(); render(); if (nw) flashInfo(`Auto-conexão: ${nw} ligação${nw > 1 ? 'ões' : ''} criada${nw > 1 ? 's' : ''}`); return;
   }
@@ -4598,7 +4704,7 @@ window.addEventListener('pointerup', ev => {
   if (paletteDrag.moving) {
     const over = document.elementFromPoint(ev.clientX, ev.clientY);
     if (over && over.closest('#cv') && !over.closest('.drawer')) {
-      const p = toWorld(ev), c = addComp(paletteDrag.type, p[0], p[1]); qetAutoBind(c, { retag: true }); QetPrefs.touch(c.type.startsWith('clp~') ? 'clp' : c.type); ui.sel = { kind: 'comp', id: c.id }; ui.placing = null; commit(); if (c._plcNew) setTimeout(() => openPlcConfig(c.id, { first: true }));
+      const p = toWorld(ev), c = addComp(paletteDrag.type, p[0], p[1]); hwOnInsert(c); qetAutoBind(c, { retag: true }); QetPrefs.touch(c.type.startsWith('clp~') ? 'clp' : c.type); ui.sel = { kind: 'comp', id: c.id }; ui.placing = null; commit(); if (c._plcNew) setTimeout(() => openPlcConfig(c.id, { first: true }));
     }
     paletteDrag.dropped = true; ui.placing = null; ui.cursor = null; buildFolders(); render();
     setTimeout(() => { paletteDrag = null; }, 0);
@@ -4813,6 +4919,7 @@ function elecInspectorHTML(c, dis) {
     h += `<div class="card ecard plccard"><p class="h">CLP · ${g.maker ? esc(g.maker) + (g.model ? ' ' + esc(g.model) : '') + ' (pendente)' : 'perfil genérico virtual'}</p>${li([['Entradas', `${io.di} × ${PLC_VOLT[io.inp].txt} · ${io.icoms.length} comum(ns)`], ['Saídas', `${io.dq} · ${PLC_OUT[io.out]} · ${io.ocoms.length} comum(ns)`], ['Alimentação da CPU', PLC_VOLT[io.sup].txt], ['Circuito de carga', io.out === 'rele' ? (PLC_VOLT[g.vout] || PLC_VOLT['220ca']).txt + ' (pelo comum)' : '24 Vcc de campo'], ['Endereçamento', g.addr === 'alias' ? 'I_00 / Q_00 (aliases)' : 'I0.0 / Q0.0 (genérico)'], ['CPU', !sim.running ? 'simulação parada' : S && S.powered ? `${S.fault ? 'FAULT' : S.mode} · ${S.scans} varreduras` : 'sem alimentação']])}
       ${g.desc ? `<p class="small" style="margin:0 0 6px">${esc(g.desc)}</p>` : ''}<p class="muted small" style="margin:0 0 8px">Endereços genéricos, não nativos de nenhum fabricante. Perfis comerciais exigem ficha oficial e pinagem confirmada.</p>
       <div class="row" style="gap:6px"><button class="btn" id="aPlcCfg" type="button" ${sim.running ? 'disabled' : ''}>Configurar CLP</button><button class="btn pri" id="aLadder" type="button">Programar (Ladder)</button></div>${iss.length ? `<div class="diag warn" style="margin-top:8px"><b>PROGRAMA</b><p>${iss.slice(0, 6).map(esc).join('<br>')}${iss.length > 6 ? `<br>… e mais ${iss.length - 6}` : ''}</p></div>` : ''}</div>`; }
+  if (T0.plc || T0.plcmod || T0.inst) h += hwInspectorHTML(c, dis);   // V9.11
   if (T0.prot) h += fld('Corrente nominal da proteção (A)', num('inp', c.inp, .5, 630, .5, 'não informada')) + '<p class="muted small" style="margin:-4px 0 6px">Usada só para verificar a coordenação com a capacidade didática dos condutores.</p>';
   if (T0.tx) {
     const st = sim.running && sim.tx ? sim.tx[c.id] : null, vsec = TransformerModel.secondaryV(c, st), k = TransformerModel.ratio(c);
@@ -4863,6 +4970,7 @@ function bindElecInspector(c) {
   const n = document.getElementById('aNet'); if (n) n.addEventListener('click', () => sheetDialog('config'));
   const lb = document.getElementById('aLadder'); if (lb && c) lb.addEventListener('click', () => openLadder(c.id));
   const lc = document.getElementById('aPlcCfg'); if (lc && c) lc.addEventListener('click', () => openPlcConfig(c.id));
+  hwBindInspector(c);
 }
 function monitorIOHTML() {
   const app = ApplicationRegistry.current(), li = (k, v, extra = '') => `<li><span>${k}${extra}</span><span class="mono">${esc(v)}</span></li>`, card = (t, rows) => `<div class="ccard"><h3>${t}</h3><ul class="list">${rows.join('') || '<li class="muted">—</li>'}</ul></div>`;
@@ -11672,6 +11780,7 @@ function v95CheckMap(D, type, smap) {
 function applyDefaults(c) {
   const type = c.type;
   if (type === 'sinaleiro' && !c.color) c.color = 'verde';
+  if (TYPES_BASE[type] && TYPES_BASE[type].inst) { const k = TYPES_BASE[type].inst; if ((k === 'ai' || k === 'ao') && !c.sig) c.sig = '4-20mA'; if (k === 'ai' && c.pv === undefined) c.pv = 50; if ((k === 'tc' || k === 'rtd') && !c.stype) c.stype = k === 'tc' ? 'K' : 'Pt100'; if ((k === 'tc' || k === 'rtd') && c.temp === undefined) c.temp = 25; }
   if ((type === 'temporizador' || type === 'temporizador_off') && !c.preset) c.preset = 3;
   if (RATED_TYPES.has(type) && c.vn === undefined) Object.assign(c, { vn: ElectricalNetwork.controlDefault(), vk: 'CA', hzn: ProjectElectricalConfig.of().hz });
   if (type.startsWith('motor') && c.vn === undefined) c.vn = type === 'motor_6p' ? 380 : ElectricalNetwork.lineDefault();
@@ -11862,6 +11971,379 @@ function v95InspectorBind(el, c) {
 
 // ---------- Modelo canônico: identificadores estáveis (derivados, sem cópia de estado) ----------
 const v95NewPid = () => 'P' + hash10(Date.now() + ':' + Math.random());
+// ===================== V9.11: CPU mestre, topologia (CPU › barramento › rack/nó › slot) e E/S compartilhada =====================
+// Um único modelo: c.hw = { plc: id da CPU, bus: 'local'|'remote', rack (0 local; nó 1…8 remoto), slot (1…8; adaptador remoto = 0), base? }.
+// Endereços genéricos (não nativos de fabricante): 'slot' = base fixa por posição (I8.0 / IW96 + deslocamento), 'seq' = continua após a CPU.
+// Identidade estável do canal: chId = "<moduleId>:<borne>". Endereços podem mudar com a posição; o chId não.
+const HW_SLOTS = 8, HW_NODES = 8, HW_LAT = 0.02, HW_RAW = 27648, HW_SAT = [-4864, 32511], HW_OVF = 32767, HW_CJ = 25;
+const HW_TC = { J: [-210, 1200], K: [-270, 1372], T: [-270, 400], E: [-270, 1000], N: [-270, 1300] }, HW_RTD = { Pt100: [-200, 850], Pt1000: [-200, 850] };
+const HW_ADDR = { slot: 'Por slot (base fixa por posição: I8.0 / IW96 + deslocamento)', seq: 'Sequencial (continua após as E/S da CPU)' };
+const HW_FAM_LABEL = { generic: 'perfil genérico VoltAcademy', 's7-1200': 'Siemens S7-1200', 's7-300': 'Siemens S7-300', 's7-1500': 'Siemens S7-1500', 's7-200': 'Siemens S7-200', et200s: 'Siemens ET 200S', logo: 'Siemens LOGO!', s5: 'Siemens S5', siemens: 'Siemens (família não identificada)',
+  micrologix: 'Rockwell MicroLogix 1100/1400 (1762)', controllogix: 'Rockwell ControlLogix (1756)', compactlogix: 'Rockwell CompactLogix', 'flex-io': 'Rockwell FLEX I/O (1794)', 'point-io': 'Rockwell POINT I/O (1734/1738)',
+  'delta-as': 'Delta AS', 'delta-dvp': 'Delta DVP', delta: 'Delta (família não identificada)', 'modicon-m2xx': 'Schneider Modicon M2xx', 'modicon-m340': 'Schneider Modicon M340', twido: 'Schneider Twido', tsx: 'Schneider TSX', 'advantys-stb': 'Schneider Advantys STB', telefast: 'Schneider Telefast', zelio: 'Schneider Zelio', schneider: 'Schneider (família não identificada)' };
+const hwFamLabel = f => HW_FAM_LABEL[f] || f || 'perfil genérico VoltAcademy';
+const isPlcMod = c => !!(c && TYPES[c.type] && TYPES[c.type].plcmod);
+const isCpu = c => !!(c && TYPES[c.type] && TYPES[c.type].plc);
+const hwNormFam = f => !f || f === 'outros' || f === 'generic' || !/^[a-z0-9-]{1,24}$/.test(String(f)) ? 'generic' : f;
+function hwFamilyOf(c) { return hwNormFam(isCpu(c) ? c.cfg && c.cfg.family : c.mcfg && c.mcfg.family); }
+function hwChCfg(m, x) {   // configuração por canal (faixa, escala de engenharia, sensor), com padrões educacionais
+  const a = (m.mcfg && m.mcfg.ch && m.mcfg.ch[x.t]) || {};
+  if (x.sig === 'AI' || x.sig === 'AO') return { range: INST_SIG[a.range] ? a.range : '4-20mA', lo: Number.isFinite(+a.lo) && a.lo !== '' && a.lo != null ? +a.lo : 0, hi: Number.isFinite(+a.hi) && a.hi !== '' && a.hi != null ? +a.hi : 100, unit: a.unit || '%' };
+  if (x.sig === 'TC') return { sensor: HW_TC[a.sensor] ? a.sensor : 'K', unit: '°C' };
+  if (x.sig === 'RTD') return { sensor: HW_RTD[a.sensor] ? a.sensor : 'Pt100', unit: '°C' };
+  return {};
+}
+const HW = { key: '', st: null };
+function hwState(d = doc) {
+  const key = d === doc ? docRev + '|' + d.comps.length + '|' + d.wires.length : null; if (key && HW.key === key && HW.doc === d && HW.st) return HW.st;
+  const st = { cpus: {}, mods: {}, issues: [], byAddr: {} }, iss = (level, code, msg, ids) => st.issues.push({ level, code, msg, ids });
+  const cpus = d.comps.filter(isCpu), mods = d.comps.filter(isPlcMod);
+  for (const c of cpus) { const io = plcIO(c.type); if (!io) continue; const used = new Map(); for (const x of [...io.I, ...io.Q]) used.set(x.a.toUpperCase(), { cpu: c.id, t: x.t });
+    st.cpus[c.id] = { id: c.id, tag: c.tag, fam: hwFamilyOf(c), mode: HW_ADDR[c.cfg && c.cfg.hwaddr] ? c.cfg.hwaddr : 'slot', mods: [], ch: [], slots: {}, nodes: {}, used, ib: Math.ceil(io.di / 8), qb: Math.ceil(io.dq / 8), iw: 64, qw: 64 }; }
+  const pos0 = new Map(d.comps.map((c, i) => [c.id, i])), ord = m => { const h = m.hw || {}; return [h.plc || '~', h.bus === 'remote' ? 1 : 0, +h.rack || 0, (isPlcMod(m) && modIO(m.type).kind === 'com' && h.bus === 'remote') ? -1 : +h.slot || 0, pos0.get(m.id)]; };   // empate: o módulo inserido antes mantém o slot
+  const sorted = mods.slice().sort((a, b) => { const A = ord(a), B = ord(b); for (let i = 0; i < A.length; i++) if (A[i] !== B[i]) return A[i] < B[i] ? -1 : 1; return 0; });
+  for (const m of sorted) {
+    const h = m.hw || {}, io = modIO(m.type), cpu = h.plc ? st.cpus[h.plc] : null, bus = h.bus === 'remote' ? 'remote' : 'local', rack = bus === 'remote' ? +h.rack || 0 : 0, slot = +h.slot;
+    const rec = st.mods[m.id] = { id: m.id, tag: m.tag, kind: io.kind, cpu: cpu ? cpu.id : null, bus, rack, slot: Number.isFinite(slot) ? slot : null, active: false, why: '', ch: [], adapter: io.kind === 'com' && bus === 'remote' };
+    if (!h.plc) { rec.why = 'não atribuído a uma CPU'; iss('warn', 'hw-unassigned', `${m.tag}: módulo sem CPU associada. Fica visível, sem E/S ativa, até ser atribuído.`, [m.id]); continue; }
+    if (!cpu) { rec.why = 'CPU de origem ausente'; iss('error', 'hw-orphan', `${m.tag}: a CPU associada não existe mais no projeto. Reatribua ou remova o módulo.`, [m.id]); continue; }
+    const fm = hwFamilyOf(m); if (fm !== cpu.fam) { rec.why = 'incompatível com a CPU'; iss('error', 'hw-incompat', `${m.tag} (${hwFamLabel(fm)}) não é compatível com a CPU ${cpu.tag} (${hwFamLabel(cpu.fam)}). Módulo inativo.`, [m.id, cpu.id]); continue; }
+    if (bus === 'remote' && !(rack >= 1 && rack <= HW_NODES)) { rec.why = 'nó remoto inválido'; iss('error', 'hw-slot', `${m.tag}: nó remoto ${h.rack ?? '?'} fora da faixa 1…${HW_NODES}.`, [m.id]); continue; }
+    const smin = rec.adapter ? 0 : 1; if (!(Number.isInteger(slot) && slot >= smin && slot <= HW_SLOTS) || (!rec.adapter && slot === 0)) { rec.why = 'slot inválido'; iss('error', 'hw-slot', `${m.tag}: slot ${h.slot ?? '?'} fora da faixa ${smin}…${HW_SLOTS}${rec.adapter ? ' (adaptador remoto usa o slot 0 do nó)' : ''}.`, [m.id]); continue; }
+    if (rec.adapter && slot !== 0) { rec.why = 'adaptador remoto fora do slot 0'; iss('error', 'hw-slot', `${m.tag}: o adaptador de E/S remota ocupa o slot 0 do nó ${rack}.`, [m.id]); continue; }
+    const sk = `${bus}|${rack}|${slot}`; if (cpu.slots[sk]) { rec.why = 'slot já ocupado'; iss('error', 'hw-slotdup', `${m.tag}: ${bus === 'remote' ? `nó ${rack}, ` : ''}slot ${slot} de ${cpu.tag} já está ocupado por ${(d.comps.find(x => x.id === cpu.slots[sk]) || {}).tag}. Módulo inativo.`, [m.id, cpu.slots[sk]]); continue; }
+    if (bus === 'remote' && !rec.adapter && !cpu.nodes[rack]) { rec.why = 'nó remoto sem adaptador'; iss('error', 'hw-remote', `${m.tag}: o nó remoto ${rack} de ${cpu.tag} não tem adaptador de comunicação (módulo COM no slot 0).`, [m.id]); continue; }
+    // endereços do módulo
+    const pos = bus === 'remote' ? HW_SLOTS + (rack - 1) * (HW_SLOTS + 1) + slot : slot - 1, B = h.base || {};
+    const dI = io.I.filter(x => x.sig === 'DI').length, dQ = io.Q.filter(x => x.sig === 'DQ' || x.sig === 'CRST').length, wI = io.I.filter(x => !['DI'].includes(x.sig)).length, wQ = io.Q.filter(x => x.sig === 'AO').length;
+    let ib, qb, iw, qw;
+    if (cpu.mode === 'seq') { ib = cpu.ib; qb = cpu.qb; iw = cpu.iw; qw = cpu.qw; }
+    else { ib = 8 + 4 * pos; qb = 8 + 4 * pos; iw = 96 + 32 * pos; qw = 96 + 32 * pos; }
+    if (Number.isInteger(B.i)) ib = B.i; if (Number.isInteger(B.q)) qb = B.q; if (Number.isInteger(B.iw)) iw = B.iw; if (Number.isInteger(B.qw)) qw = B.qw;
+    const ch = []; let di = 0, dq = 0, ai = 0, ao = 0;
+    for (const x of io.ch) { const dig = x.sig === 'DI' || x.sig === 'DQ' || x.sig === 'CRST';
+      const addr = x.sig === 'DI' ? `I${ib + Math.floor(di / 8)}.${di++ % 8}` : x.sig === 'DQ' || x.sig === 'CRST' ? `Q${qb + Math.floor(dq / 8)}.${dq++ % 8}` : x.dir === 'I' ? `IW${iw + 2 * ai++}` : `QW${qw + 2 * ao++}`;
+      const cfg = hwChCfg(m, x);
+      ch.push({ mod: m.id, cpu: cpu.id, t: x.t, k: x.k, sig: x.sig, dir: x.dir, virt: x.virt, chId: `${m.id}:${x.t}`, addr, alias: `${String(m.tag || 'M').toUpperCase()}_${x.sig}${x.k}`, type: dig ? 'BOOL' : 'INT', unit: cfg.unit || '', cfg }); }
+    const dup = ch.find(x => cpu.used.has(x.addr));
+    if (dup) { const o = cpu.used.get(dup.addr), ot = o.cpu ? `${cpu.tag} (E/S da CPU)` : (d.comps.find(x => x.id === o.mod) || {}).tag; rec.why = 'endereço duplicado'; iss('error', 'hw-addr', `${m.tag}: endereço ${dup.addr} já usado por ${ot}. Módulo inativo até corrigir a base de endereços.`, [m.id, o.mod || cpu.id]); continue; }
+    for (const x of ch) cpu.used.set(x.addr, { mod: m.id, t: x.t });
+    if (cpu.mode === 'seq' && !Number.isInteger(B.i)) cpu.ib = ib + Math.ceil(dI / 8); if (cpu.mode === 'seq' && !Number.isInteger(B.q)) cpu.qb = qb + Math.ceil(dQ / 8);
+    if (cpu.mode === 'seq' && !Number.isInteger(B.iw)) cpu.iw = iw + 2 * wI; if (cpu.mode === 'seq' && !Number.isInteger(B.qw)) cpu.qw = qw + 2 * wQ;
+    cpu.slots[sk] = m.id; if (rec.adapter) cpu.nodes[rack] = m.id;
+    rec.active = true; rec.ch = ch; cpu.mods.push(m.id); cpu.ch.push(...ch); for (const x of ch) st.byAddr[cpu.id + '|' + x.addr] = x;
+  }
+  if (key) Object.assign(HW, { key, doc: d, st });
+  return st;
+}
+const hwChannels = (cpu, d = doc) => { const C = hwState(d).cpus[cpu && cpu.id || cpu]; return C ? C.ch : []; };
+const hwChannelById = (chId, d = doc) => { const st = hwState(d); for (const C of Object.values(st.cpus)) { const x = C.ch.find(y => y.chId === chId); if (x) return x; } return null; };
+function hwCandidates(m, d = doc) {   // CPUs compatíveis com o primeiro slot livre (sugestão)
+  const fm = hwFamilyOf(m), st = hwState(d), io = modIO(m.type);
+  return d.comps.filter(isCpu).filter(c => hwFamilyOf(c) === fm).map(c => { const C = st.cpus[c.id]; let slot = null; for (let s = 1; s <= HW_SLOTS; s++) if (!C.slots[`local|0|${s}`] || C.slots[`local|0|${s}`] === m.id) { slot = s; break; }
+    return { plc: c.id, tag: c.tag, bus: 'local', rack: 0, slot, kind: io.kind }; }).filter(x => x.slot != null);
+}
+function hwCheckTarget(m, target, d = doc) {   // → '' ou motivo do bloqueio
+  if (!target || !target.plc) return '';
+  const cpu = d.comps.find(c => c.id === target.plc); if (!isCpu(cpu)) return 'CPU inexistente';
+  if (hwFamilyOf(cpu) !== hwFamilyOf(m)) return `${m.tag} (${hwFamLabel(hwFamilyOf(m))}) é incompatível com ${cpu.tag} (${hwFamLabel(hwFamilyOf(cpu))})`;
+  const bus = target.bus === 'remote' ? 'remote' : 'local', rack = bus === 'remote' ? +target.rack : 0, slot = +target.slot, adapter = modIO(m.type).kind === 'com' && bus === 'remote';
+  if (bus === 'remote' && !(rack >= 1 && rack <= HW_NODES)) return `nó remoto fora da faixa 1…${HW_NODES}`;
+  if (!(Number.isInteger(slot) && slot >= (adapter ? 0 : 1) && slot <= HW_SLOTS) || (adapter && slot !== 0)) return adapter ? 'o adaptador remoto ocupa o slot 0 do nó' : `slot fora da faixa 1…${HW_SLOTS}`;
+  const other = d.comps.find(x => x !== m && isPlcMod(x) && x.hw && x.hw.plc === cpu.id && (x.hw.bus === 'remote' ? 'remote' : 'local') === bus && (bus === 'remote' ? +x.hw.rack : 0) === rack && +x.hw.slot === slot);
+  if (other) return `slot ${slot}${bus === 'remote' ? ` do nó ${rack}` : ''} já ocupado por ${other.tag}`;
+  return '';
+}
+function hwAttach(m, cpuId, o = {}, { commitNow = true } = {}) {
+  if (!isPlcMod(m)) return { err: 'não é um módulo de E/S' }; if (sim.running) return { err: 'pare a simulação para alterar o hardware' };
+  const cand = hwCandidates(m).find(x => x.plc === cpuId), target = { plc: cpuId, bus: o.bus === 'remote' ? 'remote' : 'local', rack: o.bus === 'remote' ? +o.rack || 1 : 0, slot: o.slot != null ? +o.slot : (o.bus === 'remote' && modIO(m.type).kind === 'com' ? 0 : cand ? cand.slot : 1) };
+  const e = hwCheckTarget(m, target); if (e) return { err: e };
+  m.hw = { ...target, ...(m.hw && m.hw.base ? { base: m.hw.base } : {}) }; if (commitNow) { commit(); render(); } return { ok: true, hw: m.hw };
+}
+function hwAutoAttach(m, opts) {   // associação automática só sem ambiguidade
+  const cands = hwCandidates(m); if (cands.length === 1) { const r = hwAttach(m, cands[0].plc, cands[0], opts); return r.ok ? { ok: true, auto: true, hw: m.hw } : r; }
+  return { need: cands.length ? 'choose' : 'none', cands };
+}
+function hwRefsOf(cpu) {   // operandos do Ladder (maiúsculos) e variáveis com endereço
+  const refs = new Map(); if (!cpu) return refs; const add = (k, w) => { k = String(k || '').trim().toUpperCase(); if (!k) return; if (!refs.has(k)) refs.set(k, []); refs.get(k).push(w); };
+  for (const p of plcProgs(cpu)) { (p.rungs || []).forEach((r, i) => ladWalk(r.net, e => { for (const v of Object.values(e.a || {})) if (typeof v === 'string') add(v, `${p.name || 'Main'} · degrau ${i + 1}`); }));
+    for (const v of p.vars || []) if (v && v.addr) add(v.addr, `variável ${v.name}`); }
+  return refs;
+}
+function hwHmiRefs(cpuId) {   // ligações de TAG da HMI que apontam para a CPU (doc.hmi.bind: { widget: tagId } quando existir)
+  const out = []; const B = (doc.hmi && doc.hmi.bind) || {}; for (const [w, id] of Object.entries(B)) if (String(id).startsWith(`T:${cpuId}/`)) out.push({ widget: w, tagId: id }); return out;
+}
+function hwImpact(m, target, d = doc) {   // prévia: endereços que mudam, referências do Ladder/HMI afetadas, TAGs órfãs
+  const before = (hwState(d).mods[m.id] || {}).ch || [], h0 = m.hw;
+  const d2 = { ...d, comps: d.comps.filter(c => target !== null || c !== m).map(c => c === m ? { ...c, hw: target ? { ...target } : undefined } : c) };
+  const after = target === null ? [] : (hwState(d2).mods[m.id] || {}).ch || [], A = new Map(after.map(x => [x.t, x]));
+  const oldCpu = h0 && h0.plc ? d.comps.find(c => c.id === h0.plc) : null, refs = hwRefsOf(oldCpu), moves = [], orphans = [], ladder = [], hmi = hwHmiRefs(oldCpu && oldCpu.id);
+  for (const x of before) { const y = A.get(x.t), samePlc = y && y.cpu === x.cpu, used = [...(refs.get(x.addr) || []), ...(refs.get(x.alias) || [])];
+    if (y && (y.addr !== x.addr || !samePlc)) moves.push({ chId: x.chId, from: x.addr, to: y.addr, cpuFrom: x.cpu, cpuTo: y.cpu });
+    if (used.length) { ladder.push({ chId: x.chId, addr: x.addr, alias: x.alias, where: used, byAddr: (refs.get(x.addr) || []).length }); if (!y || !samePlc) orphans.push({ chId: x.chId, addr: x.addr, alias: x.alias, where: used }); } }
+  const err = target ? hwCheckTarget(m, target, d) : '', newIssues = target ? hwState(d2).issues.filter(i => i.ids.includes(m.id)) : [];
+  return { module: m.id, tag: m.tag, err, moves, ladder, hmi, orphans, issues: newIssues, remap: moves.filter(x => x.cpuFrom === x.cpuTo && ladder.some(l => l.chId === x.chId && l.byAddr)).length };
+}
+function hwRemapLadder(cpu, map) {   // reescreve operandos e endereços de variáveis (old → new) dentro da mesma CPU
+  let n = 0; const sub = v => { const k = String(v).trim().toUpperCase(); return map.has(k) ? (n++, map.get(k)) : v; };
+  for (const p of plcProgs(cpu)) { for (const r of p.rungs || []) ladWalk(r.net, e => { for (const [k, v] of Object.entries(e.a || {})) if (typeof v === 'string') e.a[k] = sub(v); });
+    for (const v of p.vars || []) if (v && v.addr) v.addr = sub(v.addr); }
+  return n;
+}
+function hwReassign(m, target, { remap = true } = {}) {
+  if (sim.running) return { err: 'pare a simulação para alterar o hardware' }; const imp = hwImpact(m, target); if (imp.err) return { err: imp.err, impact: imp };
+  const map = new Map(imp.moves.filter(x => x.cpuFrom === x.cpuTo).map(x => [x.from.toUpperCase(), x.to]));
+  m.hw = target ? { ...target, ...(m.hw && m.hw.base && target.plc === m.hw.plc ? { base: m.hw.base } : {}) } : undefined; if (!m.hw) delete m.hw;
+  const cpu = target && compById(target.plc), n = remap && cpu && map.size ? hwRemapLadder(cpu, map) : 0;
+  commit(); render(); return { ok: true, remapped: n, impact: imp };
+}
+function hwRemove(m) {   // remove o módulo; Ladder e HMI ficam intactos e as referências órfãs são relatadas
+  if (sim.running) return { err: 'pare a simulação para alterar o hardware' }; const imp = hwImpact(m, null);
+  doc.comps = doc.comps.filter(c => c !== m); doc.wires = doc.wires.filter(w => w.a.c !== m.id && w.b.c !== m.id); if (ui.sel && ui.sel.id === m.id) ui.sel = null;
+  commit(); render(); return { ok: true, impact: imp };
+}
+function hwReplace(m, type) {   // troca o perfil mantendo bornes ligados; recusa se algum borne ligado deixaria de existir
+  if (sim.running) return { err: 'pare a simulação para alterar o hardware' }; const T1 = TYPES[type]; if (!T1 || !T1.plcmod) return { err: 'tipo de módulo inválido' };
+  const lost = [...new Set(doc.wires.flatMap(w => [w.a, w.b]).filter(e => e.c === m.id && !T1.terms[e.t]).map(e => e.t))];
+  if (lost.length) return { err: `os bornes ligados ${lost.join(', ')} não existem em ${T1.name}`, lost };
+  const old = m.type, before = hwImpact(m, m.hw || null); m.type = type; const st = hwState({ ...doc, comps: doc.comps.slice() }), r = st.mods[m.id];
+  if (m.hw && m.hw.plc && r && !r.active) { m.type = old; return { err: `substituição recusada: ${r.why}` }; }
+  commit(); render(); return { ok: true, impact: before };
+}
+function hwLinkView(v, devId) {   // vínculo explícito de uma parte gráfica (multiparte) a um dispositivo existente
+  const dev = compById(devId); if (!v || !dev || v === dev) return { err: 'dispositivo inválido' }; if (!isCpu(dev) && !isPlcMod(dev)) return { err: 'só CPU ou módulo de E/S podem receber vistas' };
+  v.view = dev.id; v.tag = dev.tag; commit(); render(); return { ok: true };
+}
+function hwViewsOf(dev, d = doc) { return d.comps.filter(c => c.view === dev.id); }
+function hwSetProcess(id, v) {   // controle de simulação do processo (não é escrita de HMI): valor e falha de sensor
+  const c = compById(id); if (!c || !TYPES[c.type].inst) return { err: 'instrumento inexistente' }; const P = (sim.hwproc = sim.hwproc || {}), cur = P[id] || hwProcOf(c);
+  P[id] = { v: v && v.v != null && Number.isFinite(+v.v) ? +v.v : cur.v, open: v && v.open != null ? !!v.open : cur.open }; if (sim.running) { resolve(); updateElectrical(0); render(); } return { ok: true, ...P[id] };
+}
+function hwProcOf(c) { const P = sim.hwproc && sim.hwproc[c.id]; if (P) return P; const k = TYPES[c.type].inst; return { v: k === 'ai' ? (+c.pv || 0) : +(c.temp ?? 25), open: !!c.open }; }
+// ligação física canal ↔ instrumento (pela rede elétrica: borne do canal com o "+" e comum com o "−")
+function hwLinks(d = doc) {
+  if (d === doc && HW.lk && HW.lkKey === docRev + '|' + d.wires.length + '|' + d.comps.length) return HW.lk;
+  const nets = EngModel.nets(d), inst = d.comps.filter(c => TYPES[c.type] && TYPES[c.type].inst), out = new Map();
+  for (const m of d.comps.filter(isPlcMod)) { const io = modIO(m.type);
+    for (const x of io.ch) { if (x.virt || !['AI', 'AO', 'TC', 'RTD'].includes(x.sig)) continue; const nc = nets.of(`${m.id}:${x.t}`), nm = nets.of(`${m.id}:${x.com}`);
+      for (const c of inst) { const np = nets.of(`${c.id}:p`), nn = nets.of(`${c.id}:n`);
+        if (nc && nc === np) { out.set(`${m.id}:${x.t}`, { inst: c.id, pol: nm && nm === nn ? 1 : 0 }); break; }
+        if (nc && nc === nn) { out.set(`${m.id}:${x.t}`, { inst: c.id, pol: nm && nm === np ? -1 : 0 }); break; } } } }
+  if (d === doc) Object.assign(HW, { lk: out, lkKey: docRev + '|' + d.wires.length + '|' + d.comps.length }); return out;
+}
+const hwQ = (q, why) => ({ q, why });
+function hwAnalogIn(x, L) {   // → { raw, eng, unit, q, why }
+  const cfg = x.cfg, R = INST_SIG[cfg.range], sc = raw => +(cfg.lo + raw / HW_RAW * (cfg.hi - cfg.lo)).toFixed(3);
+  if (!L) return R.u === 'mA' && R.lo > 0 ? { raw: HW_OVF, eng: null, unit: cfg.unit, ...hwQ('BAD', 'fio rompido: nenhum transmissor ligado (0 mA < 3,6 mA)') } : { raw: 0, eng: sc(0), unit: cfg.unit, ...hwQ('GOOD', `nenhum instrumento ligado (0 ${R.u} não é diagnosticável)`) };
+  const c = compById(L.inst), k = TYPES[c.type].inst; if (k !== 'ai') return { raw: HW_OVF, eng: null, unit: cfg.unit, ...hwQ('BAD', `sensor incompatível (${TYPES[c.type].name}) em canal de ${R.txt}`) };
+  if (!L.pol) return { raw: R.u === 'mA' ? HW_OVF : 0, eng: null, unit: cfg.unit, ...hwQ('BAD', 'circuito incompleto: comum do canal não ligado ao "−" do transmissor') };
+  if (L.pol < 0) return { raw: R.u === 'mA' ? HW_OVF : 0, eng: null, unit: cfg.unit, ...hwQ('BAD', 'polaridade invertida no canal') };
+  const I = INST_SIG[c.sig] || INST_SIG['4-20mA'], P = hwProcOf(c); if (I.u !== R.u) return { raw: HW_OVF, eng: null, unit: cfg.unit, ...hwQ('BAD', `sinal incompatível: transmissor ${I.txt} em canal ${R.txt}`) };
+  const s = P.open ? 0 : I.lo + Math.max(-25, Math.min(125, P.v)) / 100 * (I.hi - I.lo);
+  if (R.u === 'mA' && R.lo > 0 && s < 3.6) return { raw: HW_OVF, eng: null, unit: cfg.unit, sig: s, ...hwQ('BAD', `fio rompido / sinal abaixo de 3,6 mA (${s.toFixed(2)} mA)`) };
+  let raw = Math.round((s - R.lo) / (R.hi - R.lo) * HW_RAW), q = hwQ(I.lo !== R.lo || I.hi !== R.hi ? 'UNCERTAIN' : 'GOOD', I.lo !== R.lo || I.hi !== R.hi ? `faixa do transmissor (${I.txt}) diferente da faixa do canal (${R.txt})` : '');
+  if (raw < HW_SAT[0] || raw > HW_SAT[1]) { raw = Math.max(HW_SAT[0], Math.min(HW_SAT[1], raw)); q = hwQ('UNCERTAIN', 'saturação: sinal fora da faixa de medição'); }
+  return { raw, eng: sc(raw), unit: cfg.unit, sig: +s.toFixed(3), ...q };
+}
+function hwTempIn(x, L) {
+  const cfg = x.cfg, tc = x.sig === 'TC', lim = tc ? HW_TC[cfg.sensor] : HW_RTD[cfg.sensor], bad = why => ({ raw: HW_OVF, eng: null, unit: '°C', ...hwQ('BAD', why) });
+  if (!L) return bad('sensor aberto: nada ligado ao canal');
+  const c = compById(L.inst), k = TYPES[c.type].inst; if (k !== (tc ? 'tc' : 'rtd')) return bad(`sensor incompatível: ${TYPES[c.type].name} em canal ${tc ? 'de termopar' : 'RTD'}`);
+  if (!L.pol) return bad('circuito incompleto: comum do canal não ligado ao sensor');
+  const P = hwProcOf(c); if (P.open) return bad('sensor aberto (ruptura do elemento sensor)');
+  let t = P.v, q = hwQ('GOOD', ''); if (L.pol < 0) { if (!tc) return bad('ligação RTD invertida'); t = 2 * HW_CJ - t; q = hwQ('UNCERTAIN', 'termopar com polaridade invertida: leitura espelhada em torno da junta fria'); }
+  const why = q.why ? [q.why] : [];
+  if ((c.stype || (tc ? 'K' : 'Pt100')) !== cfg.sensor) why.push(`sensor ${c.stype || '?'} diferente do configurado (${cfg.sensor})`);
+  if (t < lim[0] || t > lim[1]) { t = Math.max(lim[0], Math.min(lim[1], t)); why.push(`fora da faixa ${tc ? 'do termopar ' : ''}${cfg.sensor} (${lim[0]}…${lim[1]} °C): valor limitado`); }
+  if (why.length) q = hwQ('UNCERTAIN', why.join('; '));
+  const raw = Math.round(t * 10); return { raw, eng: raw / 10, unit: '°C', ...q };
+}
+// imagem de entrada dos módulos (uma amostra por passo de simulação, antes das varreduras do Ladder; nós remotos com latência HW_LAT)
+function hwScanIn(c, S) {
+  const C = hwState().cpus[c.id]; if (!C || !C.mods.length) { S.hwin = null; return; }
+  const L = hwLinks(), io = (sim.hwio = sim.hwio || {}), rem = (sim.hwrem = sim.hwrem || {}), cnt = (S.hwcnt = S.hwcnt || {}), vals = {};
+  for (const id of C.mods) { const m = compById(id), rec = hwState().mods[id], h = m.hw;
+    const adapter = rec.bus === 'remote' ? compById(C.nodes[rec.rack]) : null, powered = S.powered && (rec.bus !== 'remote' || !!(adapter && sim.plcpwr && sim.plcpwr[adapter.id]));
+    const run = powered && S.mode === 'RUN' && !S.fault, inp = (sim.plcin && sim.plcin[id]) || {}, ch = {}, v = {}; let err = '';
+    for (const x of rec.ch) { if (x.dir !== 'I') continue; let r;
+      if (!powered) r = { v: x.type === 'BOOL' ? false : 0, q: 'BAD', why: rec.bus === 'remote' ? 'nó remoto sem alimentação/comunicação' : 'CPU sem alimentação' };
+      else if (x.sig === 'DI') r = { v: !!inp[x.t], q: 'GOOD' };
+      else if (x.sig === 'CNT') { const k = x.chId, on = !!inp[x.t], pr = cnt[k] || { n: 0, last: false }, rst = rec.ch.find(y => y.sig === 'CRST' && y.k === x.k);
+        if (rst && S.v[rst.addr]) pr.n = 0; else if (on && !pr.last) pr.n = pr.n >= 32767 ? 32767 : pr.n + 1; pr.last = on; cnt[k] = pr; r = { v: pr.n, raw: pr.n, q: pr.n >= 32767 ? 'UNCERTAIN' : 'GOOD', why: pr.n >= 32767 ? 'contador saturado em 32767' : '' }; }
+      else if (x.sig === 'AI') { const a = hwAnalogIn(x, L.get(x.chId)); r = { v: a.raw, ...a }; }
+      else { const a = hwTempIn(x, L.get(x.chId)); r = { v: a.raw, ...a }; }
+      if (r.q === 'BAD' && powered && (L.has(x.chId) || doc.wires.some(w => (w.a.c === id && w.a.t === x.t) || (w.b.c === id && w.b.t === x.t)))) err = r.why; ch[x.t] = { ...r, addr: x.addr, alias: x.alias, chId: x.chId, sig: x.sig }; v[x.addr] = r.v; }
+    let use = v; if (rec.bus === 'remote') { const R = rem[id] = rem[id] || { q: [], cur: {} }; R.q.push({ t: sim.t, v }); while (R.q.length && sim.t - R.q[0].t >= HW_LAT - 1e-9) R.cur = R.q.shift().v; use = { ...Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === 'boolean' ? false : 0])), ...R.cur }; }
+    Object.assign(vals, use); const prev = io[id] || {};
+    io[id] = { active: true, powered, run, err, bus: rec.bus, rack: rec.rack, slot: rec.slot, cpu: c.id, ch: { ...Object.fromEntries(Object.entries(prev.ch || {}).filter(([, r]) => r.sig === 'DQ' || r.sig === 'AO' || r.sig === 'CRST')), ...ch } };
+  }
+  S.hwin = vals;
+}
+// imagem de saída → módulos (DQ alimenta os contatos; AO alimenta o atuador). STOP/falha/sem alimentação → saídas em 0.
+function hwScanOut(c, S) {
+  const C = hwState().cpus[c.id]; if (!C || !C.mods.length) { S.modq = {}; return; }
+  const L = hwLinks(), io = (sim.hwio = sim.hwio || {}), rem = (sim.hwremq = sim.hwremq || {}), out = (sim.hwout = sim.hwout || {}), live = S.powered && (S.mode === 'RUN' || S.mode === 'PAUSE') && !S.fault, modq = {};
+  for (const id of C.mods) { const rec = hwState().mods[id], R0 = io[id] || { ch: {} }, q = {}, ch = {}, pw = R0.powered !== false && S.powered;
+    let want = {}; for (const x of rec.ch) if (x.dir === 'Q') want[x.addr] = live && pw ? (x.type === 'BOOL' ? !!S.v[x.addr] : (S.v[x.addr] ?? 0)) : (x.type === 'BOOL' ? false : 0);
+    if (rec.bus === 'remote') { const Rq = rem[id] = rem[id] || { q: [], cur: {} }; Rq.q.push({ t: sim.t, v: want }); while (Rq.q.length && sim.t - Rq.q[0].t >= HW_LAT - 1e-9) Rq.cur = Rq.q.shift().v; want = { ...Object.fromEntries(Object.keys(want).map(k => [k, typeof want[k] === 'boolean' ? false : 0])), ...Rq.cur }; }
+    let err = R0.err || '';
+    for (const x of rec.ch) { if (x.dir !== 'Q') continue; const v = want[x.addr];
+      if (x.sig === 'DQ' || x.sig === 'CRST') { if (x.sig === 'DQ') q[x.t] = !!v; ch[x.t] = { v: !!v, q: 'GOOD', addr: x.addr, alias: x.alias, chId: x.chId, sig: x.sig }; continue; }
+      const cfg = x.cfg, Rg = INST_SIG[cfg.range], raw = Math.max(HW_SAT[0], Math.min(HW_SAT[1], Math.round(+v || 0))), s = Rg.lo + raw / HW_RAW * (Rg.hi - Rg.lo), lk = L.get(x.chId);
+      let qq = raw !== Math.round(+v || 0) ? hwQ('UNCERTAIN', 'saturação da saída analógica') : hwQ('GOOD', '');
+      if (!lk || !lk.pol) { if (Rg.u === 'mA') qq = hwQ('BAD', 'circuito aberto: saída de corrente sem carga'); }
+      else { const a = compById(lk.inst), I = INST_SIG[a.sig] || INST_SIG['4-20mA'];
+        if (TYPES[a.type].inst !== 'ao') qq = hwQ('BAD', `carga incompatível: ${TYPES[a.type].name}`);
+        else if (lk.pol < 0) { qq = hwQ('BAD', 'polaridade invertida na saída analógica'); out[a.id] = { s: 0, pct: 0, unit: I.u, q: 'BAD' }; }
+        else if (I.u !== Rg.u) { qq = hwQ('BAD', `sinal incompatível: atuador ${I.txt}, canal ${Rg.txt}`); out[a.id] = { s: 0, pct: 0, unit: I.u, q: 'BAD' }; }
+        else out[a.id] = { s: +s.toFixed(3), pct: +Math.max(0, Math.min(100, (s - I.lo) / (I.hi - I.lo) * 100)).toFixed(2), unit: I.u, q: qq.q }; }
+      if (qq.q === 'BAD' && live && pw) err = err || qq.why;
+      ch[x.t] = { v: raw, raw, eng: +(cfg.lo + raw / HW_RAW * (cfg.hi - cfg.lo)).toFixed(3), unit: cfg.unit, sig: x.sig, sigv: +s.toFixed(3), addr: x.addr, alias: x.alias, chId: x.chId, ...qq }; }
+    modq[id] = q; io[id] = { ...R0, err, ch: { ...(R0.ch || {}), ...ch } };
+  }
+  S.modq = modq;
+}
+// QET → hardware nativo na inserção (CPU e módulos classificados); partes adicionais de multiparte ficam como vista gráfica
+const QetHW = { v: null, map: new Map(),
+  onData(d) { if (!d || typeof d !== 'object' || !d.m) return; this.v = d.v; this.map = new Map(Object.entries(d.m)); },
+  load() { if (this._p) return this._p; this._p = QetLib.script('hardware.js').catch(() => {}); return this._p; },
+  of(id) { const r = this.map.get(id); if (!r) return null; const [code, kind, ch, family, maker, model, part, why, basis] = r;
+    return { id, code, status: { V: 'VALIDATED', C: 'GENERIC_CONFIGURABLE', P: 'PARTIAL', U: 'UNSUPPORTED', D: 'DOCUMENTATION_ONLY' }[code], kind, ch: ch || {}, family: hwNormFam(family), maker, model, part: part ? { k: part[0], n: part[1], root: part[2] } : null, why, basis }; },
+};
+window.__qetLib.hardware = d => QetHW.onData(d);
+const HW_STATUS_PT = { VALIDATED: 'validado', GENERIC_CONFIGURABLE: 'genérico configurável', PARTIAL: 'parcial', UNSUPPORTED: 'sem suporte', DOCUMENTATION_ONLY: 'somente documentação' };
+const HW_KIND_PT = { cpu: 'CPU', di: 'DI', dq: 'DQ', ai: 'AI', ao: 'AO', aio: 'AI/AO', mix: 'DI/DQ', tc: 'termopar', rtd: 'RTD', cnt: 'contador', com: 'comunicação', psu: 'fonte', rack: 'rack', hmi: 'IHM', special: 'especial', acc: 'acessório', doc: 'documentação', unknown: 'não identificado' };
+function hwLibTag(id) { const H = QetHW.of(id); return H ? ` · hardware: ${HW_KIND_PT[H.kind] || H.kind} (${HW_STATUS_PT[H.status]})` : ''; }
+function hwFromQet(c, d = doc) {
+  if (!c || !String(c.type).startsWith('qet~')) return null; const id = c.type.slice(4), H = QetHW.of(id); if (!H) return null;
+  if (!['V', 'C', 'P'].includes(H.code) || !['cpu', 'di', 'dq', 'ai', 'ao', 'aio', 'mix', 'tc', 'rtd', 'cnt', 'com'].includes(H.kind)) return { kept: 'qet', status: H.status, why: H.why };
+  if (H.part) { const dev = d.comps.find(x => x !== c && x.qroot && x.qroot === (H.part.root || H.model) && (isCpu(x) || isPlcMod(x)));
+    if (dev) return { kept: 'view', status: H.status, offer: dev.id, why: `parte ${H.part.k}${H.part.n ? '/' + H.part.n : ''} de ${H.part.root || H.model}: vista gráfica; vincule explicitamente a ${dev.tag} se for o mesmo dispositivo` }; }
+  const ch = H.ch || {}, cl = (v, mx) => Math.max(1, Math.min(mx, v | 0)); let assumed = false, type;
+  if (H.kind === 'cpu') { const di = ch.di ? cl(ch.di, 64) : (assumed = true, 8), dq = ch.dq ? cl(ch.dq, 48) : (assumed = true, 6);
+    c.cfg = { ...plcCfgDefault(), di, dq, gi: di, gq: Math.min(4, dq), maker: H.maker === 'não identificado' ? '' : H.maker, model: H.model || '', family: H.family, desc: `Perfil genérico educacional a partir do símbolo QElectroTech (${HW_STATUS_PT[H.status]}).${assumed ? ' Contagem de E/S assumida (8 ED / 6 SD): edite conforme a ficha do fabricante.' : ''}` };
+    type = plcSig(c.cfg); }
+  else { const k = H.kind, def = MOD_DEF[k];
+    if (k === 'mix') { const a = ch.di || (assumed = true, def[0]), b = ch.dq || (assumed = true, def[1]); type = modSig('mix', cl(a, 32), cl(b, 32)); }
+    else if (k === 'aio') { const a = ch.ai || (assumed = true, def[0]), b = ch.ao || (assumed = true, def[1]); type = modSig('aio', cl(a, 16), cl(b, 16)); }
+    else if (k === 'com') type = modSig('com');
+    else { const n = ch.n || (assumed = true, def[0]); type = modSig(k, cl(n, MOD_MAX[k])); }
+    c.mcfg = { family: H.family, maker: H.maker === 'não identificado' ? '' : H.maker, model: H.model || '', status: H.status, assumed, src: id, why: H.why }; }
+  c.type = type; c.qlook = id; c.prof = H.status; c.qroot = H.part ? (H.part.root || H.model) : H.model || ''; c.tag = ''; c.tag = nextTag(type);
+  return { converted: H.kind === 'cpu' ? 'cpu' : 'module', status: H.status, assumed, type };
+}
+function hwOnInsert(c, { interactive = true } = {}) {   // chamada na inserção (clique ou arrasto), antes do vínculo de comportamento
+  const r = hwFromQet(c); let a = null;
+  if (isPlcMod(c) && !c.hw) { a = hwAutoAttach(c, { commitNow: false }); if (a.need === 'choose' && interactive) setTimeout(() => hwChooseDialog(c.id), 0); }
+  if (r && r.kept === 'view' && interactive) setTimeout(() => flashInfo(r.why), 0);
+  return { conv: r, attach: a };
+}
+function hwChooseDialog(id) {   // seleção compacta de CPU/slot quando a associação é ambígua
+  const m = compById(id); if (!m) return; const cands = hwCandidates(m);
+  openModal(`<h2>Associar ${esc(m.tag)} a uma CPU</h2><p class="muted small">Mais de uma CPU compatível (${esc(hwFamLabel(hwFamilyOf(m)))}). Escolha a CPU e o slot; sem escolha o módulo fica visível como NÃO ATRIBUÍDO, sem E/S ativa.</p>
+    <div class="field"><label>CPU · slot sugerido</label><select id="hwChCpu">${cands.map(x => `<option value="${esc(x.plc)}|${x.slot}">${esc(x.tag)} · slot ${x.slot}</option>`).join('')}</select></div>
+    <div class="row" style="gap:6px;justify-content:flex-end"><button class="btn" data-close>Deixar sem CPU</button><button class="btn pri" id="hwChOk">Associar</button></div>`, 'sm');
+  $('#hwChOk').addEventListener('click', () => { const [p, s] = $('#hwChCpu').value.split('|'); const r = hwAttach(m, p, { slot: +s }); closeModal(); if (r.err) flashInfo(r.err); });
+}
+// entidades canônicas (projeto › CLP › dispositivo › módulo › borne › canal › TAG)
+function hwIO(d = doc) {
+  const st = hwState(d), pid = EngModel.projectId(d), out = [];
+  for (const C of Object.values(st.cpus)) { const c = d.comps.find(x => x.id === C.id), io = plcIO(c.type);
+    for (const x of [...io.I, ...io.Q]) out.push({ projectId: pid, plcId: c.id, deviceId: 'D:' + c.id, moduleId: null, terminalId: `${c.id}:${x.t}`, channelId: `${c.id}:${x.t}`, tagId: `T:${c.id}/${x.a}`, address: x.a, signalType: io.I.includes(x) ? 'DI' : 'DQ', engineeringUnit: '', quality: sim.running ? 'GOOD' : null, value: hwValueOf(c.id, x.a) });
+    for (const x of C.ch) { const R = sim.hwio && sim.hwio[x.mod] && sim.hwio[x.mod].ch[x.t];
+      out.push({ projectId: pid, plcId: c.id, deviceId: 'D:' + x.mod, moduleId: x.mod, terminalId: x.virt ? null : `${x.mod}:${x.t}`, channelId: x.chId, tagId: `T:${c.id}/${x.alias}`, address: x.addr, signalType: x.sig, engineeringUnit: x.unit, quality: R ? R.q : null, value: R ? (R.eng != null ? R.eng : R.v) : null }); } }
+  return out;
+}
+function hwValueOf(cpuId, addr) { const S = sim.running && sim.plc && sim.plc[cpuId]; return S && S.v ? S.v[addr] ?? null : null; }
+function hwTagRows(d = doc) {   // candidatos de TAG gerados do hardware (somente leitura: entradas vêm do campo, saídas do Ladder)
+  const out = [];
+  for (const c of d.comps.filter(isCpu)) { const io = plcIO(c.type), decl = new Set((plcProgram(c).vars || []).filter(v => v && v.addr).map(v => String(v.addr).toUpperCase()));
+    for (const x of io.I) if (!decl.has(x.a)) out.push({ tagId: `T:${c.id}/${x.a}`, name: `${c.tag}.${x.a}`, source: 'plc', plcId: c.id, addr: x.a, key: x.a, type: 'BOOL', access: 'R', why: 'entrada física da CPU (candidato automático)', hw: 1 });
+    for (const x of io.Q) if (!decl.has(x.a)) out.push({ tagId: `T:${c.id}/${x.a}`, name: `${c.tag}.${x.a}`, source: 'plc', plcId: c.id, addr: x.a, key: x.a, type: 'BOOL', access: 'R', why: 'saída da CPU: escrita pelo Ladder (candidato automático)', hw: 1 });
+    for (const x of hwChannels(c, d)) { if (decl.has(x.addr)) continue;
+      out.push({ tagId: `T:${c.id}/${x.alias}`, name: `${c.tag}.${x.alias}`, source: 'plc', plcId: c.id, addr: x.addr, key: x.addr, type: x.type, access: 'R', why: x.dir === 'I' ? `entrada ${x.sig} do módulo (campo)` : `saída ${x.sig}: escrita pelo Ladder`, hw: 1, chId: x.chId });
+      if (['AI', 'AO', 'TC', 'RTD'].includes(x.sig)) out.push({ tagId: `T:H:${x.chId}`, name: `${c.tag}.${x.alias}.ENG`, source: 'hw', plcId: c.id, chId: x.chId, addr: x.addr, type: 'REAL', unit: x.unit, access: 'R', why: `valor de engenharia (${x.unit || 'sem unidade'}) com qualidade`, hw: 1 }); } }
+  return out;
+}
+function hwIssues(d = doc) {
+  const st = hwState(d), out = st.issues.slice();
+  for (const m of d.comps.filter(isPlcMod)) { const io = modIO(m.type), wired = t => d.wires.some(w => (w.a.c === m.id && w.a.t === t) || (w.b.c === m.id && w.b.t === t));
+    for (const cm of [...new Set(io.ch.filter(x => !x.virt).map(x => x.com))]) if (io.ch.some(x => x.com === cm && !x.virt && wired(x.t)) && !wired(cm)) out.push({ level: 'warn', code: 'hw-common', msg: `${m.tag}: canais ligados mas o comum ${cm} está sem ligação (sinal sem retorno)`, ids: [m.id] }); }
+  for (const v of d.comps.filter(c => c.view)) if (!d.comps.some(x => x.id === v.view)) out.push({ level: 'warn', code: 'hw-view', msg: `${v.tag || v.id}: vista gráfica vinculada a um dispositivo que não existe mais`, ids: [v.id] });
+  return out;
+}
+const HW_SCAN_ORDER = ['Circuito elétrico → bornes das entradas da CPU e dos módulos DI/contador', 'Amostragem dos módulos (DI, contador, AI, TC, RTD) e conversão bruto/engenharia com qualidade; nós remotos chegam com atraso de 20 ms', 'Escritas autorizadas da HMI aplicadas no início da varredura', 'Ladder em passo fixo de 10 ms (entradas da CPU + imagem dos módulos)', 'Imagem de saídas → CPU (S.q) e módulos (DQ, AO, reset de contador; remotos com atraso de 20 ms)', 'Resolução elétrica → contatos DQ, bobinas, contatores, atuadores analógicos', 'Snapshot (sim.hwio) lido por HMI, diagrama, 2D e 3D'];
+function hwModulesOf(cpu, d = doc) {
+  const st = hwState(d); return d.comps.filter(m => isPlcMod(m) && m.hw && m.hw.plc === cpu.id).map(m => { const r = st.mods[m.id] || {}, mc = m.mcfg || {};
+    return { moduleId: m.id, tag: m.tag, parentPlcId: cpu.id, bus: r.bus, rackId: `${cpu.id}/${r.bus === 'remote' ? 'R' + r.rack : 'L0'}`, slot: r.slot, kind: r.kind, active: !!r.active, why: r.why || '', hardwareProfileId: mc.src ? `qet:${mc.src}` : `va:${m.type}`, profileStatus: mc.status || 'GENERIC_CONFIGURABLE', maker: mc.maker || '', model: mc.model || '',
+      channels: (r.ch || []).map(x => ({ channelId: x.chId, terminalId: x.virt ? null : `${m.id}:${x.t}`, addr: x.addr, alias: x.alias, signalType: x.sig, engineeringUnit: x.unit, tagId: `T:${cpu.id}/${x.alias}` })) }; });
+}
+// ---------- Inspector: CPU, módulo, instrumento ----------
+function hwInspectorHTML(c, dis) {
+  const T0 = TYPES[c.type], li = rows => `<ul class="list">${rows.map(([k, v]) => `<li><span class="muted">${esc(k)}</span><span class="mono">${esc(v)}</span></li>`).join('')}</ul>`;
+  if (T0.plc) { const st = hwState(), C = st.cpus[c.id], mods = doc.comps.filter(m => isPlcMod(m) && m.hw && m.hw.plc === c.id);
+    return `<div class="card ecard hwcard"><p class="h">Hardware da CPU · ${esc(hwFamLabel(hwFamilyOf(c)))}</p>
+      <div class="field"><label>Endereçamento dos módulos</label><select data-hwaddr ${dis}>${Object.entries(HW_ADDR).map(([k, l]) => `<option value="${k}" ${C && C.mode === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+      ${mods.length ? `<div class="tablewrap"><table class="v94tbl"><thead><tr><th>Módulo</th><th>Posição</th><th>Tipo</th><th>Estado</th></tr></thead><tbody>${mods.map(m => { const r = st.mods[m.id] || {}; return `<tr><td class="mono"><a href="#" data-goto="${m.id}">${esc(m.tag)}</a></td><td>${r.bus === 'remote' ? `nó ${r.rack} · ` : ''}slot ${r.slot ?? '?'}</td><td>${esc(MOD_KINDS[r.kind] ? MOD_KINDS[r.kind].s : '')}</td><td>${r.active ? 'ativo' : esc(r.why)}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="muted small">Nenhum módulo de expansão associado. Insira módulos em Automação / CLP.</p>'}
+      ${hwViewsOf(c).length ? `<p class="small">Vistas gráficas vinculadas: ${hwViewsOf(c).map(v => esc(v.tag || v.id)).join(', ')}</p>` : ''}</div>`; }
+  if (T0.plcmod) { const st = hwState(), r = st.mods[c.id] || {}, mc = c.mcfg || {}, h = c.hw || {}, io = modIO(c.type), cpus = doc.comps.filter(isCpu), R = sim.running && sim.hwio ? sim.hwio[c.id] : null;
+    const rows = [['Tipo', `${MOD_KINDS[io.kind].name}${io.kind === 'com' ? '' : ' · ' + modCountTxt(io)}`], ['Perfil', `${HW_STATUS_PT[mc.status || 'GENERIC_CONFIGURABLE']}${mc.assumed ? ' · contagem assumida' : ''}`], ['Família', hwFamLabel(hwFamilyOf(c))]];
+    if (mc.maker || mc.model) rows.push(['Fabricante / modelo', `${mc.maker || '—'} ${mc.model || ''}`.trim()]);
+    rows.push(['Estado', r.active ? (R ? (R.run ? 'RUN' : R.powered ? 'CPU parada' : 'sem alimentação') + (R.err ? ' · ERR' : '') : 'ativo') : r.why || '—']);
+    const chRows = (r.ch || []).map(x => { const v = R && R.ch[x.t], cfg = x.cfg; return `<tr><td class="mono">${esc(x.t)}</td><td class="mono">${esc(x.addr)}</td><td class="mono">${esc(x.alias)}</td><td>${esc(x.sig)}${cfg.range ? ' · ' + INST_SIG[cfg.range].txt + ` → ${cfg.lo}…${cfg.hi} ${esc(cfg.unit)}` : cfg.sensor ? ' · ' + esc(cfg.sensor) : ''}</td><td class="mono" title="${esc(v && v.why || '')}">${v ? (v.eng != null ? fmtHw(v.eng) + ' ' + esc(v.unit || '') : String(v.v)) + ' ' + HW_QMARK[v.q || 'GOOD'] + ' ' + (v.q || 'GOOD') : '—'}</td></tr>`; }).join('');
+    const cfgCh = io.ch.filter(x => ['AI', 'AO', 'TC', 'RTD'].includes(x.sig));
+    return `<div class="card ecard hwcard"><p class="h">Módulo de E/S · ${h.plc ? 'atribuído' : 'NÃO ATRIBUÍDO'}</p>${li(rows)}${mc.why ? `<p class="muted small">${esc(mc.why)}</p>` : ''}
+      <p class="muted small">Perfil genérico educacional: endereços e conversões didáticos, não equivalem à ficha do fabricante.</p>
+      <div class="frow"><div class="field"><label>CPU</label><select id="hwCpu" ${dis}><option value="">— sem CPU —</option>${cpus.map(x => `<option value="${x.id}" ${h.plc === x.id ? 'selected' : ''}>${esc(x.tag)} · ${esc(hwFamLabel(hwFamilyOf(x)))}</option>`).join('')}</select></div>
+      <div class="field"><label>Barramento</label><select id="hwBus" ${dis}><option value="local" ${h.bus !== 'remote' ? 'selected' : ''}>local (rack da CPU)</option><option value="remote" ${h.bus === 'remote' ? 'selected' : ''}>E/S remota</option></select></div></div>
+      <div class="frow"><div class="field"><label>Nó remoto</label><input id="hwRack" type="number" min="1" max="${HW_NODES}" value="${h.bus === 'remote' ? +h.rack || 1 : 1}" ${dis}></div><div class="field"><label>Slot</label><input id="hwSlot" type="number" min="0" max="${HW_SLOTS}" value="${Number.isFinite(+h.slot) && h.slot != null ? +h.slot : ''}" ${dis}></div></div>
+      <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" id="hwApply" ${dis}>Aplicar posição (com prévia)</button><button class="btn" id="hwRemove" ${dis}>Remover (com prévia)</button></div>
+      ${chRows ? `<div class="tablewrap" style="margin-top:8px"><table class="v94tbl"><thead><tr><th>Borne</th><th>Endereço</th><th>TAG</th><th>Sinal</th><th>Valor</th></tr></thead><tbody>${chRows}</tbody></table></div>` : ''}
+      ${cfgCh.length ? `<details style="margin-top:6px"><summary class="small">Configurar canais (faixa, escala, sensor)</summary>${cfgCh.map(x => { const cfg = hwChCfg(c, x);
+        return `<div class="frow" data-hwch="${x.t}"><span class="mono small" style="min-width:34px">${x.t}</span>${x.sig === 'AI' || x.sig === 'AO' ? `<select data-hwcf="range" ${dis}>${Object.entries(INST_SIG).map(([k, v]) => `<option value="${k}" ${cfg.range === k ? 'selected' : ''}>${v.txt}</option>`).join('')}</select><input data-hwcf="lo" type="number" value="${cfg.lo}" title="início da escala" ${dis}><input data-hwcf="hi" type="number" value="${cfg.hi}" title="fim da escala" ${dis}><input data-hwcf="unit" value="${esc(cfg.unit)}" maxlength="8" title="unidade" ${dis}>`
+          : `<select data-hwcf="sensor" ${dis}>${Object.keys(x.sig === 'TC' ? HW_TC : HW_RTD).map(k => `<option ${cfg.sensor === k ? 'selected' : ''}>${k}</option>`).join('')}</select>`}</div>`; }).join('')}</details>` : ''}</div>`; }
+  if (T0.inst) { const k = T0.inst, P = hwProcOf(c), out = sim.hwout && sim.hwout[c.id];
+    let h = `<div class="card ecard hwcard"><p class="h">Instrumento de campo · ${k === 'ao' ? 'atuador' : 'sensor'}</p>`;
+    if (k === 'ai' || k === 'ao') h += `<div class="field"><label>Sinal</label><select data-prop="sig" ${dis}>${Object.entries(INST_SIG).map(([s, v]) => `<option value="${s}" ${(c.sig || '4-20mA') === s ? 'selected' : ''}>${v.txt}</option>`).join('')}</select></div>`;
+    if (k === 'tc' || k === 'rtd') h += `<div class="field"><label>Tipo</label><select data-prop="stype" ${dis}>${Object.keys(k === 'tc' ? HW_TC : HW_RTD).map(s => `<option ${c.stype === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>`;
+    if (k === 'ao') h += li([['Comando recebido', out ? `${fmtHw(out.s)} ${out.unit} · ${fmtHw(out.pct)} %` : 'sem sinal'], ['Qualidade', out ? out.q : '—']]);
+    else h += `<div class="field"><label>${k === 'ai' ? 'Variável de processo (% da faixa)' : 'Temperatura do processo (°C)'} · controle de simulação</label><input type="range" id="hwPv" min="${k === 'ai' ? -10 : -50}" max="${k === 'ai' ? 110 : 1400}" step="${k === 'ai' ? 0.5 : 1}" value="${P.v}"><span class="mono small" id="hwPvTxt">${fmtHw(P.v)}${k === 'ai' ? ' %' : ' °C'}</span></div>
+      <label class="chk"><input type="checkbox" id="hwOpen" ${P.open ? 'checked' : ''}> Simular sensor aberto / fio rompido</label>`;
+    return h + '<p class="muted small">Valores de processo vêm do controle de simulação, nunca de escrita da HMI.</p></div>'; }
+  return '';
+}
+function hwBindInspector(c) {
+  if (!c) return; const T0 = TYPES[c.type];
+  const ad = document.querySelector('#insp [data-hwaddr]'); if (ad) ad.addEventListener('change', () => { c.cfg = { ...(c.cfg || {}), hwaddr: ad.value }; commit(); render(); });
+  const pv = document.getElementById('hwPv'); if (pv) pv.addEventListener('input', () => { const v = +pv.value; if (sim.running) hwSetProcess(c.id, { v }); else { if (T0.inst === 'ai') c.pv = v; else c.temp = v; } const t = document.getElementById('hwPvTxt'); if (t) t.textContent = fmtHw(v) + (T0.inst === 'ai' ? ' %' : ' °C'); });
+  if (pv) pv.addEventListener('change', () => { if (!sim.running) { commit(); render(); } });
+  const op = document.getElementById('hwOpen'); if (op) op.addEventListener('change', () => { if (sim.running) hwSetProcess(c.id, { open: op.checked }); else { c.open = op.checked || undefined; if (!c.open) delete c.open; commit(); render(); } });
+  $$('#insp [data-hwcf]').forEach(el => el.addEventListener('change', () => { const t = el.closest('[data-hwch]').dataset.hwch, k = el.dataset.hwcf; c.mcfg = c.mcfg || {}; c.mcfg.ch = c.mcfg.ch || {}; const o = c.mcfg.ch[t] = c.mcfg.ch[t] || {};
+    o[k] = k === 'lo' || k === 'hi' ? +el.value : String(el.value).slice(0, 8); commit(); render(); }));
+  const target = () => { const p = $('#hwCpu').value; if (!p) return null; const bus = $('#hwBus').value; return { plc: p, bus, rack: bus === 'remote' ? +$('#hwRack').value || 1 : 0, slot: +$('#hwSlot').value }; };
+  const ap = document.getElementById('hwApply'); if (ap) ap.addEventListener('click', () => hwImpactDialog(c, target(), 'move'));
+  const rm = document.getElementById('hwRemove'); if (rm) rm.addEventListener('click', () => hwImpactDialog(c, null, 'remove'));
+}
+function hwImpactHTML(I) {
+  const L = a => a.length ? `<ul class="small">${a.join('')}</ul>` : '<p class="muted small">nenhum</p>';
+  return `${I.err ? `<div class="diag crit"><b>BLOQUEADO</b><p>${esc(I.err)}</p></div>` : ''}<p class="h">Endereços que mudam</p>${L(I.moves.map(x => `<li class="mono">${esc(x.chId)}: ${esc(x.from)} → ${esc(x.to)}${x.cpuFrom !== x.cpuTo ? ' (outra CPU)' : ''}</li>`))}
+    <p class="h">Referências no Ladder</p>${L(I.ladder.map(x => `<li><b class="mono">${esc(x.addr)}</b> / ${esc(x.alias)}: ${esc(x.where.slice(0, 4).join('; '))}${x.where.length > 4 ? '…' : ''}</li>`))}
+    <p class="h">TAGs que ficariam órfãs</p>${L(I.orphans.map(x => `<li class="mono">${esc(x.alias)} (${esc(x.addr)})</li>`))}${I.hmi.length ? `<p class="small">Ligações da HMI na CPU: ${I.hmi.length} (não são apagadas)</p>` : ''}
+    <p class="muted small">O Ladder e as ligações da HMI nunca são apagados automaticamente. ${I.remap ? `Na mesma CPU, ${I.remap} referência(s) podem ser atualizadas para o novo endereço.` : ''}</p>`;
+}
+function hwImpactDialog(m, target, what) {
+  const I = hwImpact(m, target);
+  openModal(`<h2>${what === 'remove' ? 'Remover' : 'Mover'} ${esc(m.tag)} · prévia de impacto</h2>${hwImpactHTML(I)}
+    <div class="row" style="gap:6px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" data-close>Cancelar</button>${I.err ? '' : what === 'remove' ? '<button class="btn pri" id="hwOk">Remover módulo</button>' : `${I.remap ? '<button class="btn" id="hwOkNo">Mover sem atualizar o Ladder</button>' : ''}<button class="btn pri" id="hwOk">${I.remap ? 'Mover e atualizar o Ladder' : 'Mover'}</button>`}</div>`, 'sm');
+  const ok = document.getElementById('hwOk'), no = document.getElementById('hwOkNo');
+  const done = r => { closeModal(); if (r.err) return flashInfo(r.err); const o = r.impact.orphans.length; flashInfo(`${m.tag}: ${what === 'remove' ? 'removido' : 'posição aplicada'}${r.remapped ? ` · ${r.remapped} referência(s) atualizada(s)` : ''}${o ? ` · ${o} TAG(s) órfã(s) — veja Validação` : ''}`); };
+  if (ok) ok.addEventListener('click', () => done(what === 'remove' ? hwRemove(m) : hwReassign(m, target, { remap: true })));
+  if (no) no.addEventListener('click', () => done(hwReassign(m, target, { remap: false })));
+}
+function hwOrphanTags(d = doc) {   // operandos do Ladder com cara de endereço/alias de módulo que não resolvem mais
+  const out = []; for (const c of d.comps.filter(isCpu)) { const sym = plcSymbols(c); for (const [k, where] of hwRefsOf(c)) if ((/^[IQ]W?\d+(\.\d)?$/.test(k) || /^[A-Z][A-Z0-9]*_(DI|DQ|AI|AO|TC|RTD|CNT|CRST)\d+$/.test(k)) && !sym.get(k) && !ladConst(k)) out.push({ cpu: c.id, tag: c.tag, ref: k, where }); }
+  return out;
+}
 const EngModel = {
   projectId(d = doc) { if (!/^P[0-9a-f]{10}$/.test(d.pid || '')) d.pid = v95NewPid(); return d.pid; },
   terminalId: (c, t) => `${c.id || c}:${t}`,
@@ -11884,7 +12366,7 @@ const EngModel = {
   plcs(d = doc) {
     return d.comps.filter(c => TYPES[c.type] && TYPES[c.type].plc).map(c => { const io = plcIO(c.type), cfg = c.cfg || plcCfgFromSig(c.type) || {};
       const ch = (x, dir) => ({ ioAddress: `${c.id}/${x.a}`, display: `${c.tag}.${x.a}`, addr: x.a, dir, terminalId: `${c.id}:${x.t}`, com: x.com });
-      return { plcId: c.id, tag: c.tag, deviceId: 'D:' + c.id, cpu: { di: io.di, dq: io.dq, sup: io.sup, inp: io.inp, out: io.out, maker: cfg.maker || '', model: cfg.model || '' }, modules: [], io: [...io.I.map(x => ch(x, 'I')), ...io.Q.map(x => ch(x, 'Q'))] }; });
+      return { plcId: c.id, tag: c.tag, deviceId: 'D:' + c.id, cpu: { di: io.di, dq: io.dq, sup: io.sup, inp: io.inp, out: io.out, maker: cfg.maker || '', model: cfg.model || '', family: hwFamilyOf(c) }, modules: hwModulesOf(c, d), io: [...io.I.map(x => ch(x, 'I')), ...io.Q.map(x => ch(x, 'Q'))] }; });
   },
   snapshot(d = doc) {
     const nets = this.nets(d), comps = d.comps.filter(c => TYPES[c.type] && !TYPES[c.type].ann);
@@ -11915,12 +12397,15 @@ const TagRegistry = {
         else if (v.const || R.kconst || R.ro) { access = 'R'; why = 'constante'; }
         else if (w.has(k)) { access = 'R'; why = 'escrita pelo Ladder (evita escrita concorrente)'; }
         out.push({ tagId: `T:${c.id}/${v.name.toUpperCase()}`, name: `${c.tag}.${v.name}`, source: 'plc', plcId: c.id, addr: addr || '', key: k, type: v.type || 'BOOL', access, why }); } }
+    out.push(...hwTagRows(d));   // V9.11: candidatos automáticos de E/S (CPU e módulos)
     return out;
   },
+  quality(id) { const t = this.get(id); if (!t || !sim.running) return null; const R = t.chId && hwChannelById(t.chId); if (!R) return 'GOOD'; const h = sim.hwio && sim.hwio[R.mod] && sim.hwio[R.mod].ch[R.t]; return h ? h.q || 'GOOD' : 'BAD'; },
   get(id, d = doc) { return this.list(d).find(t => t.tagId === id) || null; },
   read(id) {
     const t = this.get(id); if (!t || !sim.running) return t && t.type === 'BOOL' ? false : t ? 0 : undefined;
     if (t.source === 'plc') { const S = sim.plc[t.plcId]; return S && S.v ? S.v[t.key] ?? (t.type === 'BOOL' ? false : 0) : (t.type === 'BOOL' ? false : 0); }
+    if (t.source === 'hw') { const R = hwChannelById(t.chId), h = R && sim.hwio && sim.hwio[R.mod] && sim.hwio[R.mod].ch[R.t]; return h && h.eng != null ? h.eng : null; }
     const c = compById(t.comp); if (!c) return false;
     if (t.kind === 'push') return doc.comps.some(x => x.tag === t.name && TYPES[x.type].inter === 'push' && sim.pressed.has(x.id));
     if (t.kind === 'toggle') return doc.comps.some(x => x.tag === t.name && TYPES[x.type].inter === 'toggle' && sim.toggled.has(x.id));
@@ -11981,14 +12466,16 @@ function v95Checks(d = doc) {
     else if (free.length && (RATED_TYPES.has(c.type) || /^motor_/.test(c.type))) add('warn', 'open-sym', `${c.tag}: borne(s) ${free.map(nm).join(', ')} sem ligação — circuito aberto, não energiza`, [c.id]);
     if (RATED_TYPES.has(c.type) && ks.length === 2 && !free.length) { const na = nets.of(`${c.id}:${ks[0]}`); if (na && na === nets.of(`${c.id}:${ks[1]}`)) add('error', 'coil-short', `${c.tag}: ${ks.map(nm).join(' e ')} no mesmo potencial — bobina/carga em curto`, [c.id]); } }
   if (d === doc) for (const x of ElectricalDiagnostics.static()) add('warn', 'voltage', `${x.title}: ${x.comp.tag || TYPES[x.comp.type].name} · ${x.msg}`, [x.comp.id]);
+  for (const x of hwIssues(d)) add(x.level, x.code, x.msg, x.ids);   // V9.11: topologia de hardware
+  for (const x of hwOrphanTags(d)) add('warn', 'hw-orphan-tag', `${x.tag}: o Ladder referencia ${x.ref}, que não existe mais no hardware (${x.where.slice(0, 2).join('; ')})`, [x.cpu]);
   return out;
 }
 // Sequência determinística da varredura (documentada e exposta para testes)
 const V95_SCAN_ORDER = ['Circuito elétrico → imagem de entradas do CLP (sim.plcin)', 'Escritas da HMI aplicadas no início da varredura', 'Execução do Ladder (passo fixo LAD_SCAN)', 'Imagem de saídas (S.q) → contatos de saída', 'Resolução elétrica → bobinas, contatores, motores', 'HMI / 2D / 3D leem o estado resolvido (somente leitura)'];
 function v95TagPanelHTML() {
   const L = TagRegistry.list(); if (!L.length) return '';
-  const val = t => { const v = TagRegistry.read(t.tagId); return t.type === 'BOOL' ? (v ? '1' : '0') : String(v ?? 0); };
-  return `<section class="v95tags"><p class="h">TAGs compartilhadas (HMI · Ladder · circuito)</p><p class="muted small">${esc(V95_DISCLAIMER)}</p><div class="tablewrap"><table class="v94tbl"><thead><tr><th>TAG</th><th>Origem</th><th>Valor</th><th>Acesso</th><th></th></tr></thead><tbody>${L.map(t => `<tr data-tag="${esc(t.tagId)}"><td class="mono">${esc(t.name)}${t.addr ? ` <small class="muted">${esc(t.addr)}</small>` : ''}</td><td>${t.source === 'plc' ? 'CLP' : 'Campo'}</td><td class="mono">${val(t)}</td><td title="${esc(t.why)}">${t.access}</td><td>${t.access === 'RW' && sim.running ? (t.type === 'BOOL' ? `<button class="btn sm" data-v95w="${esc(t.tagId)}" data-v="${val(t) === '1' ? 0 : 1}">${t.kind === 'push' ? 'Pulso' : val(t) === '1' ? 'Desligar' : 'Ligar'}</button>` : `<input type="number" class="v95num" data-v95n="${esc(t.tagId)}" value="${val(t)}" style="width:80px">`) : ''}</td></tr>`).join('')}</tbody></table></div></section>`;
+  const val = t => { const v = TagRegistry.read(t.tagId); return t.type === 'BOOL' ? (v ? '1' : '0') : String(v ?? (t.source === 'hw' ? '—' : 0)); };
+  return `<section class="v95tags"><p class="h">TAGs compartilhadas (HMI · Ladder · circuito)</p><p class="muted small">${esc(V95_DISCLAIMER)}</p><div class="tablewrap"><table class="v94tbl"><thead><tr><th>TAG</th><th>Origem</th><th>Valor</th><th>Acesso</th><th></th></tr></thead><tbody>${L.map(t => `<tr data-tag="${esc(t.tagId)}"><td class="mono">${esc(t.name)}${t.addr ? ` <small class="muted">${esc(t.addr)}</small>` : ''}</td><td>${t.source === 'plc' ? (t.hw ? 'CLP · E/S' : 'CLP') : t.source === 'hw' ? 'Engenharia' : 'Campo'}</td><td class="mono">${val(t)}${t.unit ? ' ' + esc(t.unit) : ''}${t.hw && sim.running ? ' ' + (HW_QMARK[TagRegistry.quality(t.tagId)] || '') : ''}</td><td title="${esc(t.why)}">${t.access}</td><td>${t.access === 'RW' && sim.running ? (t.type === 'BOOL' ? `<button class="btn sm" data-v95w="${esc(t.tagId)}" data-v="${val(t) === '1' ? 0 : 1}">${t.kind === 'push' ? 'Pulso' : val(t) === '1' ? 'Desligar' : 'Ligar'}</button>` : `<input type="number" class="v95num" data-v95n="${esc(t.tagId)}" value="${val(t)}" style="width:80px">`) : ''}</td></tr>`).join('')}</tbody></table></div></section>`;
 }
 function v95BindTagPanel(root) {
   if (!root) return;
@@ -12016,7 +12503,7 @@ function v95CheckDialog() {
   openModal(`<div class="row" style="justify-content:space-between;align-items:center"><p class="h" style="margin:0">Integração do projeto</p><button class="btn" id="v95Close" aria-label="Fechar">✕</button></div>
     <p class="muted small">Projeto ${esc(M.projectId)} · ${M.components.length} componentes · ${M.devices.length} dispositivos · ${M.signals.length} sinais · ${M.plcs.length} CLP(s) · ${M.plcs.reduce((n, p) => n + p.io.length, 0)} pontos de E/S · ${M.tags.length} TAGs compartilhadas</p>
     <div class="v94tblw"><table class="v94tbl"><thead><tr><th>Nível</th><th>Verificação</th></tr></thead><tbody>${X.length ? X.map(x => `<tr><td>${lv[x.level]}</td><td>${esc(x.msg)}</td></tr>`).join('') : '<tr><td colspan="2" class="muted">Nenhum conflito de endereço, tensão, conexão ou componente sem suporte.</td></tr>'}</tbody></table></div>
-    <p class="h">Ciclo de varredura (determinístico)</p><ol class="small">${V95_SCAN_ORDER.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="muted small">${esc(V95_DISCLAIMER)}</p>`, 'wide');
+    <p class="h">Ciclo de varredura (determinístico)</p><ol class="small">${(doc.comps.some(isPlcMod) ? HW_SCAN_ORDER : V95_SCAN_ORDER).map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="muted small">${esc(V95_DISCLAIMER)}</p>`, 'wide');
   const b = document.getElementById('v95Close'); if (b) b.addEventListener('click', closeModal);
   return X;
 }
@@ -12182,7 +12669,8 @@ window.__va = { setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, L
 const V97_API = { labelLayout, lastLabelLayout: () => lastLabelLayout, lblFields, LBX, AutoSave, FrameCost, lastLoadReport: () => lastLoadReport, commit: () => commit(), loadRepair, safeColor, safeImageData, stripAttrChars, qetSafe, XML_MAX, problems: () => problems() };
 const V99_API = { QB, QB_FAMILY, QetBehavior, qetBehaviorOf, qbContactState, qetAutoBind, qetAutoBindDoc, qetRetag, qbGenericTag, bindBehavior, unbindBehavior, solve: resolve, visPlate };
 const V98_API = { ACTIONS, ACTION_BY, ACTION_KEYS, runAction, actionEnabled, sheetEmptyAt, sheetZones, wsRunCmd, wsOpenCtx, TREE_RAIL, closeModal, varSub, sheetExtra, sanitizeVars };
-Object.assign(window.__va, V94_API, V95_API, V96_API, V97_API, V98_API, V99_API);
+const V911_API = { MOD_KINDS, modIO, modSig, modCfgFromSig, isModType, INST_SIG, HW_TC, HW_RTD, HW_RAW, HW_LAT, HW_ADDR, HW_SCAN_ORDER, hwState, hwChannels, hwChannelById, hwCandidates, hwCheckTarget, hwAttach, hwAutoAttach, hwImpact, hwReassign, hwRemove, hwReplace, hwLinkView, hwViewsOf, hwSetProcess, hwLinks, hwIO, hwTagRows, hwIssues, hwOrphanTags, hwFromQet, hwOnInsert, hwFamilyOf, hwModulesOf, QetHW, hwLibTag, plcSymbols, plcProgram, plcIO, plcSig, plcCfgDefault, addComp, ld: { NA: ldNA, NF: ldNF, OUT: ldOUT, X: ldX, PAR: ldPAR, rung: ldRung, prog: ldProg, io: ldIO } };
+Object.assign(window.__va, V94_API, V95_API, V96_API, V97_API, V98_API, V99_API, V911_API);
 visBindPreview();
 document.addEventListener('keydown', e => { if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey) return; const m = { Digit1: 'tech', Digit2: 'edu', Digit3: 'sim' }[e.code]; if (!m || e.target.closest('input, textarea, select, [contenteditable]')) return; e.preventDefault(); setVisualMode(m); });   // V9.6: Alt+Shift+1/2/3
 })();

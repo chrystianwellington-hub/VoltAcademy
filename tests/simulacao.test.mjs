@@ -2635,6 +2635,132 @@ await jr.close();
   await ctx.close();
 }
 
+// ---- V9.11: CLP mestre universal (catálogo de automação unificado, topologia CPU/rack/slot, E/S compartilhada Ladder/HMI) ----
+{
+  const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } }); const w = await ctx.newPage(); const errs = [];
+  w.on('pageerror', e => errs.push(String(e) + ' @ ' + (e.stack || '').split('\n').slice(1, 3).join(' | ')));
+  await w.goto(page); await w.waitForFunction(() => window.__va && window.__va.EXAMPLES);
+  await w.evaluate(async () => { await window.__va.QetLib.loadIndex(); });
+  const helpers = `
+    const va = window.__va, sim = va.sim, run = s => { for (let i = 0; i < Math.round(s / 0.02); i++) va.simStep(0.02); };
+    const C = (id, type, x, y, tag, ex = {}) => ({ id, type, x, y, rot: 0, tag, sheet: 's1', ...ex });
+    const W = (id, a, ta, b, tb) => ({ id, a: { c: a, t: ta }, b: { c: b, t: tb }, color: '#000', pts: [] });
+    const blank = () => va.load(JSON.stringify({ project: 'V9.11', author: '', sheets: [{ id: 's1', name: 'F1' }], comps: [], wires: [] }));
+    const byTag = t => va.doc().comps.find(c => c.tag === t), byId = id => va.doc().comps.find(c => c.id === id);
+    const ins = (type, x, y) => { const c = va.addComp(type, x, y); const r = va.hwOnInsert(c, { interactive: false }); va.qetAutoBind(c, { retag: true }); va.commitNow(); return { c, r }; };
+    const pickQ = (fam, kinds) => { for (const code of ['C', 'P']) for (const [id, r] of va.QetHW.map) if (r[0] === code && kinds.includes(r[1]) && va.QetHW.of(id).family === fam && !r[6]) return id; return null; };
+    const base = (mods, extraComps = [], extraWires = []) => { const B = va.plcExample('V9.11', ['Comando'], { inputs: [['botao_na', 'S1', 'i0']], outputs: [['bobina', 'K1', 'q0']], program: { v: 2, rungs: [], vars: [] } }), d = B.d;
+      d.comps.push(...mods, ...extraComps); d.wires.push(...extraWires); va.load(d); return byTag('A1'); };`;
+  const ev = (fn, arg) => w.evaluate(new Function('arg', helpers + '\nreturn (' + fn.toString() + ')(arg);'), arg);
+  // 1) CPU nativa genérica e CPU QET em projetos separados → programação e seletor de TAGs da HMI
+  const t1 = await ev(async () => { const o = {};
+    blank(); const g = va.addComp('clp', 300, 300); g._plcNew = false; va.commitNow(); va.setView('diagram'); va.render();
+    o.native = { ladder: !!document.querySelector(`[data-ladder="${g.id}"]`), tags: va.TagRegistry.list().filter(t => t.plcId === g.id).length, plcs: va.EngModel.plcs().length };
+    blank(); await va.QetLib.ensure(['q240a013dc5']); const q = ins('qet~q240a013dc5', 300, 300); va.render();
+    o.qet = { conv: q.r.conv && q.r.conv.converted, cpu: va.isModType(q.c.type) ? 0 : !!va.TYPES[q.c.type].plc, look: q.c.qlook, fam: va.hwFamilyOf(q.c), assumed: /assumida/.test(q.c.cfg.desc), ladder: !!document.querySelector(`[data-ladder="${q.c.id}"]`),
+      tags: va.TagRegistry.list().filter(t => t.plcId === q.c.id).length, saved: !!JSON.parse(va.serialize()).symbols.q240a013dc5, art: !!document.querySelector(`#cv [data-comp="${q.c.id}"] .hwlook`) };
+    va.setView('operate'); o.panel = [...document.querySelectorAll('.v95tags tbody tr')].some(r => /A1\.I0\.0/.test(r.textContent)); va.setView('diagram'); return o; });
+  results.push(['V9.11-1 CPU nativa genérica aparece automaticamente na programação Ladder e no seletor de TAGs (14 pontos de E/S da CPU)', t1.native.ladder && t1.native.tags === 14 && t1.native.plcs === 1]);
+  results.push(['V9.11-1 CPU da coleção QET (Siemens CPU 1214C) vira CPU mestre única: Ladder, TAGs, painel da HMI, símbolo QET preservado e salvo no projeto', t1.qet.conv === 'cpu' && t1.qet.cpu && t1.qet.look === 'q240a013dc5' && t1.qet.fam === 's7-1200' && t1.qet.assumed && t1.qet.ladder && t1.qet.tags === 14 && t1.qet.saved && t1.qet.art && t1.panel]);
+  // 2) módulos DI/DQ/AI/AO/temperatura por fabricante: rack/slot, endereços, bornes, sem duplicatas; modelos ausentes no catálogo
+  const t2 = await ev(async () => { const o = {}; const fams = { 's7-1200': 'Siemens', micrologix: 'Rockwell', 'delta-as': 'Delta' }, KIND = [['di', ['di', 'mix']], ['dq', ['dq', 'mix']], ['ai', ['ai', 'aio']], ['ao', ['ao', 'aio']], ['temp', ['tc', 'rtd']]];
+    for (const [fam, mk] of Object.entries(fams)) { const cpuId = pickQ(fam, ['cpu']), picks = KIND.map(([k, ks]) => [k, pickQ(fam, ks)]), ids = [cpuId, ...picks.map(p => p[1])].filter(Boolean);
+      await va.QetLib.ensure(ids); blank(); const cpu = ins('qet~' + cpuId, 200, 200).c; let x = 700; const mods = [];
+      for (const [k, id] of picks) if (id) { const m = ins('qet~' + id, x, 200).c; x += 500; mods.push({ k, tag: m.tag, id: m.id, type: m.type }); }
+      const st = va.hwState(), ch = st.cpus[cpu.id].ch, addrs = ch.map(c => c.addr), aliases = ch.map(c => c.alias);
+      o[mk] = { cpu: !!va.TYPES[cpu.type].plc && cpu.cfg.family === fam, n: mods.length, missing: picks.filter(p => !p[1]).map(p => p[0]),
+        slots: mods.map(m => st.mods[m.id] && st.mods[m.id].slot).join(), active: mods.every(m => st.mods[m.id].active), uniq: new Set(addrs).size === addrs.length && new Set(aliases).size === aliases.length,
+        terms: ch.filter(c => !c.virt).every(c => va.TYPES[byId(c.mod).type].terms[c.t]), oneCpu: va.doc().comps.filter(c => va.TYPES[c.type].plc).length === 1, issues: va.hwIssues().filter(i => i.level === 'error').length,
+        mods: mods.map(m => `${m.k}:${m.type}`), sample: ch.slice(0, 2).map(c => c.addr + '/' + c.alias) }; }
+    return o; });
+  results.push(['V9.11-2 Siemens: CPU + módulos DI/DQ/AI/AO/temperatura do catálogo QET em slots 1…n, endereços e TAGs únicos, bornes reais, uma única CPU', t2.Siemens.cpu && t2.Siemens.n >= 4 && t2.Siemens.active && t2.Siemens.uniq && t2.Siemens.terms && t2.Siemens.oneCpu && t2.Siemens.issues === 0]);
+  results.push(['V9.11-2 Rockwell: CPU + módulos disponíveis no catálogo (ausências relatadas, não inventadas)', t2.Rockwell.cpu && t2.Rockwell.n >= 2 && t2.Rockwell.active && t2.Rockwell.uniq && t2.Rockwell.terms && t2.Rockwell.oneCpu && t2.Rockwell.missing.length >= 1]);
+  results.push(['V9.11-2 Delta: CPU + DI/DQ/AI/AO/temperatura completos, endereços sem conflito', t2.Delta.cpu && t2.Delta.n === 5 && t2.Delta.missing.length === 0 && t2.Delta.active && t2.Delta.uniq && t2.Delta.terms && t2.Delta.oneCpu && t2.Delta.issues === 0]);
+  // 3) botão → DI → Ladder → DQ → contator; analógica/temperatura; HMI e diagrama com o mesmo estado; falhas
+  const t3 = await ev(() => { const o = {};
+    const A1 = base([C('m1', 'mod~di~8', 900, 200, 'A2'), C('m2', 'mod~dq~8', 900, 500, 'A3'), C('m3', 'mod~ai~4', 1300, 200, 'A4', { mcfg: { ch: { a0: { range: '4-20mA', lo: 0, hi: 10, unit: 'bar' } } } }), C('m4', 'mod~ao~2', 1300, 500, 'A5'), C('m5', 'mod~tc~4', 1700, 200, 'A6'), C('m6', 'mod~rtd~4', 1700, 500, 'A7')],
+      [C('s2', 'botao_na', 700, 100, 'S2'), C('k2', 'bobina', 900, 700, 'K2'), C('bt', 'transmissor', 1300, 50, 'BT1', { sig: '4-20mA', pv: 50 }), C('y1', 'atuador_analog', 1300, 650, 'Y1', { sig: '4-20mA' }), C('te', 'termopar', 1700, 50, 'BT2', { stype: 'K', temp: 80 }), C('rt', 'pt100', 1900, 50, 'BT3', { stype: 'Pt100', temp: 20 })],
+      [W('x1', 'p902', 'o1', 's2', 'a'), W('x2', 's2', 'b', 'm1', 'i0'), W('x3', 'm1', 'cm', 'p902', 'o2'), W('x4', 'p900', 'a', 'm2', 'c0'), W('x5', 'm2', 'q0', 'k2', 'a'), W('x6', 'k2', 'b', 'p901', 'a'),
+        W('x7', 'bt', 'p', 'm3', 'a0'), W('x8', 'bt', 'n', 'm3', 'am'), W('x9', 'y1', 'p', 'm4', 'o0'), W('x10', 'y1', 'n', 'm4', 'om'), W('x11', 'te', 'p', 'm5', 't0'), W('x12', 'te', 'n', 'm5', 'tm'), W('x13', 'rt', 'p', 'm6', 'r0'), W('x14', 'rt', 'n', 'm6', 'rm')]);
+    o.att = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'].map(id => va.hwAutoAttach(byId(id)).ok).every(Boolean);
+    const L = va.ld; A1.plc = L.prog([L.rung('S2 (DI) → K2 (DQ)', L.NA('A2_DI0'), L.OUT('A3_DQ0')), L.rung('Pressão alta > 5 bar (bruto 13824)', L.X('GT', { a: 'A4_AI0', b: '13824' }), L.OUT('Q0.1')),
+      L.rung('AI → AO', L.X('MOV', { src: 'A4_AI0', dst: 'A5_AO0' })), L.rung('Temperatura > 100,0 °C', L.X('GT', { a: 'A6_TC0', b: '1000' }), L.OUT('Q0.2'))]); va.commitNow();
+    o.valid = va.plcValidate(A1).filter(x => !x.warn).length; o.checks = va.v95Checks().filter(x => x.level === 'error').map(x => x.msg);
+    va.startSim(); run(0.4); const hw = (m, t) => sim.hwio[m].ch[t], A = A1.id;
+    o.idle = !sim.coils.K2; sim.pressed.add('s2'); va.solve(); run(0.2);
+    o.press = { K2: !!sim.coils.K2, di: hw('m1', 'i0').v, dq: hw('m2', 'q0').v, tagIn: va.TagRegistry.read(`T:${A}/A2_DI0`), tagOut: va.TagRegistry.read(`T:${A}/A3_DQ0`) };
+    va.setView('operate'); o.hmi = [...document.querySelectorAll('.v95tags tbody tr')].find(r => /A1\.A3_DQ0/.test(r.textContent)); o.hmi = o.hmi ? o.hmi.textContent : ''; va.setView('diagram'); va.render();
+    o.svg = (document.querySelector('#cv [data-comp="m2"]') || {}).innerHTML || ''; o.svgLed = /#2BD96B/.test(o.svg);
+    sim.pressed.delete('s2'); va.solve(); run(0.2); o.rel = !sim.coils.K2;
+    o.ai = hw('m3', 'a0'); o.ao = hw('m4', 'o0'); o.y1 = sim.hwout.y1; o.tc = hw('m5', 't0'); o.rtd = hw('m6', 'r0'); o.q1 = sim.plc[A].q.q1; o.eng = va.TagRegistry.read('T:H:m3:a0');
+    va.hwSetProcess('bt', { v: 80 }); va.hwSetProcess('te', { v: 150 }); run(0.2); o.hi = { ai: hw('m3', 'a0').eng, q1: sim.plc[A].q.q1, q2: sim.plc[A].q.q2, y1: sim.hwout.y1.pct };
+    va.hwSetProcess('bt', { v: 120 }); run(0.1); o.sat = hw('m3', 'a0');
+    va.hwSetProcess('bt', { open: true }); va.hwSetProcess('te', { open: true }); run(0.1); o.brk = { ai: hw('m3', 'a0'), tc: hw('m5', 't0'), err: sim.hwio.m3.err, q: va.TagRegistry.quality('T:H:m3:a0') };
+    va.hwSetProcess('bt', { open: false, v: 50 }); va.hwSetProcess('te', { open: false, v: 2000 }); run(0.1); o.tcRange = hw('m5', 't0');
+    o.wDI = va.TagRegistry.write(`T:${A}/A2_DI0`, true).err || ''; o.wAO = va.TagRegistry.write(`T:${A}/A5_AO0`, 1).err || ''; o.wENG = va.TagRegistry.write('T:H:m3:a0', 1).err || '';
+    va.plcSetMode(A1, 'STOP'); run(0.1); o.stop = { ao: hw('m4', 'o0').v, y1: sim.hwout.y1.pct, dq: hw('m2', 'q0').v }; va.stopSim();
+    // falhas de ligação: polaridade invertida, sinal incompatível, saída de corrente sem carga
+    const d = JSON.parse(va.serialize()); const wr = (id, t) => d.wires.find(x => x.id === id).a.t = t; wr('x7', 'n'); wr('x8', 'p'); d.comps.find(c => c.id === 'te').stype = 'J'; d.wires = d.wires.filter(x => x.id !== 'x9' && x.id !== 'x10'); d.comps.find(c => c.id === 'rt').type = 'transmissor'; va.load(d);
+    va.startSim(); run(0.2); o.faults = { pol: hw('m3', 'a0'), type: hw('m5', 't0'), noLoad: hw('m4', 'o0'), sensor: hw('m6', 'r0') }; va.stopSim(); return o; });
+  results.push(['V9.11-3 botão S2 → DI do módulo → Ladder → DQ do módulo → K2; mesma leitura no TagRegistry, na HMI e no LED do símbolo', t3.att && t3.valid === 0 && t3.checks.length === 0 && t3.idle && t3.press.K2 && t3.press.di === true && t3.press.dq === true && t3.press.tagIn === true && t3.press.tagOut === true && /A3_DQ0/.test(t3.hmi) && t3.svgLed && t3.rel]);
+  results.push(['V9.11-3 AI 4–20 mA: 50 % → 12 mA → bruto 13824 → 5 bar (escala 0–10); 80 % → 8 bar acima do limiar; MOV para AO → atuador 50 %', t3.ai.raw === 13824 && t3.ai.eng === 5 && t3.ai.q === 'GOOD' && t3.eng === 5 && t3.q1 === false && t3.hi.ai === 8 && t3.hi.q1 === true && t3.ao.raw === 13824 && t3.ao.sigv === 12 && t3.y1.pct === 50 && t3.hi.y1 === 80]);
+  results.push(['V9.11-3 temperatura: termopar K 80 °C → 800 (0,1 °C); 150 °C aciona o limiar; Pt100 20 °C → 200', t3.tc.raw === 800 && t3.tc.eng === 80 && t3.tc.q === 'GOOD' && t3.hi.q2 === true && t3.rtd.raw === 200]);
+  results.push(['V9.11-3 qualidade: saturação (UNCERTAIN), fio rompido < 3,6 mA e sensor aberto (BAD, 32767, LED ERR), faixa do termopar excedida (UNCERTAIN)', t3.sat.q === 'UNCERTAIN' && t3.sat.raw === 32511 && t3.brk.ai.q === 'BAD' && t3.brk.ai.raw === 32767 && /fio rompido/.test(t3.brk.ai.why) && t3.brk.tc.q === 'BAD' && /aberto/.test(t3.brk.tc.why) && !!t3.brk.err && t3.brk.q === 'BAD' && t3.tcRange.q === 'UNCERTAIN' && t3.tcRange.eng === 1372]);
+  results.push(['V9.11-3 HMI só escreve TAGs autorizadas: entrada DI, saída AO e valor de engenharia recusados', /somente leitura/.test(t3.wDI) && /somente leitura/.test(t3.wAO) && /somente leitura/.test(t3.wENG)]);
+  results.push(['V9.11-3 STOP zera DQ e AO (atuador em 0 %); polaridade invertida, tipo de termopar diferente, AO de corrente sem carga e sensor incompatível diagnosticados', t3.stop.ao === 0 && t3.stop.y1 === 0 && t3.stop.dq === false && t3.faults.pol.q === 'BAD' && /polaridade/.test(t3.faults.pol.why) && t3.faults.type.q === 'UNCERTAIN' && /diferente/.test(t3.faults.type.why) && t3.faults.noLoad.q === 'BAD' && /circuito aberto/.test(t3.faults.noLoad.why) && t3.faults.sensor.q === 'BAD' && /incompatível/.test(t3.faults.sensor.why)]);
+  // 4) várias CPUs, ambiguidade, incompatível, endereço/slot duplicado, remoto, remoção, reatribuição, salvar/reabrir, migração, multiparte, só gráfico
+  const t4 = await ev(async () => { const o = {};
+    const A1 = base([C('m1', 'mod~di~8', 900, 200, 'A2'), C('m2', 'mod~dq~8', 900, 500, 'A3')], [C('c2', 'clp~8~6~24cc~24cc~rele~8~4', 200, 900, 'A9', { cfg: { ...va.plcCfgDefault() } })]);
+    o.amb = va.hwAutoAttach(byId('m1')); o.unassigned = va.hwIssues().filter(x => x.code === 'hw-unassigned').length; o.inactive = !va.hwState().mods.m1.active && va.hwChannels(A1).length === 0;
+    va.hwAttach(byId('m1'), A1.id, { slot: 1 }); va.hwAttach(byId('m2'), A1.id, { slot: 2 }); o.att = va.hwState().mods.m1.active && va.hwState().mods.m2.active;
+    o.slotTaken = va.hwAttach(byId('m2'), A1.id, { slot: 1 }).err || '';
+    A1.plc = va.ld.prog([va.ld.rung('S', va.ld.NA('I8.0'), va.ld.OUT('Q12.0')), va.ld.rung('alias', va.ld.NA('A2_DI1'), va.ld.OUT('A3_DQ1'))]); va.commitNow();
+    // reatribuição com prévia e atualização do Ladder (mesma CPU)
+    const imp = va.hwImpact(byId('m1'), { plc: A1.id, bus: 'local', rack: 0, slot: 4 }); o.imp = { moves: imp.moves.length, ladder: imp.ladder.length, remap: imp.remap, orphans: imp.orphans.length, from: imp.moves[0] && imp.moves[0].from, to: imp.moves[0] && imp.moves[0].to };
+    const r = va.hwReassign(byId('m1'), { plc: A1.id, bus: 'local', rack: 0, slot: 4 }); o.reassign = { ok: r.ok, n: r.remapped, rung: A1.plc.rungs[0].net.c[0].a.b, valid: va.plcValidate(A1).filter(x => !x.warn).length };
+    va.undo(); o.undo = byId('m1').hw.slot === 1 && va.doc().comps.find(c => c.tag === 'A1').plc.rungs[0].net.c[0].a.b === 'I8.0';
+    // incompatível (família diferente) e duplicata de endereço por base manual
+    const m3 = va.addComp('mod~di~8', 900, 800); m3.mcfg = { family: 's7-1200' }; va.commitNow(); o.incompat = va.hwAttach(m3, va.doc().comps.find(c => c.tag === 'A1').id, { slot: 3 }).err || '';
+    m3.mcfg = {}; m3.hw = { plc: va.doc().comps.find(c => c.tag === 'A1').id, bus: 'local', rack: 0, slot: 3, base: { i: 8 } }; va.commitNow(); o.dupAddr = va.hwIssues().some(x => x.code === 'hw-addr') && !va.hwState().mods[m3.id].active;
+    m3.hw = { plc: va.doc().comps.find(c => c.tag === 'A1').id, bus: 'local', rack: 0, slot: 1 }; va.commitNow(); o.dupSlot = va.hwIssues().some(x => x.code === 'hw-slotdup') && !va.hwState().mods[m3.id].active;
+    const cpuA1 = va.doc().comps.find(c => c.tag === 'A1');
+    m3.hw = { plc: cpuA1.id, bus: 'remote', rack: 2, slot: 1 }; va.commitNow(); o.noAdapter = va.hwIssues().some(x => x.code === 'hw-remote');
+    // E/S remota: adaptador no slot 0 do nó, alimentação própria e latência de 20 ms
+    const ad = va.addComp('mod~com~0', 1300, 800); va.commitNow(); o.adapter = va.hwAttach(ad, cpuA1.id, { bus: 'remote', rack: 2, slot: 0 }).ok;
+    const d0 = va.doc(); d0.wires.push(W('r1', 'p902', 'o1', ad.id, 'l1'), W('r2', ad.id, 'm', 'p902', 'o2'), W('r3', 'p902', 'o1', m3.id, 'i0'), W('r4', m3.id, 'cm', 'p902', 'o2')); va.commitNow();
+    o.remote = va.hwState().mods[m3.id].active && va.hwChannels(cpuA1).find(c => c.mod === m3.id).addr;
+    va.startSim(); va.simStep(0.01); const S = sim.plc[cpuA1.id], ra = va.hwChannels(cpuA1).find(c => c.mod === m3.id).addr; o.lat0 = S.v[ra]; for (let i = 0; i < 3; i++) va.simStep(0.01); o.lat1 = S.v[ra]; va.stopSim();
+    // remoção: Ladder intacto, TAGs órfãs relatadas
+    const rungs = JSON.stringify(cpuA1.plc.rungs), rem = va.hwRemove(byId('m2')); o.remove = { ok: rem.ok, orphans: rem.impact.orphans.map(x => x.alias).sort().join(), ladder: JSON.stringify(cpuA1.plc.rungs) === rungs, warn: va.v95Checks().some(x => x.code === 'hw-orphan-tag') };
+    // salvar/reabrir: topologia e configuração preservadas
+    const js = va.serialize(); va.load(JSON.parse(js)); o.reopen = va.serialize() === js && va.hwState().mods.m1.active && va.hwState().mods[m3.id].active;
+    // migração: projeto antigo (CLP V7 clp_8_6) e projetos de exemplo abrem sem campos de hardware nem avisos novos
+    va.load(JSON.stringify({ project: 'legado', author: '', sheets: [{ id: 's1', name: 'F' }], comps: [{ id: 'c1', type: 'clp_8_6', x: 300, y: 300, rot: 0, tag: 'A1', sheet: 's1' }], wires: [] }));
+    o.legacy = va.TYPES[va.doc().comps[0].type].plc && !va.doc().comps[0].hw && va.hwIssues().length === 0 && va.EngModel.plcs()[0].modules.length === 0;
+    const ex = va.EXAMPLES.filter(e => /CLP|PLC/i.test(e.title || e.name || '')).slice(0, 4); o.exN = ex.length; o.ex = ex.every(e => { const j = JSON.stringify(e.build()); va.load(j); const s0 = va.serialize(); va.load(s0); return va.serialize() === s0 && va.hwIssues().length === 0; });
+    // multiparte: segunda parte vira vista gráfica; vínculo só explícito
+    const P = [...va.QetHW.map].filter(([, r]) => r[1] === 'cpu' && r[6] && r[6][2] === 'CPU 1214C 6ES7214-1BG40-0XB0').map(([id]) => id).slice(0, 2); await va.QetLib.ensure(P); blank();
+    const p1 = ins('qet~' + P[0], 300, 300), p2 = ins('qet~' + P[1], 300, 800); o.multi = { first: p1.r.conv.converted, second: p2.r.conv.kept, offer: p2.r.conv.offer === p1.c.id, stays: p2.c.type.startsWith('qet~'), cpus: va.doc().comps.filter(c => va.TYPES[c.type].plc).length };
+    o.link = va.hwLinkView(p2.c, p1.c.id).ok && p2.c.view === p1.c.id && p2.c.tag === p1.c.tag && va.hwViewsOf(p1.c).length === 1;
+    // somente gráfico / sem suporte: permanece símbolo QET, sem E/S
+    const U = [...va.QetHW.map].find(([, r]) => r[0] === 'U')[0], Dd = [...va.QetHW.map].find(([, r]) => r[0] === 'D')[0]; await va.QetLib.ensure([U, Dd]); const u = ins('qet~' + U, 900, 300), dd = ins('qet~' + Dd, 900, 700);
+    o.graphic = u.c.type.startsWith('qet~') && dd.c.type.startsWith('qet~') && u.r.conv.kept === 'qet' && va.hwChannels(p1.c).length === 0;
+    return o; });
+  results.push(['V9.11-4 duas CPUs compatíveis: associação ambígua não é automática; módulo sem CPU fica visível, diagnosticado e sem E/S ativa', t4.amb.need === 'choose' && t4.amb.cands.length === 2 && t4.unassigned === 2 && t4.inactive && t4.att]);
+  results.push(['V9.11-4 bloqueios: slot ocupado, família incompatível, endereço duplicado (base manual) e slot duplicado deixam o módulo inativo com diagnóstico', /ocupado/.test(t4.slotTaken) && /incompatível/.test(t4.incompat) && t4.dupAddr && t4.dupSlot]);
+  results.push(['V9.11-4 reatribuição com prévia: endereço I8.0 → I20.0, Ladder atualizado na mesma CPU, válido e reversível com desfazer', t4.imp.moves === 8 && t4.imp.ladder === 2 && t4.imp.remap === 1 && t4.imp.orphans === 0 && t4.imp.from === 'I8.0' && t4.imp.to === 'I20.0' && t4.reassign.ok && t4.reassign.n === 1 && t4.reassign.rung === 'I20.0' && t4.reassign.valid === 0 && t4.undo]);
+  results.push(['V9.11-4 E/S remota: sem adaptador = erro; adaptador COM no slot 0 do nó 2 ativa o nó; entrada remota chega com latência ≥ 20 ms', t4.noAdapter && t4.adapter && !!t4.remote && t4.lat0 === false && t4.lat1 === true]);
+  results.push(['V9.11-4 remoção: Ladder intacto e TAGs órfãs (A3_DQ1 e Q12.0) relatadas na validação', t4.remove.ok && t4.remove.ladder && t4.remove.orphans === 'A3_DQ0,A3_DQ1' && t4.remove.warn]);
+  results.push(['V9.11-4 salvar/reabrir preserva topologia; projeto legado (clp_8_6) e exemplos CLP abrem e salvam idênticos sem avisos de hardware', t4.reopen && t4.legacy && t4.exN >= 1 && t4.ex]);
+  results.push(['V9.11-4 multiparte: 1ª parte vira CPU, 2ª parte fica vista gráfica com oferta de vínculo (sem inferir identidade); vínculo explícito; itens sem suporte/documentação ficam só gráficos', t4.multi.first === 'cpu' && t4.multi.second === 'view' && t4.multi.offer && t4.multi.stays && t4.multi.cpus === 1 && t4.link && t4.graphic]);
+  // 5) inventário: todos os ativos de automação classificados; nada marcado como VALIDADO sem ficha
+  const t5 = await ev(() => { const by = {}; for (const [, r] of va.QetHW.map) by[r[0]] = (by[r[0]] || 0) + 1; return { n: va.QetHW.map.size, by, presets: Object.keys(va.TYPES).filter(k => va.TYPES[k].hwPreset).length, lib: (va.LibUI.open.add('auto'), va.LibUI.open.add('auto.plc'), va.setActiveCategory && 1), inst: ['transmissor', 'termopar', 'pt100', 'atuador_analog'].every(k => va.TYPES[k] && va.TYPES[k].inst), tag: va.hwLibTag(pickQ('delta-as', ['ai'])) }; });
+  results.push(['V9.11-5 inventário de automação QET classificado (VALIDATED/GENERIC_CONFIGURABLE/PARTIAL/UNSUPPORTED/DOCUMENTATION_ONLY), 0 validado sem ficha do fabricante; presets nativos e instrumentos na biblioteca', t5.n >= 700 && !t5.by.V && t5.by.C > 0 && t5.by.P > 0 && t5.by.U > 0 && t5.by.D > 0 && t5.presets === 15 && t5.inst && /hardware: AI/.test(t5.tag)]);
+  results.push(['V9.11 sem erros de página', errs.length === 0]); if (errs.length) console.log(errs);
+  console.log('V9.11 fixtures:', JSON.stringify({ t1, t2, t3: { ...t3, svg: undefined }, t4, t5 }));
+  await ctx.close();
+}
+
 // ---- Plataforma móvel/Android: ponte nativa simulada (Capacitor), botão Voltar, arquivos, toque e telas pequenas ----
 {
   const ctx = await browser.newContext({ viewport: { width: 915, height: 412 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });

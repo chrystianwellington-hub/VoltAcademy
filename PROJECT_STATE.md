@@ -1,6 +1,6 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-12 · Fase atual: **V9.9 concluída** (QET Simulation Integration: sem fundo cinza nos símbolos importados, registro de comportamento compartilhado com inventário de 9 028 símbolos, ligação automática dos símbolos verificados, avisos de circuito aberto). Somente Web. Antes da V9.9: branch `checkpoint/v9.8-web` → `13b43c6`.
+Atualizado em: 2026-12-12 · Fase atual: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
 
 ## Linha de base (checkpoint)
 - Commit da linha de base: `aaa71ed` (V8 0.8.0, versionCode 2). Checkpoint no GitHub: branch `checkpoint/v8-baseline` → `aaa71ed`
@@ -270,6 +270,45 @@ Atualizado em: 2026-12-12 · Fase atual: **V9.9 concluída** (QET Simulation Int
 - Formato: `version: 6` inalterado; só campos opcionais novos, saneados em `load` (`lblFields`, `sheetExtra`,
   `sanitizeVars`). Projetos antigos salvam idênticos (linha de base 141/141).
 - Testes: ver `V9.8_REGRESSION_REPORT.md`.
+
+## V9.11 — Universal PLC Master Integration (concluída, somente Web)
+- Base declarada: V9.9 `8816f7b` (V9.10 não recebida). Nada em `android/`, Capacitor ou scripts de release foi alterado.
+- **Catálogo (A)**: `scripts/plc-hardware-coverage.mjs` classifica os 780 ativos de automação da coleção QET (CPU, rack, DI, DQ,
+  AI, AO, mistos, TC, RTD, contador, comunicação, fonte, especiais) → `dist/qet-lib/hardware.js` (carregado junto com
+  `behavior.js`), `hardware-report.json` e `PLC_HARDWARE_COVERAGE.md`. Resultado: 0 VALIDATED · 142 GENERIC_CONFIGURABLE ·
+  466 PARTIAL · 39 UNSUPPORTED · 133 DOCUMENTATION_ONLY. Fichas de fabricante inacessíveis (rede) → nada marcado VALIDATED;
+  contagens só do símbolo, senão contagem assumida editável (`c.cfg.desc` / `c.mcfg.assumed`).
+- Biblioteca: Automação / CLP mostra presets nativos de módulos (`mod~di~8`, `mod~di~16`, `mod~dq~8`, `mod~mix~8~8`,
+  `mod~ai~4`, `mod~ao~2`, `mod~aio~4~2`, `mod~tc~4`, `mod~rtd~4`, `mod~cnt~2`, `mod~com~0`), novo grupo
+  "Instrumentação de campo" (`transmissor`, `termopar`, `pt100`, `atuador_analog`) e etiqueta "hardware: tipo (status)" nos
+  símbolos QET de automação.
+- **CPU mestre e topologia (B)**: inserir CPU QET classificada cria uma CPU nativa `clp~` (um plcId) com o símbolo QET
+  preservado ao lado (`c.qlook`, salvo em `symbols`), família (`c.cfg.family`), fabricante/modelo. Módulos QET viram `mod~`
+  com `c.mcfg` (família, fabricante, modelo, status, origem). Topologia em `c.hw = { plc, bus: local|remote, rack, slot, base? }`.
+  Associação automática só com uma CPU compatível; ambígua → diálogo compacto; sem CPU → "NÃO ATRIBUÍDO", visível, sem E/S.
+  Bloqueios: família incompatível, slot ocupado/inválido, endereço duplicado (base manual), nó remoto sem adaptador COM no
+  slot 0. Reatribuir/remover com prévia de impacto (endereços, referências do Ladder, ligações HMI, TAGs órfãs); o Ladder só
+  é reescrito na mesma CPU e com confirmação; remoção nunca apaga Ladder/HMI e órfãos aparecem na validação (`hw-orphan-tag`).
+  Multiparte: a 1ª parte cria o dispositivo; as outras ficam como vista gráfica com oferta de vínculo explícito (`c.view`).
+- **E/S compartilhada (C)**: canal estável `chId = <moduleId>:<borne>`; endereço genérico por CPU — "por slot" (padrão:
+  I8.0/Q8.0 e IW96/QW96 + 4 bytes/32 bytes por slot; nós remotos depois dos slots locais) ou "sequencial". Alias
+  `<TAG>_<sinal><k>` (ex.: `A2_DI0`, `A4_AI0`) no Ladder, monitor, datalist e HMI. Entidades canônicas em `hwIO()`.
+  AI: 0…27648 nominal, escala de engenharia por canal, saturação −4864/32511 (UNCERTAIN), 4–20 mA < 3,6 mA = fio rompido
+  (BAD, 32767), polaridade/sinal incompatível (BAD). TC J/K/T/E/N e RTD Pt100/Pt1000 em 0,1 °C, faixas IEC, sensor aberto
+  (BAD, 32767), tipo diferente / fora da faixa (UNCERTAIN), junta fria ideal a 25 °C. AO: bruto → mA/V → % do atuador; saída de
+  corrente sem carga = BAD; STOP/falha/sem alimentação = 0. Contador: bordas por passo de simulação, reset por bit Q.
+- Varredura determinística (`HW_SCAN_ORDER`): circuito → amostragem dos módulos (1 por passo) → escritas HMI → Ladder 10 ms →
+  saídas CPU/módulos → solver → snapshot `sim.hwio`. E/S remota: 20 ms de latência em cada sentido.
+- HMI: candidatos automáticos de TAG (E/S da CPU, canais e valor de engenharia `T:H:<chId>` com unidade e qualidade), todos
+  somente leitura; escrita continua restrita às memórias RW. Símbolos com LEDs RUN/ERR reais, valor + marca de qualidade
+  (✓ ! ✕), sem fundo cinza novo (a placa clara do CLP nativo, V9.6, foi mantida como estava).
+- Formato: `version: 6` inalterado; campos opcionais `hw`, `mcfg`, `qlook`, `qroot`, `prof`, `view`, `cfg.family`,
+  `cfg.hwaddr`, propriedades dos instrumentos. Projetos antigos abrem e salvam idênticos (teste V9.11-4).
+- Testes (2026-12-12): suíte principal 668/668 (bloco V9.11 = 20 testes, aceitação 1–5), linha de base V8 141/141,
+  biblioteca QET 9/9, implantação Web 6/6, lint OK, `qet-validate` 68/68 ida-volta. Não testado: navegadores além do
+  Chromium do Playwright, celular real.
+- Pendências: fichas oficiais (liberar hosts dos fabricantes) para promover modelos a VALIDATED; endereçamento nativo
+  Rockwell/Delta/Siemens real; contagem de E/S das CPUs; 2D/3D dos módulos na HMI 3D; navegadores reais e celular.
 
 ## V9.9 — QET Simulation Integration (concluída, somente Web)
 - Checkpoint reversível: branch `checkpoint/v9.8-web` → `13b43c6` (627/627, 141/141, 9/9, web 6/6, 68/68).

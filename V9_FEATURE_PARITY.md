@@ -149,6 +149,16 @@ Pendente: abrir os arquivos exportados no QElectroTech desktop (validação do p
 | Vários CLPs, endereços qualificados, conflitos | **OK (V9.5)** | |
 | Registro de TAGs HMI com permissões | **OK (V9.5)** | |
 
+## V9.11 — CLP mestre universal (VoltAcademy além do QET)
+| Recurso | Estado | Observação |
+|---|---|---|
+| CPU/módulos QET viram hardware simulável sem duplicar instância | **OK (V9.11)** | CPU → `clp~` nativa, módulo → `mod~`; símbolo QET preservado ao lado. Teste "V9.11-1/2" |
+| Topologia CPU › barramento › rack/nó › slot, vários CPUs, E/S remota | **OK (V9.11)** | Associação só sem ambiguidade; bloqueios de compatibilidade/slot/endereço. Teste "V9.11-4" |
+| E/S compartilhada circuito ↔ Ladder ↔ HMI (DI/DQ/AI/AO/TC/RTD) | **OK (V9.11)** | Conversão bruto/engenharia, qualidade GOOD/UNCERTAIN/BAD. Teste "V9.11-3" |
+| Reatribuir/remover com prévia de impacto e TAGs órfãs | **OK (V9.11)** | Ladder nunca apagado; atualização só na mesma CPU. Teste "V9.11-4" |
+| Modelos de fabricante validados em ficha | NÃO (relatado) | 0 VALIDATED: fichas inacessíveis; ver `PLC_HARDWARE_COVERAGE.md` |
+| Endereçamento nativo do fabricante (Logix, Delta X/Y, TIA real) | NÃO (relatado) | Endereços genéricos "por slot"/"sequencial" + aliases |
+
 ## V9.9 — simulação dos símbolos QET (VoltAcademy além do QET)
 | Recurso | Estado | Observação |
 |---|---|---|
