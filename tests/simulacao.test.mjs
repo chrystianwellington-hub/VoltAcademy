@@ -2787,6 +2787,53 @@ await jr.close();
   await ctx.close();
 }
 
+// ---- Etapa 2: modalidades do projeto (só visibilidade; motores, bibliotecas e CLP inalterados) ----
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const m = await ctx.newPage(); const errs = []; m.on('pageerror', e => errs.push(e.message));
+  await m.goto(page); await m.waitForFunction(() => window.__va && window.__va.EXAMPLES);
+  const t = await m.evaluate(async () => { const va = window.__va, o = {}; await va.QetLib.loadIndex();
+    const view = () => { va.setView('diagram'); ['el', 'auto', 'fluid', 'qet', 'el.pneumatic', 'el.hydraulic'].forEach(k => va.LibUI.open.add(k)); va.ui.activeCategory = null; va.setActiveCategory('Biblioteca'); va.render(); const f = document.getElementById('folders');
+      return { nodes: [...f.querySelectorAll('[data-lnode]')].map(e => e.dataset.lnode).filter(k => !/^c\d/.test(k)), ws: [...document.querySelectorAll('#wsBar [data-ws]')].filter(b => !b.hidden).map(b => b.dataset.ws).join(' '), qtop: [...f.querySelectorAll('[data-lnode="qet"] > details > summary span:first-child')].map(e => e.textContent) }; };
+    const withDisc = (base, disc) => { const d = JSON.parse(JSON.stringify(base)); d.disc = disc; va.load(d); return view(); };
+    va.load(va.EXAMPLES[0].build()); o.legacy = view(); o.legacyNoField = !/"disc"/.test(va.serialize());
+    const base = JSON.parse(va.serialize());
+    o.cmd = withDisc(base, ['el']); o.plc = withDisc(base, ['el', 'plc']); o.pneu = withDisc(base, ['el', 'pneu']); o.hid = withDisc(base, ['el', 'hid']); o.elx = withDisc(base, ['el', 'eletronica']); o.full = withDisc(base, ['el', 'plc', 'eletronica', 'pneu', 'hid', 'doc']);
+    const srch = disc => { withDisc(base, disc); va.ui.search = 'cilindro'; va.render(); const ks = [...document.querySelectorAll('#folders [data-part],#folders [data-qneed]')].map(e => e.dataset.part || e.dataset.qneed); va.ui.search = ''; va.render(); return ks; };
+    { const a = srch(['el']), b = srch(['el', 'pneu']), pn = k => k.startsWith('qet~') && /^(50_pneumatic)/.test(va.QetLib.idx.cats[va.QetLib.row(k.slice(4))[1]][0]); o.search = { el: a.filter(pn).length, pneu: b.filter(pn).length }; }
+    withDisc(base, ['el']); o.refused = va.setWorkspace('plc');
+    { const d = JSON.parse(JSON.stringify(va.EXAMPLES[15].build())); d.disc = ['el']; va.load(d); o.plcInUse = view().ws; o.plcOpen = va.setWorkspace('plc'); va.setWorkspace('el'); }
+    { va.load(va.EXAMPLES[1].build()); const before = va.serialize(); va.doc().disc = ['el', 'pneu']; va.commitNow(); const a = JSON.parse(va.serialize()); o.saved = JSON.stringify(a.disc); delete a.disc; o.same = JSON.stringify(a) === before; va.undo(); o.undo = va.doc().disc === undefined && va.serialize() === before;
+      va.redo(); const j = va.serialize(); va.load(j); o.reopen = JSON.stringify(va.doc().disc) === '["el","pneu"]'; o.bad = (() => { const d = JSON.parse(j); d.disc = ['x', 42]; va.load(d); return va.doc().disc === undefined; })(); }
+    o.examples = va.EXAMPLES.every(ex => { va.load(ex.build()); return !/"disc"/.test(va.serialize()) && view().ws.split(' ').length === 6; });
+    return o; });
+  const has = (v, k) => v.nodes.includes(k);
+  results.push(['Etapa 2: projeto antigo (sem modalidade) abre com todas as disciplinas e salva sem campo novo', ['el', 'auto', 'fluid', 'qet', 'user'].every(k => has(t.legacy, k)) && t.legacy.ws === 'el plc hmi 3d sim core' && t.legacyNoField && t.examples]);
+  results.push(['Etapa 2: Comandos elétricos mostra só Elétrica (sem CLP, fluidos, lógica) e esconde a área CLP', has(t.cmd, 'el') && !has(t.cmd, 'auto') && !has(t.cmd, 'fluid') && t.cmd.qtop.join() === 'Elétrica' && t.cmd.ws === 'el hmi 3d sim core' && t.refused === 'el' && t.search.el === 0 && t.search.pneu > 0]);
+  results.push(['Etapa 2: Elétrica + CLP mostra Automação/CLP e a área CLP; + Pneumática só pneumática; + Hidráulica só hidráulica', has(t.plc, 'auto') && t.plc.ws.includes('plc') && has(t.pneu, 'el.pneumatic') && !has(t.pneu, 'el.hydraulic') && !has(t.pneu, 'auto') && has(t.hid, 'el.hydraulic') && !has(t.hid, 'el.pneumatic') && t.pneu.qtop.includes('pneumática') && !t.pneu.qtop.includes('Hidráulica')]);
+  results.push(['Etapa 2: Eletrônica mostra a coleção lógica; Projeto completo mostra todas as disciplinas', t.elx.qtop.includes('lógicas') && !t.cmd.qtop.includes('lógicas') && ['el', 'auto', 'fluid', 'qet'].every(k => has(t.full, k)) && t.full.ws === 'el plc hmi 3d sim core']);
+  results.push(['Etapa 2: conteúdo em uso fica visível (projeto com CLP em modalidade sem CLP mantém a área CLP)', t.plcInUse.includes('plc') && t.plcOpen === 'plc']);
+  results.push(['Etapa 2: trocar modalidade não altera folhas/símbolos/ligações; desfazer, refazer, salvar/reabrir e valor inválido ignorado', t.same && t.saved === '["el","pneu"]' && t.undo && t.reopen && t.bad]);
+  // diálogo Novo projeto: modalidade Elétrica + CLP
+  await m.evaluate(() => { window.__va.setView('home'); window.__va.homeSelect(2); }); await m.waitForTimeout(950); await m.click('#opGo'); await m.waitForTimeout(900);
+  const np = await m.evaluate(() => ({ sel: !!document.getElementById('dnMod'), opts: [...document.querySelectorAll('#dnMod option')].map(o => o.textContent), boxes: document.querySelectorAll('#dnDisc [data-disc]').length }));
+  await m.selectOption('#dnMod', 'el_plc'); await m.click('#dSave'); await m.waitForTimeout(700);
+  const np2 = await m.evaluate(() => ({ disc: JSON.stringify(window.__va.doc().disc), ws: [...document.querySelectorAll('#wsBar [data-ws]')].filter(b => !b.hidden).map(b => b.dataset.ws).join(' ') }));
+  await m.evaluate(() => { window.__va.setView('home'); window.__va.homeSelect(2); }); await m.waitForTimeout(950); await m.click('#opGo'); await m.waitForTimeout(900);
+  await m.selectOption('#dnMod', 'custom'); await m.evaluate(() => { const b = q => document.querySelector(`#dnDisc [data-disc="${q}"]`); ['el', 'plc', 'eletronica', 'pneu', 'hid', 'doc'].forEach(k => { const x = b(k); if (x.checked !== ['el', 'hid'].includes(k)) x.click(); }); });
+  await m.click('#dSave'); await m.waitForTimeout(700);
+  const np3 = await m.evaluate(() => JSON.stringify(window.__va.doc().disc));
+  results.push(['Etapa 2: Novo projeto oferece as 7 modalidades; Elétrica + CLP e personalização (Elétrica + Hidráulica) são gravadas', np.sel && np.opts.length === 7 && np.opts.includes('Personalizar disciplinas') && np.boxes === 6 && np2.disc === '["el","plc"]' && np2.ws.includes('plc') && np3 === '["el","hid"]']);
+  // trocar pela janela Modalidade do projeto
+  await m.evaluate(() => { const g = document.querySelector('#bMenu'); g.click(); document.querySelector('[data-gm="modality"]').click(); }); await m.waitForTimeout(300);
+  await m.selectOption('#moMod', 'cmd'); await m.click('#moSave'); await m.waitForTimeout(300);
+  const mo = await m.evaluate(() => ({ disc: JSON.stringify(window.__va.doc().disc), sheets: window.__va.doc().sheets.length }));
+  results.push(['Etapa 2: menu Projeto › Modalidade do projeto troca a modalidade sem perder folhas', mo.disc === '["el"]' && mo.sheets >= 1]);
+  results.push(['Etapa 2 sem erros de página', errs.length === 0]); if (errs.length) console.log(errs);
+  console.log('Etapa 2 fixtures:', JSON.stringify({ ...t, np, np2, np3, mo }));
+  await ctx.close();
+}
+
 // ---- Plataforma móvel/Android: ponte nativa simulada (Capacitor), botão Voltar, arquivos, toque e telas pequenas ----
 {
   const ctx = await browser.newContext({ viewport: { width: 915, height: 412 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });

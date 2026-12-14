@@ -1,6 +1,19 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-14 · Fase atual: **Plano em 8 etapas — Etapa 1 (auditoria e baseline) concluída, aguardando aprovação**; relatório em `docs/ETAPA1_AUDITORIA.md`. Antes: V9.10 fase A concluída (fases B–E sobrepostas ao plano, aguardando decisão) (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
+Atualizado em: 2026-12-14 · Fase atual: **Plano em 8 etapas — Etapa 2 (áreas de trabalho / modalidades) concluída, aguardando aprovação**. Etapa 1: relatório em `docs/ETAPA1_AUDITORIA.md`. Antes: V9.10 fase A concluída (fases B–E sobrepostas ao plano, aguardando decisão) (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
+
+## Plano em 8 etapas — Etapa 2: modalidades do projeto (concluída, aguardando aprovação)
+- Ponto de reversão: `3ed05bf` (`git revert` do commit da Etapa 2).
+- Campo opcional `disc` no projeto (formato `version: 6` inalterado): lista de disciplinas `el`, `plc`, `eletronica`, `pneu`, `hid`, `doc`.
+  Ausente = projeto anterior = todas visíveis (nenhuma migração; exemplos e projetos V8 salvam idênticos). Valor inválido é ignorado.
+- Modalidades: Comandos elétricos · Elétrica + CLP · Elétrica + Pneumática · Elétrica + CLP + Pneumática · Elétrica + Hidráulica · Projeto completo · Personalizar disciplinas.
+- Onde aparece: Novo projeto (seleção + caixas de disciplinas); Projeto › Modalidade do projeto… (troca a qualquer momento, Ctrl+Z desfaz; "Remover modalidade" volta a mostrar tudo); árvore do projeto mostra a modalidade.
+- O que a modalidade controla (só visibilidade): nós da biblioteca (Elétrica, Automação/CLP, Pneumática, Hidráulica), hierarquia da coleção, busca e contagens; abas/menu das áreas CLP (só com CLP) e HMI/3D/Simulação (com Elétrica ou CLP).
+- Disciplina de cada símbolo, pela categoria (nunca pelo nome): `20_logic`, `395_electronics_semiconductors`, IEC 60617-04/05 → Eletrônica; `50_pneumatic` → Pneumática; `30_hydraulic` e `60_energy` (água, refrigeração, solar térmico: circuitos de fluido) → Hidráulica; `98_graphics` → Documentação; grupos `auto.*` e tipos de CLP/módulos → Automação/CLP; demais → Elétrica.
+- Conteúdo em uso fica sempre visível (ex.: projeto com CLP em modalidade sem CLP mantém a área CLP para editar o programa existente).
+- CLP: nenhum código interno alterado (scan, Ladder, HMI, hardware, migração); só a visibilidade da aba/árvore.
+- Testes (executados): 9 novos na suíte principal ("Etapa 2: …"). Resultados: npm test 681/681 · test:eletrica 32/32 + 15/15 · baseline-v8 141/141 · qet-library 9/9 · test:web 6/6 · lint OK.
+- Limitações: Documentação controla só símbolos gráficos da coleção (PDF, listas e relatórios continuam sempre disponíveis); ferramentas da barra de desenho não mudam por modalidade (todas são elétricas/genéricas); rótulos de origem na biblioteca ficam para a Etapa 3.
 
 ## Plano em 8 etapas — Etapa 1: auditoria e baseline (concluída, aguardando aprovação)
 - Commit auditado / ponto de rollback: `893418b`. Nenhuma alteração funcional (simulador e `dist/` intactos).

@@ -583,6 +583,7 @@ textarea.json { font-family: var(--font-mono); font-size: 12px; min-height: 200p
 .spec .specbody { display: grid; gap: 8px; } .spec .diag { margin: 0; }
 .docgrid { display: grid; grid-template-columns: minmax(240px, 380px) 1fr; gap: 14px; align-items: start; } @media (max-width: 760px) { .docgrid { grid-template-columns: 1fr; } }
 .docidx { margin: 0; padding: 0; list-style: none; } .docidx li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--brand); font: inherit; text-decoration: underline; cursor: pointer; }
 .coverpv { position: relative; aspect-ratio: 297 / 210; background: #fff; color: #1B1E23; border: 0; border-radius: 6px; padding: 0; overflow: hidden; box-shadow: 0 0 0 1px #DDE1E6, var(--shadow); font-family: Arial, sans-serif; }
 .coverpv .cv-bar { position: absolute; left: 0; right: 0; top: 0; height: 4px; background: #C9962F; }
 .coverpv .cv-head { display: flex; align-items: center; gap: 10px; height: 18%; min-height: 22px; } .coverpv .cv-head img { max-height: 100%; max-width: 40%; object-fit: contain; } .coverpv .cv-head b { font-size: 14px; }
@@ -1984,7 +1985,7 @@ function normalizeWireNumbers() {
 const netOfWire = w => wireNets().find(n => n.includes(w)) || [w];
 function endLabel(e) { const c = compById(e.c); if (!c) return '?'; const T0 = TYPES[c.type], n = T0.nums[e.t] || (Object.keys(T0.terms).length > 1 ? e.t.toUpperCase() : ''); return `${c.tag || T0.name}${n ? ':' + n : ''}`; }
 // ---------- History & persistence ----------
-function serialize() { for (const c of doc.comps) if (c._plcNew && $('#modal').hidden) delete c._plcNew; return JSON.stringify({ app: PLATFORM, kind: 'comandos-eletricos', version: 6, pid: doc.pid || undefined, elec: doc.elec || undefined, app: doc.app || undefined, project: doc.project, author: doc.author, company: doc.company || '', pdesc: doc.pdesc || '', pdfFmt: doc.pdfFmt || undefined, hmi: doc.hmi ? { ...doc.hmi, _open: undefined } : undefined, logoSize: doc.logo && doc.logoSize ? doc.logoSize : undefined, logo: doc.logo || '', dateAuto: doc.dateAuto !== false, date: doc.date || '', dateIso: doc.dateIso || '', meta: doc.meta || undefined, revs: doc.revs && doc.revs.length ? doc.revs : undefined, vars: doc.vars || undefined, sheets: doc.sheets, comps: doc.comps, wires: doc.wires, symbols: qetUsedDefs() }); }
+function serialize() { for (const c of doc.comps) if (c._plcNew && $('#modal').hidden) delete c._plcNew; return JSON.stringify({ app: PLATFORM, kind: 'comandos-eletricos', version: 6, pid: doc.pid || undefined, elec: doc.elec || undefined, app: doc.app || undefined, project: doc.project, author: doc.author, company: doc.company || '', pdesc: doc.pdesc || '', pdfFmt: doc.pdfFmt || undefined, hmi: doc.hmi ? { ...doc.hmi, _open: undefined } : undefined, logoSize: doc.logo && doc.logoSize ? doc.logoSize : undefined, logo: doc.logo || '', dateAuto: doc.dateAuto !== false, date: doc.date || '', dateIso: doc.dateIso || '', meta: doc.meta || undefined, disc: Array.isArray(doc.disc) ? doc.disc : undefined, revs: doc.revs && doc.revs.length ? doc.revs : undefined, vars: doc.vars || undefined, sheets: doc.sheets, comps: doc.comps, wires: doc.wires, symbols: qetUsedDefs() }); }
 // ---------- Global session state (single source of truth) ----------
 // sessionStatus: idle | active · activeProject: name or null · simulationRunning mirrors the engine · lastSavedProject: persisted reference only
 const Session = { status: 'idle', activeProject: null, lastSavedProject: null, get active() { return this.status === 'active'; }, get simulationRunning() { return !!sim.running; } };
@@ -2043,7 +2044,7 @@ function load(json, { keepHistory = false, activate = true } = {}) {
   const sheets = (Array.isArray(d.sheets) && d.sheets.length ? d.sheets : [{ id: 's1', name: 'Folha 1' }]).map(s => ({ id: s.id, name: s.name || 'Folha', desc: s.desc || '', size: SIZES[s.size] || s.size === 'custom' ? s.size : 'A3', ...(s.size === 'custom' ? { w: Math.min(2000, Math.max(100, Math.round(+s.w) || 420)), h: Math.min(2000, Math.max(100, Math.round(+s.h) || 297)) } : {}), ...(s.folio ? { folio: String(s.folio).slice(0, 24) } : {}), orient: s.orient === 'retrato' ? 'retrato' : 'paisagem', cols: Math.min(40, Math.max(2, +s.cols || 12)), rows: Math.min(26, Math.max(2, +s.rows || 6)), ...sheetExtra(s) }));
   const ids = new Set(sheets.map(s => s.id));
   const ap = d.app && typeof d.app === 'object' && ApplicationRegistry.get(d.app.id) ? { id: d.app.id, mode: d.app.mode === 'exercise' ? 'exercise' : 'example', session: d.app.session || '', started: d.app.started || '', results: d.app.results && typeof d.app.results === 'object' ? d.app.results : {}, hints: d.app.hints && typeof d.app.hints === 'object' ? d.app.hints : {}, validatedAt: d.app.validatedAt || '' } : null;
-  doc = { pid: /^P[0-9a-f]{10}$/.test(d.pid || '') ? d.pid : undefined,   /* V9.5: criado sob demanda por EngModel.projectId (projetos V8 salvam idênticos) */ app: ap, elec: ProjectElectricalConfig.sanitize(d.elec), project: d.project || 'Projeto sem nome', author: d.author || '', hmi: sanitizeHmi(d.hmi, d.project), logoSize: Array.isArray(d.logoSize) && d.logoSize.length === 2 && d.logoSize.every(v => v > 0 && v < 10000) ? d.logoSize.map(Math.round) : undefined, company: String(d.company || '').slice(0, 60), pdesc: String(d.pdesc || '').slice(0, 160), pdfFmt: d.pdfFmt && SIZES[d.pdfFmt.size] ? { size: d.pdfFmt.size, orient: d.pdfFmt.orient === 'retrato' ? 'retrato' : 'paisagem' } : undefined, logo: safeImageData(d.logo), dateAuto: d.dateAuto !== false, date: d.date || '', dateIso: d.dateIso || '', meta: sanitizeMeta(d.meta), revs: sanitizeRevs(d.revs), vars: sanitizeVars(d.vars), sheets,
+  doc = { pid: /^P[0-9a-f]{10}$/.test(d.pid || '') ? d.pid : undefined,   /* V9.5: criado sob demanda por EngModel.projectId (projetos V8 salvam idênticos) */ app: ap, elec: ProjectElectricalConfig.sanitize(d.elec), project: d.project || 'Projeto sem nome', author: d.author || '', hmi: sanitizeHmi(d.hmi, d.project), logoSize: Array.isArray(d.logoSize) && d.logoSize.length === 2 && d.logoSize.every(v => v > 0 && v < 10000) ? d.logoSize.map(Math.round) : undefined, company: String(d.company || '').slice(0, 60), pdesc: String(d.pdesc || '').slice(0, 160), pdfFmt: d.pdfFmt && SIZES[d.pdfFmt.size] ? { size: d.pdfFmt.size, orient: d.pdfFmt.orient === 'retrato' ? 'retrato' : 'paisagem' } : undefined, logo: safeImageData(d.logo), dateAuto: d.dateAuto !== false, date: d.date || '', dateIso: d.dateIso || '', meta: sanitizeMeta(d.meta), disc: discSanitize(d.disc), revs: sanitizeRevs(d.revs), vars: sanitizeVars(d.vars), sheets,
     comps: d.comps.map(c => { const o = { ...c, sheet: ids.has(c.sheet) ? c.sheet : sheets[0].id, x: Math.max(-COORD_MAX, Math.min(COORD_MAX, finNum(c.x))), y: Math.max(-COORD_MAX, Math.min(COORD_MAX, finNum(c.y))), rot: finNum(c.rot) };   /* V9.7: números e cores de arquivo validados */ if ('color' in o && !(typeof o.color === 'string' && Object.prototype.hasOwnProperty.call(LAMP_COLORS, o.color))) o.color = safeColor(o.color, undefined); if (o.color === undefined) delete o.color; lblFields(o, 'tagOfs', 'tagHide'); stripAttrChars(o); if (o.spec !== undefined) { const sp = o.type === 'bobina' ? DeviceCatalog.sanitize(o.spec) : null; if (sp) o.spec = sp; else delete o.spec; } return o; }),
     wires: d.wires.map(w => stripAttrChars(lblFields({ ...w, color: safeColor(w.color, WIRE_COLORS[0][0]), pts: Array.isArray(w.pts) ? w.pts.filter(p => Array.isArray(p) && p.length >= 2 && p.every(Number.isFinite)).map(p => [+p[0], +p[1]]) : [] }, 'noOfs', 'noHide'))) };   // V9.7: cor e vértices validados (sem injeção em atributos)
   const num = x => +String(x).replace(/\D/g, '') || 0;
@@ -4060,6 +4061,73 @@ function qetPlcHTML() {   // Automação › Biblioteca CLP existente: fabricant
 // V9.8: biblioteca única. Elétrica e Automação/CLP são agrupadores de navegação (sem coleção duplicada): cada nó junta
 // os componentes VoltAcademy (simuláveis) da categoria e os grupos de símbolos QElectroTech equivalentes; a hierarquia
 // original completa da coleção fica no nó "Coleção QElectroTech". Estado aberto/fechado persistido por navegador.
+// ---------- Etapa 2: modalidades do projeto (só visibilidade; nenhuma cópia de biblioteca nem de motor) ----------
+// doc.disc (opcional, formato version 6): disciplinas escolhidas. Ausente = projeto anterior = todas visíveis (sem migração).
+// O que já existe no projeto continua visível mesmo fora da modalidade (trocar de modalidade nunca esconde nem apaga conteúdo).
+const DISC = { el: 'Elétrica', plc: 'Automação / CLP', eletronica: 'Eletrônica', pneu: 'Pneumática', hid: 'Hidráulica', doc: 'Documentação' };
+const DISC_KEYS = Object.keys(DISC);
+const MODALITIES = [
+  { k: 'cmd', n: 'Comandos elétricos', d: ['el'] },
+  { k: 'el_plc', n: 'Elétrica + CLP', d: ['el', 'plc'] },
+  { k: 'el_pneu', n: 'Elétrica + Pneumática', d: ['el', 'pneu'] },
+  { k: 'el_plc_pneu', n: 'Elétrica + CLP + Pneumática', d: ['el', 'plc', 'pneu'] },
+  { k: 'el_hid', n: 'Elétrica + Hidráulica', d: ['el', 'hid'] },
+  { k: 'full', n: 'Projeto completo', d: DISC_KEYS.slice() },
+  { k: 'custom', n: 'Personalizar disciplinas', d: null },
+];
+function discSanitize(v) { if (!Array.isArray(v)) return undefined; const o = DISC_KEYS.filter(k => v.includes(k)); return o.length ? o : undefined; }
+function modalityOf(d = doc) { const v = d && discSanitize(d.disc); if (!v) return { k: 'legacy', n: 'Todas as disciplinas (projeto sem modalidade)', d: DISC_KEYS.slice() };
+  return MODALITIES.find(m => m.d && m.d.length === v.length && m.d.every(x => v.includes(x))) || { k: 'custom', n: 'Personalizado: ' + v.map(x => DISC[x]).join(', '), d: v }; }
+// disciplina de cada item da biblioteca (tipo nativo ou símbolo da coleção), derivada da categoria — nunca do nome
+const DiscCache = { idx: null, cat: null };
+function discOfCat(c) {
+  const I = QetLib.idx; if (!I) return 'el';
+  if (DiscCache.idx !== I) { DiscCache.idx = I; DiscCache.cat = I.cats.map(ct => { const p = String(ct[0] || '');
+    return /^20_logic|\/395_electronics_semiconductors|\/en_60617_0[45](\/|$)/.test(p) ? 'eletronica' : /^50_pneumatic/.test(p) ? 'pneu' : /^(30_hydraulic|60_energy)/.test(p) ? 'hid' : /\/98_graphics(\/|$)/.test(p) ? 'doc' : 'el'; }); }
+  return DiscCache.cat[c] || 'el';
+}
+function discOfKey(k) {
+  if (k.startsWith('qet~')) { const r = QetLib.row(k.slice(4)); if (!r) return 'el'; const g = r[10] || '';
+    return /^auto\./.test(g) ? 'plc' : g === 'el.pneumatic' ? 'pneu' : g === 'el.hydraulic' ? 'hid' : discOfCat(r[1]); }
+  const T0 = TYPES_BASE[k] || TYPES[k]; return T0 && (T0.plc || T0.plcmod || T0.hwPreset || T0.cat === 'CLP') ? 'plc' : 'el';
+}
+function discInUse(d = doc) { const u = new Set(); if (!d || !Array.isArray(d.comps)) return u; for (const c of d.comps) { if (c.type && TYPES[c.type]) u.add(discOfKey(c.type)); } return u; }
+const DiscMemo = { key: '', set: null };
+function discActive(d = doc) {
+  if (!Session.active || !d) return new Set(DISC_KEYS);
+  const key = d === doc ? `${docRev}|${d.comps.length}|${(d.disc || []).join(',')}|${!!QetLib.idx}` : '';
+  if (key && DiscMemo.key === key) return DiscMemo.set;
+  const m = modalityOf(d), a = new Set(m.d); for (const x of discInUse(d)) a.add(x);
+  if (key) { DiscMemo.key = key; DiscMemo.set = a; } return a;
+}
+const discShows = k => discActive().has(discOfKey(k));
+const wsAllowed = k => { const a = discActive(); return k === 'plc' ? a.has('plc') : k === 'hmi' || k === '3d' || k === 'sim' ? a.has('el') || a.has('plc') : true; };
+function discPickerHTML(cur, idp) {   // seleção de modalidade (Novo projeto e Modalidade do projeto)
+  const m = cur ? modalityOf({ disc: cur }) : modalityOf({ disc: DISC_KEYS }), sel = m.k === 'legacy' ? 'full' : m.k;
+  return `<label for="${idp}Mod">Modalidade</label><select id="${idp}Mod">${MODALITIES.map(x => `<option value="${x.k}"${x.k === sel ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}</select>
+    <label>Disciplinas</label><div class="row wrap" id="${idp}Disc">${DISC_KEYS.map(k => `<label class="chk"><input type="checkbox" data-disc="${k}"${m.d.includes(k) ? ' checked' : ''}> ${esc(DISC[k])}</label>`).join('')}</div>`;
+}
+function bindDiscPicker(idp) {
+  const sel = $('#' + idp + 'Mod'), boxes = () => $$('#' + idp + 'Disc [data-disc]');
+  const sync = () => { const m = MODALITIES.find(x => x.k === sel.value); boxes().forEach(b => { if (m && m.d) b.checked = m.d.includes(b.dataset.disc); b.disabled = !!(m && m.d); }); };
+  sel.addEventListener('change', sync);
+  boxes().forEach(b => b.addEventListener('change', () => { const v = boxes().filter(x => x.checked).map(x => x.dataset.disc); if (!v.length) b.checked = true; }));
+  sync();
+  return () => { const v = boxes().filter(x => x.checked).map(x => x.dataset.disc); return discSanitize(v) || ['el']; };
+}
+function modalityDialog() {
+  if (!Session.active) return;
+  const m = modalityOf(), used = [...discInUse()].filter(x => !m.d.includes(x));
+  openModal(`<div class="row" style="justify-content:space-between;align-items:center"><p class="title-lg" style="margin:0">Modalidade do projeto</p><button class="btn" data-close>Fechar</button></div>
+    <p class="muted small" style="margin:0">Atual: <b>${esc(m.n)}</b>. A modalidade só escolhe o que aparece na biblioteca e nas áreas de trabalho: nenhuma folha, símbolo, ligação, propriedade ou configuração é alterada ou apagada. Pode ser trocada a qualquer momento (Ctrl+Z desfaz).</p>
+    <div class="cfg">${discPickerHTML(m.k === 'legacy' ? null : m.d, 'mo')}</div>
+    ${used.length ? `<p class="muted small" style="margin:0">Já em uso neste projeto e sempre visível: ${used.map(x => esc(DISC[x])).join(', ')}.</p>` : ''}
+    <p class="muted small" style="margin:0">Pneumática, hidráulica e eletrônica: somente desenho nesta versão (sem simulação).</p>
+    <div class="row" style="justify-content:flex-end">${m.k === 'legacy' ? '' : '<button class="btn" id="moAll">Remover modalidade (mostrar tudo)</button>'}<button class="btn" data-close>Cancelar</button><button class="btn pri" id="moSave">Aplicar</button></div>`);
+  const get = bindDiscPicker('mo');
+  $('#moSave').addEventListener('click', () => { doc.disc = get(); commit(); closeModal(); wsBuildBar(); render(); flashInfo('Modalidade: ' + modalityOf().n); });
+  const all = $('#moAll'); if (all) all.addEventListener('click', () => { delete doc.disc; commit(); closeModal(); wsBuildBar(); render(); flashInfo('Modalidade removida: todas as disciplinas visíveis.'); });
+}
 const LIB_TREE = [
   { k: 'el', t: 'Elétrica', kids: [
     { k: 'el.alim', t: 'Alimentação', cat: 'Alimentação', g: ['el.power', 'el.transformers'] },
@@ -4088,11 +4156,11 @@ function libRows(key, keys) {   // lista com limite por nó (renderiza só o vis
   if (need.length) QetLib.ensure(need).then(() => { if (ui.activeCategory === QET_RAIL) buildFolders(); }, () => {});
   return `<div class="parts">${shown.map(qetPartHTML).join('')}</div>` + (keys.length > shown.length ? `<button class="btn qmore" data-lmore="${esc(key)}">Mostrar mais (${keys.length - shown.length})</button>` : '');
 }
-const libNative = cat => Object.entries(TYPES_BASE).filter(([, T0]) => T0.cat === cat && !T0.hidden).map(([k]) => k);
-const libGroupRows = g => QetLib.idx ? QetLib.idx.e.filter(r => r[10] === g).map(r => 'qet~' + r[0]) : [];
-function libSubCounts() {   // nº de símbolos por categoria original (subárvore inteira), calculado uma vez por índice
-  const I = QetLib.idx; if (I._sub) return I._sub;
-  const n = I.cats.map(() => 0); for (const r of I.e) n[r[1]]++;
+const libNative = cat => Object.entries(TYPES_BASE).filter(([k, T0]) => T0.cat === cat && !T0.hidden && discShows(k)).map(([k]) => k);
+const libGroupRows = g => QetLib.idx ? QetLib.idx.e.filter(r => r[10] === g).map(r => 'qet~' + r[0]).filter(discShows) : [];
+function libSubCounts() {   // nº de símbolos por categoria original (subárvore inteira), por índice e conjunto de disciplinas visíveis
+  const I = QetLib.idx, dk = [...discActive()].sort().join(','); if (I._sub && I._subK === dk) return I._sub; I._subK = dk;
+  const n = I.cats.map(() => 0); for (const r of I.e) if (discShows('qet~' + r[0])) n[r[1]]++;
   const tot = n.slice(); for (let i = I.cats.length - 1; i > 0; i--) { const p = I.cats[i][1]; if (p >= 0) tot[p] += tot[i]; }
   for (let i = I.cats.length - 1; i > 0; i--) { /* garante pais antes dos filhos */ }
   const order = []; const walk = c => { order.push(c); for (const k of I.kids[c]) walk(k); }; walk(0);
@@ -4104,31 +4172,37 @@ function libMakers() {   // fabricantes = subcategorias de "Artigos de fabricant
   const root = I.cats.findIndex((c, i) => /manufacturer|fabricant|hersteller/i.test(I.catKeys[i] + ' ' + c[3]) && c[1] > 0 && I.cats[c[1]][1] === 0);
   return (I._mk = { root, list: root < 0 ? [] : I.kids[root].map(k => [k, I.cats[k][2]]).sort((a, b) => a[1].localeCompare(b[1], 'pt')) });
 }
+function libNodeShown(n) {   // nó da árvore: visível se a disciplina estiver ativa (Elétrica, Automação/CLP, fluidos por filho)
+  const a = discActive(); if (n.k === 'auto' || n.k.startsWith('auto.')) return a.has('plc'); if (n.k === 'el') return a.has('el');
+  if (n.k === 'el.pneumatic') return a.has('pneu'); if (n.k === 'el.hydraulic') return a.has('hid'); if (n.k === 'fluid') return a.has('pneu') || a.has('hid'); return true;
+}
 function libInSubtree(cat, root) { const I = QetLib.idx; for (let c = cat, n = 0; c >= 0 && n < 64; c = I.cats[c][1], n++) if (c === root) return true; return false; }
 function libSummary(key, title, cnt, extra = '') { return `<summary data-lsum="${esc(key)}"${LibUI.focus === key ? ' id="libFocus"' : ''}><span>${esc(title)}</span>${extra}<span class="cnt">${cnt}</span></summary>`; }
 function libNodeHTML(n) {
   const I = QetLib.idx, open = LibUI.open.has(n.k);
   if (n.kids) {
     const total = n.kids.reduce((a, k) => a + (k.cat ? libNative(k.cat).length : 0) + (I ? (k.g || []).reduce((b, g) => b + libGroupRows(g).length, 0) : 0), 0);
-    return `<details data-lnode="${n.k}"${open ? ' open' : ''}>${libSummary(n.k, n.t, total)}${open ? n.kids.map(libNodeHTML).join('') : ''}</details>`;
+    if (!libNodeShown(n)) return '';
+    return `<details data-lnode="${n.k}"${open ? ' open' : ''}>${libSummary(n.k, n.t, total)}${open ? n.kids.filter(libNodeShown).map(libNodeHTML).join('') : ''}</details>`;
   }
-  if (n.qtree) return I ? `<details data-lnode="qet"${open ? ' open' : ''}>${libSummary('qet', n.t, I.e.length)}${open ? libCatHTML(0, true) : ''}</details>` : '';
+  if (n.qtree) return I ? `<details data-lnode="qet"${open ? ' open' : ''}>${libSummary('qet', n.t, libSubCounts()[0])}${open ? libCatHTML(0, true) : ''}</details>` : '';
   if (n.user) { const keys = UserLib.keys().filter(k => QetLib.defs.has(k.slice(4)));
     return `<details data-lnode="user"${open ? ' open' : ''}>${libSummary('user', n.t, keys.length)}${open ? `<div class="row" style="gap:6px;margin:4px 0"><button class="btn sm" data-symed="1">Editor de símbolos…</button><button class="btn sm" data-elmtimp="1">Importar .elmt…</button></div>` + (keys.length ? libRows('user', keys) : '<p class="muted small">Símbolos criados no editor ou importados (.elmt) aparecem aqui.</p>') : ''}</details>`; }
+  if (!libNodeShown(n)) return '';
   const nat = n.cat ? libNative(n.cat) : [], groups = (n.g || []).map(g => [g, libGroupRows(g)]);
   const title = n.t || (I && I.groups[n.g[0]]) || n.k, total = nat.length + groups.reduce((a, [, r]) => a + r.length, 0);
   let body = '';
   if (open) {
     if (nat.length) body += `<p class="lsec">VoltAcademy · simuláveis</p>${libRows(n.k + ':v', nat)}`;
-    if (n.plc) body += `<p class="lsec">Módulos de E/S e instrumentos de campo (perfis genéricos V9.11)</p>${libRows(n.k + ':hw', Object.keys(TYPES_BASE).filter(k => TYPES_BASE[k].hwPreset))}`;   // V9.11: tipos ocultos da paleta V8, listados só aqui
-    if (n.plc && I) body += `<p class="lsec">Famílias de CLP (hardware V8)</p>${qetPlcHTML()}`;
+    if (n.plc && discActive().has('plc')) body += `<p class="lsec">Módulos de E/S e instrumentos de campo (perfis genéricos V9.11)</p>${libRows(n.k + ':hw', Object.keys(TYPES_BASE).filter(k => TYPES_BASE[k].hwPreset))}`;   // V9.11: tipos ocultos da paleta V8, listados só aqui
+    if (n.plc && I && discActive().has('plc')) body += `<p class="lsec">Famílias de CLP (hardware V8)</p>${qetPlcHTML()}`;
     if (!I && n.g) body += `<p class="muted small">${QetLib.state === 'missing' ? 'Coleção QElectroTech indisponível (pasta qet-lib/ ausente).' : 'Carregando símbolos QElectroTech…'}</p>`;
     for (const [g, rows] of groups) if (rows.length) body += `<p class="lsec">QElectroTech · ${esc(I.groups[g] || g)}</p>${libRows(n.k + ':' + g, rows)}`;
   }
   return `<details data-lnode="${esc(n.k)}"${open ? ' open' : ''}>${libSummary(n.k, title, total)}${body}</details>`;
 }
 function libCatHTML(c, inner) {   // hierarquia original QET (aninhada; só os nós abertos são renderizados)
-  const I = QetLib.idx, sub = libSubCounts(), rows = I.e.filter(r => r[1] === c).map(r => 'qet~' + r[0]);
+  const I = QetLib.idx, sub = libSubCounts(), rows = I.e.filter(r => r[1] === c).map(r => 'qet~' + r[0]).filter(discShows);
   const kids = I.kids[c].filter(k => sub[k]).map(k => { const key = 'c' + k, open = LibUI.open.has(key);
     return `<details data-lnode="${key}"${open ? ' open' : ''}>${libSummary(key, I.cats[k][2], sub[k])}${open ? libCatHTML(k, true) : ''}</details>`; }).join('');
   return kids + (rows.length ? libRows('c' + c + ':r', rows) : '');
@@ -4137,9 +4211,9 @@ function qetBuildDrawer() {
   $('#drIcon').style.background = CAT_META[QET_RAIL].color;
   $('#drIcon').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CAT_META[QET_RAIL].icon}</svg>`;
   $('#drName').textContent = QET_RAIL; $('#search').placeholder = 'Buscar em toda a biblioteca';
-  const box = $('#folders'), I = QetLib.idx, q = ui.search.trim(), nNat = Object.values(TYPES_BASE).filter(T0 => !T0.hidden).length;
+  const box = $('#folders'), I = QetLib.idx, q = ui.search.trim(), nNat = Object.entries(TYPES_BASE).filter(([k, T0]) => !T0.hidden && discShows(k)).length;
   if (!I && QetLib.state !== 'missing') QetLib.loadIndex().then(() => ui.activeCategory === QET_RAIL && buildFolders(), () => ui.activeCategory === QET_RAIL && buildFolders());
-  const total = (I ? I.e.length : 0) + nNat, dups = I ? I.e.reduce((a, r) => a + (r[12] ? 1 : 0), 0) : 0;
+  const total = (I ? libSubCounts()[0] : 0) + nNat, dups = I ? I.e.reduce((a, r) => a + (r[12] ? 1 : 0), 0) : 0;
   $('#drCount').textContent = total; $('#drCount').title = I ? `${I.e.length} símbolos QElectroTech (todos os arquivos .elmt do commit ${String(I.commit).slice(0, 7)}; ${dups} marcados como duplicados de geometria, mantidos) + ${nNat} componentes VoltAcademy` : `${nNat} componentes VoltAcademy (coleção QElectroTech ${QetLib.state === 'missing' ? 'indisponível' : 'carregando'})`;
   let h = '';
   const mk = libMakers();
@@ -4150,7 +4224,7 @@ function qetBuildDrawer() {
   }
   if (QetLib.state === 'missing') h += `<p class="muted small qmsg">Coleção QElectroTech não encontrada (pasta <b>qet-lib/</b> ao lado deste arquivo). Os componentes VoltAcademy continuam disponíveis abaixo. <button class="btn sm" data-qretry="1">Tentar de novo</button></p>`;
   if (q || LibUI.maker) {
-    let res = q ? qetSearch(q) : (I ? I.e.map(r => 'qet~' + r[0]) : []);
+    let res = (q ? qetSearch(q) : (I ? I.e.map(r => 'qet~' + r[0]) : [])).filter(discShows);
     if (LibUI.maker && I) { const root = +(LibUI.model || LibUI.maker), mname = qfold(I.cats[+LibUI.maker][2]);
       res = res.filter(k => k.startsWith('qet~') ? libInSubtree(QetLib.row(k.slice(4))[1], root) : k === 'clp' && Object.values(PLC_FAMILIES).some(f => qfold(f.maker).split(/[\s(]/).some(w => w.length > 3 && mname.includes(w)))); }
     $('#drCount').textContent = `${res.length} de ${total}`;
@@ -4827,6 +4901,7 @@ function sheetDialog(mode) {
     <label class="chk"><input type="checkbox" id="dAuto" ${D.dateAuto === false ? '' : 'checked'}> Data automática (hoje)</label>
     <div class="field"><label>Prévia da capa do PDF</label><div id="dCover"></div><p class="muted small" style="margin:2px 0 0">Mesmo layout do PDF: só o logo (ou VoltAcademy, sem logo) e o nome do projeto. Empresa, autor, data e descrição vão para o índice.</p></div>
     <label class="chk"><input type="checkbox" id="dAll" ${isNew ? 'checked' : ''}> Aplicar tamanho, orientação, colunas e linhas a todas as folhas</label>
+    ${isNew ? `<div class="cfg" id="dModBox">${discPickerHTML(null, 'dn')}</div><p class="muted small" style="margin:0">A modalidade só define o que aparece (biblioteca, áreas de trabalho); pode ser trocada depois sem perder nada. Pneumática, hidráulica e eletrônica: somente desenho nesta versão.</p>` : ''}
     ${isNew ? '' : sheetPropsHTML(s, D)}
     ${elecSectionHTML(es.e)}
     ${isNew ? `<details class="pmsec hmisec" open><summary class="pmt"><span>HMI</span>Operação / HMI (opcional)</summary><div class="cfg">
@@ -4836,6 +4911,7 @@ function sheetDialog(mode) {
     <p class="muted small" id="dMsg" style="margin:0"></p>
     <div class="row" style="justify-content:flex-end">${isNew ? '<button class="btn" id="dSkip">Pular configuração</button><button class="btn pri" id="dSave">Criar projeto</button>' : '<button class="btn" data-close>Cancelar</button><button class="btn pri" id="dSave">Salvar</button>'}</div>`, isNew ? 'holo' : '');
   bindElecSection(es);
+  const discGet = isNew ? bindDiscPicker('dn') : null;
   if (isNew) $('#dSkip').addEventListener('click', () => createProject(blankProject()));
   const pdfOf = () => { const v = $('#dPdf').value; return v ? { size: v.split('|')[0], orient: v.split('|')[1] } : null; };
   const cover = () => { const t = { project: $('#dProj').value.trim() || D.project, author: $('#dAuth').value.trim(), company: $('#dCompany').value.trim(), pdesc: $('#dPDesc').value.trim(), logo, logoSize, pdfFmt: pdfOf(), sheets: [{ ...s, size: $('#dSize').value, orient: $('#dOrient').value }, ...D.sheets.filter(x => x !== s)], dateAuto: $('#dAuto').checked, date: (() => { const [y, m, dd] = ($('#dDate').value || today).split('-'); return `${dd}/${m}/${y}`; })() }; $('#dCover').innerHTML = coverPreviewHTML(t); };
@@ -4866,7 +4942,7 @@ function sheetDialog(mode) {
     D.author = $('#dAuth').value.trim(); D.project = $('#dProj').value.trim() || D.project; D.logo = logo; D.logoSize = logo ? logoSize : undefined; D.company = $('#dCompany').value.trim(); D.pdesc = $('#dPDesc').value.trim(); D.pdfFmt = pdfOf() || undefined;
     D.dateAuto = $('#dAuto').checked;
     if (!D.dateAuto) { D.dateIso = $('#dDate').value; const [y, m, dd] = (D.dateIso || today).split('-'); D.date = `${dd}/${m}/${y}`; }
-    if (isNew) { D.elec = e; const hm = sanitizeHmi(null, ''); hm.mode = $('#dHmiMode').value; $$('[data-dhmi]').forEach(x => { hm[x.dataset.dhmi] = x.checked; }); D.hmi = hm; createProject(D); return; }
+    if (isNew) { D.elec = e; const hm = sanitizeHmi(null, ''); hm.mode = $('#dHmiMode').value; $$('[data-dhmi]').forEach(x => { hm[x.dataset.dhmi] = x.checked; }); D.hmi = hm; D.disc = discGet(); createProject(D); return; }
     if (doc.elec || JSON.stringify(e) !== JSON.stringify(ProjectElectricalConfig.of())) doc.elec = e;
     const out = doc.comps.filter(c => { const [W, H] = sheetDims(sheetOf(c)); return c.x > W - 40 || c.y > H - 40; }).length;
     commit(); closeModal(); render(); requestAnimationFrame(fit);
@@ -10650,6 +10726,7 @@ function currentWorkspace() {
 function plcCompsOf() { return Session.active ? doc.comps.filter(c => TYPES[c.type] && TYPES[c.type].plc) : []; }
 function setWorkspace(k) {
   if (!WS_NAME[k]) return false;
+  if (!wsAllowed(k)) { flashInfo(`${WS_NAME[k]} não faz parte da modalidade deste projeto (${modalityOf().n}). Troque em Projeto › Modalidade do projeto.`); return currentWorkspace(); }
   wsCloseMenus();
   if (k !== '3d' && ui.v3on) set3D(false);
   if (k === 'el') { ui.view = 'diagram'; render(); requestAnimationFrame(fit); }
@@ -10665,13 +10742,13 @@ function setWorkspace(k) {
   return currentWorkspace();
 }
 function wsBuildBar() {
-  $('#wsBar').innerHTML = WS.map((w, i) => `<button class="wsb" role="tab" data-ws="${w.k}" aria-selected="false" title="${w.n} (Alt+${i + 1})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${w.i}</svg><span>${w.n}</span><kbd>${i + 1}</kbd></button>`).join('');
+  $('#wsBar').innerHTML = WS.map((w, i) => `<button class="wsb" role="tab" data-ws="${w.k}" aria-selected="false" title="${w.n} (Alt+${i + 1})"${wsAllowed(w.k) ? '' : ' hidden'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${w.i}</svg><span>${w.n}</span><kbd>${i + 1}</kbd></button>`).join('');
 }
 let wsTreeKey = '';
 function wsSync() {
   if (!WS_READY) return;
   const k = currentWorkspace(); document.body.dataset.ws = k;
-  $$('#wsBar [data-ws]').forEach(b => { const on = b.dataset.ws === k; b.classList.toggle('act', on); b.setAttribute('aria-selected', String(on)); });
+  $$('#wsBar [data-ws]').forEach(b => { const on = b.dataset.ws === k; b.classList.toggle('act', on); b.setAttribute('aria-selected', String(on)); b.hidden = !wsAllowed(b.dataset.ws); });
   const st = $('#stWs'); if (st) st.textContent = WS_NAME[k] + (Session.active ? ' · ' + (sim.running ? 'simulando' : 'edição') : '');
   const sv = $('#stVm'); if (sv) { sv.textContent = k === 'el' && typeof VMODES !== 'undefined' ? 'modo ' + VMODES[ui.vmode].n : ''; sv.hidden = !sv.textContent; }
   if (ui.activeCategory === TREE_RAIL && ui.view === 'diagram') { const key = [docRev, ui.sheet, ui.sel && ui.sel.id, ui.search, Session.active].join('|'); if (key !== wsTreeKey) treeBuildDrawer(); }
@@ -10686,7 +10763,7 @@ function treeBuildDrawer() {
   $('#drName').textContent = 'Projeto'; $('#search').placeholder = 'Filtrar por TAG ou nome';
   if (!Session.active) { $('#drCount').textContent = ''; $('#folders').innerHTML = '<p class="muted small" style="padding:0 12px">Nenhum projeto ativo.</p>'; return; }
   const sheets = doc.sheets || [], plc = plcCompsOf(); let total = 0;
-  let h = `<div class="ptree" role="tree" aria-label="Árvore do projeto"><p class="tsec">${esc(doc.project || 'Projeto')}</p>`;
+  let h = `<div class="ptree" role="tree" aria-label="Árvore do projeto"><p class="tsec">${esc(doc.project || 'Projeto')}</p><p class="muted small" id="treeMod" style="margin:0 12px 4px">Modalidade: <button class="linkbtn" data-modality="1">${esc(modalityOf().n)}</button></p>`;
   sheets.forEach((s, i) => {
     const cs = doc.comps.filter(c => c.sheet === s.id && (hit(c.tag) || hit(TYPES[c.type] && TYPES[c.type].name)));
     total += cs.length;
@@ -10708,6 +10785,7 @@ $('#folders').addEventListener('contextmenu', ev => {   // V9.8: menu de context
   wsOpenCtx(ev.clientX, ev.clientY, { kind: 'tree', id: sh.dataset.tsheet });
 });
 $('#folders').addEventListener('click', ev => {
+  if (ev.target.closest('[data-modality]')) { modalityDialog(); return; }
   if (ui.activeCategory !== TREE_RAIL) return;
   const sh = ev.target.closest('[data-tsheet]'), cp = ev.target.closest('[data-tcomp]'), ld = ev.target.closest('[data-tlad]'), tw = ev.target.closest('[data-tws]');
   if (sh) { ev.preventDefault(); const d = sh.parentElement; if (ui.sheet !== sh.dataset.tsheet) { ui.sheet = sh.dataset.tsheet; ui.sel = null; ui.multi.clear(); render(); requestAnimationFrame(fit); } else d.open = !d.open; return; }
@@ -10740,10 +10818,10 @@ const isDark = () => { const r = document.documentElement; return r.dataset.them
 function wsMenuItems() {
   const a = Session.active, P = WsPrefs.get();
   return [
-    ['Projeto', [['file', 'Novo, abrir ou salvar…', 'Ctrl+O', true], ['save', 'Salvar arquivo do projeto', 'Ctrl+S', a], ['props', 'Propriedades e revisões…', '', a], ['dupproj', 'Duplicar projeto…', '', a], ['qetimp', 'Importar projeto .qet…', '', true], ['qetexp', 'Exportar projeto .qet', '', a], ['pdf', 'Exportar PDF…', 'Ctrl+P', a], ['svg', 'Exportar SVG da folha', '', a], ['print', 'Imprimir…', '', a], ['tags', 'Área Listas', '', a], ['reports', 'Listas e relatórios…', '', a], ['v95chk', 'Integração: verificar projeto…', '', a], ['v95acc', 'Projeto de aceitação V9.5 (CLP + HMI)', '', true], ['home', 'Exemplos e exercícios', '', true]]],
+    ['Projeto', [['file', 'Novo, abrir ou salvar…', 'Ctrl+O', true], ['save', 'Salvar arquivo do projeto', 'Ctrl+S', a], ['props', 'Propriedades e revisões…', '', a], ['modality', 'Modalidade do projeto…', '', a], ['dupproj', 'Duplicar projeto…', '', a], ['qetimp', 'Importar projeto .qet…', '', true], ['qetexp', 'Exportar projeto .qet', '', a], ['pdf', 'Exportar PDF…', 'Ctrl+P', a], ['svg', 'Exportar SVG da folha', '', a], ['print', 'Imprimir…', '', a], ['tags', 'Área Listas', '', a], ['reports', 'Listas e relatórios…', '', a], ['v95chk', 'Integração: verificar projeto…', '', a], ['v95acc', 'Projeto de aceitação V9.5 (CLP + HMI)', '', true], ['home', 'Exemplos e exercícios', '', true]]],
     ['Editar', [['undo', 'Desfazer', 'Ctrl+Z', !$('#bUndo').disabled], ['redo', 'Refazer', 'Ctrl+Y', !$('#bRedo').disabled], ['cut', 'Recortar', 'Ctrl+X', a && !sim.running && selIds().length > 0], ['selall', 'Selecionar tudo', 'Ctrl+A', a && ui.view === 'diagram' && !sim.running], ['mirror', 'Espelhar', 'M', a && !sim.running && selIds().length > 0], ['group', 'Agrupar', 'Ctrl+G', a && selIds().length > 1], ['ungroup', 'Desagrupar', 'Ctrl+Shift+G', a && selIds().length > 0], ['renum', 'Renumerar TAGs', '', a && !sim.running && !doc.app], ['newsheet', 'Nova folha…', '', a && !sim.running], ['anntext', 'Inserir texto', '', a && !sim.running], ['annrect', 'Inserir retângulo', '', a && !sim.running], ['annell', 'Inserir elipse', '', a && !sim.running], ['annline', 'Inserir linha', '', a && !sim.running], ['symed', 'Editor de símbolos…', '', true], ['elmtimp', 'Importar símbolo .elmt…', '', true]]],
     ['Exibir', [['side', 'Barra lateral', 'Ctrl+B', true, !P.sideOff], ['dock', 'Fixar barra lateral', '', true, !!P.docked], ['insp', 'Inspetor de propriedades', 'Ctrl+J', a, !!ui.inspOpen], ['nav', 'Navegação inferior', '', true, P.nav !== 'off'], ['fit', 'Enquadrar folha', '', a && ui.view === 'diagram'], ['vm:tech', 'Modo Técnico', 'Alt+Shift+1', true, ui.vmode === 'tech'], ['vm:edu', 'Modo Didático', 'Alt+Shift+2', true, ui.vmode === 'edu'], ['vm:sim', 'Modo Simulação', 'Alt+Shift+3', true, ui.vmode === 'sim'], ['theme', isDark() ? 'Tema claro' : 'Tema escuro', '', true]]],
-    ['Área de trabalho', WS.map((w, i) => ['ws:' + w.k, w.n, 'Alt+' + (i + 1), true, currentWorkspace() === w.k])],
+    ['Área de trabalho', WS.filter(w => wsAllowed(w.k)).map(w => ['ws:' + w.k, w.n, 'Alt+' + (WS.indexOf(w) + 1), true, currentWorkspace() === w.k])],
     ['Simulação', [['run', sim.running ? 'Parar simulação' : 'Iniciar simulação', 'Espaço', a], ['monitor', 'Monitoramento e diagnóstico', '', true]]],
     ['Ajuda', [['keys', 'Atalhos do teclado', '', true], ['help', 'Como usar', '', true]]],
   ];
@@ -10766,7 +10844,7 @@ function wsRunCmd(k) {
     file: () => $('#bFile').click(), save: () => saveProjectFile(), pdf: () => openPdfDialog(), tags: () => { if (ui.v3on) set3D(false); ui.view = 'tags'; render(); }, home: () => setWorkspace('core'),
     undo: () => undo(), redo: () => redo(), selall: () => { selectAll(); render(); }, newsheet: () => { ui.view = 'diagram'; render(); addSheetDialog(); },
     side: () => wsToggleSide(), dock: () => WsPrefs.set({ docked: !P.docked }), insp: () => wsToggleInspector(), nav: () => WsPrefs.set({ nav: P.nav === 'off' ? 'auto' : 'off' }), fit: () => fit(), theme: () => $('#bTheme').click(),
-    run: () => $('#bRun').click(), monitor: () => setWorkspace('sim'), keys: () => wsShortcuts(), help: () => openHelp(),
+    modality: () => modalityDialog(), run: () => $('#bRun').click(), monitor: () => setWorkspace('sim'), keys: () => wsShortcuts(), help: () => openHelp(),
   }[k] || (() => {}))();
 }
 const WS_KEYS = [['Alt+1 … Alt+6', 'Áreas: Elétrica, CLP, HMI, 3D, Simulação, VOLT CORE'], ['Alt+M', 'Menu global'], ['Ctrl+B', 'Mostrar/ocultar a barra lateral'], ['Ctrl+J', 'Mostrar/ocultar o inspetor'],
