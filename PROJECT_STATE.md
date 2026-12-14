@@ -1,6 +1,14 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-14 · Fase atual: **Plano em 8 etapas — Etapa 2 (áreas de trabalho / modalidades) concluída, aguardando aprovação**. Etapa 1: relatório em `docs/ETAPA1_AUDITORIA.md`. Antes: V9.10 fase A concluída (fases B–E sobrepostas ao plano, aguardando decisão) (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
+Atualizado em: 2026-12-14 · Fase atual: **Plano em 8 etapas — Etapa 3 (biblioteca única VoltAcademy) concluída, aguardando aprovação**. Etapa 1: relatório em `docs/ETAPA1_AUDITORIA.md`. Antes: V9.10 fase A concluída (fases B–E sobrepostas ao plano, aguardando decisão) (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
+
+## Plano em 8 etapas — Etapa 3: biblioteca única VoltAcademy (concluída, aguardando aprovação)
+- Ponto de reversão: `1ffaa59`. Detalhes e tabela de compatibilidade: `docs/ETAPA3_BIBLIOTECA.md`.
+- Uma "Biblioteca VoltAcademy": Elétrica, Automação / CLP, Pneumática, Hidráulica, Eletrônica, Documentação, Meus componentes (+ Favoritos/Recentes); sem rótulos de origem; créditos CC-BY mantidos.
+- 22 funções com entrada principal: componente simulável inserido com o símbolo IEC equivalente (mesmo comportamento, bornes verificados); símbolo principal e 184 duplicatas de geometria fora da navegação (nada apagado).
+- Chaves `FEATURES` (sobrescrita em localStorage `va.features`): `libQetPrincipal` (ligada), `hwQetConvert` (desligada: CPU/E/S QET ficam só desenho; código V9.11 preservado e testado com a chave ligada).
+- Projetos antigos não são convertidos; visual didático 2D mantém o desenho nativo. Corrigida cascata de carregamento da biblioteca com muitas pastas abertas.
+- CLP: nenhum código interno alterado.
 
 ## Plano em 8 etapas — Etapa 2: modalidades do projeto (concluída, aguardando aprovação)
 - Ponto de reversão: `3ed05bf` (`git revert` do commit da Etapa 2).

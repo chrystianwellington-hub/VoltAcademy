@@ -3845,7 +3845,14 @@ function setActiveCategory(fn, { keepPlacing = false } = {}) {
 // Carregamento sob demanda: qet-lib/index.js (índice e busca) e qet-lib/shard-NNN.js (definições), por <script>
 // (funciona em file://, http e no app); cache em memória + IndexedDB por versão da biblioteca.
 // O projeto guarda as definições usadas em `symbols` (como a coleção embutida do .qet): abre sem a biblioteca.
-const QET_DIR = 'qet-lib/', QET_S = 2, QET_RAIL = 'Biblioteca';
+// Etapa 3: chaves de recurso (rollback sem apagar código). Padrão no código; sobrescrita opcional por navegador em
+// localStorage 'va.features' (JSON com booleanos), p. ex. {"libQetPrincipal":false} volta ao desenho nativo na inserção.
+//  libQetPrincipal — componente simulável inserido pela biblioteca usa o símbolo principal (QET) com o mesmo comportamento.
+//  hwQetConvert   — conversão V9.11 de CPU/módulo QET em CLP/módulo nativo na inserção (desligada: QET de CPU/E/S é só gráfico).
+const FEATURES = (() => { const f = { libQetPrincipal: true, hwQetConvert: false };
+  try { const o = JSON.parse(localStorage.getItem('va.features') || '{}'); if (o && typeof o === 'object') for (const k of Object.keys(f)) if (typeof o[k] === 'boolean') f[k] = o[k]; } catch (e) {}
+  return f; })();
+const QET_DIR = 'qet-lib/', QET_S = 2, QET_RAIL = 'Biblioteca', LIB_TITLE = 'Biblioteca VoltAcademy';
 const QET_DIRS = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] };
 const QET_BASE = { black: 'currentColor', white: '#ffffff', green: '#00ff00', red: '#ff0000', blue: '#0000ff', gray: '#a0a0a4', brun: '#612c00', yellow: '#ffff00', cyan: '#00ffff', magenta: '#ff00ff', lightgray: '#c0c0c0', orange: '#ff8000', purple: '#881ca8', none: 'none' };
 const qn = v => Math.round(v * 100) / 100;
@@ -4011,6 +4018,37 @@ function qetPrepareLoad(d) {
   return miss.size;
 }
 // Favoritos e recentes (por navegador; chaves de peça: tipo nativo V8 ou qet~id).
+// Etapa 3 · entrada principal por função: um componente simulável ↔ um símbolo de desenho equivalente (IEC 60617,
+// pasta "Elétrica" da coleção). Só entra se o registro de comportamento verificado (behavior.js) liga o símbolo ao MESMO
+// tipo nativo; caso contrário o tipo segue com o desenho nativo. O símbolo principal sai da navegação (não duplica) e
+// projetos antigos não são alterados: componentes já salvos mantêm type/sym/smap exatamente como estão.
+const LIB_PRINCIPAL = {
+  botao_na: 'q4ab2a4adf5', botao_nf: 'q6a52977a60', emergencia: 'qdd8ee91e29', seletora: 'qd3e58a4bed',
+  sensor: 'q2a35840b92', sensor_ind_nf: 'q9fb6b3d802',
+  bobina: 'q6e85289982', temporizador: 'qd03de16db3', temporizador_off: 'q5ef4272fa3',
+  contato_na: 'q1f1cacf432', contato_nf: 'q7c42ceb458', temp_na: 'qd4d756699d', temp_nf: 'q952ff6bebc', contator_forca: 'q41508bd124',
+  disjuntor: 'qf6bfed90c6', disjuntor_bi: 'qf0e9cc3b7a', disjuntor_tm3: 'q03d8301c83', disjuntor_motor: 'q4d91f5e928', fusivel: 'q9572f95c26',
+  rele_termico: 'qb396de3114', ft_nf: 'q177343b213', sinaleiro: 'qea4096d873',
+};
+function libPrincipalOf(k) {   // id do símbolo principal válido para o tipo nativo k (ou null)
+  const id = FEATURES.libQetPrincipal && LIB_PRINCIPAL[k]; if (!id || !QetLib.idx || !QetLib.row(id)) return null;
+  const B = QetBehavior.of(id); return B.verified && B.type === k ? id : null;
+}
+let LIB_HID = null;
+function libHiddenSet() {   // símbolos fora da navegação: principais (aparecem pelo componente) + duplicatas de geometria
+  const I = QetLib.idx; if (!I) return new Set(); const key = `${I.v}|${QetBehavior.v}|${FEATURES.libQetPrincipal}`; if (LIB_HID && LIB_HID.k === key) return LIB_HID.s;
+  const s = new Set(I.e.filter(r => r[12]).map(r => r[0])); for (const k of Object.keys(LIB_PRINCIPAL)) { const id = libPrincipalOf(k); if (id) s.add(id); }
+  LIB_HID = { k: key, s }; return s;
+}
+const libHidden = k => String(k).startsWith('qet~') && libHiddenSet().has(k.slice(4));
+const libVisible = k => discShows(k) && !libHidden(k);
+const libPrincipalNative = id => { for (const k of Object.keys(LIB_PRINCIPAL)) if (LIB_PRINCIPAL[k] === id && libPrincipalOf(k) === id) return k; return null; };
+const libCanon = k => (String(k).startsWith('qet~') && libPrincipalNative(k.slice(4))) || k;   // favoritos/recentes antigos → entrada única
+function libApplyPrincipal(c) {   // inserção pela biblioteca: tipo nativo + desenho principal (mesmos bornes lógicos, TAG mantida)
+  if (!c || c.sym || ui.look === '2d') return null; const ty = c.type, id = libPrincipalOf(ty); if (!id || !QetLib.defs.has(id) || QetLib.defs.get(id).missing) return null;
+  const tag = c.tag; c.type = 'qet~' + id; const r = bindBehavior(c, ty, QetBehavior.of(id).smap);
+  if (!r.ok) { c.type = ty; delete c.sym; delete c.smap; return null; } c.tag = tag; return r;
+}
 const QetPrefs = {
   get(k) { try { const v = JSON.parse(localStorage.getItem('va.qet.' + k) || '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(0, 200) : []; } catch (e) { return []; } },
   set(k, a) { try { localStorage.setItem('va.qet.' + k, JSON.stringify(a)); } catch (e) {} },
@@ -4030,31 +4068,31 @@ function libProfileTag(id) {
 function qetPartHTML(key) {
   const fav = QetPrefs.get('fav').includes(key);
   let T0 = null, row = null, sub = '';
-  if (key.startsWith('qet~')) { row = QetLib.row(key.slice(4)); T0 = QetLib.defs.has(key.slice(4)) ? TYPES[key] : null; if (row) sub = (QetLib.idx.cats[row[1]] || [])[2] || ''; if (row && row[12]) sub += ' · duplicado'; if (T0) sub += libProfileTag(key.slice(4)); sub += hwLibTag(key.slice(4)); }
-  else { T0 = TYPES[key]; if (T0) sub = 'VoltAcademy · ' + (T0.cat || '') + (T0.sim === false ? '' : ' · simulável'); }
-  const name = T0 ? T0.name : row ? row[2] : key;
+  if (key.startsWith('qet~')) { row = QetLib.row(key.slice(4)); T0 = QetLib.defs.has(key.slice(4)) ? TYPES[key] : null; if (row) sub = (QetLib.idx.cats[row[1]] || [])[2] || ''; if (T0) sub += libProfileTag(key.slice(4)); }
+  else { T0 = TYPES[key]; if (T0) sub = (T0.cat || '') + (T0.sim === false ? '' : ' · simulável'); }
+  const name = T0 ? T0.name : row ? row[2] : key, pid = !key.startsWith('qet~') && ui.look !== '2d' && libPrincipalOf(key), PT = pid && QetLib.defs.has(pid) && TYPES['qet~' + pid];
   const star = `<button class="qfav${fav ? ' on' : ''}" data-qfav="${esc(key)}" title="${fav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}" aria-pressed="${fav}">${fav ? '★' : '☆'}</button>`;
   if (!T0) return `<div class="qcell"><div class="part qwait" data-qneed="${esc(key)}"><svg viewBox="0 0 40 40"></svg><span>${esc(name)}<small>${esc(sub)}</small></span></div>${star}</div>`;
-  const [bx, by, bw, bh] = T0.box, side = Math.max(bw, bh) + 12;
-  const pv = !key.startsWith('qet~') && ui.look === '2d' && d2Of(key) ? `<g class="d2">${d2Of(key)({ type: key, color: 'verde', kw: 1.5, preset: 3, phase: 'L1' }, {})}</g>` : `<g class="sym">${T0.draw({ color: 'verde', tag: '' }, {})}</g>`;   // V9.8: prévia 2D dos componentes VoltAcademy (como as pastas V8)
+  const [bx, by, bw, bh] = (PT || T0).box, side = Math.max(bw, bh) + 12;
+  const pv = PT ? `<g class="sym">${PT.draw({ color: 'verde', tag: '' }, {})}</g>` : !key.startsWith('qet~') && ui.look === '2d' && d2Of(key) ? `<g class="d2">${d2Of(key)({ type: key, color: 'verde', kw: 1.5, preset: 3, phase: 'L1' }, {})}</g>` : `<g class="sym">${T0.draw({ color: 'verde', tag: '' }, {})}</g>`;   // Etapa 3: prévia = desenho que será inserido   // V9.8: prévia 2D dos componentes VoltAcademy (como as pastas V8)
   return `<div class="qcell"><button class="part${ui.placing === key ? ' act' : ''}" data-part="${esc(key)}" title="${esc(name)} — clique e depois toque na folha, ou arraste até a folha"><svg viewBox="${bx + bw / 2 - side / 2} ${by + bh / 2 - side / 2} ${side} ${side}">${pv}</svg><span>${esc(name)}<small>${esc(sub)}</small></span></button>${star}</div>`;
 }
 function qetSearch(q) {
   const I = QetLib.idx, words = qfold(q).split(/\s+/).filter(Boolean), out = [];
   if (!words.length) return out;
-  for (const [k, T0] of Object.entries(TYPES_BASE)) if (!T0.hidden && words.every(w => qfold(T0.name + ' ' + T0.cat + ' ' + k).includes(w))) out.push(k);
-  for (const r of I.e) { const hay = r[13] + ' ' + I.catKeys[r[1]]; if (words.every(w => hay.includes(w))) out.push('qet~' + r[0]); }
+  for (const [k, T0] of Object.entries(TYPES_BASE)) { const pid = libPrincipalOf(k), pr = pid && QetLib.row(pid); if (!T0.hidden && words.every(w => qfold(T0.name + ' ' + T0.cat + ' ' + k + (pr ? ' ' + pr[13] : '')).includes(w))) out.push(k); }
+  for (const r of I.e) { const hay = r[13] + ' ' + I.catKeys[r[1]]; if (words.every(w => hay.includes(w)) && !libHidden('qet~' + r[0])) out.push('qet~' + r[0]); }
   return out;
 }
 function qetPlcHTML() {   // Automação › Biblioteca CLP existente: fabricante › família › modelo
   const I = QetLib.idx;
   return Object.entries(PLC_FAMILIES).map(([k, f]) => {
-    const sy = I.e.filter(r => r[11] === k).map(r => 'qet~' + r[0]);
+    const sy = I.e.filter(r => r[11] === k).map(r => 'qet~' + r[0]).filter(x => !libHidden(x));
     if (!LibUI.open.has('hw.' + k)) return `<details class="qplc" data-lnode="hw.${k}" data-qhw="${k}"><summary data-lsum="hw.${k}"><b>${esc(f.maker)}</b> › ${esc(f.label.replace(f.maker.split(' (')[0], '').trim() || f.label)} <span class="cnt">${sy.length + 1}</span></summary></details>`;   // V9.8: conteúdo só quando aberto
     return `<details class="qplc" ${LibUI.open.has('hw.' + k) ? 'open' : ''} data-lnode="hw.${k}" data-qhw="${k}"><summary data-lsum="hw.${k}"><b>${esc(f.maker)}</b> › ${esc(f.label.replace(f.maker.split(' (')[0], '').trim() || f.label)} <span class="cnt">${sy.length + 1}</span></summary>
-      <p class="muted small">Perfil de hardware V8 (simulável): CLP configurável — E/S, alimentação e saídas definidas no próprio CLP; nenhuma especificação é inventada.</p>
+      <p class="muted small">CLP configurável (simulável): E/S, alimentação e saídas definidas no próprio CLP; nenhuma especificação é inventada.</p>
       ${libRows('hw.' + k + ':clp', ['clp'])}
-      <p class="muted small">Símbolos oficiais QElectroTech desta família (somente gráficos; o nome do modelo vem do arquivo original):</p>
+      <p class="muted small">Símbolos desta família (somente desenho; não viram CLP nem módulo simulável):</p>
       ${sy.length ? libRows('hw.' + k + ':s', sy) : '<p class="muted small">Nenhum símbolo desta família na coleção.</p>'}</details>`;
   }).join('');
 }
@@ -4136,12 +4174,16 @@ const LIB_TREE = [
     { k: 'el.prot', t: 'Proteção', cat: 'Proteção', g: ['el.protection', 'el.breakers', 'el.fuses'] },
     { k: 'el.load', t: 'Cargas e sinalização', cat: 'Cargas e sinalização', g: ['el.motors'] },
     { k: 'el.term', t: 'Bornes e réguas', g: ['el.terminals'] },
-    { k: 'el.instr', t: 'Instrumentos de medição', g: ['el.instruments'] }] },
+    { k: 'el.instr', t: 'Instrumentos de medição', g: ['el.instruments'] },
+    { k: 'el.all', t: 'Todas as pastas elétricas', disc: 'el' }] },
   { k: 'auto', t: 'Automação / CLP', kids: [
-    { k: 'auto.plc', t: 'CLP (perfis de hardware VoltAcademy)', cat: 'CLP', plc: 1 },
+    { k: 'auto.plc', t: 'CLP', cat: 'CLP', plc: 1 },
     ...['auto.cpu', 'auto.dio', 'auto.aio', 'auto.exp', 'auto.comm', 'auto.hmi', 'auto.drive', 'auto.other'].map(g => ({ k: g, g: [g] }))] },
-  { k: 'fluid', t: 'Pneumática / hidráulica', kids: [{ k: 'el.pneumatic', g: ['el.pneumatic'] }, { k: 'el.hydraulic', g: ['el.hydraulic'] }] },
-  { k: 'qet', t: 'Coleção QElectroTech (hierarquia original)', qtree: 1 },
+  // Etapa 3: uma pasta por disciplina; o conteúdo vem das pastas de símbolos filtradas pela disciplina (sem coleção paralela)
+  { k: 'pneu', t: 'Pneumática', disc: 'pneu' },
+  { k: 'hid', t: 'Hidráulica', disc: 'hid' },
+  { k: 'eletronica', t: 'Eletrônica', disc: 'eletronica' },
+  { k: 'doc', t: 'Documentação', disc: 'doc' },
   { k: 'user', t: 'Meus componentes', user: 1 },
 ];
 const LIB_CAT_NODE = Object.fromEntries(LIB_TREE.flatMap(n => (n.kids || []).filter(k => k.cat).map(k => [k.cat, [n.k, k.k]])));
@@ -4151,21 +4193,30 @@ const LibUI = {
   save() { try { localStorage.setItem('va.lib.open', JSON.stringify([...this.open])); } catch (e) {} },
 };
 function libFocus(cat) { const p = LIB_CAT_NODE[cat]; if (p) { p.forEach(k => LibUI.open.add(k)); LibUI.focus = p[1]; LibUI.save(); } return QET_RAIL; }
+// Etapa 3: pedidos de símbolos agrupados — uma carga e uma reconstrução por lote (antes cada pasta aberta pedia a sua e
+// reconstruía a lista inteira, em cascata, com muitas pastas abertas). Id já tentado não é pedido de novo (sem laço).
+const LibNeed = { ids: new Set(), tried: new Set(), t: 0 };
+function libNeed(ids) {
+  for (const id of ids) if (!LibNeed.tried.has(id)) LibNeed.ids.add(id);
+  if (LibNeed.t || !LibNeed.ids.size) return;
+  LibNeed.t = setTimeout(() => { const b = [...LibNeed.ids]; LibNeed.ids.clear(); b.forEach(id => LibNeed.tried.add(id));
+    QetLib.ensure(b).then(() => { LibNeed.t = 0; if (ui.activeCategory === QET_RAIL) buildFolders(); }, () => { LibNeed.t = 0; }); }, 0);
+}
 function libRows(key, keys) {   // lista com limite por nó (renderiza só o visível; "Mostrar mais" amplia)
-  const lim = LibUI.lim[key] || 40, shown = keys.slice(0, lim), need = shown.filter(k => k.startsWith('qet~') && !QetLib.defs.has(k.slice(4))).map(k => k.slice(4));
-  if (need.length) QetLib.ensure(need).then(() => { if (ui.activeCategory === QET_RAIL) buildFolders(); }, () => {});
+  const lim = LibUI.lim[key] || 40, shown = keys.slice(0, lim), need = shown.map(k => k.startsWith('qet~') ? k.slice(4) : libPrincipalOf(k)).filter(id => id && !QetLib.defs.has(id));
+  if (need.length) libNeed(need);
   return `<div class="parts">${shown.map(qetPartHTML).join('')}</div>` + (keys.length > shown.length ? `<button class="btn qmore" data-lmore="${esc(key)}">Mostrar mais (${keys.length - shown.length})</button>` : '');
 }
 const libNative = cat => Object.entries(TYPES_BASE).filter(([k, T0]) => T0.cat === cat && !T0.hidden && discShows(k)).map(([k]) => k);
-const libGroupRows = g => QetLib.idx ? QetLib.idx.e.filter(r => r[10] === g).map(r => 'qet~' + r[0]).filter(discShows) : [];
-function libSubCounts() {   // nº de símbolos por categoria original (subárvore inteira), por índice e conjunto de disciplinas visíveis
-  const I = QetLib.idx, dk = [...discActive()].sort().join(','); if (I._sub && I._subK === dk) return I._sub; I._subK = dk;
-  const n = I.cats.map(() => 0); for (const r of I.e) if (discShows('qet~' + r[0])) n[r[1]]++;
+const libGroupRows = g => QetLib.idx ? QetLib.idx.e.filter(r => r[10] === g).map(r => 'qet~' + r[0]).filter(libVisible) : [];
+function libSubCounts(disc = null) {   // nº de símbolos visíveis por pasta (subárvore inteira); disc = só uma disciplina
+  const I = QetLib.idx, dk = (disc || [...discActive()].sort().join(',')) + '|' + libHiddenSet().size; I._subs = I._subs || {}; if (I._subs[dk]) return I._subs[dk];
+  const n = I.cats.map(() => 0); for (const r of I.e) { const k = 'qet~' + r[0]; if (disc ? discOfKey(k) === disc && !libHidden(k) : libVisible(k)) n[r[1]]++; }
   const tot = n.slice(); for (let i = I.cats.length - 1; i > 0; i--) { const p = I.cats[i][1]; if (p >= 0) tot[p] += tot[i]; }
   for (let i = I.cats.length - 1; i > 0; i--) { /* garante pais antes dos filhos */ }
   const order = []; const walk = c => { order.push(c); for (const k of I.kids[c]) walk(k); }; walk(0);
   const t2 = n.slice(); for (const c of order.reverse()) for (const k of I.kids[c]) t2[c] += t2[k];
-  return (I._sub = t2);
+  return (I._subs[dk] = t2);
 }
 function libMakers() {   // fabricantes = subcategorias de "Artigos de fabricantes" na coleção original (nada inventado)
   const I = QetLib.idx; if (!I) return { root: -1, list: [] }; if (I._mk) return I._mk;
@@ -4174,7 +4225,7 @@ function libMakers() {   // fabricantes = subcategorias de "Artigos de fabricant
 }
 function libNodeShown(n) {   // nó da árvore: visível se a disciplina estiver ativa (Elétrica, Automação/CLP, fluidos por filho)
   const a = discActive(); if (n.k === 'auto' || n.k.startsWith('auto.')) return a.has('plc'); if (n.k === 'el') return a.has('el');
-  if (n.k === 'el.pneumatic') return a.has('pneu'); if (n.k === 'el.hydraulic') return a.has('hid'); if (n.k === 'fluid') return a.has('pneu') || a.has('hid'); return true;
+  if (n.disc) return a.has(n.disc); return true;
 }
 function libInSubtree(cat, root) { const I = QetLib.idx; for (let c = cat, n = 0; c >= 0 && n < 64; c = I.cats[c][1], n++) if (c === root) return true; return false; }
 function libSummary(key, title, cnt, extra = '') { return `<summary data-lsum="${esc(key)}"${LibUI.focus === key ? ' id="libFocus"' : ''}><span>${esc(title)}</span>${extra}<span class="cnt">${cnt}</span></summary>`; }
@@ -4182,10 +4233,12 @@ function libNodeHTML(n) {
   const I = QetLib.idx, open = LibUI.open.has(n.k);
   if (n.kids) {
     const total = n.kids.reduce((a, k) => a + (k.cat ? libNative(k.cat).length : 0) + (I ? (k.g || []).reduce((b, g) => b + libGroupRows(g).length, 0) : 0), 0);
+    const all = n.kids.find(k => k.disc), tot = all ? n.kids.reduce((a, k) => a + (k.cat ? libNative(k.cat).length : 0), 0) + (I ? libSubCounts(all.disc)[0] : 0) : total;   // pasta "todas" já contém os grupos
     if (!libNodeShown(n)) return '';
-    return `<details data-lnode="${n.k}"${open ? ' open' : ''}>${libSummary(n.k, n.t, total)}${open ? n.kids.filter(libNodeShown).map(libNodeHTML).join('') : ''}</details>`;
+    return `<details data-lnode="${n.k}"${open ? ' open' : ''}>${libSummary(n.k, n.t, tot)}${open ? n.kids.filter(libNodeShown).map(libNodeHTML).join('') : ''}</details>`;
   }
-  if (n.qtree) return I ? `<details data-lnode="qet"${open ? ' open' : ''}>${libSummary('qet', n.t, libSubCounts()[0])}${open ? libCatHTML(0, true) : ''}</details>` : '';
+  if (n.disc) { if (!I || !libNodeShown(n)) return ''; const cnt = libSubCounts(n.disc)[0]; if (!cnt) return '';
+    return `<details data-lnode="${esc(n.k)}"${open ? ' open' : ''}>${libSummary(n.k, n.t, cnt)}${open ? libCatHTML(libDiscRoot(n.disc), n.disc) : ''}</details>`; }
   if (n.user) { const keys = UserLib.keys().filter(k => QetLib.defs.has(k.slice(4)));
     return `<details data-lnode="user"${open ? ' open' : ''}>${libSummary('user', n.t, keys.length)}${open ? `<div class="row" style="gap:6px;margin:4px 0"><button class="btn sm" data-symed="1">Editor de símbolos…</button><button class="btn sm" data-elmtimp="1">Importar .elmt…</button></div>` + (keys.length ? libRows('user', keys) : '<p class="muted small">Símbolos criados no editor ou importados (.elmt) aparecem aqui.</p>') : ''}</details>`; }
   if (!libNodeShown(n)) return '';
@@ -4193,28 +4246,33 @@ function libNodeHTML(n) {
   const title = n.t || (I && I.groups[n.g[0]]) || n.k, total = nat.length + groups.reduce((a, [, r]) => a + r.length, 0);
   let body = '';
   if (open) {
-    if (nat.length) body += `<p class="lsec">VoltAcademy · simuláveis</p>${libRows(n.k + ':v', nat)}`;
-    if (n.plc && discActive().has('plc')) body += `<p class="lsec">Módulos de E/S e instrumentos de campo (perfis genéricos V9.11)</p>${libRows(n.k + ':hw', Object.keys(TYPES_BASE).filter(k => TYPES_BASE[k].hwPreset))}`;   // V9.11: tipos ocultos da paleta V8, listados só aqui
-    if (n.plc && I && discActive().has('plc')) body += `<p class="lsec">Famílias de CLP (hardware V8)</p>${qetPlcHTML()}`;
-    if (!I && n.g) body += `<p class="muted small">${QetLib.state === 'missing' ? 'Coleção QElectroTech indisponível (pasta qet-lib/ ausente).' : 'Carregando símbolos QElectroTech…'}</p>`;
-    for (const [g, rows] of groups) if (rows.length) body += `<p class="lsec">QElectroTech · ${esc(I.groups[g] || g)}</p>${libRows(n.k + ':' + g, rows)}`;
+    if (nat.length) body += `<p class="lsec">Simuláveis</p>${libRows(n.k + ':v', nat)}`;
+    if (n.plc && discActive().has('plc')) body += `<p class="lsec">Módulos de E/S e instrumentos de campo</p>${libRows(n.k + ':hw', Object.keys(TYPES_BASE).filter(k => TYPES_BASE[k].hwPreset))}`;   // V9.11: tipos ocultos da paleta V8, listados só aqui
+    if (n.plc && I && discActive().has('plc')) body += `<p class="lsec">Famílias de CLP</p>${qetPlcHTML()}`;
+    if (!I && n.g) body += `<p class="muted small">${QetLib.state === 'missing' ? 'Símbolos de desenho indisponíveis (pasta qet-lib/ ausente).' : 'Carregando símbolos…'}</p>`;
+    for (const [g, rows] of groups) if (rows.length) body += `<p class="lsec">${esc(I.groups[g] || g)}</p>${libRows(n.k + ':' + g, rows)}`;
   }
   return `<details data-lnode="${esc(n.k)}"${open ? ' open' : ''}>${libSummary(n.k, title, total)}${body}</details>`;
 }
-function libCatHTML(c, inner) {   // hierarquia original QET (aninhada; só os nós abertos são renderizados)
-  const I = QetLib.idx, sub = libSubCounts(), rows = I.e.filter(r => r[1] === c).map(r => 'qet~' + r[0]).filter(discShows);
-  const kids = I.kids[c].filter(k => sub[k]).map(k => { const key = 'c' + k, open = LibUI.open.has(key);
-    return `<details data-lnode="${key}"${open ? ' open' : ''}>${libSummary(key, I.cats[k][2], sub[k])}${open ? libCatHTML(k, true) : ''}</details>`; }).join('');
-  return kids + (rows.length ? libRows('c' + c + ':r', rows) : '');
+function libDiscRoot(disc) {   // pula níveis com uma única pasta (ex.: Pneumática › pneumática) para não repetir o nome
+  const I = QetLib.idx, sub = libSubCounts(disc); let c = 0;
+  for (let n = 0; n < 8; n++) { const k = I.kids[c].filter(x => sub[x]); if (k.length !== 1 || I.e.some(r => r[1] === c && discOfKey('qet~' + r[0]) === disc && !libHidden('qet~' + r[0]))) break; c = k[0]; }
+  return c;
+}
+function libCatHTML(c, disc) {   // pastas de símbolos de uma disciplina (aninhadas; só os nós abertos são renderizados)
+  const I = QetLib.idx, sub = libSubCounts(disc), rows = I.e.filter(r => r[1] === c).map(r => 'qet~' + r[0]).filter(k => discOfKey(k) === disc && !libHidden(k));
+  const kids = I.kids[c].filter(k => sub[k]).map(k => { const key = 'c' + k + ':' + disc, open = LibUI.open.has(key);
+    return `<details data-lnode="${key}"${open ? ' open' : ''}>${libSummary(key, I.cats[k][2], sub[k])}${open ? libCatHTML(k, disc) : ''}</details>`; }).join('');
+  return kids + (rows.length ? libRows('c' + c + ':' + disc + ':r', rows) : '');
 }
 function qetBuildDrawer() {
   $('#drIcon').style.background = CAT_META[QET_RAIL].color;
   $('#drIcon').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CAT_META[QET_RAIL].icon}</svg>`;
-  $('#drName').textContent = QET_RAIL; $('#search').placeholder = 'Buscar em toda a biblioteca';
+  $('#drName').textContent = LIB_TITLE; $('#search').placeholder = 'Buscar em toda a biblioteca';
   const box = $('#folders'), I = QetLib.idx, q = ui.search.trim(), nNat = Object.entries(TYPES_BASE).filter(([k, T0]) => !T0.hidden && discShows(k)).length;
   if (!I && QetLib.state !== 'missing') QetLib.loadIndex().then(() => ui.activeCategory === QET_RAIL && buildFolders(), () => ui.activeCategory === QET_RAIL && buildFolders());
-  const total = (I ? libSubCounts()[0] : 0) + nNat, dups = I ? I.e.reduce((a, r) => a + (r[12] ? 1 : 0), 0) : 0;
-  $('#drCount').textContent = total; $('#drCount').title = I ? `${I.e.length} símbolos QElectroTech (todos os arquivos .elmt do commit ${String(I.commit).slice(0, 7)}; ${dups} marcados como duplicados de geometria, mantidos) + ${nNat} componentes VoltAcademy` : `${nNat} componentes VoltAcademy (coleção QElectroTech ${QetLib.state === 'missing' ? 'indisponível' : 'carregando'})`;
+  const total = (I ? libSubCounts()[0] : 0) + nNat, hid = I ? libHiddenSet().size : 0;
+  $('#drCount').textContent = total; $('#drCount').title = I ? `${total} itens: ${nNat} componentes simuláveis + ${total - nNat} símbolos de desenho (${hid} equivalentes/duplicados fora da navegação, preservados para projetos existentes)` : `${nNat} componentes simuláveis (símbolos de desenho ${QetLib.state === 'missing' ? 'indisponíveis' : 'carregando'})`;
   let h = '';
   const mk = libMakers();
   if (I && mk.list.length) {
@@ -4222,23 +4280,23 @@ function qetBuildDrawer() {
     h += `<div class="lfilt"><select id="libMaker" aria-label="Filtrar por fabricante"><option value="">Todos os fabricantes</option>${mk.list.map(([k, t]) => `<option value="${k}"${String(k) === LibUI.maker ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>` +
       `<select id="libModel" aria-label="Filtrar por modelo ou família"${models.length ? '' : ' disabled'}><option value="">Todos os modelos</option>${models.map(([k, t]) => `<option value="${k}"${String(k) === LibUI.model ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`;
   }
-  if (QetLib.state === 'missing') h += `<p class="muted small qmsg">Coleção QElectroTech não encontrada (pasta <b>qet-lib/</b> ao lado deste arquivo). Os componentes VoltAcademy continuam disponíveis abaixo. <button class="btn sm" data-qretry="1">Tentar de novo</button></p>`;
+  if (QetLib.state === 'missing') h += `<p class="muted small qmsg">Símbolos de desenho não encontrados (pasta <b>qet-lib/</b> ao lado deste arquivo). Os componentes VoltAcademy continuam disponíveis abaixo. <button class="btn sm" data-qretry="1">Tentar de novo</button></p>`;
   if (q || LibUI.maker) {
-    let res = (q ? qetSearch(q) : (I ? I.e.map(r => 'qet~' + r[0]) : [])).filter(discShows);
+    let res = (q ? qetSearch(q) : (I ? I.e.map(r => 'qet~' + r[0]) : [])).filter(libVisible);
     if (LibUI.maker && I) { const root = +(LibUI.model || LibUI.maker), mname = qfold(I.cats[+LibUI.maker][2]);
       res = res.filter(k => k.startsWith('qet~') ? libInSubtree(QetLib.row(k.slice(4))[1], root) : k === 'clp' && Object.values(PLC_FAMILIES).some(f => qfold(f.maker).split(/[\s(]/).some(w => w.length > 3 && mname.includes(w)))); }
     $('#drCount').textContent = `${res.length} de ${total}`;
     if (LibUI.maker && I) h += `<p class="lchip">Fabricante: <b>${esc(I.cats[+LibUI.maker][2])}</b>${LibUI.model ? ' › ' + esc(I.cats[+LibUI.model][2]) : ''} <button data-lclear="1">limpar filtro</button></p>`;
     h += res.length ? libRows('search', res) : `<p class="muted small">Nada encontrado${q ? ` para "${esc(q)}"` : ''}.</p>`;
   } else {
-    const fav = QetPrefs.get('fav').filter(k => k.startsWith('qet~') ? QetLib.row(k.slice(4)) || QetLib.defs.has(k.slice(4)) : TYPES[k]);
-    const rec = QetPrefs.get('recent').filter(k => k.startsWith('qet~') ? QetLib.row(k.slice(4)) || QetLib.defs.has(k.slice(4)) : TYPES[k]);
+    const ok = k => k.startsWith('qet~') ? QetLib.row(k.slice(4)) || QetLib.defs.has(k.slice(4)) : TYPES[k], uniq = a => [...new Set(a.filter(ok).map(libCanon))];
+    const fav = uniq(QetPrefs.get('fav')), rec = uniq(QetPrefs.get('recent'));
     h += `<div class="ltree">` +
       `<details data-lnode="fav"${LibUI.open.has('fav') ? ' open' : ''}>${libSummary('fav', 'Favoritos', fav.length)}${LibUI.open.has('fav') ? (fav.length ? libRows('fav', fav) : '<p class="muted small">Toque na estrela de um componente para guardá-lo aqui.</p>') : ''}</details>` +
       `<details data-lnode="recent"${LibUI.open.has('recent') ? ' open' : ''}>${libSummary('recent', 'Recentes', rec.length)}${LibUI.open.has('recent') ? (rec.length ? libRows('recent', rec) : '<p class="muted small">Os componentes inseridos no diagrama aparecem aqui.</p>') : ''}</details>` +
       LIB_TREE.map(libNodeHTML).join('') + `</div>`;
   }
-  if (I) h += `<p class="muted small qlic">Símbolos: coleção oficial QElectroTech (commit ${esc(String(I.commit).slice(0, 7))}), licença CC-BY 3.0, convertidos automaticamente. Sem perfil de comportamento, são somente gráficos.</p>`;
+  if (I) h += `<p class="muted small qlic">Créditos: símbolos de desenho baseados na coleção QElectroTech (commit ${esc(String(I.commit).slice(0, 7))}), licença CC-BY 3.0 (qet-lib/NOTICE.md). Sem perfil de comportamento, são somente desenho.</p>`;
   const st = box.scrollTop; box.innerHTML = h; box.scrollTop = st;
   if (LibUI.focus) { const f = document.getElementById('libFocus'); LibUI.focus = ''; if (f && f.scrollIntoView) f.scrollIntoView({ block: 'start' }); }
 }
@@ -4271,8 +4329,8 @@ function qetInspectorHTML(c, T0) {
   const kv = (k, v) => v ? `<div class="kv"><span>${esc(k)}</span><b>${esc(v)}</b></div>` : '';
   const dirs = { n: 'norte', s: 'sul', e: 'leste', w: 'oeste' };
   const info = Object.entries(D.i || {}).filter(([k]) => k !== 'label').map(([k, v]) => kv(k, v)).join('');
-  return `<div class="qinsp"><p class="h">Símbolo QElectroTech</p>
-    <p class="muted small"><b>Somente gráfico:</b> não participa da simulação elétrica nem do CLP. Para simular, use os componentes VoltAcademy.</p>
+  return `<div class="qinsp"><p class="h">Símbolo de desenho</p>
+    <p class="muted small"><b>Somente gráfico:</b> não participa da simulação elétrica nem do CLP. Para simular, use um componente marcado como simulável.</p>
     ${kv('Nome (en)', D.n && D.n.en)}${kv('Tipo', D.k)}${kv('Ligação', D.lt && D.lt !== 'simple' ? D.lt : '')}
     ${kv('Bornes', (D.t || []).map(t => `${t[0] || '?'} (${dirs[t[3]] || t[3]})`).join(', ') || 'nenhum')}
     ${info}${row && row[11] && I ? kv('Família de hardware V8', I.hwFamilies[row[11]]) : ''}${row && row[12] ? kv('Duplicata de', (QetLib.row(row[12]) || [])[2] || row[12]) : ''}
@@ -4542,7 +4600,7 @@ svg.addEventListener('pointerdown', ev => {
   if (ui.placing) {   // continuous insertion: every valid left click adds a new instance; the tool stays armed
     if (ev.button !== 0) return;
     const [W, H] = curDims(); if (p[0] < 20 || p[1] < 20 || p[0] > W - 20 || p[1] > H - 20) return;
-    const c = addComp(ui.placing, p[0], p[1]); hwOnInsert(c); qetAutoBind(c, { retag: true }); QetPrefs.touch(c.type.startsWith('clp~') ? 'clp' : c.type); ui.sel = { kind: 'comp', id: c.id }; ui.multi.clear(); ui.lastPlaceT = performance.now(); lastTap = null; ui.cursor = p;
+    const c = addComp(ui.placing, p[0], p[1]); hwOnInsert(c); qetAutoBind(c, { retag: true }); libApplyPrincipal(c); QetPrefs.touch(c.type.startsWith('clp~') ? 'clp' : c.type); ui.sel = { kind: 'comp', id: c.id }; ui.multi.clear(); ui.lastPlaceT = performance.now(); lastTap = null; ui.cursor = p;
     if (c._plcNew) { ui.placing = null; ui.mode = 'select'; commit(); render(); openPlcConfig(c.id, { first: true }); return; }
     const nw = autoWireAfter([c.id]); commit(); render(); if (nw) flashInfo(`Auto-conexão: ${nw} ligação${nw > 1 ? 'ões' : ''} criada${nw > 1 ? 's' : ''}`); return;
   }
@@ -4787,7 +4845,7 @@ window.addEventListener('pointerup', ev => {
   if (paletteDrag.moving) {
     const over = document.elementFromPoint(ev.clientX, ev.clientY);
     if (over && over.closest('#cv') && !over.closest('.drawer')) {
-      const p = toWorld(ev), c = addComp(paletteDrag.type, p[0], p[1]); hwOnInsert(c); qetAutoBind(c, { retag: true }); QetPrefs.touch(c.type.startsWith('clp~') ? 'clp' : c.type); ui.sel = { kind: 'comp', id: c.id }; ui.placing = null; commit(); if (c._plcNew) setTimeout(() => openPlcConfig(c.id, { first: true }));
+      const p = toWorld(ev), c = addComp(paletteDrag.type, p[0], p[1]); hwOnInsert(c); qetAutoBind(c, { retag: true }); libApplyPrincipal(c); QetPrefs.touch(c.type.startsWith('clp~') ? 'clp' : c.type); ui.sel = { kind: 'comp', id: c.id }; ui.placing = null; commit(); if (c._plcNew) setTimeout(() => openPlcConfig(c.id, { first: true }));
     }
     paletteDrag.dropped = true; ui.placing = null; ui.cursor = null; buildFolders(); render();
     setTimeout(() => { paletteDrag = null; }, 0);
@@ -12345,7 +12403,7 @@ function hwFromQet(c, d = doc) {
   return { converted: H.kind === 'cpu' ? 'cpu' : 'module', status: H.status, assumed, type };
 }
 function hwOnInsert(c, { interactive = true } = {}) {   // chamada na inserção (clique ou arrasto), antes do vínculo de comportamento
-  const r = hwFromQet(c); let a = null;
+  const r = FEATURES.hwQetConvert ? hwFromQet(c) : null; let a = null;   // Etapa 3: CPU/E/S QET ficam só desenho (rollback: FEATURES)
   if (isPlcMod(c) && !c.hw) { a = hwAutoAttach(c, { commitNow: false }); if (a.need === 'choose' && interactive) setTimeout(() => hwChooseDialog(c.id), 0); }
   if (r && r.kept === 'view' && interactive) setTimeout(() => flashInfo(r.why), 0);
   return { conv: r, attach: a };
@@ -12777,7 +12835,7 @@ if (matchMedia('(max-width: 1100px)').matches) ui.inspOpen = false;
 render();
 requestAnimationFrame(fit);
 window.addEventListener('resize', () => fit());
-window.__va = { setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
+window.__va = { FEATURES, LIB_PRINCIPAL, LIB_TITLE, libPrincipalOf, libHiddenSet, libHidden, libVisible, libCanon, libApplyPrincipal, setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
 const V97_API = { labelLayout, lastLabelLayout: () => lastLabelLayout, lblFields, LBX, AutoSave, FrameCost, lastLoadReport: () => lastLoadReport, commit: () => commit(), loadRepair, safeColor, safeImageData, stripAttrChars, qetSafe, XML_MAX, problems: () => problems() };
 const V99_API = { QB, QB_FAMILY, QetBehavior, qetBehaviorOf, qbContactState, qetAutoBind, qetAutoBindDoc, qetRetag, qbGenericTag, bindBehavior, unbindBehavior, solve: resolve, visPlate };
 const V98_API = { ACTIONS, ACTION_BY, ACTION_KEYS, runAction, actionEnabled, sheetEmptyAt, sheetZones, wsRunCmd, wsOpenCtx, TREE_RAIL, closeModal, varSub, sheetExtra, sanitizeVars };

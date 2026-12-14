@@ -1796,12 +1796,12 @@ await jr.close();
   const v8 = await q.evaluate(() => { const va = window.__va; return { rail: [...document.querySelectorAll('#rail button')].map(b => b.textContent.trim()), cats: Object.values(va.LIB_TREE).flatMap(n => (n.kids || []).map(k => k.cat).filter(Boolean)), json: va.serialize() }; });
   results.push(['V9.8 barra lateral: só Projeto e Biblioteca; as 6 categorias V8 continuam na biblioteca única; projeto V8 salvo sem campo novo', v8.rail.join('|') === 'Projeto|Biblioteca' && v8.cats.join('|') === 'Alimentação|Comando|Contatores e relés|Proteção|Cargas e sinalização|CLP' && !('symbols' in JSON.parse(v8.json))]);
   const nodes = async (...ks) => { await q.evaluate(ks => { const va = window.__va; va.LibUI.open.clear(); ks.forEach(k => va.LibUI.open.add(k)); va.setActiveCategory('Biblioteca'); }, ks); await q.waitForTimeout(900); };
-  await clk('[data-folder="Biblioteca"]'); await q.waitForTimeout(800); await nodes('el', 'auto', 'fluid');
-  const g = await q.evaluate(() => ({ sum: [...document.querySelectorAll('#folders summary[data-lsum]')].map(b => b.firstElementChild.textContent), lic: document.querySelector('#folders .qlic').textContent, cnt: document.getElementById('drCount').textContent, txt: document.getElementById('folders').textContent }));
-  const elNeed = ['Favoritos', 'Recentes', 'Elétrica', 'Alimentação', 'Comando', 'Contatores e relés', 'Proteção', 'Cargas e sinalização', 'Bornes e réguas', 'Instrumentos de medição', 'Automação / CLP', 'Pneumática / hidráulica', 'Pneumática', 'Hidráulica', 'Coleção QElectroTech (hierarquia original)', 'Meus componentes'];
-  results.push(['V9.8 biblioteca única: favoritos, recentes, Elétrica (categorias VoltAcademy + grupos QET equivalentes), Automação/CLP, fluidos, hierarquia original e meus componentes; sem "Demais categorias"; 9028 + 58 contados; CC-BY visível', elNeed.every(n => g.sum.includes(n)) && !/Demais categorias/.test(g.txt) && g.cnt === '9086' && /CC-BY 3\.0/.test(g.lic)]);
+  await clk('[data-folder="Biblioteca"]'); await q.waitForTimeout(800); await nodes('el', 'auto');
+  const g = await q.evaluate(() => ({ sum: [...document.querySelectorAll('#folders summary[data-lsum]')].map(b => b.firstElementChild.textContent), lic: document.querySelector('#folders .qlic').textContent, cnt: document.getElementById('drCount').textContent, txt: document.getElementById('folders').textContent, exp: String(window.__va.QetLib.idx.e.length + 58 - window.__va.libHiddenSet().size) }));
+  const elNeed = ['Favoritos', 'Recentes', 'Elétrica', 'Alimentação', 'Comando', 'Contatores e relés', 'Proteção', 'Cargas e sinalização', 'Bornes e réguas', 'Instrumentos de medição', 'Todas as pastas elétricas', 'Automação / CLP', 'Pneumática', 'Hidráulica', 'Eletrônica', 'Documentação', 'Meus componentes'];   // Etapa 3: uma pasta por disciplina
+  results.push(['V9.8/Etapa 3 biblioteca única: favoritos, recentes, Elétrica, Automação/CLP, Pneumática, Hidráulica, Eletrônica, Documentação e meus componentes; sem "Demais categorias"; 9028 + 58 − equivalentes/duplicados fora da navegação; CC-BY visível', elNeed.every(n => g.sum.includes(n)) && !/Demais categorias/.test(g.txt) && g.cnt === g.exp && +g.exp < 9086 && /CC-BY 3\.0/.test(g.lic)]);
   const a = g.sum;
-  results.push(['V9.2 automação: CLP V8 existente, CPUs, E/S digitais e analógicas, expansão, comunicação, IHM, inversores', ['CLP (perfis de hardware VoltAcademy)', 'CPUs / controladores', 'E/S digitais', 'E/S analógicas', 'Módulos de expansão', 'Módulos de comunicação', 'IHM (HMI)', 'Inversores e acionamentos'].every(n => a.includes(n))]);
+  results.push(['V9.2 automação: CLP V8 existente, CPUs, E/S digitais e analógicas, expansão, comunicação, IHM, inversores', ['CLP', 'CPUs / controladores', 'E/S digitais', 'E/S analógicas', 'Módulos de expansão', 'Módulos de comunicação', 'IHM (HMI)', 'Inversores e acionamentos'].every(n => a.includes(n))]);
   await nodes('auto', 'auto.plc', 'hw.micro800', 'hw.s71200', 'hw.m221'); await q.waitForTimeout(1200);
   const plc = await q.evaluate(() => { const va = window.__va, d = [...document.querySelectorAll('#folders .qplc')]; return { fam: d.map(x => x.querySelector('summary b').textContent), native: d.every(x => x.querySelector('[data-part="clp"]')), sym: d.map(x => x.querySelectorAll('[data-part^="qet~"],[data-qneed]').length), sim: va.TYPES.clp.sim !== false, fams: Object.keys(va.PLC_FAMILIES).join(), presets: JSON.stringify(va.PLC_PRESETS) }; });
   results.push(['V9.2 CLP: fabricante › família com o perfil V8 simulável e símbolos QET vinculados; nenhum perfil novo', plc.fam.length === 3 && plc.native && plc.sym.every(n => n >= 1) && plc.sim && plc.fams === 'micro800,s71200,m221' && plc.presets === '{"8/6":[8,6],"16/6":[16,6],"24/6":[24,6]}']);
@@ -2668,7 +2668,7 @@ await jr.close();
   await w.goto(page); await w.waitForFunction(() => window.__va && window.__va.EXAMPLES);
   await w.evaluate(async () => { await window.__va.QetLib.loadIndex(); });
   const helpers = `
-    const va = window.__va, sim = va.sim, run = s => { for (let i = 0; i < Math.round(s / 0.02); i++) va.simStep(0.02); };
+    const va = window.__va; va.FEATURES.hwQetConvert = true; const sim = va.sim, run = s => { for (let i = 0; i < Math.round(s / 0.02); i++) va.simStep(0.02); };
     const C = (id, type, x, y, tag, ex = {}) => ({ id, type, x, y, rot: 0, tag, sheet: 's1', ...ex });
     const W = (id, a, ta, b, tb) => ({ id, a: { c: a, t: ta }, b: { c: b, t: tb }, color: '#000', pts: [] });
     const blank = () => va.load(JSON.stringify({ project: 'V9.11', author: '', sheets: [{ id: 's1', name: 'F1' }], comps: [], wires: [] }));
@@ -2793,13 +2793,13 @@ await jr.close();
   const m = await ctx.newPage(); const errs = []; m.on('pageerror', e => errs.push(e.message));
   await m.goto(page); await m.waitForFunction(() => window.__va && window.__va.EXAMPLES);
   const t = await m.evaluate(async () => { const va = window.__va, o = {}; await va.QetLib.loadIndex();
-    const view = () => { va.setView('diagram'); ['el', 'auto', 'fluid', 'qet', 'el.pneumatic', 'el.hydraulic'].forEach(k => va.LibUI.open.add(k)); va.ui.activeCategory = null; va.setActiveCategory('Biblioteca'); va.render(); const f = document.getElementById('folders');
-      return { nodes: [...f.querySelectorAll('[data-lnode]')].map(e => e.dataset.lnode).filter(k => !/^c\d/.test(k)), ws: [...document.querySelectorAll('#wsBar [data-ws]')].filter(b => !b.hidden).map(b => b.dataset.ws).join(' '), qtop: [...f.querySelectorAll('[data-lnode="qet"] > details > summary span:first-child')].map(e => e.textContent) }; };
+    const view = () => { va.setView('diagram'); ['el', 'auto', 'pneu', 'hid', 'eletronica', 'doc'].forEach(k => va.LibUI.open.add(k)); va.ui.activeCategory = null; va.setActiveCategory('Biblioteca'); va.render(); const f = document.getElementById('folders');
+      return { nodes: [...f.querySelectorAll('[data-lnode]')].map(e => e.dataset.lnode).filter(k => !/^c\d/.test(k)), ws: [...document.querySelectorAll('#wsBar [data-ws]')].filter(b => !b.hidden).map(b => b.dataset.ws).join(' ') }; };
     const withDisc = (base, disc) => { const d = JSON.parse(JSON.stringify(base)); d.disc = disc; va.load(d); return view(); };
     va.load(va.EXAMPLES[0].build()); o.legacy = view(); o.legacyNoField = !/"disc"/.test(va.serialize());
     const base = JSON.parse(va.serialize());
     o.cmd = withDisc(base, ['el']); o.plc = withDisc(base, ['el', 'plc']); o.pneu = withDisc(base, ['el', 'pneu']); o.hid = withDisc(base, ['el', 'hid']); o.elx = withDisc(base, ['el', 'eletronica']); o.full = withDisc(base, ['el', 'plc', 'eletronica', 'pneu', 'hid', 'doc']);
-    const srch = disc => { withDisc(base, disc); va.ui.search = 'cilindro'; va.render(); const ks = [...document.querySelectorAll('#folders [data-part],#folders [data-qneed]')].map(e => e.dataset.part || e.dataset.qneed); va.ui.search = ''; va.render(); return ks; };
+    const srch = disc => { withDisc(base, disc); va.ui.search = 'cilindro'; va.setActiveCategory('Biblioteca'); const ks = [...document.querySelectorAll('#folders [data-part],#folders [data-qneed]')].map(e => e.dataset.part || e.dataset.qneed); va.ui.search = ''; va.setActiveCategory('Biblioteca'); return ks; };
     { const a = srch(['el']), b = srch(['el', 'pneu']), pn = k => k.startsWith('qet~') && /^(50_pneumatic)/.test(va.QetLib.idx.cats[va.QetLib.row(k.slice(4))[1]][0]); o.search = { el: a.filter(pn).length, pneu: b.filter(pn).length }; }
     withDisc(base, ['el']); o.refused = va.setWorkspace('plc');
     { const d = JSON.parse(JSON.stringify(va.EXAMPLES[15].build())); d.disc = ['el']; va.load(d); o.plcInUse = view().ws; o.plcOpen = va.setWorkspace('plc'); va.setWorkspace('el'); }
@@ -2808,10 +2808,10 @@ await jr.close();
     o.examples = va.EXAMPLES.every(ex => { va.load(ex.build()); return !/"disc"/.test(va.serialize()) && view().ws.split(' ').length === 6; });
     return o; });
   const has = (v, k) => v.nodes.includes(k);
-  results.push(['Etapa 2: projeto antigo (sem modalidade) abre com todas as disciplinas e salva sem campo novo', ['el', 'auto', 'fluid', 'qet', 'user'].every(k => has(t.legacy, k)) && t.legacy.ws === 'el plc hmi 3d sim core' && t.legacyNoField && t.examples]);
-  results.push(['Etapa 2: Comandos elétricos mostra só Elétrica (sem CLP, fluidos, lógica) e esconde a área CLP', has(t.cmd, 'el') && !has(t.cmd, 'auto') && !has(t.cmd, 'fluid') && t.cmd.qtop.join() === 'Elétrica' && t.cmd.ws === 'el hmi 3d sim core' && t.refused === 'el' && t.search.el === 0 && t.search.pneu > 0]);
-  results.push(['Etapa 2: Elétrica + CLP mostra Automação/CLP e a área CLP; + Pneumática só pneumática; + Hidráulica só hidráulica', has(t.plc, 'auto') && t.plc.ws.includes('plc') && has(t.pneu, 'el.pneumatic') && !has(t.pneu, 'el.hydraulic') && !has(t.pneu, 'auto') && has(t.hid, 'el.hydraulic') && !has(t.hid, 'el.pneumatic') && t.pneu.qtop.includes('pneumática') && !t.pneu.qtop.includes('Hidráulica')]);
-  results.push(['Etapa 2: Eletrônica mostra a coleção lógica; Projeto completo mostra todas as disciplinas', t.elx.qtop.includes('lógicas') && !t.cmd.qtop.includes('lógicas') && ['el', 'auto', 'fluid', 'qet'].every(k => has(t.full, k)) && t.full.ws === 'el plc hmi 3d sim core']);
+  results.push(['Etapa 2: projeto antigo (sem modalidade) abre com todas as disciplinas e salva sem campo novo', ['el', 'auto', 'pneu', 'hid', 'eletronica', 'doc', 'user'].every(k => has(t.legacy, k)) && t.legacy.ws === 'el plc hmi 3d sim core' && t.legacyNoField && t.examples]);
+  results.push(['Etapa 2: Comandos elétricos mostra só Elétrica (sem CLP, fluidos, lógica) e esconde a área CLP', has(t.cmd, 'el') && ['auto', 'pneu', 'hid', 'eletronica', 'doc'].every(k => !has(t.cmd, k)) && t.cmd.ws === 'el hmi 3d sim core' && t.refused === 'el' && t.search.el === 0 && t.search.pneu > 0]);
+  results.push(['Etapa 2: Elétrica + CLP mostra Automação/CLP e a área CLP; + Pneumática só pneumática; + Hidráulica só hidráulica', has(t.plc, 'auto') && t.plc.ws.includes('plc') && has(t.pneu, 'pneu') && !has(t.pneu, 'hid') && !has(t.pneu, 'auto') && has(t.hid, 'hid') && !has(t.hid, 'pneu')]);
+  results.push(['Etapa 2: Eletrônica mostra a coleção lógica; Projeto completo mostra todas as disciplinas', has(t.elx, 'eletronica') && !has(t.elx, 'auto') && ['el', 'auto', 'pneu', 'hid', 'eletronica', 'doc'].every(k => has(t.full, k)) && t.full.ws === 'el plc hmi 3d sim core']);
   results.push(['Etapa 2: conteúdo em uso fica visível (projeto com CLP em modalidade sem CLP mantém a área CLP)', t.plcInUse.includes('plc') && t.plcOpen === 'plc']);
   results.push(['Etapa 2: trocar modalidade não altera folhas/símbolos/ligações; desfazer, refazer, salvar/reabrir e valor inválido ignorado', t.same && t.saved === '["el","pneu"]' && t.undo && t.reopen && t.bad]);
   // diálogo Novo projeto: modalidade Elétrica + CLP
@@ -2831,6 +2831,75 @@ await jr.close();
   results.push(['Etapa 2: menu Projeto › Modalidade do projeto troca a modalidade sem perder folhas', mo.disc === '["el"]' && mo.sheets >= 1]);
   results.push(['Etapa 2 sem erros de página', errs.length === 0]); if (errs.length) console.log(errs);
   console.log('Etapa 2 fixtures:', JSON.stringify({ ...t, np, np2, np3, mo }));
+  await ctx.close();
+}
+
+// ---- Etapa 3: biblioteca única VoltAcademy (catálogo por disciplina, entrada principal por função, CPU/E/S QET só desenho) ----
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const b3 = await ctx.newPage(); const errs = []; b3.on('pageerror', e => errs.push(e.message));
+  await b3.goto(page); await b3.waitForFunction(() => window.__va && window.__va.EXAMPLES);
+  const t = await b3.evaluate(async () => {
+    window.requestAnimationFrame = () => 0;
+    const va = window.__va, sim = va.sim, o = {}; await va.QetLib.loadIndex(); await va.QetBehavior.load(); await va.QetLib.ensure(Object.values(va.LIB_PRINCIPAL));
+    const I = va.QetLib.idx, P = va.LIB_PRINCIPAL;
+    // 1) identidade única e sem rótulo de origem na navegação (créditos de licença mantidos)
+    va.load(va.EXAMPLES[0].build()); va.setView('diagram'); va.LibUI.open.clear();
+    ['el', 'el.alim', 'el.cmd', 'el.rel', 'el.prot', 'el.load', 'el.term', 'el.instr', 'el.all', 'auto', 'auto.plc', 'auto.cpu', 'auto.dio', 'auto.aio', 'auto.exp', 'auto.hmi', 'pneu', 'hid', 'eletronica', 'doc', 'user'].forEach(k => va.LibUI.open.add(k));
+    va.ui.activeCategory = null; va.setActiveCategory('Biblioteca'); va.render(); await new Promise(r => setTimeout(r, 1200)); va.render();
+    const f = document.getElementById('folders'), lic = f.querySelector('.qlic').textContent, nav = f.textContent.replace(lic, '');
+    o.name = document.getElementById('drName').textContent; o.origin = /QElectroTech|VoltAcademy ·|hierarquia original|perfis genéricos|hardware V8|perfis de hardware|hardware:|duplicado/.exec(nav); o.lic = /QElectroTech/.test(lic) && /CC-BY 3\.0/.test(lic);
+    o.top = [...f.querySelectorAll('.ltree > details > summary span:first-child')].map(e => e.textContent);
+    const shown = [...f.querySelectorAll('[data-part],[data-qneed]')].map(e => e.dataset.part || e.dataset.qneed);
+    // 2) sem equivalentes duplicados: símbolo principal só aparece pelo componente simulável; duplicatas de geometria fora
+    o.prinShown = Object.values(P).filter(id => shown.includes('qet~' + id)); o.dupShown = shown.filter(k => k.startsWith('qet~') && (va.QetLib.row(k.slice(4)) || [])[12]).length;
+    o.search = Object.entries(P).map(([k, id]) => { const r = va.qetSearch(va.QetLib.row(id)[2]).filter(va.libVisible); return r.includes(k) && !r.includes('qet~' + id); });
+    o.visDup = I.e.filter(r => r[12] && va.libVisible('qet~' + r[0])).length; o.hidden = va.libHiddenSet().size;
+    o.count = document.getElementById('drCount').textContent === String(I.e.length + 58 - o.hidden);
+    // favoritos antigos com o símbolo principal → uma entrada (o componente simulável)
+    va.QetPrefs.set('fav', ['qet~' + P.bobina, 'bobina']); va.LibUI.open.add('fav'); va.setActiveCategory('Biblioteca'); o.fav = [...document.querySelectorAll('#folders [data-lnode="fav"] [data-part],#folders [data-lnode="fav"] [data-qneed]')].map(e => e.dataset.part || e.dataset.qneed); va.QetPrefs.set('fav', []); va.setActiveCategory('Biblioteca');
+    // 3) prévia = desenho inserido; geometria e bornes do símbolo preservados
+    { const g = document.querySelector('#folders [data-part="bobina"] svg g.sym'), ref = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ref.innerHTML = va.TYPES['qet~' + P.bobina].draw({ color: 'verde', tag: '' }, {}); o.preview = !!g && g.innerHTML === ref.innerHTML; }
+    o.terms = Object.entries(P).every(([k, id]) => { const c = va.addComp(k, 400, 400); const r = va.libApplyPrincipal(c); const ok = r && r.ok && c.type === k && c.sym === id && Object.keys(c.smap).sort().join() === Object.keys(va.TYPES_BASE[k].terms).sort().join() && new Set(Object.values(c.smap)).size === va.QetLib.defs.get(id).t.length; va.doc().comps.pop(); return ok; });
+    // 4) mesmo comportamento: exemplo 0 com todos os componentes elegíveis no desenho principal simula igual ao nativo
+    const state = () => JSON.stringify({ k: Object.keys(sim.coils).filter(x => sim.coils[x]).sort(), l: Object.keys(sim.lamps).filter(x => sim.lamps[x]).length, m: Object.values(sim.motors || {}).map(m => !!m.run) });
+    const byTag = tg => va.doc().comps.find(c => c.tag === tg), step = s => { for (let i = 0; i < s / .05; i++) va.simStep(.05); };
+    const run = () => { const st = []; va.startSim(); st.push(state()); sim.pressed.add(byTag('S1').id); va.solve(); step(.2); st.push(state()); sim.pressed.clear(); va.solve(); step(.2); st.push(state()); sim.pressed.add(byTag('S0').id); va.solve(); step(.2); sim.pressed.clear(); va.solve(); st.push(state()); va.stopSim(); return st.join('|'); };
+    va.load(va.EXAMPLES[0].build()); const nat = run(); o.natOk = nat.split('|')[1].includes('"K1"') && !nat.split('|')[3].includes('"K1"');   // cenário não trivial: S1 liga, S0 desliga
+    const d = JSON.parse(JSON.stringify(va.EXAMPLES[0].build())); va.load(d); let nb = 0;
+    for (const c of va.doc().comps) { const id = va.libPrincipalOf(c.type); if (!id) continue; const sm = va.QetBehavior.of(id).smap; for (const w of va.doc().wires) for (const e of [w.a, w.b]) if (e.c === c.id) e.t = 't' + sm[e.t]; if (va.libApplyPrincipal(c)) nb++; }
+    va.commitNow(); const json = va.serialize(); va.load(json); o.bound = nb; o.same = run() === nat; o.reopen = va.doc().comps.filter(c => c.sym).length === nb;
+    // 5) projetos antigos intactos: abrir/renderizar/salvar exemplos e projeto com símbolo principal passivo não converte nada
+    o.examples = va.EXAMPLES.every(ex => { const a = JSON.stringify(JSON.parse(JSON.stringify(ex.build()))); va.load(JSON.parse(a)); va.render(); const s1 = va.serialize(); va.load(s1); return va.serialize() === s1 && !va.doc().comps.some(c => c.sym && !JSON.parse(a).comps.find(x => x.id === c.id).sym); });
+    { const L = { project: 'legado', author: '', sheets: [{ id: 's1', name: 'F1' }], comps: [{ id: 'q1', type: 'qet~' + P.contato_na, x: 200, y: 200, rot: 0, tag: 'E1', sheet: 's1' }, { id: 'n1', type: 'bobina', x: 300, y: 200, rot: 0, tag: 'K1', sheet: 's1' }], wires: [] };
+      va.load(JSON.parse(JSON.stringify(L))); const on = va.serialize(); va.FEATURES.libQetPrincipal = false; va.load(JSON.parse(JSON.stringify(L))); const off = va.serialize(); va.FEATURES.libQetPrincipal = true;
+      o.legacy = on === off && !va.doc().comps.find(c => c.id === 'n1').sym; }   // abrir não depende da chave nova (o vínculo V9.9 de símbolo validado continua igual)
+    // 6) rollback por chave e visual didático 2D mantém o desenho nativo
+    va.FEATURES.libQetPrincipal = false; { const c = va.addComp('bobina', 10, 10); o.rollback = va.libApplyPrincipal(c) === null && !c.sym && va.libHiddenSet().size === I.e.filter(r => r[12]).length; va.doc().comps.pop(); } va.FEATURES.libQetPrincipal = true;
+    { const lk = va.ui.look; va.ui.look = '2d'; const c = va.addComp('bobina', 10, 10); o.look2d = va.libApplyPrincipal(c) === null && !c.sym; va.doc().comps.pop(); va.ui.look = lk; }
+    // 7) CPU/expansão/E/S QET: só desenho (sem conversão em CLP/módulo nativo); CLP nativo segue na Automação
+    va.load({ project: 'hw', author: '', sheets: [{ id: 's1', name: 'F1' }], comps: [], wires: [] });
+    const pick = kinds => { for (const [id, r] of va.QetHW.map) if (kinds.includes(r[1]) && va.QetLib.row(id)) return id; return null; };
+    const hwIds = ['cpu', 'di', 'ai', 'exp'].map(k => pick([k])).filter(Boolean); await va.QetLib.ensure(hwIds);
+    o.hw = hwIds.map(id => { const c = va.addComp('qet~' + id, 300, 300); va.hwOnInsert(c, { interactive: false }); va.qetAutoBind(c, { retag: true }); va.libApplyPrincipal(c); return c.type === 'qet~' + id && !c.hw && !va.TYPES[c.type].plc; });
+    o.hwN = va.doc().comps.filter(c => va.TYPES[c.type].plc).length;
+    va.load(va.EXAMPLES[0].build()); va.render(); o.plcNode = !!document.querySelector('#folders [data-part="clp"]') && document.querySelectorAll('#folders [data-lnode="auto.plc"] [data-part^="mod~"]').length > 0;
+    return o; });
+  // inserção pela interface: clique no item e na folha → tipo simulável + desenho principal
+  await b3.evaluate(() => { const va = window.__va; va.ui.look = 'sym'; va.LibUI.open.add('el'); va.LibUI.open.add('el.rel'); va.ui.activeCategory = null; va.setActiveCategory('Biblioteca'); va.render(); document.querySelector('#folders [data-part="bobina"]').scrollIntoView({ block: 'center' }); });
+  await b3.waitForTimeout(300); await b3.click('#folders [data-part="bobina"]'); await b3.waitForTimeout(150);
+  const cv = await b3.evaluate(() => { const r = document.getElementById('cv').getBoundingClientRect(); return [r.x + r.width * .6, r.y + r.height * .6]; });
+  const n0 = await b3.evaluate(() => window.__va.doc().comps.length); await b3.mouse.move(cv[0], cv[1]); await b3.mouse.click(cv[0], cv[1]); await b3.waitForTimeout(200);
+  const ui = await b3.evaluate(n0 => { const va = window.__va, c = va.doc().comps[n0]; return c && { type: c.type, sym: c.sym, ok: c.sym === va.LIB_PRINCIPAL.bobina, tag: c.tag, recent: va.QetPrefs.get('recent')[0] }; }, n0);
+  results.push(['Etapa 3: uma biblioteca "Biblioteca VoltAcademy" com Elétrica, Automação, Pneumática, Hidráulica, Eletrônica, Documentação e Meus componentes; nenhum rótulo de origem na navegação; créditos CC-BY mantidos', t.name === 'Biblioteca VoltAcademy' && !t.origin && t.lic && ['Elétrica', 'Automação / CLP', 'Pneumática', 'Hidráulica', 'Eletrônica', 'Documentação', 'Meus componentes'].every(n => t.top.includes(n))]);
+  results.push([`Etapa 3: sem equivalentes duplicados — ${Object.keys(t.search).length} símbolos principais só aparecem pelo componente simulável (navegação e busca), duplicatas de geometria fora, contagem coerente (${t.hidden} fora da navegação), favorito antigo vira uma entrada`, !t.prinShown.length && !t.dupShown && t.search.every(Boolean) && t.visDup === 0 && t.count && JSON.stringify(t.fav) === '["bobina"]']);
+  results.push(['Etapa 3: prévia mostra o desenho que será inserido; todos os símbolos principais preservam bornes (mapa nativo ↔ símbolo completo, sem borne a mais ou a menos)', t.preview && t.terms]);
+  results.push([`Etapa 3: mesmo comportamento elétrico — partida direta com ${t.bound} componentes no desenho principal simula igual ao nativo e reabre igual`, t.bound >= 5 && t.natOk && t.same && t.reopen]);
+  results.push(['Etapa 3: projetos antigos intactos (exemplos e símbolo principal passivo não são convertidos ao abrir/salvar); chave de rollback e visual didático 2D mantêm o desenho nativo', t.examples && t.legacy && t.rollback && t.look2d]);
+  results.push(['Etapa 3: CPU, E/S e expansão QET inseridas ficam só desenho (sem CLP/módulo nativo criado); CLP nativo e módulos seguem na Automação', t.hw.length >= 3 && t.hw.every(Boolean) && t.hwN === 0 && t.plcNode]);
+  results.push(['Etapa 3: inserir pela biblioteca (clique) cria o componente simulável com o desenho principal, TAG própria e entra em Recentes', !!ui && ui.type === 'bobina' && ui.ok && /^K\d+$/.test(ui.tag) && ui.recent === 'bobina']);
+  results.push(['Etapa 3 sem erros de página', errs.length === 0]); if (errs.length) console.log(errs);
+  console.log('Etapa 3 fixtures:', JSON.stringify({ ...t, search: t.search.filter(x => !x).length, top: t.top, ui }));
   await ctx.close();
 }
 
