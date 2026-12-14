@@ -1,0 +1,1977 @@
+{
+ "note": "Baseline elétrica (Etapa 1). Exemplos sem CLP; estado após cada entrada acionada/desacionada. Regravar só com decisão registrada.",
+ "examples": {
+  "00 Partida direta com selo": {
+   "rest": {
+    "coils": [],
+    "lamps": [],
+    "timers": [],
+    "motors": [],
+    "faults": [],
+    "short": false,
+    "running": true
+   },
+   "actions": [
+    {
+     "tag": "FT1",
+     "type": "ft_nf",
+     "kind": "trip",
+     "on": {
+      "coils": [],
+      "lamps": [
+       "H2"
+      ],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "FT1",
+     "type": "ft_na",
+     "kind": "trip",
+     "on": {
+      "coils": [],
+      "lamps": [
+       "H2"
+      ],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "Q1",
+     "type": "disjuntor",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "S0",
+     "type": "botao_nf",
+     "kind": "push",
+     "pressed": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "S1",
+     "type": "botao_na",
+     "kind": "push",
+     "pressed": {
+      "coils": [
+       "K1"
+      ],
+      "lamps": [
+       "H1"
+      ],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [
+       "K1"
+      ],
+      "lamps": [
+       "H1"
+      ],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    }
+   ]
+  },
+  "01 Partida direta: força e comando em 2 folhas": {
+   "rest": {
+    "coils": [],
+    "lamps": [],
+    "timers": [],
+    "motors": [
+     "M1:stop"
+    ],
+    "faults": [],
+    "short": false,
+    "running": true
+   },
+   "actions": [
+    {
+     "tag": "F1",
+     "type": "fusivel",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [
+       "F1"
+      ],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "FT1",
+     "type": "rele_termico",
+     "kind": "trip",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [
+       "FT1"
+      ],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "FT1",
+     "type": "ft_nf",
+     "kind": "trip",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [
+       "FT1"
+      ],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "Q1",
+     "type": "disjuntor_motor",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "S0",
+     "type": "botao_nf",
+     "kind": "push",
+     "pressed": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "S1",
+     "type": "botao_na",
+     "kind": "push",
+     "pressed": {
+      "coils": [
+       "K1"
+      ],
+      "lamps": [
+       "H1"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:run:horário"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [
+       "K1"
+      ],
+      "lamps": [
+       "H1"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:run:horário"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "X1",
+     "type": "fonte_3f",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    }
+   ]
+  },
+  "02 Reversão com intertravamento": {
+   "rest": {
+    "coils": [],
+    "lamps": [],
+    "timers": [],
+    "motors": [],
+    "faults": [],
+    "short": false,
+    "running": true
+   },
+   "actions": [
+    {
+     "tag": "FT1",
+     "type": "ft_nf",
+     "kind": "trip",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "S0",
+     "type": "botao_nf",
+     "kind": "push",
+     "pressed": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "S1",
+     "type": "botao_na",
+     "kind": "push",
+     "pressed": {
+      "coils": [
+       "K1"
+      ],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [
+       "K1"
+      ],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "S2",
+     "type": "botao_na",
+     "kind": "push",
+     "pressed": {
+      "coils": [
+       "K2"
+      ],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [
+       "K2"
+      ],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    }
+   ]
+  },
+  "03 Partida com sinalização temporizada": {
+   "rest": {
+    "coils": [],
+    "lamps": [],
+    "timers": [],
+    "motors": [],
+    "faults": [],
+    "short": false,
+    "running": true
+   },
+   "actions": [
+    {
+     "tag": "S0",
+     "type": "botao_nf",
+     "kind": "push",
+     "pressed": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "S1",
+     "type": "botao_na",
+     "kind": "push",
+     "pressed": {
+      "coils": [
+       "K1"
+      ],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [
+       "K1"
+      ],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    }
+   ]
+  },
+  "04 Esteira com emergência e rearme": {
+   "rest": {
+    "coils": [],
+    "lamps": [
+     "H2"
+    ],
+    "timers": [],
+    "motors": [
+     "M1:stop"
+    ],
+    "faults": [],
+    "short": false,
+    "running": true
+   },
+   "actions": [
+    {
+     "tag": "FT1",
+     "type": "rele_termico",
+     "kind": "trip",
+     "on": {
+      "coils": [],
+      "lamps": [
+       "H2"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [
+       "FT1"
+      ],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [
+       "H2"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "FT1",
+     "type": "ft_nf",
+     "kind": "trip",
+     "on": {
+      "coils": [],
+      "lamps": [
+       "H2"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [
+       "FT1"
+      ],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [
+       "H2"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "Q1",
+     "type": "disjuntor_motor",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [
+       "H2"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [
+       "H2"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "S0",
+     "type": "botao_nf",
+     "kind": "push",
+     "pressed": {
+      "coils": [],
+      "lamps": [
+       "H2"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [],
+      "lamps": [
+       "H2"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "S1",
+     "type": "botao_na",
+     "kind": "push",
+     "pressed": {
+      "coils": [],
+      "lamps": [
+       "H2"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [],
+      "lamps": [
+       "H2"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "S2",
+     "type": "botao_na",
+     "kind": "push",
+     "pressed": {
+      "coils": [
+       "KA1"
+      ],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [
+       "KA1"
+      ],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "SE1",
+     "type": "emergencia",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [
+       "H2"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [
+       "H2"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "X1",
+     "type": "fonte_3f",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [
+       "H2"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [
+       "H2"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    }
+   ]
+  },
+  "05 Temporização na energização (TON)": {
+   "rest": {
+    "coils": [],
+    "lamps": [],
+    "timers": [],
+    "motors": [],
+    "faults": [],
+    "short": false,
+    "running": true
+   },
+   "actions": [
+    {
+     "tag": "S0",
+     "type": "botao_nf",
+     "kind": "push",
+     "pressed": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "S1",
+     "type": "botao_na",
+     "kind": "push",
+     "pressed": {
+      "coils": [
+       "K1"
+      ],
+      "lamps": [
+       "H1"
+      ],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [
+       "K1"
+      ],
+      "lamps": [
+       "H1"
+      ],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    }
+   ]
+  },
+  "06 Temporização na desenergização (TOF)": {
+   "rest": {
+    "coils": [],
+    "lamps": [],
+    "timers": [],
+    "motors": [],
+    "faults": [],
+    "short": false,
+    "running": true
+   },
+   "actions": [
+    {
+     "tag": "S1",
+     "type": "seletora",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [
+       "H1"
+      ],
+      "timers": [
+       "KT1"
+      ],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [
+       "H1"
+      ],
+      "timers": [
+       "KT1"
+      ],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    }
+   ]
+  },
+  "07 Pulso temporizado": {
+   "rest": {
+    "coils": [],
+    "lamps": [],
+    "timers": [],
+    "motors": [],
+    "faults": [],
+    "short": false,
+    "running": true
+   },
+   "actions": [
+    {
+     "tag": "S1",
+     "type": "botao_na",
+     "kind": "push",
+     "pressed": {
+      "coils": [
+       "K1"
+      ],
+      "lamps": [
+       "H1"
+      ],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [
+       "K1"
+      ],
+      "lamps": [
+       "H1"
+      ],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    }
+   ]
+  },
+  "08 Temporização cíclica (pisca-pisca)": {
+   "rest": {
+    "coils": [],
+    "lamps": [],
+    "timers": [],
+    "motors": [],
+    "faults": [],
+    "short": false,
+    "running": true
+   },
+   "actions": [
+    {
+     "tag": "S1",
+     "type": "seletora",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [
+       "H1"
+      ],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    }
+   ]
+  },
+  "09 Alarme temporizado": {
+   "rest": {
+    "coils": [],
+    "lamps": [],
+    "timers": [],
+    "motors": [],
+    "faults": [],
+    "short": false,
+    "running": true
+   },
+   "actions": [
+    {
+     "tag": "B1",
+     "type": "sensor",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "S2",
+     "type": "botao_na",
+     "kind": "push",
+     "pressed": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    }
+   ]
+  },
+  "10 Partida estrela-triângulo": {
+   "rest": {
+    "coils": [],
+    "lamps": [],
+    "timers": [],
+    "motors": [
+     "M1:stop"
+    ],
+    "faults": [],
+    "short": false,
+    "running": true
+   },
+   "actions": [
+    {
+     "tag": "FT1",
+     "type": "rele_termico",
+     "kind": "trip",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [
+       "FT1"
+      ],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "FT1",
+     "type": "ft_nf",
+     "kind": "trip",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [
+       "FT1"
+      ],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "Q1",
+     "type": "disjuntor_motor",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "S0",
+     "type": "botao_nf",
+     "kind": "push",
+     "pressed": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "S1",
+     "type": "botao_na",
+     "kind": "push",
+     "pressed": {
+      "coils": [
+       "K1",
+       "K2"
+      ],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:run:horário"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [
+       "K1",
+       "K2"
+      ],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:run:horário"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "X1",
+     "type": "fonte_3f",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    }
+   ]
+  },
+  "11 Flip-flop com um botão": {
+   "rest": {
+    "coils": [],
+    "lamps": [],
+    "timers": [],
+    "motors": [],
+    "faults": [],
+    "short": false,
+    "running": true
+   },
+   "actions": [
+    {
+     "tag": "S1",
+     "type": "botao_na",
+     "kind": "push",
+     "pressed": {
+      "coils": [
+       "K1",
+       "KA1"
+      ],
+      "lamps": [
+       "H1"
+      ],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [
+       "K1"
+      ],
+      "lamps": [
+       "H1"
+      ],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "S1",
+     "type": "botao_na",
+     "kind": "push",
+     "pressed": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    }
+   ]
+  },
+  "12 Semáforo de cruzamento (2 grupos) com modo manual e emergência": {
+   "rest": {
+    "coils": [],
+    "lamps": [],
+    "timers": [],
+    "motors": [],
+    "faults": [],
+    "short": false,
+    "running": true
+   },
+   "actions": [
+    {
+     "tag": "S0",
+     "type": "botao_nf",
+     "kind": "push",
+     "pressed": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "S1",
+     "type": "botao_na",
+     "kind": "push",
+     "pressed": {
+      "coils": [
+       "K1"
+      ],
+      "lamps": [
+       "H2",
+       "H5"
+      ],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [
+       "K1"
+      ],
+      "lamps": [],
+      "timers": [
+       "KT4"
+      ],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "SA1",
+     "type": "seletora",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "SA1",
+     "type": "seletora_nf",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "SE1",
+     "type": "emergencia",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    }
+   ]
+  },
+  "13 Caixa d’água automática": {
+   "rest": {
+    "coils": [],
+    "lamps": [],
+    "timers": [],
+    "motors": [
+     "M1:stop"
+    ],
+    "faults": [],
+    "short": false,
+    "running": true
+   },
+   "actions": [
+    {
+     "tag": "B1",
+     "type": "boia_na",
+     "kind": "toggle",
+     "on": {
+      "coils": [
+       "K1"
+      ],
+      "lamps": [
+       "H1"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:run:horário"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [
+       "K1"
+      ],
+      "lamps": [
+       "H1"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:run:horário"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "B2",
+     "type": "boia_nf",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "FT1",
+     "type": "rele_termico",
+     "kind": "trip",
+     "on": {
+      "coils": [],
+      "lamps": [
+       "H2"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [
+       "FT1"
+      ],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "FT1",
+     "type": "ft_nf",
+     "kind": "trip",
+     "on": {
+      "coils": [],
+      "lamps": [
+       "H2"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [
+       "FT1"
+      ],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "FT1",
+     "type": "ft_na",
+     "kind": "trip",
+     "on": {
+      "coils": [],
+      "lamps": [
+       "H2"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [
+       "FT1"
+      ],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "Q1",
+     "type": "disjuntor_motor",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "S0",
+     "type": "botao_nf",
+     "kind": "push",
+     "pressed": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "S1",
+     "type": "botao_na",
+     "kind": "push",
+     "pressed": {
+      "coils": [
+       "K1"
+      ],
+      "lamps": [
+       "H1"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:run:horário"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [
+       "K1"
+      ],
+      "lamps": [
+       "H1"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:run:horário"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "X1",
+     "type": "fonte_3f",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    }
+   ]
+  },
+  "14 Portão deslizante": {
+   "rest": {
+    "coils": [],
+    "lamps": [],
+    "timers": [],
+    "motors": [
+     "M1:stop"
+    ],
+    "faults": [],
+    "short": false,
+    "running": true
+   },
+   "actions": [
+    {
+     "tag": "B1",
+     "type": "fotocelula_nf",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "FC1",
+     "type": "fim_curso_nf",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "FC2",
+     "type": "fim_curso_nf",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "Q1",
+     "type": "disjuntor_motor",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "S0",
+     "type": "botao_nf",
+     "kind": "push",
+     "pressed": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "S1",
+     "type": "botao_na",
+     "kind": "push",
+     "pressed": {
+      "coils": [
+       "K1"
+      ],
+      "lamps": [
+       "H1"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:run:horário"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [
+       "K1"
+      ],
+      "lamps": [
+       "H1"
+      ],
+      "timers": [],
+      "motors": [
+       "M1:run:horário"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "S2",
+     "type": "botao_na",
+     "kind": "push",
+     "pressed": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "released": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "X1",
+     "type": "fonte_3f",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [
+       "M1:stop"
+      ],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    }
+   ]
+  }
+ }
+}

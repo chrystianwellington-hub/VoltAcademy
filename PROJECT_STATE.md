@@ -1,6 +1,13 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-12 · Fase atual: **V9.10 fase A concluída, aguardando aprovação para a fase B** (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
+Atualizado em: 2026-12-14 · Fase atual: **Plano em 8 etapas — Etapa 1 (auditoria e baseline) concluída, aguardando aprovação**; relatório em `docs/ETAPA1_AUDITORIA.md`. Antes: V9.10 fase A concluída (fases B–E sobrepostas ao plano, aguardando decisão) (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
+
+## Plano em 8 etapas — Etapa 1: auditoria e baseline (concluída, aguardando aprovação)
+- Commit auditado / ponto de rollback: `893418b`. Nenhuma alteração funcional (simulador e `dist/` intactos).
+- Relatório: `docs/ETAPA1_AUDITORIA.md` (mapa dos subsistemas, matriz QET, inventário elétrico, CLP, ordem de migração, flags/rollback, decisões pendentes).
+- Nova baseline elétrica: `tests/baseline-eletrica.test.mjs` + `tests/baseline/eletrica-baseline.json` (`npm run test:eletrica`): 32 cenários + 15 exemplos sem CLP (63 entradas). Regravar só com decisão registrada aqui.
+- Resultados (2026-12-14): test:eletrica 32/32 + 15/15 · npm test 672/672 · baseline-v8 141/141 · qet-library 9/9 · test:web 6/6 · lint OK · qet-validate 68/68.
+- Decisões pendentes: V9.11 × CLP congelado; rótulos de origem na biblioteca (Etapa 3); V9.10 fases B–E.
 
 ## V9.10 — simulação e renderização universais (em andamento, somente Web, fases A–E com aprovação entre fases)
 Base real: V9.11 (`f795a02`), não a V9.9 citada na especificação. Ponto de reversão da fase A: `f795a02` (`git revert` do commit da fase A).
