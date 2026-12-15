@@ -1,5 +1,10 @@
 # Changelog
 
+## Não publicado — Tarefa 4 · T4-A: propriedades de folha e grade (somente Web; branch `feature/sheet-grid-props`)
+- Réguas horizontal e vertical independentes, moldura opcional, margens da área de trabalho.
+- Cartucho com posição (canto, faixa inferior, faixa lateral) e dimensão; bloqueio quando cobriria itens.
+- Campos opcionais; folhas sem eles idênticas byte a byte; `.qet` exporta `displaycols/displayrows`.
+
 ## Não publicado — Tarefa 3 · T3-1: área de trabalho independente do papel (somente Web; branch `feature/workspace-paper`)
 - Campo opcional `sheet.area` (célula em mm): a folha é medida em células e não depende mais do papel. +Coluna/+Linha nunca encolhem a célula.
 - Diálogo "Área de trabalho…" com prévia de referências que mudam, bloqueio de itens fora da área, preenchimento a partir de um papel e desfazer.
