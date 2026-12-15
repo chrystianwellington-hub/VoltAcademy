@@ -1,5 +1,9 @@
 # Changelog
 
+## Não publicado — Tarefa 5 · T5-A: motor de numeração automática (somente Web; branch `feature/autonum-engine`)
+- Motor puro de regras de numeração (texto fixo, contadores do projeto/por folha/por instalação, 2/3 dígitos, máscara de zeros, cíclico com transporte, letras, folha, instalação, localização, linha/coluna, prefixo) e conversão fórmula ⇄ partes no formato do QElectroTech.
+- Modelo opcional `doc.autonum`, `sheet.an`, `w.nf`/`c.nf`/`c.an` com sanitização; sem regras o arquivo e o comportamento ficam idênticos. Ainda sem interface.
+
 ## Não publicado — Tarefa 3 · T3-3/T3-4: papel de saída do PDF e mosaico (somente Web; branch `feature/pdf-paper-tiling`)
 - Diálogo Exportar PDF com papel (automático, A5–A0, personalizado), orientação automática/retrato/paisagem, margens e escala ajustar / 1:1 / mosaico, prévia da página e aviso de legibilidade (< 1,8 mm) com sugestões clicáveis.
 - Mosaico em várias páginas com 10 mm de sobreposição, marcas de corte e rótulo "página k/n · colunas · linhas"; limite de 48 páginas por folha.

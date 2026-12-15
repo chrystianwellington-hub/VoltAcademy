@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build-standalone.mjs",
-    "test": "node scripts/build-standalone.mjs && node tests/simulacao.test.mjs && node tests/etapa6-simulacao-qet.test.mjs && node tests/etapa7-editor-qet.test.mjs && node tests/etapa8-editor-avancado.test.mjs && node tests/etapa1-ampliacao-folha.test.mjs && node tests/tarefa3-area-trabalho.test.mjs && node tests/tarefa4a-grade-cartucho.test.mjs && node tests/tarefa4b-modelos-cartucho.test.mjs && node tests/tarefa4c-variaveis-cartucho.test.mjs && node tests/tarefa4d-editor-cartucho.test.mjs && node tests/tarefa4e-titleblock-qet.test.mjs && node tests/tarefa3-papel-pdf.test.mjs",
+    "test": "node scripts/build-standalone.mjs && node tests/simulacao.test.mjs && node tests/etapa6-simulacao-qet.test.mjs && node tests/etapa7-editor-qet.test.mjs && node tests/etapa8-editor-avancado.test.mjs && node tests/etapa1-ampliacao-folha.test.mjs && node tests/tarefa3-area-trabalho.test.mjs && node tests/tarefa4a-grade-cartucho.test.mjs && node tests/tarefa4b-modelos-cartucho.test.mjs && node tests/tarefa4c-variaveis-cartucho.test.mjs && node tests/tarefa4d-editor-cartucho.test.mjs && node tests/tarefa4e-titleblock-qet.test.mjs && node tests/tarefa3-papel-pdf.test.mjs && node tests/tarefa5a-autonum-motor.test.mjs",
     "test:variaveis": "node scripts/build-standalone.mjs && node tests/tarefa4c-variaveis-cartucho.test.mjs",
     "test:modelos": "node scripts/build-standalone.mjs && node tests/tarefa4b-modelos-cartucho.test.mjs",
     "test:grade": "node scripts/build-standalone.mjs && node tests/tarefa4a-grade-cartucho.test.mjs",
@@ -27,7 +27,8 @@
     "test:web": "node scripts/build-web.mjs && node tests/web-deploy.test.mjs",
     "test:editor": "node scripts/build-standalone.mjs && node tests/tarefa4d-editor-cartucho.test.mjs",
     "test:titleblock": "node scripts/build-standalone.mjs && node tests/tarefa4e-titleblock-qet.test.mjs",
-    "test:papel": "node scripts/build-standalone.mjs && node tests/tarefa3-papel-pdf.test.mjs"
+    "test:papel": "node scripts/build-standalone.mjs && node tests/tarefa3-papel-pdf.test.mjs",
+    "test:autonum": "node scripts/build-standalone.mjs && node tests/tarefa5a-autonum-motor.test.mjs"
   },
   "devDependencies": {
     "@capacitor/cli": "7.6.11",

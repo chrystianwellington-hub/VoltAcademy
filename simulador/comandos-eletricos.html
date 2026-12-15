@@ -1887,6 +1887,171 @@ const SIZES = { A5: [210, 148], A4: [297, 210], A3: [420, 297], A2: [594, 420], 
 // Tarefa 3 · T3-3/T3-4: papel de saída (PDF e impressão); limites em mm, escala do mosaico em %
 const PDF_MODES = { fit: 'Ajustar desenho inteiro à página', one: 'Tamanho real (1:1)', tile: 'Mosaico em várias páginas' };
 const PDF_OUT = { margin: [0, 50], tile: [10, 400], custom: [50, 5000], overlap: 10, maxTiles: 48, minText: 1.8, tileMargin: 8, defMargin: 10 };
+// =====================================================================
+// Tarefa 5-A · Numeração automática — motor puro (sem interface)
+// Comportamento e formato lidos do QElectroTech (b4ee2fb) como referência; nenhum código GPL copiado.
+// Dados (todos opcionais; formato version 6 inalterado; sem doc.autonum o projeto se comporta como antes):
+//   doc.autonum = { cond|elem|folio: { cur, schemes: { id: { title, parts: [Parte], perPrefix? } }, policy, freezeNew }, status }
+//   Parte = { t, v, inc, init, mod, fmt }  ·  sheet.an = id da regra de folha  ·  w.nf / c.nf = número/TAG congelado  ·  c.an = regra do elemento
+// =====================================================================
+const AN_KINDS = { cond: 'Condutor', elem: 'Elemento', folio: 'Folha' };
+const AN_POLICY = { both: 'Ambos', new: 'Só novos', existing: 'Só existentes', off: 'Desabilitado' };
+const AN_STATUS = { dev: 'Em desenvolvimento', install: 'Instalando', built: 'Construído' };
+// tipo: { l: rótulo, k: token da fórmula (contadores: base de %<k>_N), n: 1 numérico | 2 letra, d: dígitos mínimos, per: 'sheet'|'plant' }
+const AN_PART = {
+  string: { l: 'Texto fixo' },
+  unit: { l: 'Número', k: 'sequ', n: 1, d: 1 },
+  ten: { l: 'Número (2 dígitos)', k: 'seqt', n: 1, d: 2 },
+  hundred: { l: 'Número (3 dígitos)', k: 'seqh', n: 1, d: 3 },
+  unitfolio: { l: 'Número por folha', k: 'sequf', n: 1, d: 1, per: 'sheet' },
+  tenfolio: { l: 'Número por folha (2 dígitos)', k: 'seqtf', n: 1, d: 2, per: 'sheet' },
+  hundredfolio: { l: 'Número por folha (3 dígitos)', k: 'seqhf', n: 1, d: 3, per: 'sheet' },
+  wrap: { l: 'Cíclico (com módulo)', k: 'seqw', n: 1, d: 1 },
+  alpha: { l: 'Letra (a, b … z, aa)', k: 'seqa', n: 2 },
+  unitplant: { l: 'Número por instalação', k: 'sequ', n: 1, d: 1, per: 'plant', ro: 1 },
+  idfolio: { l: 'Nº de ordem da folha', f: '%id' },
+  folio: { l: 'Rótulo da folha', f: '%F' },
+  plant: { l: 'Instalação (=)', f: '%M' },
+  locmach: { l: 'Localização (+)', f: '%LM' },
+  elementline: { l: 'Linha da grade', f: '%l' },
+  elementcolumn: { l: 'Coluna da grade', f: '%c' },
+  elementprefix: { l: 'Prefixo do elemento', f: '%prefix' },
+};
+const AN_ID = /^[A-Za-z0-9_-]{1,40}$/, AN_LIM = { parts: 12, schemes: 40, text: 40, val: 1e6, inc: 1000, mod: 1000, fmt: 6, steps: 20000 };
+const anInt = (v, lo, hi, def) => { const n = Math.round(+v); return Number.isFinite(n) && n >= lo && n <= hi ? n : def; };
+function anPartSan(p) {
+  if (!p || typeof p !== 'object' || !AN_PART[p.t]) return null;
+  const P = AN_PART[p.t], o = { t: p.t };
+  if (p.t === 'string') { o.v = String(p.v == null ? '' : p.v).replace(/[<>"'`\u0000-\u001f]/g, '').slice(0, AN_LIM.text); return o; }
+  if (!P.n) return o;
+  if (P.n === 2) o.v = /^[a-zA-Z]{1,4}$/.test(p.v || '') ? p.v : 'a';
+  else o.v = anInt(p.v, 0, AN_LIM.val, p.t === 'wrap' ? 0 : 1);
+  o.inc = anInt(p.inc, 0, AN_LIM.inc, 1);
+  if (P.per || p.init != null) o.init = P.n === 2 ? (/^[a-zA-Z]{1,4}$/.test(p.init || '') ? p.init : 'a') : anInt(p.init, 0, AN_LIM.val, 1);
+  if (p.t === 'wrap') o.mod = anInt(p.mod, 0, AN_LIM.mod, 0);
+  if (typeof p.fmt === 'string' && /^0{1,6}$/.test(p.fmt)) o.fmt = p.fmt;
+  return o;
+}
+function anSchemeSan(s) {
+  if (!s || typeof s !== 'object' || !Array.isArray(s.parts)) return null;
+  const parts = s.parts.slice(0, AN_LIM.parts).map(anPartSan).filter(Boolean); if (!parts.length) return null;
+  const o = { title: String(s.title || 'Regra').replace(/[<>"'`\u0000-\u001f]/g, '').trim().slice(0, AN_LIM.text) || 'Regra', parts };
+  if (s.perPrefix === true) o.perPrefix = true;
+  return o;
+}
+function anSan(a) {
+  if (!a || typeof a !== 'object' || Array.isArray(a)) return undefined;
+  const o = {}; let any = false;
+  for (const k of Object.keys(AN_KINDS)) {
+    const c = a[k]; if (!c || typeof c !== 'object') continue;
+    const schemes = {}; let n = 0;
+    if (c.schemes && typeof c.schemes === 'object') for (const [id, s] of Object.entries(c.schemes)) { if (!AN_ID.test(id) || n >= AN_LIM.schemes) continue; const v = anSchemeSan(s); if (v) { schemes[id] = v; n++; } }
+    const e = { schemes };
+    if (typeof c.cur === 'string' && schemes[c.cur]) e.cur = c.cur;
+    if (AN_POLICY[c.policy]) e.policy = c.policy;
+    if (k !== 'folio' && c.freezeNew === true) e.freezeNew = true;
+    if (n || e.policy || e.freezeNew) { o[k] = e; any = true; }
+  }
+  if (AN_STATUS[a.status]) { o.status = a.status; any = true; }
+  return any ? o : undefined;
+}
+// regras padrão: reproduzem o comportamento atual (fio: 1, 2, 3…; TAG: prefixo + número por prefixo; folha: nº de ordem)
+function anDefault(kind) {
+  if (kind === 'cond') return { title: 'Padrão', parts: [{ t: 'unit', v: 1, inc: 1 }] };
+  if (kind === 'elem') return { title: 'Padrão', parts: [{ t: 'elementprefix' }, { t: 'unit', v: 1, inc: 1 }], perPrefix: true };
+  return { title: 'Padrão', parts: [{ t: 'idfolio' }] };
+}
+function anCfg(d, kind) { const a = (d && d.autonum) || {}, c = a[kind] || {}; return { policy: c.policy || 'both', freezeNew: !!c.freezeNew, cur: c.cur || '', schemes: c.schemes || {} }; }
+function anScheme(d, kind, id) { const c = anCfg(d, kind), k = id === undefined ? c.cur : id; return (k && c.schemes[k]) || anDefault(kind); }
+// ---- contadores ----
+function anAlphaInc(s) {
+  if (!s) return 'a';
+  const a = s.split(''); let i = a.length - 1;
+  while (i >= 0 && /[zZ]/.test(a[i])) { a[i] = a[i] === 'Z' ? 'A' : 'a'; i--; }
+  if (i < 0) a.unshift('a'); else a[i] = String.fromCharCode(a[i].charCodeAt(0) + 1);
+  return a.join('');
+}
+function anPad(n, p) { const P = AN_PART[p.t], w = p.fmt ? p.fmt.length : P.d || 1, s = String(Math.abs(n)); return (n < 0 ? '-' : '') + s.padStart(w, '0'); }
+function anCarry(parts, vals, from) {   // +1 na parte numérica anterior mais próxima; cíclica que estoura propaga para trás
+  for (let j = from; j >= 0; j--) {
+    const p = parts[j]; if (!AN_PART[p.t].n || AN_PART[p.t].n === 2) continue;
+    vals[j] += 1;
+    if (p.t === 'wrap' && p.mod > 0 && vals[j] >= p.mod) { vals[j] -= p.mod; anCarry(parts, vals, j - 1); }
+    return;
+  }
+}
+function anStep(parts, vals) {   // avança todas as partes contadoras pelo incremento (como a referência)
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i], P = AN_PART[p.t]; if (!P.n) continue;
+    if (P.n === 2) { for (let k = 0; k < (p.inc || 0); k++) vals[i] = anAlphaInc(vals[i]); continue; }
+    const before = vals[i]; vals[i] = before + (p.inc || 0);
+    if (p.t === 'wrap' && p.mod > 0 && vals[i] >= p.mod) { vals[i] %= p.mod; anCarry(parts, vals, i - 1); }
+  }
+  return vals;
+}
+// ctx: { id, F, M, LM, c, l, prefix, sheet }
+function anLabel(parts, vals, ctx = {}) {
+  let s = '';
+  parts.forEach((p, i) => {
+    const P = AN_PART[p.t];
+    if (p.t === 'string') s += p.v || '';
+    else if (P.n === 2) s += vals[i];
+    else if (P.n) s += anPad(vals[i], p);
+    else s += ({ idfolio: ctx.id, folio: ctx.F, plant: ctx.M, locmach: ctx.LM, elementline: ctx.l, elementcolumn: ctx.c, elementprefix: ctx.prefix }[p.t]) ?? '';
+  });
+  return s;
+}
+// Gera rótulos para uma lista ordenada de contextos. Não altera a regra recebida.
+// opts.taken: Set de rótulos já usados (congelados/fora do escopo) que devem ser pulados; opts.unique: também não repete rótulos gerados aqui.
+// Retorna { labels, parts } — parts = a regra com os contadores de projeto avançados (o "próximo valor").
+function anRun(scheme, ctxs, opts = {}) {
+  const parts = scheme.parts, taken = new Set(opts.taken || []), state = new Map();
+  const keyOf = (p, ctx) => { const P = AN_PART[p.t]; return (P.per === 'sheet' ? 's:' + (ctx.sheet ?? '') : P.per === 'plant' ? 'p:' + (ctx.M ?? '') : 'g') + (scheme.perPrefix ? '|' + (ctx.prefix ?? '') : ''); };
+  const get = (p, i, ctx) => { const k = i + '@' + keyOf(p, ctx); if (!state.has(k)) state.set(k, AN_PART[p.t].per ? (p.init ?? p.v) : p.v); return k; };
+  const labels = [];
+  for (const ctx of ctxs) {
+    let guard = 0, label;
+    for (;;) {
+      const keys = parts.map((p, i) => AN_PART[p.t].n ? get(p, i, ctx) : null), vals = keys.map(k => k ? state.get(k) : null);
+      label = anLabel(parts, vals, ctx); const was = vals.join('\u0001');
+      anStep(parts, vals); keys.forEach((k, i) => { if (k) state.set(k, vals[i]); });
+      if (!taken.has(label) || ++guard > AN_LIM.steps || vals.join('\u0001') === was) break;   // incremento 0: não há como pular
+    }
+    if (opts.unique) taken.add(label); labels.push(label);
+  }
+  const out = parts.map((p, i) => { const P = AN_PART[p.t]; if (!P.n || P.per) return { ...p }; const k = i + '@g' + (scheme.perPrefix ? '|' : ''); return state.has(k) && !scheme.perPrefix ? { ...p, v: state.get(k) } : { ...p }; });
+  return { labels, parts: out };
+}
+// prévia de N números a partir do valor atual (para o editor de regras)
+function anPreview(scheme, n = 5, ctx = { id: 1, F: '1', sheet: 's1', prefix: 'K', c: 1, l: 'A' }) { return anRun(scheme, Array.from({ length: n }, () => ({ ...ctx }))).labels; }
+// ---- fórmula (formato .qet) ----
+function anFormula(parts) {
+  const cnt = {}; let f = '';
+  for (const p of parts) {
+    const P = AN_PART[p.t];
+    if (p.t === 'string') f += p.v || '';
+    else if (P.k) { cnt[P.k] = (cnt[P.k] || 0) + 1; f += '%' + P.k + '_' + cnt[P.k]; }
+    else f += P.f;
+  }
+  return f;
+}
+const AN_TOK = [['%sequf_', 'unitfolio'], ['%seqtf_', 'tenfolio'], ['%seqhf_', 'hundredfolio'], ['%sequ_', 'unit'], ['%seqt_', 'ten'], ['%seqh_', 'hundred'], ['%seqw_', 'wrap'], ['%seqa_', 'alpha'],
+  ['%prefix', 'elementprefix'], ['%id', 'idfolio'], ['%LM', 'locmach'], ['%F', 'folio'], ['%M', 'plant'], ['%c', 'elementcolumn'], ['%l', 'elementline']];
+// fórmula → partes (valores padrão nos contadores; texto não reconhecido vira texto fixo)
+function anParts(formula) {
+  const s = String(formula || ''), parts = []; let lit = '', i = 0;
+  const flush = () => { if (lit) { parts.push({ t: 'string', v: lit }); lit = ''; } };
+  while (i < s.length) {
+    const m = s[i] === '%' && AN_TOK.find(([k]) => s.startsWith(k, i));
+    if (!m) { lit += s[i++]; continue; }
+    flush(); i += m[0].length;
+    if (m[0].endsWith('_')) { const d = /^\d+/.exec(s.slice(i)); if (d) i += d[0].length; }
+    parts.push(anPartSan({ t: m[1] }));
+  }
+  flush(); return parts.slice(0, AN_LIM.parts);
+}
+// contexto de um item no projeto
+function anCtx(d, sh, extra = {}) { const m = d.meta || {}; return { id: sheetNo(d, sh.id), F: folioLabel(d, sh), M: sh.plant || m.plant || '', LM: sh.loc || m.loc || '', sheet: sh.id, ...extra }; }
 const MM = 4;
 function sheetBaseDims(sh) { if (sh && sh.size === 'custom' && sh.w > 0 && sh.h > 0) return [sh.w * MM, sh.h * MM]; const [a, b] = SIZES[(sh && sh.size) || 'A3'] || SIZES.A3; const land = !sh || sh.orient !== 'retrato'; return land ? [a * MM, b * MM] : [b * MM, a * MM]; }
 // ===== Motor geométrico da folha (fonte única) =====
@@ -2072,7 +2237,7 @@ function normalizeWireNumbers() {
 const netOfWire = w => wireNets().find(n => n.includes(w)) || [w];
 function endLabel(e) { const c = compById(e.c); if (!c) return '?'; const T0 = TYPES[c.type], n = T0.nums[e.t] || (Object.keys(T0.terms).length > 1 ? e.t.toUpperCase() : ''); return `${c.tag || T0.name}${n ? ':' + n : ''}`; }
 // ---------- History & persistence ----------
-function serialize() { for (const c of doc.comps) if (c._plcNew && $('#modal').hidden) delete c._plcNew; return JSON.stringify({ app: PLATFORM, kind: 'comandos-eletricos', version: 6, pid: doc.pid || undefined, elec: doc.elec || undefined, app: doc.app || undefined, project: doc.project, author: doc.author, company: doc.company || '', pdesc: doc.pdesc || '', pdfFmt: doc.pdfFmt || undefined, hmi: doc.hmi ? { ...doc.hmi, _open: undefined } : undefined, logoSize: doc.logo && doc.logoSize ? doc.logoSize : undefined, logo: doc.logo || '', dateAuto: doc.dateAuto !== false, date: doc.date || '', dateIso: doc.dateIso || '', meta: doc.meta || undefined, disc: Array.isArray(doc.disc) ? doc.disc : undefined, revs: doc.revs && doc.revs.length ? doc.revs : undefined, vars: doc.vars || undefined, tbt: doc.tbt || undefined, qx: doc.qx || undefined, sheets: doc.sheets, comps: doc.comps, wires: doc.wires, symbols: qetUsedDefs() }); }
+function serialize() { for (const c of doc.comps) if (c._plcNew && $('#modal').hidden) delete c._plcNew; return JSON.stringify({ app: PLATFORM, kind: 'comandos-eletricos', version: 6, pid: doc.pid || undefined, elec: doc.elec || undefined, app: doc.app || undefined, project: doc.project, author: doc.author, company: doc.company || '', pdesc: doc.pdesc || '', pdfFmt: doc.pdfFmt || undefined, autonum: doc.autonum || undefined, hmi: doc.hmi ? { ...doc.hmi, _open: undefined } : undefined, logoSize: doc.logo && doc.logoSize ? doc.logoSize : undefined, logo: doc.logo || '', dateAuto: doc.dateAuto !== false, date: doc.date || '', dateIso: doc.dateIso || '', meta: doc.meta || undefined, disc: Array.isArray(doc.disc) ? doc.disc : undefined, revs: doc.revs && doc.revs.length ? doc.revs : undefined, vars: doc.vars || undefined, tbt: doc.tbt || undefined, qx: doc.qx || undefined, sheets: doc.sheets, comps: doc.comps, wires: doc.wires, symbols: qetUsedDefs() }); }
 // ---------- Global session state (single source of truth) ----------
 // sessionStatus: idle | active · activeProject: name or null · simulationRunning mirrors the engine · lastSavedProject: persisted reference only
 const Session = { status: 'idle', activeProject: null, lastSavedProject: null, get active() { return this.status === 'active'; }, get simulationRunning() { return !!sim.running; } };
@@ -2126,12 +2291,13 @@ function load(json, { keepHistory = false, activate = true } = {}) {
   if (!d || !Array.isArray(d.comps) || !Array.isArray(d.wires)) throw new Error('Arquivo sem componentes ou fios.');
   const LR = loadRepair(d);   // V9.7: entradas inválidas são descartadas/corrigidas e relatadas, nunca derrubam o projeto
   for (const c of d.comps) migratePlcComp(c);
+  for (const x of [...d.comps, ...d.wires]) { if (!x || typeof x !== 'object') continue; if (x.nf !== undefined && x.nf !== true) delete x.nf; if (x.an !== undefined && !(typeof x.an === 'string' && AN_ID.test(x.an))) delete x.an; }   // T5-A: congelado / regra (opcionais)
   if (qetPrepareLoad(d)) setTimeout(() => flash('Projeto com símbolo QElectroTech sem definição: marcado com "?".'), 0);
   for (const c of d.comps) if (!TYPES[c.type]) throw new Error(`Componente desconhecido: ${c.type}`);
   const sheets = (Array.isArray(d.sheets) && d.sheets.length ? d.sheets : [{ id: 's1', name: 'Folha 1' }]).map(s => ({ id: s.id, name: s.name || 'Folha', desc: s.desc || '', size: SIZES[s.size] || s.size === 'custom' ? s.size : 'A3', ...(s.size === 'custom' ? { w: Math.min(SHEET_CUSTOM[1], Math.max(SHEET_CUSTOM[0], Math.round(+s.w) || 420)), h: Math.min(SHEET_CUSTOM[1], Math.max(SHEET_CUSTOM[0], Math.round(+s.h) || 297)) } : {}), ...(s.folio ? { folio: String(s.folio).slice(0, 24) } : {}), orient: s.orient === 'retrato' ? 'retrato' : 'paisagem', cols: Math.min(SHEET_MAXC, Math.max(SHEET_MIN, +s.cols || 12)), rows: Math.min(SHEET_MAXR, Math.max(SHEET_MIN, +s.rows || 6)), ...sheetExtra(s), ...(qxSan(s.qx) ? { qx: qxSan(s.qx) } : {}) }));
   const ids = new Set(sheets.map(s => s.id));
   const ap = d.app && typeof d.app === 'object' && ApplicationRegistry.get(d.app.id) ? { id: d.app.id, mode: d.app.mode === 'exercise' ? 'exercise' : 'example', session: d.app.session || '', started: d.app.started || '', results: d.app.results && typeof d.app.results === 'object' ? d.app.results : {}, hints: d.app.hints && typeof d.app.hints === 'object' ? d.app.hints : {}, validatedAt: d.app.validatedAt || '' } : null;
-  doc = { pid: /^P[0-9a-f]{10}$/.test(d.pid || '') ? d.pid : undefined,   /* V9.5: criado sob demanda por EngModel.projectId (projetos V8 salvam idênticos) */ app: ap, elec: ProjectElectricalConfig.sanitize(d.elec), project: d.project || 'Projeto sem nome', author: d.author || '', hmi: sanitizeHmi(d.hmi, d.project), logoSize: Array.isArray(d.logoSize) && d.logoSize.length === 2 && d.logoSize.every(v => v > 0 && v < 10000) ? d.logoSize.map(Math.round) : undefined, company: String(d.company || '').slice(0, 60), pdesc: String(d.pdesc || '').slice(0, 160), pdfFmt: pdfFmtSan(d.pdfFmt), logo: safeImageData(d.logo), dateAuto: d.dateAuto !== false, date: d.date || '', dateIso: d.dateIso || '', meta: sanitizeMeta(d.meta), disc: discSanitize(d.disc), revs: sanitizeRevs(d.revs), vars: sanitizeVars(d.vars), tbt: sanitizeTbt(d.tbt), qx: qxSan(d.qx), sheets,
+  doc = { pid: /^P[0-9a-f]{10}$/.test(d.pid || '') ? d.pid : undefined,   /* V9.5: criado sob demanda por EngModel.projectId (projetos V8 salvam idênticos) */ app: ap, elec: ProjectElectricalConfig.sanitize(d.elec), project: d.project || 'Projeto sem nome', author: d.author || '', hmi: sanitizeHmi(d.hmi, d.project), logoSize: Array.isArray(d.logoSize) && d.logoSize.length === 2 && d.logoSize.every(v => v > 0 && v < 10000) ? d.logoSize.map(Math.round) : undefined, company: String(d.company || '').slice(0, 60), pdesc: String(d.pdesc || '').slice(0, 160), pdfFmt: pdfFmtSan(d.pdfFmt), autonum: anSan(d.autonum), logo: safeImageData(d.logo), dateAuto: d.dateAuto !== false, date: d.date || '', dateIso: d.dateIso || '', meta: sanitizeMeta(d.meta), disc: discSanitize(d.disc), revs: sanitizeRevs(d.revs), vars: sanitizeVars(d.vars), tbt: sanitizeTbt(d.tbt), qx: qxSan(d.qx), sheets,
     comps: d.comps.map(c => { const o = { ...c, sheet: ids.has(c.sheet) ? c.sheet : sheets[0].id, x: Math.max(-COORD_MAX, Math.min(COORD_MAX, finNum(c.x))), y: Math.max(-COORD_MAX, Math.min(COORD_MAX, finNum(c.y))), rot: finNum(c.rot) };   /* V9.7: números e cores de arquivo validados */ if ('color' in o && !(typeof o.color === 'string' && Object.prototype.hasOwnProperty.call(LAMP_COLORS, o.color))) o.color = safeColor(o.color, undefined); if (o.color === undefined) delete o.color; lblFields(o, 'tagOfs', 'tagHide'); qxFix(o); stripAttrChars(o); if (o.spec !== undefined) { const sp = o.type === 'bobina' ? DeviceCatalog.sanitize(o.spec) : null; if (sp) o.spec = sp; else delete o.spec; } return o; }),
     wires: d.wires.map(w => stripAttrChars(qxFix(lblFields({ ...w, color: safeColor(w.color, WIRE_COLORS[0][0]), pts: Array.isArray(w.pts) ? w.pts.filter(p => Array.isArray(p) && p.length >= 2 && p.every(Number.isFinite)).map(p => [+p[0], +p[1]]) : [] }, 'noOfs', 'noHide')))) };   // V9.7: cor e vértices validados (sem injeção em atributos)
   const num = x => +String(x).replace(/\D/g, '') || 0;
@@ -12350,6 +12516,7 @@ function sheetExtra(s) {
   if (/^\d{4}-\d{2}-\d{2}$/.test(s.date || '')) o.date = s.date;
   for (const k of ['noGrid', 'noRul', 'noStamp', 'noRulH', 'noRulV', 'noFrame']) if (s[k] === true) o[k] = true;   // T4-A: réguas H/V e moldura (opcionais)
   if (typeof s.tb === 'string' && TB_ID.test(s.tb)) o.tb = s.tb;
+  if (typeof s.an === 'string' && AN_ID.test(s.an)) o.an = s.an;   // T5-A: regra de numeração da folha (opcional)
   for (const k of ['plant', 'loc']) { const v = String(s[k] ?? '').replace(/[<>"'`]/g, '').trim().slice(0, 40); if (v) o[k] = v; }   // T4-C: instalação/localização por folha (opcional)   // T4-B: modelo de cartucho (id em doc.tbt ou embutido)
   if (s.tbBox && TB_POS[s.tbBox.pos]) { const t = sheetTbOf(s); o.tbBox = { pos: t.pos, w: Math.round(t.w * 10) / 10, h: Math.round(t.h * 10) / 10 }; }
   const nc = Math.min(SHEET_MAXC, Math.max(SHEET_MIN, +s.cols || 12)), nr = Math.min(SHEET_MAXR, Math.max(SHEET_MIN, +s.rows || 6));   // ampliação física (opcional; ausente = formato puro)
@@ -14366,7 +14533,7 @@ if (matchMedia('(max-width: 1100px)').matches) ui.inspOpen = false;
 render();
 requestAnimationFrame(fit);
 window.addEventListener('resize', () => fit());
-window.__va = { pdfFmtSan, pdfCfg, pdfFmtOf, sheetOutPlan, sheetOutPages, sheetMinText, pdfLegib, PDF_OUT, PDF_MODES, openPdfDialog, tbHash, tbFromTitleblock, tbParseTitleblock, tbToTitleblock, tbTitleblockFile, tbQetPlan, tbSvgClean, TB_MAXR, tbNormalize, tbCellAt, tbCellsIn, tbExpand, tbInsRow, tbDelRow, tbInsCol, tbDelCol, tbMerge, tbSplit, tbCopy, tbPaste, tbClear, tbCheck, tbBlank, tbLib, tbLibSave, tbLogoOf, tbeOpen, tbeState: () => TBE, TB_VAR_HELP, tbUsedVars, tbPreviewHTML, projectPropsDialog, metaLoc, TB_BUILTIN, sanitizeTbt, sanitizeTpl, tbTplOf, tbVars, tbResolve, tbLayout, tbRenderSVG, SHEET_MODELS, sheetModelApply, sheetModelOf, sheetModelThumb, sheetModelDialog, sheetModelCheck, sheetMarginsPx, sheetTbOf, sheetRulH, sheetRulV, TB_POS, TB_LIM, AREA_MARGIN, stampSideSVG, areaDialog, areaCheck, areaPaperCell, sheetAreaOf, sheetAreaSync, sheetAreaMigrate, AREA_CELL, printSheetsHTML, sheetModel, sheetRowName, SHEET_M, SHEET_STAMP, SHEET_CUSTOM, compRect, gridLoc, crossRefs, sheetZones, sheetResizeCheck, sheetIssues, sheetCell, sheetBaseDims, sheetFmt, sheetExtInfo, sheetMMTxt, SHEET_MIN, SHEET_MAXMM, discOfKey, SIM_STATUS, SIM_LABEL, simStatusOfType, simStatusOfKey, simStatusOfComp, simStatusText, simUnsupported, LibUI, qetGridAlign, sheetGeom, stampFit, sheetOverflow, sheetPagePlan, sheetPage, PDF_FITS, frameSVG, labelLayout, SHEET_MAXC, SHEET_MAXR, QLAB_EXT, sheetDims, FEATURES, LIB_PRINCIPAL, LIB_TITLE, libPrincipalOf, libHiddenSet, libHidden, libVisible, libCanon, libApplyPrincipal, setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
+window.__va = { AN_KINDS, AN_POLICY, AN_STATUS, AN_PART, AN_LIM, anPartSan, anSchemeSan, anSan, anDefault, anCfg, anScheme, anAlphaInc, anPad, anStep, anLabel, anRun, anPreview, anFormula, anParts, anCtx, pdfFmtSan, pdfCfg, pdfFmtOf, sheetOutPlan, sheetOutPages, sheetMinText, pdfLegib, PDF_OUT, PDF_MODES, openPdfDialog, tbHash, tbFromTitleblock, tbParseTitleblock, tbToTitleblock, tbTitleblockFile, tbQetPlan, tbSvgClean, TB_MAXR, tbNormalize, tbCellAt, tbCellsIn, tbExpand, tbInsRow, tbDelRow, tbInsCol, tbDelCol, tbMerge, tbSplit, tbCopy, tbPaste, tbClear, tbCheck, tbBlank, tbLib, tbLibSave, tbLogoOf, tbeOpen, tbeState: () => TBE, TB_VAR_HELP, tbUsedVars, tbPreviewHTML, projectPropsDialog, metaLoc, TB_BUILTIN, sanitizeTbt, sanitizeTpl, tbTplOf, tbVars, tbResolve, tbLayout, tbRenderSVG, SHEET_MODELS, sheetModelApply, sheetModelOf, sheetModelThumb, sheetModelDialog, sheetModelCheck, sheetMarginsPx, sheetTbOf, sheetRulH, sheetRulV, TB_POS, TB_LIM, AREA_MARGIN, stampSideSVG, areaDialog, areaCheck, areaPaperCell, sheetAreaOf, sheetAreaSync, sheetAreaMigrate, AREA_CELL, printSheetsHTML, sheetModel, sheetRowName, SHEET_M, SHEET_STAMP, SHEET_CUSTOM, compRect, gridLoc, crossRefs, sheetZones, sheetResizeCheck, sheetIssues, sheetCell, sheetBaseDims, sheetFmt, sheetExtInfo, sheetMMTxt, SHEET_MIN, SHEET_MAXMM, discOfKey, SIM_STATUS, SIM_LABEL, simStatusOfType, simStatusOfKey, simStatusOfComp, simStatusText, simUnsupported, LibUI, qetGridAlign, sheetGeom, stampFit, sheetOverflow, sheetPagePlan, sheetPage, PDF_FITS, frameSVG, labelLayout, SHEET_MAXC, SHEET_MAXR, QLAB_EXT, sheetDims, FEATURES, LIB_PRINCIPAL, LIB_TITLE, libPrincipalOf, libHiddenSet, libHidden, libVisible, libCanon, libApplyPrincipal, setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
 const V97_API = { labelLayout, lastLabelLayout: () => lastLabelLayout, lblFields, LBX, AutoSave, FrameCost, lastLoadReport: () => lastLoadReport, commit: () => commit(), loadRepair, safeColor, safeImageData, stripAttrChars, qetSafe, XML_MAX, problems: () => problems() };
 const V99_API = { QB, QB_FAMILY, QetBehavior, qetBehaviorOf, qbContactState, qbMap, E6_SYM, E6_FAM, e6Profile, netInfo, compState, FEATURES, qetAutoBind, qetAutoBindDoc, qetRetag, qbGenericTag, bindBehavior, unbindBehavior, solve: resolve, visPlate };
 const V98_API = { ACTIONS, ACTION_BY, ACTION_KEYS, runAction, actionEnabled, sheetEmptyAt, sheetZones, wsRunCmd, wsOpenCtx, TREE_RAIL, closeModal, varSub, sheetExtra, sanitizeVars };
