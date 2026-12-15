@@ -1,5 +1,9 @@
 # Changelog
 
+## Não publicado — Tarefa 4 · T4-C: cliente, metadados por folha e prévia do cartucho (somente Web; branch `feature/titleblock-vars`)
+- `%{client}` e `%{drawing}` das Propriedades do projeto; instalação/localização por folha (também no `.qet`).
+- Prévia ao vivo do cartucho e tabela de variáveis em Propriedades da folha e do projeto; aviso de variável sem valor.
+
 ## Não publicado — Tarefa 4 · T4-B: modelos de cartucho e galeria (somente Web; branch `feature/titleblock-models`)
 - Cartucho desenhado a partir de modelos em grade (renderizador nativo único) com variáveis `%{…}` resolvidas na hora.
 - Galeria de 7 modelos de folha no "Novo projeto" (miniaturas reais), sem escolher papel; troca de modelo numa folha existente com bloqueio e desfazer.

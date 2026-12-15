@@ -7,6 +7,7 @@ Atualizado em: 2026-12-15 · Fase atual: **Etapa 1 — motor de folhas expansív
 - T3-1 (área de trabalho): `docs/TAREFA3_FASE1_AREA_DE_TRABALHO.md`. Teste: `npm run test:area` (20/20).
 - T4-A (réguas H/V, moldura, margens, cartucho posição/dimensão): branch `feature/sheet-grid-props`, `docs/TAREFA4_FASE_A_GRADE_E_CARTUCHO.md`. Teste: `npm run test:grade` (16/16).
 - T4-B (modelos de cartucho, galeria, trocar modelo): branch `feature/titleblock-models`, `docs/TAREFA4_FASE_B_MODELOS_DE_CARTUCHO.md`. Teste: `npm run test:modelos` (15/15).
+- T4-C (cliente, metadados por folha, prévia do cartucho): branch `feature/titleblock-vars`, `docs/TAREFA4_FASE_C_VARIAVEIS_E_PREVIA.md`. Teste: `npm run test:variaveis` (12/12).
 - Tarefa 5 (numeração automática): documento recebido; aguarda o fim da Tarefa 4 / análise e proposta.
 
 ## Etapa 1 — Motor de folhas expansíveis (concluída na branch `feature/sheet-expansion-engine`, aguardando aprovação; sem merge)
