@@ -2,6 +2,12 @@
 
 Atualizado em: 2026-12-15 · Fase atual: **Plano em 8 etapas — Etapa 8 (editor avançado e estabilização, fim do ciclo) concluída, aguardando aprovação**. Etapas 3 a 7 aprovadas. Etapa 1: relatório em `docs/ETAPA1_AUDITORIA.md`. Antes: V9.10 fase A concluída (fases B–E sobrepostas ao plano, aguardando decisão) (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
 
+
+## Pós-V9.9 — Tarefa 2: navegação por ícones na Biblioteca (concluída na branch `feature/library-icon-nav`, aguardando aprovação)
+- Base: `main` `ec990b7` (independente da Tarefa 1). Detalhes, mapeamento, compatibilidade e inventário de rótulos fora do escopo: `docs/TAREFA2_BIBLIOTECA_ICONES.md`.
+- Quatro telas (Biblioteca, Favoritos, Recentes, Meus componentes); créditos só em Ajuda → Sobre · Licenças e créditos; formato e chaves de armazenamento inalterados.
+- Testes: `tests/tarefa2-biblioteca-icones.test.mjs` (16) + regressão completa.
+
 ## Plano em 8 etapas — Etapa 8: editor avançado e estabilização (concluída, aguardando aprovação)
 - Ponto de reversão: `13bf5f7`. Detalhes, matriz QET final, limitações e plano futuro: `docs/ETAPA8_EDITOR_AVANCADO.md`. Formato inalterado; CLP inalterado.
 - Editor avançado em tela dedicada (elemento/condutor/folha): informações, textos dinâmicos (livre/informação/composto), bornes e ligações, referências cruzadas (TAG + links_uuids), atributos QET; rascunho com Aplicar = 1 passo de Desfazer, Cancelar devolve o diagrama intacto.

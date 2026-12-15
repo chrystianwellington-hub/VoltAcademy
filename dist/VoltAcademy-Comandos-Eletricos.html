@@ -113,11 +113,11 @@ button[disabled] { cursor: default; opacity: .38; }
 .qgroup:hover { background: var(--accent-soft); } .qgroup .cnt, .qplc .cnt { color: var(--muted); font-size: 12px; }
 .qback { border: 0; background: transparent; color: var(--accent); padding: 4px 0; cursor: pointer; font-size: 13px; text-align: left; } .qh { font-weight: 700; margin: 4px 0; }
 .qmore { margin: 6px 0; } .qlic { margin-top: 10px; } .qmsg { padding: 8px 0; }
-.ltree details { border-bottom: 1px solid var(--line); } .ltree details details { border-bottom: 0; margin-left: 10px; }
-.ltree summary { display: flex; justify-content: space-between; gap: 8px; cursor: pointer; padding: 8px 4px; font-size: 13.5px; border-radius: 6px; list-style: none; }
-.ltree summary::-webkit-details-marker { display: none; } .ltree summary::before { content: '▸'; color: var(--muted); width: 12px; flex: none; }
-.ltree details[open] > summary::before { content: '▾'; } .ltree summary > span:first-of-type { flex: 1; min-width: 0; } .ltree summary .cnt { color: var(--muted); font-size: 12px; }
-.ltree summary:hover, .ltree summary:focus-visible { background: var(--accent-soft); } .ltree .lsec { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; margin: 6px 4px 2px; }
+:is(.ltree, .lscreen) details { border-bottom: 1px solid var(--line); } :is(.ltree, .lscreen) details details { border-bottom: 0; margin-left: 10px; }
+:is(.ltree, .lscreen) summary { display: flex; justify-content: space-between; gap: 8px; cursor: pointer; padding: 8px 4px; font-size: 13.5px; border-radius: 6px; list-style: none; }
+:is(.ltree, .lscreen) summary::-webkit-details-marker { display: none; } :is(.ltree, .lscreen) summary::before { content: '▸'; color: var(--muted); width: 12px; flex: none; }
+:is(.ltree, .lscreen) details[open] > summary::before { content: '▾'; } :is(.ltree, .lscreen) summary > span:first-of-type { flex: 1; min-width: 0; } :is(.ltree, .lscreen) summary .cnt { color: var(--muted); font-size: 12px; }
+:is(.ltree, .lscreen) summary:hover, :is(.ltree, .lscreen) summary:focus-visible { background: var(--accent-soft); } :is(.ltree, .lscreen) .lsec { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; margin: 6px 4px 2px; }
 .lfilt { display: flex; gap: 6px; padding: 2px 0 8px; } .lfilt select { flex: 1; min-width: 0; font-size: 12.5px; padding: 4px; background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; }
 .lchip { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); margin: 0 0 6px; } .lchip button { border: 0; background: transparent; color: var(--accent); cursor: pointer; }
 .qplc { border-bottom: 1px solid var(--line); padding: 6px 0; } .qplc summary { cursor: pointer; padding: 4px 2px; font-size: 13.5px; }
@@ -947,6 +947,19 @@ body.dropping::after { content: "Solte o arquivo para importar o projeto"; posit
 .ricon.sm { width: 28px; height: 28px; border-radius: 8px; }
 .ricon.sm svg { width: 16px; height: 16px; }
 #folders { overflow-y: auto; padding: 4px 12px 16px; }
+/* Tarefa 2: navegação por ícones dentro da biblioteca (Biblioteca / Favoritos / Recentes / Meus componentes) */
+.drawer.libmode { padding-left: 50px; }
+.lnav { position: absolute; left: 0; top: 0; bottom: 0; width: 50px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 0; border-right: 1px solid var(--line); background: var(--surface-2); z-index: 2; }
+.lnav[hidden] { display: none; }
+.lnav button { position: relative; width: 38px; height: 38px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.lnav button svg { width: 20px; height: 20px; }
+.lnav button:hover { background: var(--surface); color: var(--fg); }
+.lnav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.lnav button[aria-selected="true"] { background: var(--surface); color: var(--accent-ink); border-color: var(--line); box-shadow: inset 3px 0 0 var(--accent); }
+.lnav .n { position: absolute; right: -3px; top: -3px; min-width: 15px; padding: 0 4px; border-radius: 999px; background: var(--accent); color: #fff; font: 700 9px/15px var(--font-body); text-align: center; }
+.drawer.libmode.lsub .search, .drawer.libmode.lsub .simf { display: none; }
+.lscreen .lhint { margin: 2px 0 8px; } .lscreen .uacts { display: flex; gap: 4px; flex-wrap: wrap; margin: -2px 0 8px; }
+.uitem { border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 6px; }
 .parts.swap { animation: parts-in 300ms cubic-bezier(0.22, 1, 0.36, 1); }
 @keyframes parts-in { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
 .part { cursor: grab; touch-action: none; }
@@ -1125,6 +1138,7 @@ body.just-active .stage { animation: actPulse 1.1s ease-out; } @keyframes actPul
 @media (max-width: 1440px) { .wsb kbd { display: none; } }
 /* barra lateral única: árvore do projeto + biblioteca; fixável e redimensionável */
 .drawer { width: var(--side-w, 276px); }
+.drawer.libmode { width: calc(var(--side-w, 276px) + 50px); }   /* Tarefa 2: a barra de ícones não estreita o conteúdo */
 .rsz { position: absolute; top: 0; bottom: 0; width: 7px; z-index: 30; cursor: col-resize; touch-action: none; }
 .rsz::after { content: ''; position: absolute; top: 0; bottom: 0; left: 3px; width: 1px; background: transparent; transition: background .15s; }
 .rsz:hover::after, .rsz.drag::after { background: var(--accent); width: 2px; }
@@ -1140,6 +1154,7 @@ body.ws-resizing .pm, body.ws-resizing .drawer { transition: none !important; }
 @media (min-width: 1101px) {
   #vDiagram.side-docked { grid-template-columns: 64px var(--side-w, 276px) 1fr auto 50px; }
   #vDiagram.side-docked .drawer { position: relative; left: 0; box-shadow: none; transform: none; backdrop-filter: none; background: var(--surface); }
+  #vDiagram.side-docked.libnav { grid-template-columns: 64px calc(var(--side-w, 276px) + 50px) 1fr auto 50px; }
 }
 #vDiagram.side-off { grid-template-columns: minmax(0, 1fr) auto 50px; } #vDiagram.side-off .rail, #vDiagram.side-off .drawer { display: none; }
 @media (max-width: 1100px) { #vDiagram.side-off { grid-template-columns: minmax(0, 1fr) 50px; } }
@@ -1230,6 +1245,7 @@ body.ws-resizing .pm, body.ws-resizing .drawer { transition: none !important; }
     <section class="view" data-view="diagram" id="vDiagram">
       <nav class="rail" id="rail" aria-label="Pastas de componentes"></nav>
       <aside class="drawer" id="drawer">
+        <nav class="lnav" id="libNav" role="tablist" aria-orientation="vertical" aria-label="Seções da biblioteca" hidden></nav>
         <div class="rsz rsz-side" id="rszSide" role="separator" aria-orientation="vertical" aria-label="Redimensionar barra lateral" title="Arraste para redimensionar · duplo clique restaura"></div>
         <div class="dh"><div class="dtitle"><span class="ricon sm" id="drIcon"></span><b id="drName"></b><span class="cnt" id="drCount"></span><button class="pin" id="dPin" type="button" title="Fixar barra lateral ao lado da folha" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 16v5"/></svg></button><button class="x" id="dClose" aria-label="Fechar biblioteca">×</button></div>
           <label class="search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="search" type="search" placeholder="Buscar componente" aria-label="Buscar componente"></label><div class="simf" id="simF" role="group" aria-label="Filtrar por simulação"><button type="button" data-simf="all">Todos</button><button type="button" data-simf="sim"><i class="simb sb-ok" aria-hidden="true"></i>Simuláveis</button><button type="button" data-simf="gfx"><i class="simb sb-gfx" aria-hidden="true"></i>Somente gráficos</button></div></div>
@@ -1248,7 +1264,7 @@ body.ws-resizing .pm, body.ws-resizing .drawer { transition: none !important; }
           </svg>
           <div class="hint"><span id="hint"></span></div>
           <div class="alignbar" id="alignBar" hidden role="status"></div>
-          <div class="helppop" id="helpPop" hidden role="dialog" aria-label="Ajuda da ferramenta"><div class="hp-h"><b id="hpTitle"></b><button class="x" id="hpClose" aria-label="Fechar ajuda">×</button></div><p id="hpNow" class="muted small"></p><ul id="hpKeys"></ul><p class="muted small" style="margin:0">Atalhos gerais: Espaço simula · Ctrl+Z/Y desfaz/refaz · Ctrl+S salva · ⛶ enquadra a folha.</p><p class="hp-ver mono small" id="hpVer"></p><p class="muted small" id="hpCredits" style="margin:2px 0 0">Símbolos QElectroTech: coleção oficial de elementos (equipe QElectroTech e contribuidores), licença CC-BY 3.0 (creativecommons.org/licenses/by/3.0), convertidos automaticamente para JSON pelo VoltAcademy — atribuição completa em qet-lib/NOTICE.md.</p></div>
+          <div class="helppop" id="helpPop" hidden role="dialog" aria-label="Ajuda da ferramenta"><div class="hp-h"><b id="hpTitle"></b><button class="x" id="hpClose" aria-label="Fechar ajuda">×</button></div><p id="hpNow" class="muted small"></p><ul id="hpKeys"></ul><p class="muted small" style="margin:0">Atalhos gerais: Espaço simula · Ctrl+Z/Y desfaz/refaz · Ctrl+S salva · ⛶ enquadra a folha.</p><p class="hp-ver mono small" id="hpVer"></p><p class="muted small" id="hpCredits" style="margin:2px 0 0">Símbolos de desenho sob licença CC-BY 3.0 — atribuição completa em Ajuda → Sobre · Licenças e créditos.</p></div>
           <div class="view3d" id="view3d" hidden aria-label="Vista 3D de inspeção"><div class="v3-scene" id="v3Scene"></div>
             <div class="v3-bar"><button class="btn" id="v3Back">Vista 2D</button><button class="btn act" id="v3Orbit" aria-pressed="true">Orbitar</button><button class="btn" id="v3Front">Frontal</button><span class="muted small">Arraste para orbitar · botão do meio move · roda aproxima · edição só na vista 2D</span></div></div>
           <div class="waitboard" id="waitDiagram" hidden role="status"><div class="wb-paper"><div class="wb-msg"><p class="wb-k">AGUARDANDO INICIALIZAÇÃO DO PROJETO</p><p>Selecione Novo projeto, Continuar projeto, Abrir projeto, Exemplos ou Exercícios na tela inicial.</p><button class="btn pri" type="button" data-gohome>Ir para o início</button></div></div></div>
@@ -4163,6 +4179,7 @@ function buildFolders(swap = false) {
   $('#drawer').classList.toggle('open', !!cat);
   $('#drawer').setAttribute('aria-hidden', cat ? 'false' : 'true');
   wsSideSync();
+  const lm = cat === QET_RAIL; $('#drawer').classList.toggle('libmode', lm); $('#drawer').classList.toggle('lsub', lm && LibUI.tab !== 'lib'); $('#libNav').hidden = !lm; $('#vDiagram').classList.toggle('libnav', lm);
   if (!cat) return;
   if (cat === TREE_RAIL) return treeBuildDrawer();
   if (cat === QET_RAIL) return qetBuildDrawer();
@@ -4633,16 +4650,24 @@ const LIB_TREE = [
   { k: 'hid', t: 'Hidráulica', disc: 'hid' },
   { k: 'eletronica', t: 'Eletrônica', disc: 'eletronica' },
   { k: 'doc', t: 'Documentação', disc: 'doc' },
-  { k: 'user', t: 'Meus componentes', user: 1 },
+];
+const LIB_TABS = [
+  { k: 'lib', t: 'Biblioteca', i: '<path d="M4 5h6v14H4zM10 5h4v14h-4zM15 6l4-1 2 13-4 1z"/>' },
+  { k: 'fav', t: 'Favoritos', i: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>' },
+  { k: 'recent', t: 'Recentes', i: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>' },
+  { k: 'user', t: 'Meus componentes', i: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/>' },
 ];
 const LIB_CAT_NODE = Object.fromEntries(LIB_TREE.flatMap(n => (n.kids || []).filter(k => k.cat).map(k => [k.cat, [n.k, k.k]])));
 const LibUI = {
   open: new Set((() => { try { const v = JSON.parse(localStorage.getItem('va.lib.open') || '["el"]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(0, 300) : ['el']; } catch (e) { return ['el']; } })()),
   lim: {}, maker: '', model: '', focus: '',
+  // Tarefa 2: tela ativa da biblioteca (preferência de interface por navegador; não entra no projeto)
+  tab: (() => { try { const v = localStorage.getItem('va.lib.tab'); return LIB_TABS.some(t => t.k === v) ? v : 'lib'; } catch (e) { return 'lib'; } })(),
+  setTab(t) { if (!LIB_TABS.some(x => x.k === t)) return; this.tab = t; try { localStorage.setItem('va.lib.tab', t); } catch (e) {} },
   simF: (() => { try { const v = localStorage.getItem('va.lib.simf'); return ['all', 'sim', 'gfx'].includes(v) ? v : 'all'; } catch (e) { return 'all'; } })(),   // Etapa 5: filtro Todos/Simuláveis/Somente gráficos
   save() { try { localStorage.setItem('va.lib.open', JSON.stringify([...this.open])); } catch (e) {} },
 };
-function libFocus(cat) { const p = LIB_CAT_NODE[cat]; if (p) { p.forEach(k => LibUI.open.add(k)); LibUI.focus = p[1]; LibUI.save(); } return QET_RAIL; }
+function libFocus(cat) { const p = LIB_CAT_NODE[cat]; if (p) { LibUI.setTab('lib'); p.forEach(k => LibUI.open.add(k)); LibUI.focus = p[1]; LibUI.save(); } return QET_RAIL; }
 // Etapa 3: pedidos de símbolos agrupados — uma carga e uma reconstrução por lote (antes cada pasta aberta pedia a sua e
 // reconstruía a lista inteira, em cascata, com muitas pastas abertas). Id já tentado não é pedido de novo (sem laço).
 const LibNeed = { ids: new Set(), tried: new Set(), t: 0 };
@@ -4652,14 +4677,45 @@ function libNeed(ids) {
   LibNeed.t = setTimeout(() => { const b = [...LibNeed.ids]; LibNeed.ids.clear(); b.forEach(id => LibNeed.tried.add(id));
     QetLib.ensure(b).then(() => { LibNeed.t = 0; if (ui.activeCategory === QET_RAIL) buildFolders(); }, () => { LibNeed.t = 0; }); }, 0);
 }
-function libUserRows(keys) {   // Etapa 8: Meus componentes agrupados por pasta (sem pasta primeiro)
+function libUserRows(keys, acts = false) {   // Etapa 8: Meus componentes agrupados por pasta (sem pasta primeiro); acts: ações por símbolo (Tarefa 2)
   const fm = UserLib.folderMap(), loose = keys.filter(k => !fm[k.slice(4)]), out = [];
+  const rows = (key, ks) => acts ? libUserItems(key, ks) : libRows(key, ks);
   for (const f of UserLib.folders()) { const ks = keys.filter(k => fm[k.slice(4)] === f); if (!ks.length) continue; const key = 'user/' + f, open = LibUI.open.has(key);
-    out.push(`<details data-lnode="${esc(key)}"${open ? ' open' : ''} class="ufolder">${libSummary(key, '📁 ' + f, ks.length)}${open ? libRows(key, ks) : ''}</details>`); }
-  return out.join('') + (loose.length ? libRows('user', loose) : '');
+    out.push(`<details data-lnode="${esc(key)}"${open ? ' open' : ''} class="ufolder">${libSummary(key, '📁 ' + f, ks.length)}${open ? (acts ? `<div class="uacts"><button class="btn sm" data-urenf="${esc(f)}">Renomear pasta…</button></div>` : '') + rows(key, ks) : ''}</details>`); }
+  return out.join('') + (loose.length ? (acts && out.length ? '<p class="lsec">Sem pasta</p>' : '') + rows('user', loose) : '');
 }
-function libRows(key, keys) {   // lista com limite por nó (renderiza só o visível; "Mostrar mais" amplia)
-  if (LibUI.simF !== 'all') { keys = keys.filter(simFilterPass); if (!keys.length) return `<p class="muted small">Nenhum item ${LibUI.simF === 'sim' ? 'com simulação validada' : 'somente gráfico'} aqui.</p>`; }
+function libUserItems(key, keys) {   // Tarefa 2: cada símbolo pessoal com inserir (clique/arraste), editar, pasta, exportar e excluir
+  const lim = LibUI.lim[key] || 40, shown = keys.slice(0, lim);
+  return shown.map(k => { const id = esc(k.slice(4));
+    return `<div class="uitem"><div class="parts">${qetPartHTML(k)}</div><div class="uacts"><button class="btn sm" data-uedit="${id}">Editar</button><button class="btn sm" data-umove="${id}">Pasta…</button><button class="btn sm" data-uexp="${id}">Exportar .elmt</button><button class="btn sm" data-udel="${id}">Excluir</button></div></div>`; }).join('') +
+    (keys.length > shown.length ? `<button class="btn qmore" data-lmore="${esc(key)}">Mostrar mais (${keys.length - shown.length})</button>` : '');
+}
+function libNavSync(cnt) {   // Tarefa 2: barra de ícones da biblioteca (só com a Biblioteca aberta)
+  const nav = $('#libNav');
+  nav.innerHTML = LIB_TABS.map(t => { const on = LibUI.tab === t.k, n = cnt && cnt[t.k];
+    return `<button type="button" role="tab" id="libTab-${t.k}" data-ltab="${t.k}" aria-selected="${on}" tabindex="${on ? 0 : -1}" title="${esc(t.t)}" aria-label="${esc(t.t)}${n ? ` (${n})` : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t.i}</svg>${n ? `<span class="n" aria-hidden="true">${n > 99 ? '99+' : n}</span>` : ''}</button>`; }).join('');
+}
+function libSetTab(t) { if (LibUI.tab === t) return; LibUI.setTab(t); buildFolders(); }
+$('#libNav').addEventListener('click', ev => { const b = ev.target.closest('[data-ltab]'); if (b) { libSetTab(b.dataset.ltab); const f = $('#libTab-' + LibUI.tab); if (f) f.focus(); } });
+$('#libNav').addEventListener('keydown', ev => {   // setas navegam entre as quatro telas (padrão de abas verticais)
+  const i = LIB_TABS.findIndex(t => t.k === LibUI.tab), n = LIB_TABS.length;
+  const j = ev.key === 'ArrowDown' || ev.key === 'ArrowRight' ? (i + 1) % n : ev.key === 'ArrowUp' || ev.key === 'ArrowLeft' ? (i - 1 + n) % n : ev.key === 'Home' ? 0 : ev.key === 'End' ? n - 1 : -1;
+  if (j < 0) return; ev.preventDefault(); libSetTab(LIB_TABS[j].k); const f = $('#libTab-' + LIB_TABS[j].k); if (f) f.focus();
+});
+function libUserFolderDialog(id) {   // mover símbolo pessoal para uma pasta (mesmo mapa va.qet.user.folders)
+  const D = QetLib.defs.get(id); if (!D) return;
+  openModal(`<p class="h">Pasta do símbolo</p><p class="small"><b>${esc(qetNameOf(D))}</b></p>
+    <div class="field"><label for="ufName">Pasta em Meus componentes (vazio = sem pasta)</label><input id="ufName" maxlength="40" list="ufList" value="${esc(UserLib.folderOf(id))}"><datalist id="ufList">${UserLib.folders().map(f => `<option value="${esc(f)}">`).join('')}</datalist></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="ufSave">Salvar</button></div>`);
+  $('#ufSave').addEventListener('click', () => { UserLib.setFolder(id, $('#ufName').value); const f = UserLib.folderOf(id); if (f) { LibUI.open.add('user/' + f); LibUI.save(); } closeModal(); buildFolders(); flashInfo(f ? `Símbolo movido para a pasta "${f}".` : 'Símbolo sem pasta.'); });
+}
+function libUserRenameDialog(f) {
+  openModal(`<p class="h">Renomear pasta</p><div class="field"><label for="ufRen">Novo nome da pasta</label><input id="ufRen" maxlength="40" value="${esc(f)}"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="ufRenOk">Renomear</button></div>`);
+  $('#ufRenOk').addEventListener('click', () => { const n = UserLib.renameFolder(f, $('#ufRen').value); if (!n) return flashInfo('Informe um nome de pasta.'); LibUI.open.delete('user/' + f); LibUI.open.add('user/' + n); LibUI.save(); closeModal(); buildFolders(); flashInfo(`Pasta renomeada para "${n}".`); });
+}
+function libRows(key, keys, nofilt = false) {   // lista com limite por nó (renderiza só o visível; "Mostrar mais" amplia); nofilt: telas sem o filtro de simulação
+  if (LibUI.simF !== 'all' && !nofilt) { keys = keys.filter(simFilterPass); if (!keys.length) return `<p class="muted small">Nenhum item ${LibUI.simF === 'sim' ? 'com simulação validada' : 'somente gráfico'} aqui.</p>`; }
   const lim = LibUI.lim[key] || 40, shown = keys.slice(0, lim), need = shown.map(k => k.startsWith('qet~') ? k.slice(4) : libPrincipalOf(k)).filter(id => id && !QetLib.defs.has(id));
   if (need.length) libNeed(need);
   return `<div class="parts">${shown.map(qetPartHTML).join('')}</div>` + (keys.length > shown.length ? `<button class="btn qmore" data-lmore="${esc(key)}">Mostrar mais (${keys.length - shown.length})</button>` : '');
@@ -4696,8 +4752,6 @@ function libNodeHTML(n) {
   }
   if (n.disc) { if (!I || !libNodeShown(n)) return ''; const cnt = libSubCounts(n.disc)[0]; if (!cnt) return '';
     return `<details data-lnode="${esc(n.k)}"${open ? ' open' : ''}>${libSummary(n.k, n.t, cnt)}${open ? libCatHTML(libDiscRoot(n.disc), n.disc) : ''}</details>`; }
-  if (n.user) { const keys = UserLib.keys().filter(k => QetLib.defs.has(k.slice(4)));
-    return `<details data-lnode="user"${open ? ' open' : ''}>${libSummary('user', n.t, keys.length)}${open ? `<div class="row" style="gap:6px;margin:4px 0"><button class="btn sm" data-symed="1">Editor de símbolos…</button><button class="btn sm" data-elmtimp="1">Importar .elmt…</button></div>` + (keys.length ? libUserRows(keys) : '<p class="muted small">Símbolos criados no editor ou importados (.elmt) aparecem aqui.</p>') : ''}</details>`; }
   if (!libNodeShown(n)) return '';
   const nat = n.cat ? libNative(n.cat) : [], groups = (n.g || []).map(g => [g, libGroupRows(g)]);
   const title = n.t || (I && I.groups[n.g[0]]) || n.k, total = nat.length + groups.reduce((a, [, r]) => a + r.length, 0);
@@ -4725,36 +4779,44 @@ function libCatHTML(c, disc) {   // pastas de símbolos de uma disciplina (aninh
 function qetBuildDrawer() {
   $('#drIcon').style.background = CAT_META[QET_RAIL].color;
   $('#drIcon').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CAT_META[QET_RAIL].icon}</svg>`;
-  $('#drName').textContent = LIB_TITLE; $('#search').placeholder = 'Buscar em toda a biblioteca';
+  $('#search').placeholder = 'Buscar em toda a biblioteca';
   const box = $('#folders'), I = QetLib.idx, q = ui.search.trim(), nNat = Object.entries(TYPES_BASE).filter(([k, T0]) => !T0.hidden && discShows(k)).length;
   if (!I && QetLib.state !== 'missing') QetLib.loadIndex().then(() => ui.activeCategory === QET_RAIL && buildFolders(), () => ui.activeCategory === QET_RAIL && buildFolders());
   const total = (I ? libSubCounts()[0] : 0) + nNat, hid = I ? libHiddenSet().size : 0;
   $('#drCount').textContent = total; $('#drCount').title = I ? `${total} itens: ${nNat} componentes simuláveis + ${total - nNat} símbolos de desenho (${hid} equivalentes/duplicados fora da navegação, preservados para projetos existentes)` : `${nNat} componentes simuláveis (símbolos de desenho ${QetLib.state === 'missing' ? 'indisponíveis' : 'carregando'})`;
+  const tab = LibUI.tab, T = LIB_TABS.find(x => x.k === tab), ok = k => k.startsWith('qet~') ? QetLib.row(k.slice(4)) || QetLib.defs.has(k.slice(4)) : TYPES[k], uniq = a => [...new Set(a.filter(ok).map(libCanon))];
+  const fav = uniq(QetPrefs.get('fav')), rec = uniq(QetPrefs.get('recent')), mine = UserLib.keys().filter(k => QetLib.defs.has(k.slice(4)));
+  libNavSync({ fav: fav.length, recent: rec.length, user: mine.length });
+  $('#drName').textContent = tab === 'lib' ? LIB_TITLE : T.t;
   let h = '';
   const mk = libMakers();
-  if (I && mk.list.length) {
+  if (tab === 'lib' && I && mk.list.length) {
     const models = LibUI.maker ? I.kids[+LibUI.maker].map(k => [k, I.cats[k][2]]) : [];
     h += `<div class="lfilt"><select id="libMaker" aria-label="Filtrar por fabricante"><option value="">Todos os fabricantes</option>${mk.list.map(([k, t]) => `<option value="${k}"${String(k) === LibUI.maker ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>` +
       `<select id="libModel" aria-label="Filtrar por modelo ou família"${models.length ? '' : ' disabled'}><option value="">Todos os modelos</option>${models.map(([k, t]) => `<option value="${k}"${String(k) === LibUI.model ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`;
   }
-  if (QetLib.state === 'missing') h += `<p class="muted small qmsg">Símbolos de desenho não encontrados (pasta <b>qet-lib/</b> ao lado deste arquivo). Os componentes VoltAcademy continuam disponíveis abaixo. <button class="btn sm" data-qretry="1">Tentar de novo</button></p>`;
-  if (q || LibUI.maker) {
+  if (tab === 'lib' && QetLib.state === 'missing') h += `<p class="muted small qmsg">Símbolos de desenho não encontrados (pasta <b>qet-lib/</b> ao lado deste arquivo). Os componentes VoltAcademy continuam disponíveis abaixo. <button class="btn sm" data-qretry="1">Tentar de novo</button></p>`;
+  if (tab === 'fav') {
+    $('#drCount').textContent = fav.length;
+    h += `<div class="lscreen" data-lscreen="fav"><p class="muted small lhint">Componentes marcados com a estrela. Toque na estrela de novo para desmarcar.</p>${fav.length ? libRows('fav', fav, true) : '<p class="muted small">Nenhum favorito ainda. Na tela Biblioteca, toque na estrela de um componente para guardá-lo aqui.</p>'}</div>`;
+  } else if (tab === 'recent') {
+    $('#drCount').textContent = rec.length;
+    h += `<div class="lscreen" data-lscreen="recent"><p class="muted small lhint">Componentes inseridos no diagrama, do mais recente para o mais antigo.</p>${rec.length ? libRows('recent', rec, true) : '<p class="muted small">Os componentes que você inserir no diagrama aparecem aqui.</p>'}</div>`;
+  } else if (tab === 'user') {
+    $('#drCount').textContent = mine.length;
+    h += `<div class="lscreen" data-lscreen="user"><div class="row" style="gap:6px;margin:2px 0 8px;flex-wrap:wrap"><button class="btn sm" data-symed="1">Novo símbolo…</button><button class="btn sm" data-elmtimp="1">Importar .elmt…</button></div>` +
+      (mine.length ? libUserRows(mine, true) : '<p class="muted small">Símbolos criados no editor ou importados de arquivos .elmt aparecem aqui, organizados nas suas pastas.</p>') + `</div>`;
+  } else if (q || LibUI.maker) {
     let res = (q ? qetSearch(q) : (I ? I.e.map(r => 'qet~' + r[0]) : [])).filter(libVisible);
     if (LibUI.maker && I) { const root = +(LibUI.model || LibUI.maker), mname = qfold(I.cats[+LibUI.maker][2]);
       res = res.filter(k => k.startsWith('qet~') ? libInSubtree(QetLib.row(k.slice(4))[1], root) : k === 'clp' && Object.values(PLC_FAMILIES).some(f => qfold(f.maker).split(/[\s(]/).some(w => w.length > 3 && mname.includes(w)))); }
     $('#drCount').textContent = `${res.length} de ${total}`;
     if (LibUI.maker && I) h += `<p class="lchip">Fabricante: <b>${esc(I.cats[+LibUI.maker][2])}</b>${LibUI.model ? ' › ' + esc(I.cats[+LibUI.model][2]) : ''} <button data-lclear="1">limpar filtro</button></p>`;
-    h += res.length ? libRows('search', res) : `<p class="muted small">Nada encontrado${q ? ` para "${esc(q)}"` : ''}.</p>`;
+    h += `<div class="lscreen" data-lscreen="lib">` + (res.length ? libRows('search', res) : `<p class="muted small">Nada encontrado${q ? ` para "${esc(q)}"` : ''}.</p>`) + `</div>`;
   } else {
-    const ok = k => k.startsWith('qet~') ? QetLib.row(k.slice(4)) || QetLib.defs.has(k.slice(4)) : TYPES[k], uniq = a => [...new Set(a.filter(ok).map(libCanon))];
-    const fav = uniq(QetPrefs.get('fav')), rec = uniq(QetPrefs.get('recent'));
-    h += `<div class="ltree">` +
-      `<details data-lnode="fav"${LibUI.open.has('fav') ? ' open' : ''}>${libSummary('fav', 'Favoritos', fav.length)}${LibUI.open.has('fav') ? (fav.length ? libRows('fav', fav) : '<p class="muted small">Toque na estrela de um componente para guardá-lo aqui.</p>') : ''}</details>` +
-      `<details data-lnode="recent"${LibUI.open.has('recent') ? ' open' : ''}>${libSummary('recent', 'Recentes', rec.length)}${LibUI.open.has('recent') ? (rec.length ? libRows('recent', rec) : '<p class="muted small">Os componentes inseridos no diagrama aparecem aqui.</p>') : ''}</details>` +
-      LIB_TREE.map(libNodeHTML).join('') + `</div>`;
+    h += `<div class="lscreen ltree" data-lscreen="lib">` + LIB_TREE.map(libNodeHTML).join('') + `</div>`;
   }
-  if (I) h += `<p class="muted small qlic">Créditos: símbolos de desenho baseados na coleção QElectroTech (commit ${esc(String(I.commit).slice(0, 7))}), licença CC-BY 3.0 (qet-lib/NOTICE.md). Sem perfil de comportamento, são somente desenho.</p>`;
-  const st = box.scrollTop; box.innerHTML = h; box.scrollTop = st;
+  const st = box.dataset.ltab === tab ? box.scrollTop : 0; box.dataset.ltab = tab; box.innerHTML = h; box.scrollTop = st;
   if (LibUI.focus) { const f = document.getElementById('libFocus'); LibUI.focus = ''; if (f && f.scrollIntoView) f.scrollIntoView({ block: 'start' }); }
 }
 $('#folders').addEventListener('toggle', ev => {   // toggle não borbulha: captura
@@ -4771,6 +4833,13 @@ $('#folders').addEventListener('click', ev => {
   const f = ev.target.closest('[data-qfav]');
   if (f) { ev.stopPropagation(); ev.preventDefault(); QetPrefs.fav(f.dataset.qfav); return buildFolders(); }
   const se = ev.target.closest('[data-symed],[data-elmtimp]'); if (se) { ev.stopPropagation(); return se.dataset.symed ? symbolEditor() : importELMTFiles(); }
+  const ua = ev.target.closest('[data-uedit],[data-umove],[data-uexp],[data-udel],[data-urenf]');
+  if (ua) { ev.stopPropagation(); ev.preventDefault(); const d = ua.dataset;
+    if (d.uedit) return symbolEditor(d.uedit);
+    if (d.umove) return libUserFolderDialog(d.umove);
+    if (d.uexp) return exportELMT(d.uexp);
+    if (d.urenf) return libUserRenameDialog(d.urenf);
+    if (d.udel) { const D = QetLib.defs.get(d.udel); if (confirm(`Excluir "${D ? qetNameOf(D) : 'símbolo'}" de Meus componentes? Componentes já inseridos continuam no projeto.`)) { UserLib.del(d.udel); buildFolders(); flashInfo('Símbolo excluído de Meus componentes.'); } return; } }
   const t = ev.target.closest('[data-lmore],[data-lclear],[data-qretry]'); if (!t) return;
   ev.stopPropagation();
   if (t.dataset.lmore) LibUI.lim[t.dataset.lmore] = (LibUI.lim[t.dataset.lmore] || 40) + 120;
@@ -4778,7 +4847,7 @@ $('#folders').addEventListener('click', ev => {
   if (t.dataset.qretry) QetLib.state = 'idle';
   buildFolders();
 }, true);
-$('#folders').addEventListener('pointerdown', ev => { if (ev.target.closest('[data-qfav]')) ev.stopPropagation(); }, true);
+$('#folders').addEventListener('pointerdown', ev => { if (ev.target.closest('[data-qfav],.uacts')) ev.stopPropagation(); }, true);
 function simFilterSync() { $$('#simF [data-simf]').forEach(b => { const on = b.dataset.simf === LibUI.simF; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
 $('#simF').addEventListener('click', ev => { const b = ev.target.closest('[data-simf]'); if (!b) return; LibUI.simF = b.dataset.simf; try { localStorage.setItem('va.lib.simf', LibUI.simF); } catch (e) {}
   simFilterSync(); buildFolders(); if (LibUI.simF !== 'all' && !QetBehavior.map.size) QetBehavior.load().then(() => buildFolders()); });   // Etapa 5: status QET depende do registro de perfis
@@ -4795,7 +4864,7 @@ function qetInspectorHTML(c, T0) {
     ${kv('Nome (en)', D.n && D.n.en)}${kv('Tipo', D.k)}${kv('Ligação', D.lt && D.lt !== 'simple' ? D.lt : '')}
     ${kv('Bornes', (D.t || []).map(t => `${t[0] || '?'} (${dirs[t[3]] || t[3]})`).join(', ') || 'nenhum')}
     ${info}${row && row[11] && I ? kv('Família de hardware V8', I.hwFamilies[row[11]]) : ''}${row && row[12] ? kv('Duplicata de', (QetLib.row(row[12]) || [])[2] || row[12]) : ''}
-    <p class="muted small">Origem: ${esc(D.path || '')} · coleção QElectroTech, licença CC-BY 3.0 (atribuição em qet-lib/NOTICE.md).</p></div>`;
+    <p class="muted small">Origem: ${esc(D.path || '')} · licença CC-BY 3.0 (atribuição em Ajuda → Sobre · Licenças e créditos).</p></div>`;
 }
 // =====================================================================
 // Other views
@@ -11372,7 +11441,7 @@ function wsMenuItems() {
     ['Exibir', [['side', 'Barra lateral', 'Ctrl+B', true, !P.sideOff], ['dock', 'Fixar barra lateral', '', true, !!P.docked], ['insp', 'Inspetor de propriedades', 'Ctrl+J', a, !!ui.inspOpen], ['nav', 'Navegação inferior', '', true, P.nav !== 'off'], ['fit', 'Enquadrar folha', '', a && ui.view === 'diagram'], ['vm:tech', 'Modo Técnico', 'Alt+Shift+1', true, ui.vmode === 'tech'], ['vm:edu', 'Modo Didático', 'Alt+Shift+2', true, ui.vmode === 'edu'], ['vm:sim', 'Modo Simulação', 'Alt+Shift+3', true, ui.vmode === 'sim'], ['theme', isDark() ? 'Tema claro' : 'Tema escuro', '', true]]],
     ['Área de trabalho', WS.filter(w => wsAllowed(w.k)).map(w => ['ws:' + w.k, w.n, 'Alt+' + (WS.indexOf(w) + 1), true, currentWorkspace() === w.k])],
     ['Simulação', [['run', sim.running ? 'Parar simulação' : 'Iniciar simulação', 'Espaço', a], ['monitor', 'Monitoramento e diagnóstico', '', true]]],
-    ['Ajuda', [['keys', 'Atalhos do teclado', '', true], ['help', 'Como usar', '', true]]],
+    ['Ajuda', [['keys', 'Atalhos do teclado', '', true], ['help', 'Como usar', '', true], ['credits', 'Sobre · Licenças e créditos', '', true]]],
   ];
 }
 function wsOpenMenu() {
@@ -11393,12 +11462,24 @@ function wsRunCmd(k) {
     file: () => $('#bFile').click(), save: () => saveProjectFile(), pdf: () => openPdfDialog(), tags: () => { if (ui.v3on) set3D(false); ui.view = 'tags'; render(); }, home: () => setWorkspace('core'),
     undo: () => undo(), redo: () => redo(), selall: () => { selectAll(); render(); }, newsheet: () => { ui.view = 'diagram'; render(); addSheetDialog(); },
     side: () => wsToggleSide(), dock: () => WsPrefs.set({ docked: !P.docked }), insp: () => wsToggleInspector(), nav: () => WsPrefs.set({ nav: P.nav === 'off' ? 'auto' : 'off' }), fit: () => fit(), theme: () => $('#bTheme').click(),
-    modality: () => modalityDialog(), run: () => $('#bRun').click(), monitor: () => setWorkspace('sim'), keys: () => wsShortcuts(), help: () => openHelp(),
+    modality: () => modalityDialog(), run: () => $('#bRun').click(), monitor: () => setWorkspace('sim'), keys: () => wsShortcuts(), help: () => openHelp(), credits: () => creditsDialog(),
   }[k] || (() => {}))();
 }
 const WS_KEYS = [['Alt+1 … Alt+6', 'Áreas: Elétrica, CLP, HMI, 3D, Simulação, VOLT CORE'], ['Alt+M', 'Menu global'], ['Ctrl+B', 'Mostrar/ocultar a barra lateral'], ['Ctrl+J', 'Mostrar/ocultar o inspetor'],
   ['Espaço', 'Simular / parar'], ['Ctrl+S · Ctrl+O · Ctrl+P', 'Salvar · abrir · PDF'], ['Ctrl+Z · Ctrl+Y', 'Desfazer · refazer'], ['V · W · Shift+W · Alt+W', 'Selecionar · fio · barramento · alinhamento'],
   ['R · Del', 'Girar · excluir'], ['Ctrl+C · Ctrl+V · Ctrl+D · Ctrl+A', 'Copiar · colar · duplicar · selecionar tudo'], ['Botão direito', 'Menu de contexto na folha'], ['Esc', 'Cancela ferramenta, fecha menus e a vista 3D']];
+// Tarefa 2: Sobre → Licenças e créditos. Única tela com a atribuição CC-BY 3.0 da coleção de símbolos de desenho
+// (exigida para redistribuição); NOTICE.md e LICENSE-ELEMENTS.txt continuam em qet-lib/ ao lado do aplicativo.
+async function creditsDialog() {
+  let I = QetLib.idx; if (!I && QetLib.state !== 'missing') { try { await QetLib.loadIndex(); I = QetLib.idx; } catch (e) {} }
+  const cm = I && I.commit ? String(I.commit).slice(0, 7) : '';
+  openModal(`<div class="row" style="justify-content:space-between;align-items:center"><p class="title-lg">Sobre · Licenças e créditos</p><button class="btn" data-close>Fechar</button></div>
+    <p class="small" id="crVer">${esc(aboutText())}</p>
+    <p class="h">Símbolos de desenho</p>
+    <p class="small" id="crLib">Os símbolos de desenho da biblioteca são baseados na coleção de elementos QElectroTech${cm ? ` (commit ${esc(cm)})` : ''}, da equipe QElectroTech e contribuidores, distribuída sob a licença Creative Commons Atribuição 3.0 (CC-BY 3.0): https://creativecommons.org/licenses/by/3.0/.</p>
+    <p class="muted small">Modificações do VoltAcademy: conversão automática dos arquivos .elmt para JSON sem alterar coordenadas; a renderização é própria. Sem perfil de comportamento verificado, esses símbolos são somente desenho. A licença da coleção não permite usar estes arquivos como dados de treino de modelos de aprendizado de máquina.</p>
+    <p class="muted small">Texto completo da atribuição e da licença: qet-lib/NOTICE.md e qet-lib/LICENSE-ELEMENTS.txt, distribuídos junto com o aplicativo.</p>`);
+}
 function wsShortcuts() { openModal(`<div class="row" style="justify-content:space-between;align-items:center"><p class="title-lg">Atalhos do teclado</p><button class="btn" data-close>Fechar</button></div><table class="kbtab">${WS_KEYS.map(([k, d]) => `<tr><td>${k}</td><td>${d}</td></tr>`).join('')}</table>`); }
 $('#bMenu').addEventListener('click', ev => { ev.stopPropagation(); $('#gMenu').hidden ? wsOpenMenu() : wsCloseMenus(); });
 $('#gMenu').addEventListener('click', ev => { const b = ev.target.closest('[data-gm]'); if (b && !b.disabled) wsRunCmd(b.dataset.gm); });
@@ -11837,6 +11918,7 @@ const UserLib = {
   folderMap() { try { const o = JSON.parse(localStorage.getItem(this.FK) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } },
   folderOf(id) { const v = this.folderMap()[id]; return typeof v === 'string' ? v : ''; },
   setFolder(id, f) { f = String(f || '').replace(/[\u0000-\u001f<>"]/g, '').trim().slice(0, 40); const o = this.folderMap(); if (f) o[id] = f; else delete o[id]; try { localStorage.setItem(this.FK, JSON.stringify(o)); } catch (e) {} },
+  renameFolder(a, b) { b = String(b || '').replace(/[\u0000-\u001f<>"]/g, '').trim().slice(0, 40); if (!b) return ''; const o = this.folderMap(); for (const k of Object.keys(o)) if (o[k] === a) o[k] = b; try { localStorage.setItem(this.FK, JSON.stringify(o)); } catch (e) {} return b; },   // Tarefa 2: só o mapa de pastas; ids intactos
   folders() { return [...new Set(Object.values(this.folderMap()).filter(v => typeof v === 'string' && v))].sort((a, b) => a.localeCompare(b, 'pt')); },
   boot() { QetLib.register(this.all()); },
 };
@@ -11854,12 +11936,12 @@ async function pickTextFile(accept) {
 }
 async function importELMTFiles() {
   const f = await pickTextFile('.elmt,application/xml,text/xml'); if (!f) return null;
-  try { const D = parseELMT(f.text, 'user/' + f.name); const id = registerDef(D, 'u'); UserLib.put(id, QetLib.defs.get(id)); flashInfo(`Símbolo "${qetNameOf(D)}" importado para Meus símbolos.`); if (ui.activeCategory === QET_RAIL) buildFolders(); return id; }
+  try { const D = parseELMT(f.text, 'user/' + f.name); const id = registerDef(D, 'u'); UserLib.put(id, QetLib.defs.get(id)); flashInfo(`Símbolo "${qetNameOf(D)}" importado para Meus componentes.`); if (ui.activeCategory === QET_RAIL) buildFolders(); return id; }
   catch (e) { flashInfo('ELMT não importado: ' + e.message); return null; }
 }
 function exportELMT(id) {
   const D = QetLib.defs.get(id); if (!D || D.missing) return false;
-  saveBlob(new Blob([elmtFile(D)], { type: 'application/xml' }), `${safeName(qetNameOf(D))}.elmt`, [{ description: 'Elemento QElectroTech', accept: { 'application/xml': ['.elmt'] } }]);
+  saveBlob(new Blob([elmtFile(D)], { type: 'application/xml' }), `${safeName(qetNameOf(D))}.elmt`, [{ description: 'Símbolo .elmt', accept: { 'application/xml': ['.elmt'] } }]);
   return true;
 }
 
@@ -11991,11 +12073,11 @@ function symbolEditor(fromId) {
     <div class="segrid" style="display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:10px"><div id="seStage">${seSVG()}</div>
       <div><div id="seProps">${sePropsHTML()}</div><p class="h" style="margin-top:8px">Pré-visualização</p><div id="sePrev" style="height:90px;border:1px solid var(--line,#ccd);border-radius:8px;background:var(--paper,#fff)"></div></div></div>
     <p class="muted small" id="seHint">Grade de 5 unidades QElectroTech. O ponto vermelho é a origem (hotspot).</p>
-    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn pri" id="seSave">Salvar em Meus símbolos</button>${SE.srcId ? '<label class="chk small"><input type="checkbox" id="seReplace"> Substituir no projeto</label>' : ''}<button class="btn" id="seSaveIns">Salvar e inserir</button><button class="btn" id="seExport">Exportar .elmt</button><button class="btn" id="seImport">Importar .elmt…</button><button class="btn" id="seNew">Novo</button></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn pri" id="seSave">Salvar em Meus componentes</button>${SE.srcId ? '<label class="chk small"><input type="checkbox" id="seReplace"> Substituir no projeto</label>' : ''}<button class="btn" id="seSaveIns">Salvar e inserir</button><button class="btn" id="seExport">Exportar .elmt</button><button class="btn" id="seImport">Importar .elmt…</button><button class="btn" id="seNew">Novo</button></div>
     <div class="row" style="gap:6px;align-items:end;flex-wrap:wrap;margin-top:6px"><div class="field" style="min-width:200px"><label for="seFolder">Pasta em Meus componentes</label><input id="seFolder" maxlength="40" list="seFolders" value="${esc(SE.srcId ? UserLib.folderOf(SE.srcId) : '')}" placeholder="(sem pasta)"><datalist id="seFolders">${UserLib.folders().map(f => `<option value="${esc(f)}">`).join('')}</datalist></div></div>
     <details style="margin-top:8px" open><summary>Pontos de conexão (bornes)</summary><div id="seTerms">${seTermsHTML()}</div></details>
     <details style="margin-top:8px" open><summary>Verificação do símbolo</summary><div id="seChk">${seCheckHTML()}</div></details>
-    <details style="margin-top:8px"><summary>Meus símbolos</summary><div id="seList">${seListHTML()}</div></details>`, 'wide se');
+    <details style="margin-top:8px"><summary>Meus componentes</summary><div id="seList">${seListHTML()}</div></details>`, 'wide se');
   seWire(); seRefresh(true); seExtraBind();
   const tx = (f) => () => { f(SE.D); SE.sel = SE.selT = -1; seRefresh(true); seExtraRefresh(); };
   $('#seRot').onclick = tx(seRotate); $('#seMir').onclick = tx(seMirror);
@@ -12065,7 +12147,7 @@ function seSave(insert) {
   if (rep.length) { commit(); render(); }
   SE.srcId = id; $('#seList').innerHTML = seListHTML();
   if (ui.activeCategory === QET_RAIL) buildFolders();
-  flashInfo(`Símbolo salvo em Meus símbolos${rep.length ? ` · ${rep.length} componente(s) atualizados` : ''}.`);
+  flashInfo(`Símbolo salvo em Meus componentes${rep.length ? ` · ${rep.length} componente(s) atualizados` : ''}.`);
   if (insert) seInsert(id);
   return id;
 }
@@ -12083,7 +12165,7 @@ function seWire() {
     if (b.dataset.seopen) return symbolEditor(b.dataset.seopen);
     if (b.dataset.seins) return seInsert(b.dataset.seins);
     if (b.dataset.seexp) return exportELMT(b.dataset.seexp);
-    if (b.dataset.sedel && confirm('Remover este símbolo de Meus símbolos? Componentes já inseridos continuam no projeto.')) { UserLib.del(b.dataset.sedel); $('#seList').innerHTML = seListHTML(); if (ui.activeCategory === QET_RAIL) buildFolders(); }
+    if (b.dataset.sedel && confirm('Excluir este símbolo de Meus componentes? Componentes já inseridos continuam no projeto.')) { UserLib.del(b.dataset.sedel); $('#seList').innerHTML = seListHTML(); if (ui.activeCategory === QET_RAIL) buildFolders(); }
   });
   sh.addEventListener('input', ev => {
     const D = SE.D, id = ev.target.id, v = ev.target.value, p = SE.sel >= 0 ? D.p[SE.sel] : null, t = SE.selT >= 0 ? D.t[SE.selT] : null;
@@ -12109,7 +12191,7 @@ function seWire() {
   $('#seUndo').onclick = () => { if (SE.D.p.length) SE.D.p.pop(); SE.sel = -1; seRefresh(); };
   $('#seSave').onclick = () => seSave(false);
   $('#seSaveIns').onclick = () => seSave(true);
-  $('#seExport').onclick = () => { const D = seFinal(); saveBlob(new Blob([elmtFile(D)], { type: 'application/xml' }), `${safeName(qetNameOf(D))}.elmt`, [{ description: 'Elemento QElectroTech', accept: { 'application/xml': ['.elmt'] } }]); };
+  $('#seExport').onclick = () => { const D = seFinal(); saveBlob(new Blob([elmtFile(D)], { type: 'application/xml' }), `${safeName(qetNameOf(D))}.elmt`, [{ description: 'Símbolo .elmt', accept: { 'application/xml': ['.elmt'] } }]); };
   $('#seImport').onclick = async () => { const id = await importELMTFiles(); if (id) symbolEditor(id); };
   $('#seNew').onclick = () => symbolEditor();
 }
@@ -13492,7 +13574,7 @@ if (matchMedia('(max-width: 1100px)').matches) ui.inspOpen = false;
 render();
 requestAnimationFrame(fit);
 window.addEventListener('resize', () => fit());
-window.__va = { discOfKey, SIM_STATUS, SIM_LABEL, simStatusOfType, simStatusOfKey, simStatusOfComp, simStatusText, simUnsupported, LibUI, qetGridAlign, sheetGeom, stampFit, sheetOverflow, sheetPagePlan, sheetPage, PDF_FITS, frameSVG, labelLayout, SHEET_MAXC, SHEET_MAXR, QLAB_EXT, sheetDims, FEATURES, LIB_PRINCIPAL, LIB_TITLE, libPrincipalOf, libHiddenSet, libHidden, libVisible, libCanon, libApplyPrincipal, setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
+window.__va = { LIB_TABS, libSetTab, creditsDialog, libUserItems, discOfKey, SIM_STATUS, SIM_LABEL, simStatusOfType, simStatusOfKey, simStatusOfComp, simStatusText, simUnsupported, LibUI, qetGridAlign, sheetGeom, stampFit, sheetOverflow, sheetPagePlan, sheetPage, PDF_FITS, frameSVG, labelLayout, SHEET_MAXC, SHEET_MAXR, QLAB_EXT, sheetDims, FEATURES, LIB_PRINCIPAL, LIB_TITLE, libPrincipalOf, libHiddenSet, libHidden, libVisible, libCanon, libApplyPrincipal, setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
 const V97_API = { labelLayout, lastLabelLayout: () => lastLabelLayout, lblFields, LBX, AutoSave, FrameCost, lastLoadReport: () => lastLoadReport, commit: () => commit(), loadRepair, safeColor, safeImageData, stripAttrChars, qetSafe, XML_MAX, problems: () => problems() };
 const V99_API = { QB, QB_FAMILY, QetBehavior, qetBehaviorOf, qbContactState, qbMap, E6_SYM, E6_FAM, e6Profile, netInfo, compState, FEATURES, qetAutoBind, qetAutoBindDoc, qetRetag, qbGenericTag, bindBehavior, unbindBehavior, solve: resolve, visPlate };
 const V98_API = { ACTIONS, ACTION_BY, ACTION_KEYS, runAction, actionEnabled, sheetEmptyAt, sheetZones, wsRunCmd, wsOpenCtx, TREE_RAIL, closeModal, varSub, sheetExtra, sanitizeVars };

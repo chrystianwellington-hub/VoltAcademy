@@ -1,5 +1,10 @@
 # Changelog
 
+## Não publicado — Tarefa 2 pós-V9.9 (biblioteca por ícones, somente Web)
+- Barra vertical de ícones na biblioteca: Biblioteca, Favoritos, Recentes e Meus componentes, cada um com tela própria.
+- Meus componentes: novo símbolo, importar `.elmt`, editar, mover para pasta, renomear pasta, exportar `.elmt` e excluir com confirmação.
+- Créditos fora do painel; atribuição CC-BY 3.0 em Ajuda → Sobre · Licenças e créditos. Mesmas chaves de armazenamento.
+
 ## Não publicado — V9.7 (validação da versão Web, somente Web)
 - Segurança: sanitização de projetos, `.qet` e `.elmt` (7 vias de injeção corrigidas); XML com DOCTYPE/ENTITY ou acima
   de 64 MB recusado; build Web com Content-Security-Policy e cabeçalhos de segurança.
