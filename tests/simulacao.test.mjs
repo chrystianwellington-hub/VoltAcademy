@@ -2994,6 +2994,75 @@ await jr.close();
   await ctx.close();
 }
 
+// ---- Etapa 5: indicadores de simulação (metadado explícito, filtros, aviso no início, fora do desenho/PDF) ----
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const b5 = await ctx.newPage(); const errs = []; b5.on('pageerror', e => errs.push(e.message));
+  await b5.goto(page); await b5.waitForFunction(() => window.__va && window.__va.EXAMPLES);
+  const t = await b5.evaluate(async () => {
+    window.requestAnimationFrame = () => 0;
+    const va = window.__va, o = {}; await va.QetLib.loadIndex(); await va.QetBehavior.load(); va.setView('diagram');
+    // 1) metadado explícito: todo tipo nativo tem status; "validada" só com evidência reproduzível
+    const natives = Object.keys(va.TYPES_BASE).filter(k => !k.startsWith('qet~'));
+    const cover = new Set(['sensor', 'sensor_ind_nf', 'sensor_cap_na', 'boia_na', 'boia_nf', 'fim_curso_na', 'fim_curso_nf', 'fotocelula_na', 'fotocelula_nf', 'fase', 'neutro', 'sinaleiro']);   // circuitos mínimos da baseline elétrica
+    va.EXAMPLES.forEach(ex => { const d = ex.build(); if (!d.comps.some(c => /^clp/.test(c.type))) d.comps.forEach(c => cover.add(c.type)); });   // mesmos exemplos varridos pela baseline (sem CLP)
+    const st = natives.map(k => [k, va.simStatusOfType(k)]);
+    o.nNat = natives.length; o.explicit = st.every(([k, r]) => va.SIM_STATUS[k] || (r.ev === 'clp' && (va.TYPES_BASE[k].plc || /^clp~|^mod~/.test(k))));
+    o.okNoEvidence = st.filter(([k, r]) => r.st === 'ok' && !(r.ev === 'base' ? cover.has(k) : r.ev === 'clp' && (va.TYPES_BASE[k].plc || /^clp~|^mod~/.test(k)))).map(([k]) => k);
+    o.counts = st.reduce((a, [, r]) => (a[r.st] = (a[r.st] || 0) + 1, a), {});
+    // 2) não inferido por categoria, nome ou animação: pares parecidos com status diferentes; tipo desconhecido = gfx
+    o.notInferred = va.simStatusOfType('sinaleiro').st === 'ok' && va.simStatusOfType('sirene').st === 'dev' && va.simStatusOfType('buzina').st === 'ok' && va.simStatusOfType('buzzer').st === 'dev'
+      && va.simStatusOfType('emergencia').st === 'ok' && va.simStatusOfType('emergencia_na').st === 'dev' && va.simStatusOfType('tipo_inexistente').st === 'gfx' && va.simStatusOfType('ann_texto').st === 'gfx';
+    // 3) símbolos QET: validada só via perfil verificado ligado a tipo validado; CPU/E/S/módulos e fluidos nunca validados
+    const I = va.QetLib.idx; let qOk = 0, qBad = [], hwOk = 0, fluidOk = 0, devNoProf = 0; const q = { ok: 0, dev: 0, gfx: 0 };
+    for (const r of I.e) { const k = 'qet~' + r[0], s = va.simStatusOfKey(k), B = va.QetBehavior.of(r[0]); q[s.st]++;
+      if (s.st === 'ok') { qOk++; if (!Object.values(va.LIB_PRINCIPAL).includes(r[0]) || va.simStatusOfType(s.via).st !== 'ok') qBad.push(r[0]); }   // só o desenho principal da Etapa 3
+      if ((r[11] || B.fam === 'plc') && s.st !== 'gfx') hwOk++;
+      if (['pneu', 'hid', 'eletronica'].includes(va.discOfKey ? va.discOfKey(k) : '') && s.st === 'ok') fluidOk++;
+      if (s.st === 'dev' && !B.type && B.st !== 'PARTIAL') devNoProf++; if (B.verified && B.type && s.st === 'ok' && !Object.values(va.LIB_PRINCIPAL).includes(r[0])) qBad.push('auto:' + r[0]); }
+    o.prin = va.LIB_PRINCIPAL; { const v = I.e.find(r => { const B = va.QetBehavior.of(r[0]); return B.verified && B.type === 'sensor' && !Object.values(va.LIB_PRINCIPAL).includes(r[0]); }); o.autoDev = !!v && va.simStatusOfKey('qet~' + v[0]).st === 'dev'; }
+    o.qet = { total: I.e.length, ...q, qBad: qBad.length, hwOk, fluidOk, devNoProf, verifiedV: (va.QetBehavior.report || {}).count };
+    // 4) filtros = metadados reais (pasta Comando aberta + pasta QET)
+    va.LibUI.lim = new Proxy({}, { get: () => 5000 });   // lista completa por pasta para comparar as partições
+    va.load(va.EXAMPLES[0].build()); va.LibUI.open.add('el'); va.LibUI.open.add('el.cmd'); va.LibUI.open.add('el.prot');
+    const pick = async f => { document.querySelector(`#simF [data-simf="${f}"]`).click(); va.setActiveCategory('Biblioteca'); for (let i = 0; i < 20; i++) { await new Promise(r => setTimeout(r, 150)); if (!document.querySelector('#folders [data-qneed]')) break; } va.setActiveCategory('Biblioteca');
+      const rows = [...document.querySelectorAll('#folders .qcell, #folders .part')].filter(e => !e.closest('.qcell') || e.classList.contains('qcell'));
+      return rows.map(e => { const k = (e.querySelector('[data-part],[data-qneed]') || e).dataset.part || (e.querySelector('[data-qneed]') || {}).dataset?.qneed; const b = e.querySelector('.simb'); return { k, b: b ? b.className.replace(/.*sb-/, '') : null, real: k ? va.simStatusOfKey(k).st : null, title: b ? b.getAttribute('title') : '' }; }).filter(x => x.k); };
+    const A = await pick('all'), S = await pick('sim'), G = await pick('gfx'); await pick('all'); va.LibUI.lim = {};
+    o.filt = { all: A.length, sim: S.length, gfx: G.length, allMatch: A.every(x => x.b === x.real), simOnly: S.length > 0 && S.every(x => x.b === 'ok' && x.real === 'ok'), gfxOnly: G.length > 0 && G.every(x => x.b === 'gfx' && x.real === 'gfx'),
+      partition: A.filter(x => x.real === 'ok').length === S.length && A.filter(x => x.real === 'gfx').length === G.length, hasDev: A.some(x => x.real === 'dev'), persisted: localStorage.getItem('va.lib.simf') === 'all' };
+    o.tooltip = A.every(x => x.title && x.title.startsWith(va.SIM_LABEL[x.real] + '.')) && A.some(x => /Evidência: baseline elétrica/.test(x.title));
+    // 5) inspetor explica o comportamento e limitações
+    { const c = va.doc().comps.find(x => x.type === 'bobina'); va.ui.sel = { kind: 'comp', id: c.id }; va.ui.inspOpen = true; va.render(); const el = document.querySelector('.simst');
+      o.insp = !!el && /Simulação validada/.test(el.textContent) && /A1 e A2/.test(el.textContent) && /Evidência/.test(el.textContent); va.ui.sel = null; }
+    // 6) indicadores fora do desenho, impressão e PDF
+    { const svg = va.exportSheetSVG(), pg = va.sheetPage(va.docFormat(), va.doc().sheets[0], {}).svg, pl = va.__pages(); const all = svg + pg + pl.index.join('') + pl.bom.join('') + pl.report.join('');
+      o.noDraw = !/simb|sb-ok|sb-dev|sb-gfx|Simulação validada|Somente gráfico|Em desenvolvimento/.test(all) && !document.querySelector('#cv .simb, #cv .simst'); }
+    // 7) aviso no início: lista o que não tem simulação validada, sem afirmar que simula; nada no exemplo totalmente validado
+    va.load(va.EXAMPLES[0].build()); va.startSim(); o.cleanNo = !document.getElementById('simNote') && !va.ui.simNotice; va.stopSim();
+    { const gid = I.e.find(r => va.simStatusOfKey('qet~' + r[0]).st === 'gfx' && !r[11])[0]; await va.QetLib.ensure([gid]);
+      const d = va.EXAMPLES[0].build(); d.comps.push({ id: 'x1', type: 'sirene', x: 1400, y: 300, rot: 0, tag: 'H9', sheet: d.sheets[0].id }, { id: 'x2', type: 'qet~' + gid, x: 1400, y: 500, rot: 0, tag: 'D1', sheet: d.sheets[0].id }); va.load(d);
+      const before = JSON.stringify(va.doc()); va.startSim(); const n = document.getElementById('simNote'), txt = n ? n.textContent : '';
+      o.note = { txt, gfx: /somente gráfico \(não participam da simulação\): D1/.test(txt), dev: /em desenvolvimento \(sem validação; resultado não garantido\): H9/.test(txt), noClaim: !/simulando|está simulando|estão simulando/i.test(txt), running: va.sim.running };
+      va.stopSim(); o.note.gone = !document.getElementById('simNote'); o.note.docSame = JSON.stringify(va.doc()) === before; }
+    // 8) CLP nativo: status existente preservado; QET de CPU/E/S só gráfico; exemplo com CLP não acusa o CLP
+    { const ix = va.EXAMPLES.findIndex(ex => ex.build().comps.some(c => /^clp/.test(c.type))); va.load(va.EXAMPLES[ix].build()); const plc = va.doc().comps.find(c => /^clp/.test(c.type));
+      va.startSim(); for (let i = 0; i < 10; i++) va.simStep(.05); const txt = (document.getElementById('simNote') || {}).textContent || ''; o.clp = { st: va.simStatusOfComp(plc).st, ev: va.simStatusOfComp(plc).ev, listed: txt.includes(plc.tag + ',') || txt.endsWith(plc.tag + '×') || new RegExp(':[^·]*\\b' + plc.tag + '\\b').test(txt), plcRun: !!(va.sim.plc && va.sim.plc[plc.id]) }; va.stopSim(); }
+    return o; });
+  const q = t.qet;
+  results.push([`Etapa 5: metadado explícito para os ${t.nNat} tipos nativos (${JSON.stringify(t.counts)}); "validada" só com evidência reproduzível (baseline elétrica ou suíte de CLP existente)`, t.explicit && t.okNoEvidence.length === 0 && t.counts.ok > 30 && t.counts.dev > 10]);
+  results.push(['Etapa 5: status não é inferido por categoria, nome ou animação (sinaleiro≠sirene, buzina≠buzzer, emergência NF≠NA; tipo desconhecido = somente gráfico)', t.notInferred]);
+  results.push([`Etapa 5: símbolos QET (${q.total}): validada só para o desenho principal com simulação comprovada (${q.ok}); perfil automático (bornes conferidos) = em desenvolvimento; CPU/E/S/módulos e fluidos nunca validados; demais em desenvolvimento (${q.dev}) ou somente gráfico (${q.gfx})`, q.qBad === 0 && q.hwOk === 0 && q.fluidOk === 0 && q.devNoProf === 0 && q.ok > 0 && q.ok <= Object.keys(t.prin).length && q.ok + q.dev + q.gfx === q.total && t.autoDev]);
+  results.push([`Etapa 5: filtros Todos/Simuláveis/Somente gráficos correspondem ao metadado (${t.filt.all}/${t.filt.sim}/${t.filt.gfx} itens)`, t.filt.allMatch && t.filt.simOnly && t.filt.gfxOnly && t.filt.partition && t.filt.hasDev && t.filt.persisted]);
+  results.push(['Etapa 5: dica do indicador e painel do componente explicam o comportamento suportado, limitações e evidência', t.tooltip && t.insp]);
+  results.push(['Etapa 5: indicadores não entram no desenho, na impressão (SVG) nem nas páginas do PDF', t.noDraw]);
+  results.push(['Etapa 5: ao iniciar a simulação, avisa componentes somente gráficos e em desenvolvimento sem afirmar que simulam; nada no exemplo validado; aviso some ao parar; projeto intacto', t.cleanNo && t.note.gfx && t.note.dev && t.note.noClaim && t.note.running && t.note.gone && t.note.docSame]);
+  results.push(['Etapa 5: CLP nativo mantém o funcionamento existente (não acusado no aviso, CLP executa); CPU/E/S QET seguem só gráfico', t.clp.st === 'ok' && t.clp.ev === 'clp' && !t.clp.listed && t.clp.plcRun && q.hwOk === 0]);
+  results.push(['Etapa 5 sem erros de página', errs.length === 0]); if (errs.length) console.log(errs);
+  console.log('Etapa 5 fixtures:', JSON.stringify({ counts: t.counts, qet: q, filt: t.filt, note: t.note.txt, clp: t.clp, okNoEvidence: t.okNoEvidence }));
+  await ctx.close();
+}
+
 // ---- Plataforma móvel/Android: ponte nativa simulada (Capacitor), botão Voltar, arquivos, toque e telas pequenas ----
 {
   const ctx = await browser.newContext({ viewport: { width: 915, height: 412 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });

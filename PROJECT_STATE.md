@@ -1,8 +1,15 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-15 · Fase atual: **Plano em 8 etapas — Etapa 4 (escala, TAGs, folhas e PDF) concluída, aguardando aprovação**. Etapa 3 aprovada. Etapa 1: relatório em `docs/ETAPA1_AUDITORIA.md`. Antes: V9.10 fase A concluída (fases B–E sobrepostas ao plano, aguardando decisão) (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
+Atualizado em: 2026-12-15 · Fase atual: **Plano em 8 etapas — Etapa 5 (indicadores de simulação) concluída, aguardando aprovação**. Etapas 3 e 4 aprovadas. Etapa 1: relatório em `docs/ETAPA1_AUDITORIA.md`. Antes: V9.10 fase A concluída (fases B–E sobrepostas ao plano, aguardando decisão) (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
 
-## Plano em 8 etapas — Etapa 4: escala, TAGs, folhas e PDF (concluída, aguardando aprovação)
+## Plano em 8 etapas — Etapa 5: indicadores de simulação (concluída, aguardando aprovação)
+- Ponto de reversão: `3c006ac`. Detalhes: `docs/ETAPA5_INDICADORES_SIMULACAO.md`. Motor, CLP e formato inalterados (só interface/metadado).
+- `SIM_STATUS` explícito por tipo nativo (50 validados com evidência na baseline elétrica ou suíte de CLP existente, 24 em desenvolvimento, 4 gráficos); tipo fora da tabela = somente gráfico.
+- Símbolos QET: validados só os desenhos principais da Etapa 3; perfil automático da V9.9 (só bornes conferidos) = em desenvolvimento; CPU/E/S QET e fluidos nunca validados.
+- Biblioteca: indicador por item + filtros Todos/Simuláveis/Somente gráficos; painel do componente explica comportamento e limites; aviso no início da simulação; nada no desenho/PDF.
+- Testes: bloco "Etapa 5" (9) em `tests/simulacao.test.mjs`.
+
+## Plano em 8 etapas — Etapa 4: escala, TAGs, folhas e PDF (concluída e aprovada)
 - Ponto de reversão: `819abad`. Detalhes: `docs/ETAPA4_GRAFICA_TAG_FOLHAS.md`. Formato `version: 6` inalterado; CLP não alterado.
 - TAGs: obstáculos completos (corpo, bornes e pernas, fios, TAGs, fora da moldura, carimbo); TAG QET interna levada para fora quando girada/espelhada/em colisão; textos QET e referências cruzadas legíveis em símbolos girados/espelhados.
 - Carimbo proporcional com texto medido (reduz/corta), logotipo centrado em A5–A0 e personalizado; colunas/linhas 2–60 × 2–52.

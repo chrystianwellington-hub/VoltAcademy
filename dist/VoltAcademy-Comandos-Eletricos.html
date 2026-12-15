@@ -758,6 +758,14 @@ body.view3d #cv { visibility: hidden; } body.view3d #rail, body.view3d #drawer, 
 .num { font: 500 9.5px var(--font-mono); fill: #77735F; stroke: none; }
 .xref { font: 500 9px var(--font-mono); fill: #8A6210; stroke: none; }
 .xref.go { font-size: 11px; font-weight: 600; }
+.simb { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; box-sizing: border-box; }
+.simb.sb-ok { background: #1F9D55; } .simb.sb-dev { background: #D9A21B; } .simb.sb-gfx { background: transparent; border: 1.5px solid #8A8F98; }
+.part > .simb { margin-left: auto; } .qcell > .simb { margin: 0 2px; }
+.simf { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; } .simf button { font: 600 10.5px var(--font-body); padding: 3px 7px; border-radius: 999px; border: 1px solid var(--line, #d0d4da); background: transparent; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+.simf button.on { background: #26281F; border-color: #26281F; color: #fff; } .simf button.on .simb.sb-gfx { border-color: #fff; }
+.simst { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; background: var(--surface-2, #f1f2f4); margin: 6px 0; } .simst .simb { margin-top: 5px; } .simst p { margin: 2px 0 0; }
+#simNote { position: absolute; left: 12px; top: 12px; right: 12px; max-width: 720px; z-index: 6; background: var(--paper, #fffdf6); border: 1px solid #D9A21B; border-left: 4px solid #D9A21B; border-radius: 8px; padding: 8px 32px 8px 10px; font: 500 12px var(--font-body); color: inherit; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+#simNote b { display: block; margin-bottom: 2px; } #simNote button { position: absolute; right: 6px; top: 4px; border: 0; background: transparent; font-size: 16px; cursor: pointer; color: inherit; }
 .ovfl rect { fill: rgba(214,69,46,.05); stroke: #D6452E; stroke-width: 1.6; stroke-dasharray: 8 5; } .ovfl text { font: 700 12px var(--font-body); fill: #B23A26; paint-order: stroke; stroke: var(--paper); stroke-width: 3px; }
 .xrefl { stroke: #C9B27A; stroke-width: 1; }
 .rul line, .rul rect { stroke: var(--frame); stroke-width: 1; }
@@ -1216,7 +1224,7 @@ body.ws-resizing .pm, body.ws-resizing .drawer { transition: none !important; }
       <aside class="drawer" id="drawer">
         <div class="rsz rsz-side" id="rszSide" role="separator" aria-orientation="vertical" aria-label="Redimensionar barra lateral" title="Arraste para redimensionar · duplo clique restaura"></div>
         <div class="dh"><div class="dtitle"><span class="ricon sm" id="drIcon"></span><b id="drName"></b><span class="cnt" id="drCount"></span><button class="pin" id="dPin" type="button" title="Fixar barra lateral ao lado da folha" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 16v5"/></svg></button><button class="x" id="dClose" aria-label="Fechar biblioteca">×</button></div>
-          <label class="search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="search" type="search" placeholder="Buscar componente" aria-label="Buscar componente"></label></div>
+          <label class="search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="search" type="search" placeholder="Buscar componente" aria-label="Buscar componente"></label><div class="simf" id="simF" role="group" aria-label="Filtrar por simulação"><button type="button" data-simf="all">Todos</button><button type="button" data-simf="sim"><i class="simb sb-ok" aria-hidden="true"></i>Simuláveis</button><button type="button" data-simf="gfx"><i class="simb sb-gfx" aria-hidden="true"></i>Somente gráficos</button></div></div>
         <div id="folders"></div>
       </aside>
       <div class="stagewrap">
@@ -3051,8 +3059,18 @@ function startSim() {
   resolve(); updateElectrical(0); sample();
   if (sim.short) { stopSim(shortMsg()); return; }
   lastTs = 0; raf = requestAnimationFrame(tick); render();
+  simStartNotice();
+}
+// Etapa 5: aviso (só interface) dos componentes do projeto sem simulação validada — não altera o motor nem afirma que simulam
+function simStartNotice() {
+  const u = simUnsupported(), list = a => a.slice(0, 6).join(', ') + (a.length > 6 ? ` e mais ${a.length - 6}` : '');
+  ui.simNotice = u.gfx.length || u.dev.length ? [u.gfx.length ? `${u.gfx.length} somente gráfico (não participam da simulação): ${list(u.gfx)}` : '', u.dev.length ? `${u.dev.length} em desenvolvimento (sem validação; resultado não garantido): ${list(u.dev)}` : ''].filter(Boolean).join(' · ') : '';
+  let n = document.getElementById('simNote'); if (!ui.simNotice) { if (n) n.remove(); return; }
+  if (!n) { n = document.createElement('div'); n.id = 'simNote'; n.setAttribute('role', 'status'); const st = document.getElementById('stage'); (st || document.body).appendChild(n); }
+  n.innerHTML = `<b>Componentes sem simulação validada</b> ${esc(ui.simNotice)}<button type="button" aria-label="Fechar aviso">×</button>`; n.querySelector('button').onclick = () => n.remove();
 }
 function stopSim(msg) {
+  { const n = document.getElementById('simNote'); if (n) n.remove(); }   // Etapa 5
   cancelAnimationFrame(raf);
   sim.running = false; Proc.live = false; LiveScript.stop(); updateSound(); if (msg) Sfx.play('zap'); SfxWatch.reset();
   const keep = { events: sim.events.slice(), series: sim.series.slice(), marks: sim.marks.slice() }, t = sim.t;
@@ -3656,6 +3674,7 @@ function renderInspector() {
     const c = compById(ui.sel.id); if (!c) { ui.sel = null; ui.multi.clear(); return renderInspector(); }
     const T0 = TYPES[c.type], dis = sim.running ? 'disabled' : '';
     h += `<p class="title-lg">${esc(T0.name)}</p><p class="muted small">Folha ${refOf(doc, c)} · ${esc(T0.cat)}</p>`;
+    h += simStatusHTML(simStatusOfComp(c));   // Etapa 5: o que a simulação suporta para este componente
     if (T0.qet) h += qetInspectorHTML(c, T0);
     if (T0.qet || c.sym) h += qbInspectorHTML(c) + v95BehaviorHTML(c, T0, dis);
     if (T0.ann) h += annInspectorHTML(c, dis);
@@ -3880,7 +3899,7 @@ function buildFolders(swap = false) {
   if (cat === TREE_RAIL) return treeBuildDrawer();
   if (cat === QET_RAIL) return qetBuildDrawer();
   const q = ui.search.trim().toLowerCase();
-  const all = Object.entries(TYPES).filter(([, T0]) => T0.cat === cat && !T0.hidden), items = all.filter(([, T0]) => !q || T0.name.toLowerCase().includes(q));
+  const all = Object.entries(TYPES).filter(([, T0]) => T0.cat === cat && !T0.hidden), items = all.filter(([k, T0]) => (!q || T0.name.toLowerCase().includes(q)) && simFilterPass(k));
   $('#drIcon').style.background = CAT_META[cat].color;
   $('#drIcon').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CAT_META[cat].icon}</svg>`;
   $('#drName').textContent = cat; $('#drCount').textContent = q ? `${items.length} de ${all.length}` : all.length;
@@ -3888,7 +3907,7 @@ function buildFolders(swap = false) {
   $('#folders').innerHTML = items.length ? `<div class="parts${swap ? ' swap' : ''}">` + items.map(([k, T0]) => {
     const [bx, by, bw, bh] = T0.box, side = Math.max(bw, bh) + 12;
     const pv = ui.look === '2d' && d2Of(k) ? `<g class="d2">${d2Of(k)({ type: k, color: 'verde', kw: 1.5, preset: 3, phase: 'L1' }, {})}</g>` : `<g class="sym">${T0.draw({ color: 'verde' }, {})}</g>`;
-    return `<button class="part${ui.placing === k ? ' act' : ''}" data-part="${k}" title="${T0.name} — clique e depois toque na folha, ou arraste até a folha"><svg viewBox="${bx + bw / 2 - side / 2} ${by + bh / 2 - side / 2} ${side} ${side}">${pv}</svg><span>${T0.name.replace(' (retardo na energização)', '')}</span></button>`;
+    return `<button class="part${ui.placing === k ? ' act' : ''}" data-part="${k}" title="${T0.name} — clique e depois toque na folha, ou arraste até a folha"><svg viewBox="${bx + bw / 2 - side / 2} ${by + bh / 2 - side / 2} ${side} ${side}">${pv}</svg><span>${T0.name.replace(' (retardo na energização)', '')}</span>${simBadge(simStatusOfKey(k))}</button>`;
   }).join('') + '</div>' : `<p class="muted small">Nenhum componente com "${esc(ui.search)}" em ${esc(cat)}.</p>`;
 }
 function setActiveCategory(fn, { keepPlacing = false } = {}) {
@@ -4101,6 +4120,79 @@ function qetPrepareLoad(d) {
   return miss.size;
 }
 // Favoritos e recentes (por navegador; chaves de peça: tipo nativo V8 ou qet~id).
+// ---------- Etapa 5: indicadores de simulação (metadado explícito; nunca inferido por nome, categoria ou animação) ----------
+// ok  = simulação validada: o tipo é exercitado por teste reproduzível (ev = suíte que comprova).
+// dev = em desenvolvimento: o motor tem lógica para o tipo, mas nenhum teste elétrico de referência o cobre ainda.
+// gfx = somente gráfico: não participa da simulação. Tipo sem linha nesta tabela = gfx (nunca "validado" por omissão).
+// Símbolo QET: status do tipo nativo do perfil VERIFICADO (behavior.js, código V); perfil não verificado = dev; resto = gfx.
+// CPU/E/S/módulos QET = gfx (só desenho). CLP nativo: funcionamento existente, sem alteração (coberto pela suíte de CLP).
+const SIM_LABEL = { ok: 'Simulação validada', dev: 'Em desenvolvimento', gfx: 'Somente gráfico' };
+const SIM_EV = { base: 'baseline elétrica (tests/baseline-eletrica.test.mjs)', clp: 'suíte de CLP existente (tests/simulacao.test.mjs), não alterada' };
+const SIM_NOTE = {
+  src: 'Fonte de tensão do circuito (fase/neutro/rede trifásica); curto fase-neutro sem carga é detectado e para a simulação.',
+  link: 'Continuidade entre folhas ou pontos de conexão; sem queda de tensão nem impedância.',
+  push: 'Botão momentâneo: conduz (NA) ou abre (NF) enquanto pressionado.', latch: 'Comando mantido: alterna a cada clique (NA/NF conforme o tipo).',
+  sensor: 'Entrada digital ideal: atua por clique ou pelo processo virtual do exemplo; sem distância, histerese ou tempo de resposta.',
+  coil: 'Energiza com tensão entre A1 e A2 e comanda os contatos de mesma TAG; sem tensão nominal, corrente de chamada ou atraso mecânico.',
+  timer: 'Temporização ideal pelo preset (TON na energização, TOF na desenergização); sem tolerância.',
+  contact: 'Abre/fecha conforme a bobina ou temporizador de mesma TAG; resistência de contato zero.',
+  power: 'Polos de força comandados pela bobina de mesma TAG.',
+  prot: 'Manobra manual (liga/desliga); sem curva de disparo por corrente.', fuse: 'Pode ser aberto manualmente (fusível queimado); sem curva de fusão.',
+  ovl: 'Disparo simulado pelo comando de falha/sobrecarga; contatos auxiliares acompanham o disparo; sem curva térmica.',
+  load: 'Carga de sinalização: liga com tensão aplicada; sem potência real.',
+  motor: 'Gira com as três fases; sentido pela sequência; falta de fase detectada; sem modelo de torque/escorregamento.',
+  pending: 'O motor do simulador tem lógica para este tipo, mas nenhum cenário elétrico de referência o cobre ainda: o resultado não é garantido.',
+  analog: 'Fonte de sinal analógico usada com o CLP nativo; não faz parte da simulação elétrica validada.',
+  clp: 'CLP nativo e seus módulos: funcionamento existente (Ladder, E/S), sem alteração nesta etapa.',
+  ann: 'Anotação de desenho (texto/forma); não é componente elétrico.',
+};
+const SIM_STATUS = (() => { const m = {}, set = (st, ev, note, ks) => ks.split(' ').forEach(k => { m[k] = { st, ev, note }; });
+  set('ok', 'base', 'src', 'fase neutro fonte_3f'); set('ok', 'base', 'link', 'cabo_out cabo_in juncao');
+  set('ok', 'base', 'push', 'botao_na botao_nf'); set('ok', 'base', 'latch', 'emergencia seletora seletora_nf');
+  set('ok', 'base', 'sensor', 'sensor sensor_ind_nf sensor_cap_na fim_curso_na fim_curso_nf boia_na boia_nf fotocelula_na fotocelula_nf');
+  set('ok', 'base', 'coil', 'bobina'); set('ok', 'base', 'timer', 'temporizador temporizador_off');
+  set('ok', 'base', 'contact', 'contato_na contato_nf temp_na temp_nf'); set('ok', 'base', 'power', 'contator_forca');
+  set('ok', 'base', 'prot', 'disjuntor disjuntor_motor'); set('ok', 'base', 'fuse', 'fusivel'); set('ok', 'base', 'ovl', 'rele_termico ft_nf ft_na');
+  set('ok', 'base', 'load', 'sinaleiro buzina'); set('ok', 'base', 'motor', 'motor_3f motor_6p');
+  set('dev', '', 'pending', 'trafo_3f seta_3f borne pulsador_na_nf pulsador_comum emergencia_na sensor_cap_nf contato_comum rele_seguranca rff disjuntor_bi disjuntor_tm3 fusiveis_3 buzzer sirene trafo_1f trafo_cmd trafo_3f_iso autotrafo fonte_24');
+  set('dev', '', 'analog', 'transmissor termopar pt100 atuador_analog');
+  set('gfx', '', 'ann', 'ann_texto ann_ret ann_elipse ann_linha');
+  return m; })();
+function simStatusOfType(type) {   // tipo nativo (inclui CLP nativo e módulos)
+  const r = SIM_STATUS[type]; if (r) return { ...r, type };
+  const T0 = TYPES_BASE[type] || TYPES[type];
+  if (T0 && !String(type).startsWith('qet~') && (T0.plc || /^clp~|^mod~/.test(type))) return { st: 'ok', ev: 'clp', note: 'clp', type };
+  return { st: 'gfx', ev: '', note: '', type };
+}
+function simStatusOfKey(key) {   // entrada da biblioteca: tipo nativo ou 'qet~<id>'
+  if (!String(key).startsWith('qet~')) return simStatusOfType(key);
+  const id = key.slice(4), row = QetLib.row(id), B = QetBehavior.map.size || QetLib.defs.has(id) ? QetBehavior.of(id) : null;
+  if ((row && row[11]) || (B && B.fam === 'plc')) return { st: 'gfx', ev: '', note: 'hw', qet: 1 };   // CPU/E/S/módulo QET: só desenho
+  const pr = simPrincipalType(id); if (pr) return { ...simStatusOfType(pr), qet: 1, via: pr, prin: 1 };   // desenho principal (Etapa 3): mesma simulação comprovada
+  if (B && B.verified && B.type) return { st: 'dev', ev: '', note: 'qauto', qet: 1, via: B.type };   // bornes conferidos ≠ função validada (ex.: capacitor ligado a "sensor")
+  if (B && B.st === QB.P) return { st: 'dev', ev: '', note: 'qprof', qet: 1, via: B.type };
+  return { st: 'gfx', ev: '', note: 'qgfx', qet: 1 };
+}
+const simPrincipalType = id => { for (const [k, v] of Object.entries(LIB_PRINCIPAL)) if (v === id) return k; return null; };
+function simStatusOfComp(c) {   // instância: só o tipo efetivo simula; símbolo ligado por perfil automático (não principal) = em desenvolvimento
+  if (String(c.type).startsWith('qet~')) return { st: 'gfx', ev: '', note: 'qgfx', qet: 1 };
+  const r = simStatusOfType(c.type); if (c.sym && r.st === 'ok' && r.ev !== 'clp' && simPrincipalType(c.sym) !== c.type) return { st: 'dev', ev: '', note: 'qauto', qet: 1, via: c.type };
+  return r; }
+function simStatusText(r) {
+  const extra = { hw: 'CPU, E/S e módulos de CLP da coleção de símbolos são só desenho nesta fase: não viram CLP nem módulo simulável.',
+    qprof: 'Há um perfil de comportamento proposto para este símbolo, mas ele não passou na verificação automática: é inserido só como desenho.',
+    qgfx: 'Símbolo de desenho sem perfil de comportamento verificado: não participa da simulação.',
+    qauto: 'Os bornes deste símbolo foram conferidos com um perfil do simulador, mas a função do símbolo não foi validada em teste de simulação: o resultado não é garantido.' };
+  const base = SIM_NOTE[r.note] || extra[r.note] || 'Sem comportamento elétrico definido.';
+  const via = r.via && TYPES_BASE[r.via] ? (r.st === 'ok' ? ` Simula como "${TYPES_BASE[r.via].name}" (desenho principal, mesmo comportamento comprovado).` : r.note === 'qauto' ? ` Perfil ligado: "${TYPES_BASE[r.via].name}".` : '') : '';
+  return `${SIM_LABEL[r.st]}. ${base}${via}${r.ev ? ` Evidência: ${SIM_EV[r.ev]}.` : ''}`;
+}
+const simBadge = r => `<i class="simb sb-${r.st}" title="${esc(simStatusText(r))}" aria-label="${SIM_LABEL[r.st]}"></i>`;
+function simFilterPass(key) { const f = LibUI.simF || 'all'; if (f === 'all') return true; const st = simStatusOfKey(key).st; return f === 'sim' ? st === 'ok' : st === 'gfx'; }
+function simUnsupported(d = doc) {   // componentes do projeto sem simulação validada (para o aviso no início)
+  const out = { dev: [], gfx: [] }; for (const c of d.comps) { const T0 = TYPES[c.type]; if (!T0 || T0.ann) continue; const r = simStatusOfComp(c); if (r.st !== 'ok') out[r.st].push(c.tag || T0.name); }
+  return out; }
+function simStatusHTML(r) { return `<div class="simst sb-${r.st}"><i class="simb sb-${r.st}" aria-hidden="true"></i><div><b>${SIM_LABEL[r.st]}</b><p class="muted small">${esc(simStatusText(r).replace(/^[^.]*\.\s*/, ''))}</p></div></div>`; }
 // Etapa 3 · entrada principal por função: um componente simulável ↔ um símbolo de desenho equivalente (IEC 60617,
 // pasta "Elétrica" da coleção). Só entra se o registro de comportamento verificado (behavior.js) liga o símbolo ao MESMO
 // tipo nativo; caso contrário o tipo segue com o desenho nativo. O símbolo principal sai da navegação (não duplica) e
@@ -4151,10 +4243,10 @@ function libProfileTag(id) {
 function qetPartHTML(key) {
   const fav = QetPrefs.get('fav').includes(key);
   let T0 = null, row = null, sub = '';
-  if (key.startsWith('qet~')) { row = QetLib.row(key.slice(4)); T0 = QetLib.defs.has(key.slice(4)) ? TYPES[key] : null; if (row) sub = (QetLib.idx.cats[row[1]] || [])[2] || ''; if (T0) sub += libProfileTag(key.slice(4)); }
-  else { T0 = TYPES[key]; if (T0) sub = (T0.cat || '') + (T0.sim === false ? '' : ' · simulável'); }
+  if (key.startsWith('qet~')) { row = QetLib.row(key.slice(4)); T0 = QetLib.defs.has(key.slice(4)) ? TYPES[key] : null; if (row) sub = (QetLib.idx.cats[row[1]] || [])[2] || ''; }   // Etapa 5: sem sugestão por nome na lista (o indicador usa só o perfil verificado)
+  else { T0 = TYPES[key]; if (T0) sub = T0.cat || ''; }   // Etapa 5: o status vem do indicador (metadado explícito), não do texto
   const name = T0 ? T0.name : row ? row[2] : key, pid = !key.startsWith('qet~') && ui.look !== '2d' && libPrincipalOf(key), PT = pid && QetLib.defs.has(pid) && TYPES['qet~' + pid];
-  const star = `<button class="qfav${fav ? ' on' : ''}" data-qfav="${esc(key)}" title="${fav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}" aria-pressed="${fav}">${fav ? '★' : '☆'}</button>`;
+  const sb = simBadge(simStatusOfKey(key)), star = sb + `<button class="qfav${fav ? ' on' : ''}" data-qfav="${esc(key)}" title="${fav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}" aria-pressed="${fav}">${fav ? '★' : '☆'}</button>`;
   if (!T0) return `<div class="qcell"><div class="part qwait" data-qneed="${esc(key)}"><svg viewBox="0 0 40 40"></svg><span>${esc(name)}<small>${esc(sub)}</small></span></div>${star}</div>`;
   const [bx, by, bw, bh] = (PT || T0).box, side = Math.max(bw, bh) + 12;
   const pv = PT ? `<g class="sym">${PT.draw({ color: 'verde', tag: '' }, {})}</g>` : !key.startsWith('qet~') && ui.look === '2d' && d2Of(key) ? `<g class="d2">${d2Of(key)({ type: key, color: 'verde', kw: 1.5, preset: 3, phase: 'L1' }, {})}</g>` : `<g class="sym">${T0.draw({ color: 'verde', tag: '' }, {})}</g>`;   // Etapa 3: prévia = desenho que será inserido   // V9.8: prévia 2D dos componentes VoltAcademy (como as pastas V8)
@@ -4273,6 +4365,7 @@ const LIB_CAT_NODE = Object.fromEntries(LIB_TREE.flatMap(n => (n.kids || []).fil
 const LibUI = {
   open: new Set((() => { try { const v = JSON.parse(localStorage.getItem('va.lib.open') || '["el"]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(0, 300) : ['el']; } catch (e) { return ['el']; } })()),
   lim: {}, maker: '', model: '', focus: '',
+  simF: (() => { try { const v = localStorage.getItem('va.lib.simf'); return ['all', 'sim', 'gfx'].includes(v) ? v : 'all'; } catch (e) { return 'all'; } })(),   // Etapa 5: filtro Todos/Simuláveis/Somente gráficos
   save() { try { localStorage.setItem('va.lib.open', JSON.stringify([...this.open])); } catch (e) {} },
 };
 function libFocus(cat) { const p = LIB_CAT_NODE[cat]; if (p) { p.forEach(k => LibUI.open.add(k)); LibUI.focus = p[1]; LibUI.save(); } return QET_RAIL; }
@@ -4286,6 +4379,7 @@ function libNeed(ids) {
     QetLib.ensure(b).then(() => { LibNeed.t = 0; if (ui.activeCategory === QET_RAIL) buildFolders(); }, () => { LibNeed.t = 0; }); }, 0);
 }
 function libRows(key, keys) {   // lista com limite por nó (renderiza só o visível; "Mostrar mais" amplia)
+  if (LibUI.simF !== 'all') { keys = keys.filter(simFilterPass); if (!keys.length) return `<p class="muted small">Nenhum item ${LibUI.simF === 'sim' ? 'com simulação validada' : 'somente gráfico'} aqui.</p>`; }
   const lim = LibUI.lim[key] || 40, shown = keys.slice(0, lim), need = shown.map(k => k.startsWith('qet~') ? k.slice(4) : libPrincipalOf(k)).filter(id => id && !QetLib.defs.has(id));
   if (need.length) libNeed(need);
   return `<div class="parts">${shown.map(qetPartHTML).join('')}</div>` + (keys.length > shown.length ? `<button class="btn qmore" data-lmore="${esc(key)}">Mostrar mais (${keys.length - shown.length})</button>` : '');
@@ -4329,7 +4423,7 @@ function libNodeHTML(n) {
   const title = n.t || (I && I.groups[n.g[0]]) || n.k, total = nat.length + groups.reduce((a, [, r]) => a + r.length, 0);
   let body = '';
   if (open) {
-    if (nat.length) body += `<p class="lsec">Simuláveis</p>${libRows(n.k + ':v', nat)}`;
+    if (nat.length) body += `<p class="lsec">Componentes VoltAcademy</p>${libRows(n.k + ':v', nat)}`;
     if (n.plc && discActive().has('plc')) body += `<p class="lsec">Módulos de E/S e instrumentos de campo</p>${libRows(n.k + ':hw', Object.keys(TYPES_BASE).filter(k => TYPES_BASE[k].hwPreset))}`;   // V9.11: tipos ocultos da paleta V8, listados só aqui
     if (n.plc && I && discActive().has('plc')) body += `<p class="lsec">Famílias de CLP</p>${qetPlcHTML()}`;
     if (!I && n.g) body += `<p class="muted small">${QetLib.state === 'missing' ? 'Símbolos de desenho indisponíveis (pasta qet-lib/ ausente).' : 'Carregando símbolos…'}</p>`;
@@ -4405,6 +4499,10 @@ $('#folders').addEventListener('click', ev => {
   buildFolders();
 }, true);
 $('#folders').addEventListener('pointerdown', ev => { if (ev.target.closest('[data-qfav]')) ev.stopPropagation(); }, true);
+function simFilterSync() { $$('#simF [data-simf]').forEach(b => { const on = b.dataset.simf === LibUI.simF; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+$('#simF').addEventListener('click', ev => { const b = ev.target.closest('[data-simf]'); if (!b) return; LibUI.simF = b.dataset.simf; try { localStorage.setItem('va.lib.simf', LibUI.simF); } catch (e) {}
+  simFilterSync(); buildFolders(); if (LibUI.simF !== 'all' && !QetBehavior.map.size) QetBehavior.load().then(() => buildFolders()); });   // Etapa 5: status QET depende do registro de perfis
+simFilterSync();
 function qetInspectorHTML(c, T0) {
   const D = QetLib.defs.get(T0.qet), row = QetLib.row(T0.qet), I = QetLib.idx;
   if (!D) return '';
@@ -12944,7 +13042,7 @@ if (matchMedia('(max-width: 1100px)').matches) ui.inspOpen = false;
 render();
 requestAnimationFrame(fit);
 window.addEventListener('resize', () => fit());
-window.__va = { qetGridAlign, sheetGeom, stampFit, sheetOverflow, sheetPagePlan, sheetPage, PDF_FITS, frameSVG, labelLayout, SHEET_MAXC, SHEET_MAXR, QLAB_EXT, sheetDims, FEATURES, LIB_PRINCIPAL, LIB_TITLE, libPrincipalOf, libHiddenSet, libHidden, libVisible, libCanon, libApplyPrincipal, setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
+window.__va = { discOfKey, SIM_STATUS, SIM_LABEL, simStatusOfType, simStatusOfKey, simStatusOfComp, simStatusText, simUnsupported, LibUI, qetGridAlign, sheetGeom, stampFit, sheetOverflow, sheetPagePlan, sheetPage, PDF_FITS, frameSVG, labelLayout, SHEET_MAXC, SHEET_MAXR, QLAB_EXT, sheetDims, FEATURES, LIB_PRINCIPAL, LIB_TITLE, libPrincipalOf, libHiddenSet, libHidden, libVisible, libCanon, libApplyPrincipal, setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
 const V97_API = { labelLayout, lastLabelLayout: () => lastLabelLayout, lblFields, LBX, AutoSave, FrameCost, lastLoadReport: () => lastLoadReport, commit: () => commit(), loadRepair, safeColor, safeImageData, stripAttrChars, qetSafe, XML_MAX, problems: () => problems() };
 const V99_API = { QB, QB_FAMILY, QetBehavior, qetBehaviorOf, qbContactState, qetAutoBind, qetAutoBindDoc, qetRetag, qbGenericTag, bindBehavior, unbindBehavior, solve: resolve, visPlate };
 const V98_API = { ACTIONS, ACTION_BY, ACTION_KEYS, runAction, actionEnabled, sheetEmptyAt, sheetZones, wsRunCmd, wsOpenCtx, TREE_RAIL, closeModal, varSub, sheetExtra, sanitizeVars };
