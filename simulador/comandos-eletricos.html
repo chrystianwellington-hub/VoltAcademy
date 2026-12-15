@@ -771,6 +771,15 @@ body.view3d #cv { visibility: hidden; } body.view3d #rail, body.view3d #drawer, 
 .rul text { font: 500 11px var(--font-mono); fill: #77735F; }
 .stamp rect, .stamp line { stroke: var(--frame); stroke-width: 1.2; }
 .stamp .sb { font: 800 20px var(--font-display); fill: #26281F; letter-spacing: 2px; }
+.tbe { display: flex; flex-direction: column; gap: 6px; } .tbe-bar { display: flex; flex-wrap: wrap; gap: 4px 12px; } .tbe-grp { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.tbe-bar .btn { padding: 3px 7px; font-size: 12px; } .tbe-bar select { max-width: 210px; font-size: 12px; } .tbe-bar .btn:disabled { opacity: .45; }
+.tbe-main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 8px; }
+.tbe-canvas { min-height: 120px; max-height: clamp(220px, 46vh, 460px); align-self: start; overflow: auto; background: #E9E6DA; border: 1px solid #D8D4C4; border-radius: 6px; outline: none; } .tbe-canvas:focus-visible { box-shadow: 0 0 0 2px #2563EB; }
+.tbe-canvas svg { display: block; background: #FDFCF7; margin: auto; } .tbe-hit { fill: transparent; cursor: pointer; } .tbe-hit:hover { fill: rgba(37, 99, 235, .08); }
+.tbe-selr { fill: rgba(37, 99, 235, .12); stroke: #2563EB; stroke-width: 2.5; pointer-events: none; } .tbe-rl { font: 600 9px var(--font-body); fill: #77735F; }
+.tbe-side { max-height: clamp(220px, 46vh, 460px); overflow: auto; display: flex; flex-direction: column; gap: 4px; font-size: 13px; } .tbe-side summary { cursor: pointer; font-weight: 600; }
+.tbe-logos img { width: 48px; height: 24px; object-fit: contain; background: #fff; border: 1px solid #D8D4C4; border-radius: 3px; } .tbe-f { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; margin: 3px 0; } .tbe-f span { display: inline-flex; gap: 4px; } .tbe-f input { width: 80px; } .tbe-f select { width: auto; } .tbe-warn { color: var(--warn, #B45309); margin: 0; }
+@media (max-width: 760px) { .tbe-main { grid-template-columns: 1fr; } .tbe-side { max-height: none; } }
 .tbprevbox { display: flex; flex-direction: column; gap: 4px; } .tbprev { width: 100%; max-height: 240px; background: #FDFCF7; border: 1px solid #D8D4C4; border-radius: 6px; }
 .tbvars summary { cursor: pointer; font-size: 12px; } .tbvars tr.used td { font-weight: 600; } .tbvars td { font-size: 12px; overflow-wrap: anywhere; }
 .tbvars table { width: 100%; table-layout: fixed; } .tbvars th:first-child { width: 32%; } .tbvars th:nth-child(2) { width: 36%; }
@@ -3425,18 +3434,22 @@ const TB_BUILTIN = {
       TB_CELL(0, 2, 'AUTOR', '%{author}'), TB_CELL(1, 2, 'DATA', '%{date}'), TB_CELL(2, 2, 'FOLHA · REV', '%{folio} · %{indexrev}')] }
 };
 const TB_ID = /^[A-Za-z0-9_-]{1,40}$/, TB_U = new Set(['mm', 't%', 'r%']), TB_KIND = new Set(['text', 'logo', 'empty']);
+const tbHas = (o, k) => !!o && typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k), TB_BAD = /^(__proto__|constructor|prototype)$/;
 const tbTxt = (v, n) => String(v == null ? '' : v).replace(/[<>"'`]/g, '').slice(0, n);
 function sanitizeTpl(t) {   // modelo vindo de arquivo: estrutura limitada, só texto simples
   if (!t || typeof t !== 'object' || !Array.isArray(t.cols) || !Array.isArray(t.rows) || !Array.isArray(t.cells)) return null;
   const cols = t.cols.slice(0, 20).map(c => ({ w: Math.min(1000, Math.max(0, +(c && c.w) || 0)), u: TB_U.has(c && c.u) ? c.u : 'mm' })).filter(c => c.w > 0);
   const rows = t.rows.slice(0, 30).map(v => Math.min(200, Math.max(0, +v || 0)));
   if (!cols.length || !rows.length) return null;
+  const logos = {}; let nl = 0, sz = 0;   /* T4-D: logotipos do próprio modelo (até 8 imagens seguras, nomes de texto simples) */
+  if (t.logos && typeof t.logos === 'object' && !Array.isArray(t.logos)) for (const [k, v] of Object.entries(t.logos)) { const n = tbTxt(k, 40).trim(), u = safeImageData(v);
+    if (!n || TB_BAD.test(n) || !u || tbHas(logos, n) || (sz += u.length) > 8e6) continue; logos[n] = u; if (++nl >= 8) break; }
   const cells = [];
   for (const c of t.cells.slice(0, 120)) { if (!c || typeof c !== 'object') continue; const r = c.r | 0, k = c.c | 0; if (r < 0 || k < 0 || r >= rows.length || k >= cols.length) continue;
     cells.push({ r, c: k, rs: Math.max(1, Math.min(rows.length - r, c.rs | 0 || 1)), cs: Math.max(1, Math.min(cols.length - k, c.cs | 0 || 1)), kind: TB_KIND.has(c.kind) ? c.kind : 'text',
       label: tbTxt(c.label, 40), showLabel: c.showLabel === true, value: tbTxt(c.value, 120), ha: ['l', 'c', 'r'].includes(c.ha) ? c.ha : 'l', va: ['t', 'm', 'b'].includes(c.va) ? c.va : 'm',
-      fs: Math.min(40, Math.max(5, +c.fs || 14)), bold: c.bold === true }); }
-  return { name: tbTxt(t.name, 60) || 'Modelo', info: tbTxt(t.info, 200), cols, rows, cells };
+      fs: Math.min(40, Math.max(5, +c.fs || 14)), bold: c.bold === true, ...(c.kind === 'logo' && tbHas(logos, c.logo) ? { logo: c.logo } : {}) }); }
+  return { name: tbTxt(t.name, 60) || 'Modelo', info: tbTxt(t.info, 200), cols, rows, cells, ...(nl ? { logos } : {}) };
 }
 function sanitizeTbt(o) { if (!o || typeof o !== 'object' || Array.isArray(o)) return undefined; const r = {}; let n = 0;
   for (const [id, t] of Object.entries(o)) { if (!TB_ID.test(id)) continue; const s = sanitizeTpl(t); if (s) { r[id] = s; if (++n >= 24) break; } } return n ? r : undefined; }
@@ -3460,15 +3473,16 @@ function tbLayout(T, box) {   // larguras: mm fixos → % do total → % do rest
   const xs = [bx], ys = [by]; ws.forEach(v => xs.push(xs[xs.length - 1] + v)); hs.forEach(v => ys.push(ys[ys.length - 1] + v));
   return { xs, ys };
 }
-function tbRenderSVG(d, sh, T, box) {
-  const { xs, ys } = tbLayout(T, box), V = tbVars(d, sh), [bx, by, x1, y1] = box;
+function tbLogoOf(d, T, c) { return c.logo && tbHas(T.logos, c.logo) ? T.logos[c.logo] : d.logo || ''; }   // T4-D: logotipo do modelo ou, sem ele, o do projeto
+function tbRenderSVG(d, sh, T, box, o = {}) {   // o.raw: mostra as variáveis como escritas (editor)
+  const { xs, ys } = tbLayout(T, box), V = o.raw ? {} : tbVars(d, sh), [bx, by, x1, y1] = box;
   let s = `<g class="stamp tpl"><rect x="${qn(bx)}" y="${qn(by)}" width="${qn(x1 - bx)}" height="${qn(y1 - by)}" fill="var(--paper)"/>`;
   for (const c of T.cells) {
     const cx0 = xs[c.c], cx1 = xs[Math.min(xs.length - 1, c.c + c.cs)], cy0 = ys[c.r], cy1 = ys[Math.min(ys.length - 1, c.r + c.rs)], w = cx1 - cx0, h = cy1 - cy0;
     if (w < 2 || h < 2) continue;
     s += `<rect x="${qn(cx0)}" y="${qn(cy0)}" width="${qn(w)}" height="${qn(h)}" fill="none"/>`;
     if (c.kind === 'empty') continue;
-    if (c.kind === 'logo') { s += d.logo ? `<image class="stlogo" href="${d.logo}" x="${qn(cx0 + 6)}" y="${qn(cy0 + 6)}" width="${qn(Math.max(1, w - 12))}" height="${qn(Math.max(1, h - 12))}" preserveAspectRatio="xMidYMid meet"/>`
+    if (c.kind === 'logo') { const LG = tbLogoOf(d, T, c); s += LG ? `<image class="stlogo" href="${LG}" x="${qn(cx0 + 6)}" y="${qn(cy0 + 6)}" width="${qn(Math.max(1, w - 12))}" height="${qn(Math.max(1, h - 12))}" preserveAspectRatio="xMidYMid meet"/>`
       : (() => { const f = Math.min(20, (w - 10) / 8.8, h / 3); if (f < 4) return ''; /* célula pequena demais: sem texto (nunca estoura) */ return `<text x="${qn(cx0 + w / 2)}" y="${qn(cy0 + h / 2 - f * .15)}" text-anchor="middle" class="sb stlogo" style="font-size:${qn(f)}px">VOLT</text><text x="${qn(cx0 + w / 2)}" y="${qn(cy0 + h / 2 + f * 1.05)}" text-anchor="middle" class="sb" style="font-size:${qn(f)}px">ACADEMY</text>`; })(); continue; }
     const lab = c.showLabel && c.label && h >= 18, lfs = Math.min(9, h * .22), top = lab ? cy0 + lfs + 5 : cy0, room = cy1 - top;
     const fs0 = Math.min(c.fs, room * .62); if (fs0 < 4 || w < 16) continue;   // célula pequena demais para texto legível: fica vazia (nunca estoura)
@@ -3506,7 +3520,7 @@ const SHEET_MODELS = [
   { id: 'inferior', name: 'Cartucho inferior', desc: 'Faixa na largura toda, com empresa e descrição.', p: { tb: 'va-inferior', tbBox: { pos: 'bottom', w: 170, h: 25 } } },
   { id: 'lateral', name: 'Cartucho lateral', desc: 'Coluna à direita, campos empilhados.', p: { tb: 'va-lateral', tbBox: { pos: 'right', w: 60, h: 21 }, noRulV: true } },
   { id: 'logo', name: 'Com logotipo', desc: 'Logotipo em destaque no cartucho.', p: { tb: 'va-logo', tbBox: { pos: 'br', w: 200, h: 30 } } },
-  { id: 'personalizado', name: 'Personalizado', desc: 'Cópia editável do padrão em grade (editor completo na próxima fase).', p: { tb: 'custom', tbBox: { pos: 'br', w: 170, h: 21 } } }
+  { id: 'personalizado', name: 'Personalizado', desc: 'Cópia editável do padrão em grade (ajuste no Editor de cartucho).', p: { tb: 'custom', tbBox: { pos: 'br', w: 170, h: 21 } } }
 ];
 const SHEET_MODEL_KEYS = ['noRul', 'noRulH', 'noRulV', 'noStamp', 'noFrame', 'tb', 'tbBox'];
 function sheetModelApply(d, sh, id) {   // aplica o modelo (copia o modelo de cartucho para o projeto, se preciso); não toca em área, grade ou desenho
@@ -3531,7 +3545,8 @@ function sheetModelDialog() {   // trocar o modelo de uma folha existente (ou de
   let pick = sheetModelOf(s) || '';
   openModal(`<p class="title-lg">Modelo da folha</p><p class="muted small" style="margin:0">Muda só a aparência (réguas, moldura e cartucho). Área, grade, componentes, fios e referências não mudam. O papel do PDF é escolhido ao exportar.</p>
     ${sheetModelPickerHTML(doc, pick)}<label class="chk"><input type="checkbox" id="smAll"> Aplicar a todas as folhas</label><p class="small" id="smMsg" role="status" style="margin:0"></p>
-    <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="smSave">Aplicar</button></div>`);
+    <div class="row" style="justify-content:space-between"><button class="btn" id="smEdit" title="Criar ou ajustar o modelo de cartucho desta folha">Editor de cartucho…</button><div class="row"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="smSave">Aplicar</button></div></div>`);
+  $('#smEdit').addEventListener('click', () => tbeOpen());
   bindSheetModelPicker(id => { pick = id; $('#smMsg').textContent = ''; });
   $('#smSave').addEventListener('click', () => { if (!pick) { $('#smMsg').textContent = 'Escolha um modelo.'; return; }
     const R = sheetModelCheck(doc, $('#smAll').checked ? doc.sheets : [s], pick);
@@ -3542,6 +3557,291 @@ function sheetModelDialog() {   // trocar o modelo de uma folha existente (ou de
 function sheetModelCheck(d, sheets, id) { const out = [];
   for (const sh of sheets) { const t = { ...sh }, D = { ...d, tbt: { ...(d.tbt || {}) } }; sheetModelApply(D, t, id); const now = sheetIssues(d, sh), n = [...sheetIssues(d, t)].filter(k => !now.has(k)).length; if (n) out.push({ n, name: sh.name }); }
   return out; }
+// ===== Tarefa 4 · T4-D: editor de cartucho (formato próprio; operações inspiradas só no comportamento do editor do QET, sem código dele) =====
+// Operações puras sobre o modelo (testáveis): grade normalizada = cada posição coberta por exatamente uma célula.
+const TB_CONTENT = ['kind', 'label', 'showLabel', 'value', 'ha', 'va', 'fs', 'bold', 'logo'];
+const tbEmpty = (r, c) => ({ r, c, rs: 1, cs: 1, kind: 'empty', label: '', showLabel: false, value: '', ha: 'l', va: 'm', fs: 12, bold: false });
+function tbNormalize(T) {   // sobreposições saem (vale a primeira), buracos viram células vazias; ordem de leitura
+  const R = T.rows.length, C = T.cols.length, g = T.rows.map(() => T.cols.map(() => false)), out = [];
+  for (const c of T.cells) { if (!c || c.r < 0 || c.c < 0 || c.r >= R || c.c >= C) continue; const rs = Math.max(1, Math.min(R - c.r, c.rs || 1)), cs = Math.max(1, Math.min(C - c.c, c.cs || 1)); let free = true;
+    for (let r = c.r; r < c.r + rs && free; r++) for (let k = c.c; k < c.c + cs; k++) if (g[r][k]) { free = false; break; }
+    if (!free) continue; for (let r = c.r; r < c.r + rs; r++) for (let k = c.c; k < c.c + cs; k++) g[r][k] = true; out.push({ ...c, rs, cs }); }
+  for (let r = 0; r < R; r++) for (let k = 0; k < C; k++) if (!g[r][k]) out.push(tbEmpty(r, k));
+  out.sort((a, b) => a.r - b.r || a.c - b.c); T.cells = out; return T; }
+const tbCellAt = (T, r, k) => T.cells.find(c => r >= c.r && r < c.r + c.rs && k >= c.c && k < c.c + c.cs) || null;
+const tbCellsIn = (T, s) => T.cells.filter(c => c.r >= s.r0 && c.r + c.rs - 1 <= s.r1 && c.c >= s.c0 && c.c + c.cs - 1 <= s.c1);
+function tbExpand(T, s) {   // seleção retangular que nunca corta uma célula mesclada
+  const R = T.rows.length - 1, C = T.cols.length - 1, cl = (v, m) => Math.max(0, Math.min(m, v | 0));
+  let r0 = cl(Math.min(s.r0, s.r1), R), r1 = cl(Math.max(s.r0, s.r1), R), c0 = cl(Math.min(s.c0, s.c1), C), c1 = cl(Math.max(s.c0, s.c1), C);
+  for (let ch = true; ch;) { ch = false; for (const c of T.cells) { const e = c.r + c.rs - 1, f = c.c + c.cs - 1; if (c.r > r1 || e < r0 || c.c > c1 || f < c0) continue;
+    if (c.r < r0) { r0 = c.r; ch = true; } if (e > r1) { r1 = e; ch = true; } if (c.c < c0) { c0 = c.c; ch = true; } if (f > c1) { c1 = f; ch = true; } } }
+  return { r0, c0, r1, c1 }; }
+const tbOk = T => T.cells.length > 120 ? { err: 'Limite de 120 células por modelo.' } : { T };
+function tbInsRow(T, at, h) { if (T.rows.length >= 30) return { err: 'Limite de 30 linhas por modelo.' }; at = Math.max(0, Math.min(T.rows.length, at | 0));
+  const ref = T.rows[Math.min(at, T.rows.length - 1)]; T.rows.splice(at, 0, h == null ? ref || 8 : h);
+  for (const c of T.cells) { if (c.r >= at) c.r++; else if (c.r + c.rs > at) c.rs++; } return tbOk(tbNormalize(T)); }
+function tbDelRow(T, r0, r1 = r0) { const n = r1 - r0 + 1; if (T.rows.length - n < 1) return { err: 'O modelo precisa de ao menos uma linha.' };
+  for (let r = r1; r >= r0; r--) { T.rows.splice(r, 1); T.cells = T.cells.filter(c => { if (c.r <= r && r < c.r + c.rs) { if (c.rs === 1) return false; c.rs--; } else if (c.r > r) c.r--; return true; }); }
+  return tbOk(tbNormalize(T)); }
+function tbInsCol(T, at, col) { if (T.cols.length >= 20) return { err: 'Limite de 20 colunas por modelo.' }; at = Math.max(0, Math.min(T.cols.length, at | 0));
+  T.cols.splice(at, 0, col || { w: 20, u: 'mm' }); for (const c of T.cells) { if (c.c >= at) c.c++; else if (c.c + c.cs > at) c.cs++; } return tbOk(tbNormalize(T)); }
+function tbDelCol(T, c0, c1 = c0) { const n = c1 - c0 + 1; if (T.cols.length - n < 1) return { err: 'O modelo precisa de ao menos uma coluna.' };
+  for (let k = c1; k >= c0; k--) { T.cols.splice(k, 1); T.cells = T.cells.filter(c => { if (c.c <= k && k < c.c + c.cs) { if (c.cs === 1) return false; c.cs--; } else if (c.c > k) c.c--; return true; }); }
+  return tbOk(tbNormalize(T)); }
+function tbMerge(T, s) { s = tbExpand(T, s); const In = tbCellsIn(T, s); if (In.length < 2) return { err: 'Selecione duas ou mais células para mesclar.' };
+  const keep = In.find(c => c.kind !== 'empty') || In[0], m = { ...keep, r: s.r0, c: s.c0, rs: s.r1 - s.r0 + 1, cs: s.c1 - s.c0 + 1 };   // conteúdo: a primeira célula preenchida
+  T.cells = T.cells.filter(c => !In.includes(c)).concat(m); return { T: tbNormalize(T) }; }
+function tbSplit(T, s) { s = tbExpand(T, s); const In = tbCellsIn(T, s).filter(c => c.rs > 1 || c.cs > 1); if (!In.length) return { err: 'Nenhuma célula mesclada na seleção.' };
+  for (const c of In) { c.rs = 1; c.cs = 1; } return tbOk(tbNormalize(T)); }
+const tbContent = c => { const o = {}; for (const k of TB_CONTENT) if (c[k] !== undefined) o[k] = c[k]; return o; };
+function tbCopy(T, s) { s = tbExpand(T, s); return { items: tbCellsIn(T, s).map(c => ({ dr: c.r - s.r0, dc: c.c - s.c0, v: tbContent(c), logo: c.logo && tbHas(T.logos, c.logo) ? T.logos[c.logo] : '' })) }; }
+function tbPaste(T, s, clip) {   // só conteúdo (texto, formatação, tipo); a estrutura da grade não muda
+  if (!clip || !clip.items || !clip.items.length) return { err: 'Nada copiado.' }; s = tbExpand(T, s); let n = 0;
+  const put = (c, it) => { for (const k of TB_CONTENT) delete c[k]; Object.assign(c, tbClone(it.v)); delete c.logo;
+    if (it.v.logo && it.logo) { T.logos = T.logos || {}; let nm = it.v.logo; if (tbHas(T.logos, nm) && T.logos[nm] !== it.logo) { let k = 2; while (tbHas(T.logos, nm + '-' + k)) k++; nm += '-' + k; }
+      if (tbHas(T.logos, nm) || Object.keys(T.logos).length < 8) { T.logos[nm] = it.logo; c.logo = nm; } } n++; };
+  if (clip.items.length === 1) for (const c of tbCellsIn(T, s)) put(c, clip.items[0]);
+  else for (const it of clip.items) { const c = tbCellAt(T, s.r0 + it.dr, s.c0 + it.dc); if (c && c.r === s.r0 + it.dr && c.c === s.c0 + it.dc) put(c, it); }
+  return n ? { T, n } : { err: 'A colagem não coube na grade a partir da célula selecionada.' }; }
+function tbClear(T, s) { for (const c of tbCellsIn(T, tbExpand(T, s))) { Object.assign(c, { kind: 'empty', label: '', showLabel: false, value: '' }); delete c.logo; } return { T }; }
+function tbCheck(d, sh, T, box) {   // mesma regra de encaixe do renderizador: o que some, o que é cortado e variáveis sem valor
+  const { xs, ys } = tbLayout(T, box), V = tbVars(d, sh), unknown = [...tbUsedVars(T)].filter(k => !(k in V)), cut = [], hidden = [];
+  T.cells.forEach((c, i) => { if (c.kind !== 'text' || !(c.value || c.label)) return;
+    const w = xs[Math.min(xs.length - 1, c.c + c.cs)] - xs[c.c], h = ys[Math.min(ys.length - 1, c.r + c.rs)] - ys[c.r];
+    const lab = c.showLabel && c.label && h >= 18, lfs = Math.min(9, h * .22), room = h - (lab ? lfs + 5 : 0), fs0 = Math.min(c.fs, room * .62);
+    if (w < 16 || h < 2 || fs0 < 4) { hidden.push(i); return; } const t = tbResolve(c.value, V); if (stampFit(t, w - 12, fs0, c.bold).t !== t) cut.push(i); });
+  return { unknown, cut, hidden }; }
+const tbBlank = () => tbNormalize({ name: 'Novo modelo', info: '', cols: [{ w: 30, u: 't%' }, { w: 40, u: 't%' }, { w: 100, u: 'r%' }], rows: [10, 10], cells: [] });
+// Biblioteca do usuário (neste navegador): modelos reutilizáveis entre projetos
+const TBLIB_KEY = 'va.tb.user';
+function tbLib() { try { return sanitizeTbt(JSON.parse(localStorage.getItem(TBLIB_KEY) || '{}')) || {}; } catch (e) { return {}; } }
+function tbLibSave(T) { const L = tbLib(), id = 'u-' + (String(T.name).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 36) || 'modelo');
+  if (!L[id] && Object.keys(L).length >= 24) return { err: 'A biblioteca já tem 24 modelos.' }; L[id] = T;
+  try { localStorage.setItem(TBLIB_KEY, JSON.stringify(L)); return { id }; } catch (e) { return { err: 'Sem espaço no navegador para a biblioteca (logotipos grandes ocupam muito).' }; } }
+// ---- Interface ----
+let TBE = null;   // estado do editor aberto
+const tbeSheet = () => TBE && doc.sheets.find(s => s.id === TBE.sh) || sheetCur();
+const tbeBox = () => [0, 0, TBE.pw * MM, TBE.ph * MM];
+function tbeOpen() {
+  const sh = sheetCur(); if (!sh) return; if (sim.running) return flash('Pare a simulação para editar o cartucho.');
+  let id = null, T;
+  if (sh.tb && doc.tbt && doc.tbt[sh.tb]) { id = sh.tb; T = tbClone(doc.tbt[sh.tb]); }
+  else if (sh.tb && TB_BUILTIN[sh.tb]) T = tbClone(TB_BUILTIN[sh.tb]);
+  else T = { ...tbClone(TB_BUILTIN['va-padrao']), name: 'Personalizado' };   // cartucho clássico: começa da grade equivalente
+  const st = sheetModel(sh).stampBox;
+  TBE = { sh: sh.id, id, T: tbNormalize(T), sel: { r0: 0, c0: 0, r1: 0, c1: 0 }, anchor: null, hist: [], fut: [], zoom: 'fit', dirty: false, armed: '', clip: null, typing: false, raw: false,
+    pw: Math.round((st[2] - st[0]) / MM * 10) / 10, ph: Math.round((st[3] - st[1]) / MM * 10) / 10, use: true };
+  TBE.sel = tbExpand(TBE.T, TBE.sel);
+  openModal(tbeHTML(), 'wide'); modalGuard = () => { if (!tbeGuard('close')) return false; TBE = null; return true; };
+  const root = $('#tbeRoot');
+  root.addEventListener('click', ev => { const b = ev.target.closest('[data-tbe]'); if (b && !b.disabled) tbeAct(b.dataset.tbe); });
+  root.addEventListener('keydown', tbeKey);
+  $('#tbeCanvas').addEventListener('click', tbeCanvasClick);
+  $('#tbeCanvas').addEventListener('dblclick', ev => { if (ev.target.closest('[data-cell]') && $('#tbeValue')) $('#tbeValue').focus(); });
+  const side = $('#tbeSide'); side.addEventListener('input', tbeSideInput); side.addEventListener('change', tbeSideChange); side.addEventListener('click', tbeSideClick);
+  $('#tbeUse').addEventListener('change', e => { TBE.use = e.target.checked; });
+  tbeRefresh();
+}
+function tbeOpenOptions() {
+  const o = (v, l) => `<option value="${esc(v)}">${esc(l)}</option>`, P = Object.entries(doc.tbt || {}), L = Object.entries(tbLib());
+  return `${P.length ? `<optgroup label="Neste projeto">${P.map(([id, t]) => o('p:' + id, t.name)).join('')}</optgroup>` : ''}<optgroup label="VoltAcademy">${Object.entries(TB_BUILTIN).map(([id, t]) => o('b:' + id, t.name)).join('')}</optgroup>${L.length ? `<optgroup label="Biblioteca deste navegador">${L.map(([id, t]) => o('u:' + id, t.name)).join('')}</optgroup>` : ''}`; }
+function tbeHTML() {
+  const B = (k, l, t) => `<button type="button" class="btn" data-tbe="${k}" title="${esc(t || l)}">${l}</button>`;
+  return `<div id="tbeRoot" class="tbe"><p class="title-lg" style="margin:0">Editor de cartucho</p>
+  <div class="tbe-bar" role="toolbar" aria-label="Ferramentas do editor de cartucho">
+    <span class="tbe-grp">${B('new', 'Novo', 'Modelo em branco')}<select id="tbeOpenSel" aria-label="Modelo para abrir">${tbeOpenOptions()}</select>${B('open', 'Abrir', 'Abre o modelo escolhido na lista')}${B('saveas', 'Salvar como…', 'Salva como um novo modelo do projeto')}${B('dup', 'Duplicar', 'Cria uma cópia no projeto e passa a editá-la')}${B('lib', 'Salvar na biblioteca', 'Guarda neste navegador para usar em outros projetos')}</span>
+    <span class="tbe-grp">${B('undo', '↶ Desfazer', 'Desfazer (Ctrl+Z)')}${B('redo', '↷ Refazer', 'Refazer (Ctrl+Y)')}${B('cut', 'Recortar', 'Recortar o conteúdo (Ctrl+X)')}${B('copy', 'Copiar', 'Copiar o conteúdo (Ctrl+C)')}${B('paste', 'Colar', 'Colar o conteúdo (Ctrl+V)')}${B('clear', 'Limpar', 'Esvaziar as células (Delete)')}</span>
+    <span class="tbe-grp">${B('rowAbove', '+ Linha acima')}${B('rowBelow', '+ Linha abaixo')}${B('rowDel', '− Linha', 'Remove as linhas selecionadas')}${B('colLeft', '+ Coluna à esq.')}${B('colRight', '+ Coluna à dir.')}${B('colDel', '− Coluna', 'Remove as colunas selecionadas')}${B('merge', 'Mesclar', 'Mescla as células selecionadas')}${B('split', 'Dividir', 'Desfaz a mesclagem')}</span>
+    <span class="tbe-grp">${B('zoomOut', '−', 'Diminuir zoom')}<span id="tbeZoomLbl" class="small mono" aria-live="polite"></span>${B('zoomIn', '+', 'Aumentar zoom')}${B('fit', 'Enquadrar', 'Ajusta à janela')}${B('reset', '1:1', 'Resetar zoom (1 px do desenho = 1 px da tela)')}${B('real', 'Escala real', '1 mm do cartucho = 1 mm na tela (aproximado: depende do monitor)')}</span>
+  </div>
+  <div class="tbe-main"><div class="tbe-canvas" id="tbeCanvas" tabindex="0" role="grid" aria-label="Grade do cartucho: clique seleciona, Shift+clique estende, setas movem, duplo clique edita o valor"></div><div class="tbe-side" id="tbeSide"></div></div>
+  <p class="small" id="tbeMsg" role="status" style="margin:0;min-height:1.2em"></p>
+  <div class="row wrap" style="justify-content:space-between;align-items:center"><label class="chk"><input type="checkbox" id="tbeUse" ${TBE.use ? 'checked' : ''}> Usar este modelo na folha atual ao salvar</label><div class="row">${B('close', 'Fechar')}<button type="button" class="btn pri" id="tbeSave" data-tbe="save" title="Salvar no projeto (Ctrl+S)">Salvar</button></div></div></div>`;
+}
+function tbeMsg(t, warn) { const m = $('#tbeMsg'); if (!m) return; m.textContent = t || ''; m.style.color = warn ? 'var(--warn,#B45309)' : ''; }
+function tbeDrawCanvas() {
+  const T = TBE.T, box = tbeBox(), W = box[2], H = box[3], sh = tbeSheet(), { xs, ys } = tbLayout(T, box), s = TBE.sel, pad = 16, vw = W + pad + 6, vh = H + pad + 6;
+  let ov = '', rl = '';
+  T.cells.forEach((c, i) => { const x0 = xs[c.c], x1 = xs[Math.min(xs.length - 1, c.c + c.cs)], y0 = ys[c.r], y1 = ys[Math.min(ys.length - 1, c.r + c.rs)];
+    ov += `<rect data-cell="${i}" class="tbe-hit" x="${qn(x0)}" y="${qn(y0)}" width="${qn(Math.max(1, x1 - x0))}" height="${qn(Math.max(1, y1 - y0))}" role="gridcell" aria-label="Linha ${c.r + 1}, coluna ${c.c + 1}${c.kind === 'empty' ? ', vazia' : c.kind === 'logo' ? ', logotipo' : ': ' + esc(c.value || c.label || '')}"/>`; });
+  T.cols.forEach((c, k) => { rl += `<text class="tbe-rl" x="${qn((xs[k] + xs[k + 1]) / 2)}" y="-5" text-anchor="middle">${k + 1}</text>`; });
+  T.rows.forEach((v, r) => { rl += `<text class="tbe-rl" x="-5" y="${qn((ys[r] + ys[r + 1]) / 2 + 3)}" text-anchor="end">${String.fromCharCode(65 + r % 26)}</text>`; });
+  const sx0 = xs[s.c0], sx1 = xs[s.c1 + 1], sy0 = ys[s.r0], sy1 = ys[s.r1 + 1];
+  const z = TBE.zoom, st = z === 'fit' ? 'width:100%;height:auto;max-height:clamp(220px, 46vh, 460px)' : z === 'real' ? `width:${qn(vw / MM)}mm;height:${qn(vh / MM)}mm` : `width:${qn(vw * z)}px;height:${qn(vh * z)}px`;
+  $('#tbeCanvas').innerHTML = `<svg viewBox="${-pad} ${-pad} ${qn(vw)} ${qn(vh)}" style="${st}" aria-hidden="false">${tbRenderSVG(doc, sh, T, box, { raw: TBE.raw })}${rl}${ov}<rect class="tbe-selr" x="${qn(sx0)}" y="${qn(sy0)}" width="${qn(sx1 - sx0)}" height="${qn(sy1 - sy0)}"/></svg>`;
+  $('#tbeZoomLbl').textContent = z === 'fit' ? 'ajustado' : z === 'real' ? 'escala real' : Math.round(z * 100) + '%';
+  const ck = $('#tbeCheck'); if (ck) ck.innerHTML = tbeCheckHTML(tbCheck(doc, sh, T, box));
+  const dis = (k, v) => { for (const b of $$(`#tbeRoot [data-tbe="${k}"]`)) b.disabled = v; };
+  dis('undo', !TBE.hist.length); dis('redo', !TBE.fut.length); dis('paste', !TBE.clip); dis('rowDel', T.rows.length - (s.r1 - s.r0 + 1) < 1); dis('colDel', T.cols.length - (s.c1 - s.c0 + 1) < 1);
+  dis('rowAbove', T.rows.length >= 30); dis('rowBelow', T.rows.length >= 30); dis('colLeft', T.cols.length >= 20); dis('colRight', T.cols.length >= 20);
+  dis('merge', tbCellsIn(T, s).length < 2); dis('split', !tbCellsIn(T, s).some(c => c.rs > 1 || c.cs > 1));
+}
+function tbeCheckHTML(k) { const pos = i => { const c = TBE.T.cells[i]; return `${String.fromCharCode(65 + c.r % 26)}${c.c + 1}`; }, L = [];
+  if (k.unknown.length) L.push(`Variável sem valor neste projeto: ${k.unknown.map(v => `<code>%{${esc(v)}}</code>`).join(', ')} (aparece como está escrita).`);
+  if (k.cut.length) L.push(`Texto cortado com reticências em ${k.cut.map(pos).join(', ')}: aumente a célula ou reduza o texto/fonte.`);
+  if (k.hidden.length) L.push(`Célula pequena demais para texto (fica em branco): ${k.hidden.map(pos).join(', ')}.`);
+  return L.length ? `<p class="small tbe-warn" data-tbcheck="warn">⚠ ${L.join('<br>⚠ ')}</p>` : '<p class="small muted" data-tbcheck="ok">Verificação: todos os textos cabem e todas as variáveis têm valor.</p>'; }
+function tbeSideHTML() {
+  const T = TBE.T, s = TBE.sel, n = tbCellsIn(T, s).length, c = tbCellAt(T, s.r0, s.c0), sh = tbeSheet(), col = T.cols[s.c0];
+  const opt = (v, cur, l) => `<option value="${esc(v)}"${String(cur) === String(v) ? ' selected' : ''}>${esc(l)}</option>`, R = i => String.fromCharCode(65 + i % 26);
+  const vars = [...Object.keys(TB_VAR_HELP), ...Object.keys({ ...(doc.vars || {}), ...(sh.vars || {}) }).filter(k => !(k in TB_VAR_HELP))];
+  const logos = Object.entries(T.logos || {}), used = doc.sheets.filter(x => TBE.id && x.tb === TBE.id).length;
+  const rng = (a, b, f) => a === b ? f(a) : f(a) + '–' + f(b);
+  return `<details open class="tbe-sec"><summary>Célula ${rng(s.r0, s.r1, R)}${s.r0 === s.r1 ? '' : ''} · ${rng(s.c0, s.c1, i => i + 1)}${n > 1 ? ` (${n} células: a formatação vale para todas)` : ''}</summary><div class="cfg">
+    <label for="tbeKind">Tipo</label><select id="tbeKind" data-tbf="kind">${opt('text', c.kind, 'Texto')}${opt('logo', c.kind, 'Logotipo')}${opt('empty', c.kind, 'Vazia')}</select>
+    ${c.kind === 'logo' ? `<label for="tbeLogo">Imagem</label><select id="tbeLogo" data-tbf="logo">${opt('', c.logo || '', 'Logotipo do projeto')}${logos.map(([k]) => opt(k, c.logo || '', k)).join('')}</select>` : `
+    <label for="tbeLabel">Rótulo</label><input id="tbeLabel" data-tbf="label" maxlength="40" value="${esc(c.label || '')}" placeholder="ex.: AUTOR">
+    <label for="tbeValue">Valor</label><input id="tbeValue" data-tbf="value" maxlength="120" value="${esc(c.value || '')}" placeholder="texto ou %{variável}">
+    <label for="tbeVar">Inserir variável</label><select id="tbeVar"><option value="">escolha…</option>${vars.map(k => `<option value="${esc(k)}">%{${esc(k)}} · ${esc(TB_VAR_HELP[k] || 'variável do projeto/folha')}</option>`).join('')}</select>
+    <label for="tbeHa">Alinhamento</label><select id="tbeHa" data-tbf="ha">${opt('l', c.ha, 'Esquerda')}${opt('c', c.ha, 'Centro')}${opt('r', c.ha, 'Direita')}</select>
+    <label for="tbeVa">Vertical</label><select id="tbeVa" data-tbf="va">${opt('t', c.va, 'Topo')}${opt('m', c.va, 'Meio')}${opt('b', c.va, 'Base')}</select>
+    <label for="tbeFs">Fonte (px)</label><input id="tbeFs" data-tbf="fs" type="number" min="5" max="40" step="1" value="${c.fs}">`}
+    </div>${c.kind === 'text' ? `<div class="row wrap"><label class="chk"><input type="checkbox" data-tbf="showLabel" id="tbeShowL" ${c.showLabel ? 'checked' : ''}> Mostrar rótulo</label><label class="chk"><input type="checkbox" data-tbf="bold" id="tbeBold" ${c.bold ? 'checked' : ''}> Negrito</label></div>` : ''}</details>
+  <details open class="tbe-sec"><summary>Dimensões</summary>
+    <div class="tbe-f"><label for="tbeColW">Largura col. ${rng(s.c0, s.c1, i => i + 1)}</label><span><input id="tbeColW" data-tbd="colw" type="number" min="0.5" max="1000" step="0.5" value="${col.w}"><select id="tbeColU" data-tbd="colu" aria-label="Unidade da largura">${opt('mm', col.u, 'mm')}${opt('t%', col.u, '% do total')}${opt('r%', col.u, '% do restante')}</select></span></div>
+    <div class="tbe-f"><label for="tbeRowH">Altura linha ${rng(s.r0, s.r1, R)} (mm)</label><span><input id="tbeRowH" data-tbd="rowh" type="number" min="0" max="200" step="0.5" value="${T.rows[s.r0]}" title="0 = flexível (divide a sobra)"></span></div><p class="muted small" style="margin:0">Altura 0 = flexível. Larguras: mm fixos, % do total ou % do que sobrar.</p></details>
+  <details class="tbe-sec"><summary>Informações do modelo</summary><div class="cfg"><label for="tbeName">Nome</label><input id="tbeName" data-tbm="name" maxlength="60" value="${esc(T.name)}">
+    <label for="tbeInfo">Descrição</label><textarea id="tbeInfo" data-tbm="info" maxlength="200" rows="2">${esc(T.info || '')}</textarea></div>
+    <p class="muted small" style="margin:0">${TBE.id ? `Modelo do projeto (${esc(TBE.id)}), usado em ${used} folha(s).` : 'Ainda não salvo no projeto.'} ${T.cols.length} col. × ${T.rows.length} lin. · ${T.cells.length} células.</p></details>
+  <details class="tbe-sec"><summary>Logotipos do modelo (${logos.length}/8)</summary><div class="tbe-logos">${logos.map(([k, u]) => `<div class="row" style="gap:4px;align-items:center"><img src="${u}" alt=""><input data-tblogo="${esc(k)}" value="${esc(k)}" maxlength="40" aria-label="Nome do logotipo ${esc(k)}" style="flex:1;min-width:0"><button type="button" class="btn" data-tblogodel="${esc(k)}">Remover</button></div>`).join('')}</div>
+    <label class="btn" style="display:inline-block;margin-top:4px">Adicionar imagem…<input type="file" id="tbeLogoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden></label>
+    <p class="muted small" style="margin:0">Sem imagem própria, a célula de logotipo usa o logotipo do projeto.</p></details>
+  <details open class="tbe-sec"><summary>Pré-visualização</summary><div class="cfg"><label for="tbePW">Largura (mm)</label><input id="tbePW" type="number" min="20" max="400" step="1" value="${TBE.pw}"><label for="tbePH">Altura (mm)</label><input id="tbePH" type="number" min="8" max="200" step="1" value="${TBE.ph}"></div>
+    <label class="chk"><input type="checkbox" id="tbeRaw" ${TBE.raw ? 'checked' : ''}> Mostrar as variáveis (em vez dos valores desta folha)</label><p class="muted small" style="margin:0">Tamanho inicial = cartucho da folha atual.</p></details>
+  <div id="tbeCheck"></div>`;
+}
+function tbeRefresh() {
+  if (!$('#tbeRoot')) return;
+  const op = $('#tbeSide').querySelectorAll('details'), keep = [...op].map(d => d.open);
+  $('#tbeSide').innerHTML = tbeSideHTML(); if (keep.length) [...$('#tbeSide').querySelectorAll('details')].forEach((d, i) => { if (i in keep) d.open = keep[i]; });
+  tbeDrawCanvas();
+}
+function tbePush() { TBE.hist.push(JSON.stringify(TBE.T)); if (TBE.hist.length > 100) TBE.hist.shift(); TBE.fut = []; TBE.dirty = true; TBE.armed = ''; }
+function tbeDo(fn, sel) {   // operação de estrutura/conteúdo: cópia → operação → (erro mostra mensagem; sucesso entra no histórico do editor)
+  const R = fn(tbClone(TBE.T)); if (R.err) return tbeMsg(R.err, true);
+  tbePush(); TBE.T = R.T; TBE.typing = false; TBE.sel = tbExpand(TBE.T, sel || TBE.sel); tbeMsg(''); tbeRefresh(); return R; }
+function tbeGuard(k) {   // alterações não salvas: a ação que descarta precisa ser repetida
+  if (!TBE || !TBE.dirty || TBE.armed === k) { if (TBE) TBE.armed = ''; return true; }
+  TBE.armed = k; tbeMsg('Há alterações não salvas no modelo. Repita a ação para descartá-las, ou clique em Salvar.', true); return false; }
+function tbeLoad(id, T) { TBE.id = id; TBE.T = tbNormalize(tbClone(T)); TBE.hist = []; TBE.fut = []; TBE.dirty = false; TBE.armed = ''; TBE.typing = false; TBE.sel = tbExpand(TBE.T, { r0: 0, c0: 0, r1: 0, c1: 0 }); tbeRefresh(); }
+function tbeSave(mode = 'save') {   // salva no projeto (um passo de desfazer do projeto); opcionalmente usa na folha atual
+  if (sim.running) return tbeMsg('Pare a simulação para salvar.', true);
+  const T = sanitizeTpl(tbNormalize(tbClone(TBE.T))); if (!T) return tbeMsg('Modelo inválido: nada foi salvo.', true);
+  doc.tbt = doc.tbt || {}; let id = mode === 'save' ? TBE.id : null;
+  if (!id) { if (Object.keys(doc.tbt).length >= 24) return tbeMsg('O projeto já tem 24 modelos de cartucho: nada foi salvo.', true);
+    let n = 1; while (doc.tbt['custom-' + n]) n++; id = 'custom-' + n; if (Object.values(doc.tbt).some(t => t.name === T.name)) T.name = (T.name + ' (cópia)').slice(0, 60); }
+  doc.tbt[id] = T; const sh = tbeSheet(); if (TBE.use && sh) sh.tb = id;
+  commit(); render();
+  TBE.id = id; TBE.T = tbClone(T); TBE.dirty = false; TBE.armed = ''; TBE.typing = false; TBE.sel = tbExpand(TBE.T, TBE.sel);
+  const n = doc.sheets.filter(x => x.tb === id).length; tbeRefresh(); $('#tbeOpenSel').innerHTML = tbeOpenOptions();
+  tbeMsg(`Salvo no projeto: “${T.name}”${n ? `, usado em ${n} folha(s)` : ''}.${sh && sh.noStamp && TBE.use ? ' Esta folha está com o cartucho desligado (Propriedades da folha).' : ''}`); }
+function tbeAct(k) {
+  const T = TBE.T, s = TBE.sel;
+  switch (k) {
+    case 'save': return tbeSave('save');
+    case 'saveas': return tbeSave('saveas');
+    case 'dup': return tbeSave('dup');
+    case 'lib': { const S = sanitizeTpl(tbNormalize(tbClone(T))), R = S ? tbLibSave(S) : { err: 'Modelo inválido.' }; if (R.err) return tbeMsg(R.err, true); $('#tbeOpenSel').innerHTML = tbeOpenOptions(); return tbeMsg(`Guardado na biblioteca deste navegador como “${S.name}”.`); }
+    case 'new': if (!tbeGuard('new')) return; tbeLoad(null, tbBlank()); return tbeMsg('Modelo em branco: escolha o tipo e o valor de cada célula.');
+    case 'open': { if (!tbeGuard('open')) return; const v = $('#tbeOpenSel').value, i = v.indexOf(':'), w = v.slice(0, i), id = v.slice(i + 1);
+      const src = w === 'p' ? doc.tbt && doc.tbt[id] : w === 'b' ? TB_BUILTIN[id] : w === 'u' ? tbLib()[id] : null; if (!src) return tbeMsg('Modelo não encontrado.', true);
+      tbeLoad(w === 'p' ? id : null, src); return tbeMsg(w === 'p' ? `Editando “${src.name}” do projeto.` : `Cópia de “${src.name}”: ao salvar, vira um modelo novo do projeto.`); }
+    case 'close': if (!tbeGuard('close')) return; modalGuard = null; TBE = null; return closeModal();
+    case 'undo': if (!TBE.hist.length) return; TBE.fut.push(JSON.stringify(T)); TBE.T = JSON.parse(TBE.hist.pop()); TBE.dirty = true; TBE.typing = false; TBE.sel = tbExpand(TBE.T, s); return tbeRefresh();
+    case 'redo': if (!TBE.fut.length) return; TBE.hist.push(JSON.stringify(T)); TBE.T = JSON.parse(TBE.fut.pop()); TBE.dirty = true; TBE.typing = false; TBE.sel = tbExpand(TBE.T, s); return tbeRefresh();
+    case 'copy': TBE.clip = tbCopy(T, s); tbeRefresh(); return tbeMsg(`${TBE.clip.items.length} célula(s) copiada(s).`);
+    case 'cut': TBE.clip = tbCopy(T, s); return tbeDo(t => tbClear(t, s));
+    case 'paste': return tbeDo(t => tbPaste(t, s, TBE.clip));
+    case 'clear': return tbeDo(t => tbClear(t, s));
+    case 'rowAbove': return tbeDo(t => tbInsRow(t, s.r0), { r0: s.r0, r1: s.r0, c0: s.c0, c1: s.c1 });
+    case 'rowBelow': return tbeDo(t => tbInsRow(t, s.r1 + 1), { r0: s.r1 + 1, r1: s.r1 + 1, c0: s.c0, c1: s.c1 });
+    case 'rowDel': return tbeDo(t => tbDelRow(t, s.r0, s.r1), { r0: s.r0, r1: s.r0, c0: s.c0, c1: s.c0 });
+    case 'colLeft': return tbeDo(t => tbInsCol(t, s.c0), { r0: s.r0, r1: s.r1, c0: s.c0, c1: s.c0 });
+    case 'colRight': return tbeDo(t => tbInsCol(t, s.c1 + 1), { r0: s.r0, r1: s.r1, c0: s.c1 + 1, c1: s.c1 + 1 });
+    case 'colDel': return tbeDo(t => tbDelCol(t, s.c0, s.c1), { r0: s.r0, r1: s.r0, c0: s.c0, c1: s.c0 });
+    case 'merge': return tbeDo(t => tbMerge(t, s));
+    case 'split': return tbeDo(t => tbSplit(t, s));
+    case 'zoomIn': case 'zoomOut': { const svg = $('#tbeCanvas svg'), cur = typeof TBE.zoom === 'number' ? TBE.zoom : svg ? svg.getBoundingClientRect().width / svg.viewBox.baseVal.width : 1;
+      TBE.zoom = Math.max(.25, Math.min(6, Math.round(cur * (k === 'zoomIn' ? 1.25 : .8) * 100) / 100)); return tbeDrawCanvas(); }
+    case 'fit': TBE.zoom = 'fit'; return tbeDrawCanvas();
+    case 'reset': TBE.zoom = 1; return tbeDrawCanvas();
+    case 'real': TBE.zoom = 'real'; return tbeDrawCanvas();
+  }
+}
+function tbeCanvasClick(ev) {
+  const r = ev.target.closest('[data-cell]'); if (!r) return; const c = TBE.T.cells[+r.dataset.cell]; if (!c) return;
+  const s = { r0: c.r, c0: c.c, r1: c.r + c.rs - 1, c1: c.c + c.cs - 1 }, a = TBE.anchor;
+  TBE.sel = ev.shiftKey && a ? tbExpand(TBE.T, { r0: Math.min(a.r0, s.r0), c0: Math.min(a.c0, s.c0), r1: Math.max(a.r1, s.r1), c1: Math.max(a.c1, s.c1) }) : s;
+  if (!ev.shiftKey || !a) TBE.anchor = s; TBE.typing = false; $('#tbeCanvas').focus({ preventScroll: true }); tbeRefresh(); }
+function tbeMove(key, ext) {   // setas: anda de célula em célula; com Shift estende a seleção
+  const T = TBE.T, s = { ...TBE.sel }, R = T.rows.length - 1, C = T.cols.length - 1;
+  if (ext) { if (key === 'ArrowRight') s.c1 = Math.min(C, s.c1 + 1); else if (key === 'ArrowLeft') s.c0 = Math.max(0, s.c0 - 1); else if (key === 'ArrowDown') s.r1 = Math.min(R, s.r1 + 1); else s.r0 = Math.max(0, s.r0 - 1); TBE.sel = tbExpand(T, s); }
+  else { let r = s.r0, k = s.c0; if (key === 'ArrowRight') k = s.c1 + 1; else if (key === 'ArrowLeft') k = s.c0 - 1; else if (key === 'ArrowDown') r = s.r1 + 1; else r = s.r0 - 1;
+    const c = r < 0 || k < 0 || r > R || k > C ? null : tbCellAt(T, r, k); if (!c) return; TBE.sel = { r0: c.r, c0: c.c, r1: c.r + c.rs - 1, c1: c.c + c.cs - 1 }; TBE.anchor = { ...TBE.sel }; }
+  TBE.typing = false; tbeRefresh(); }
+function tbeKey(ev) {
+  const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
+  if (mod && k === 's') return;   // Ctrl+S: tratado no atalho global (salva o modelo enquanto o editor está aberto)
+  if (ev.target.closest('input,textarea,select')) { if (ev.key !== 'Escape') ev.stopPropagation(); return; }   // edição de texto: atalhos nativos do campo
+  let act = '';
+  if (mod && !ev.altKey) act = k === 'z' ? (ev.shiftKey ? 'redo' : 'undo') : k === 'y' ? 'redo' : k === 'c' ? 'copy' : k === 'x' ? 'cut' : k === 'v' ? 'paste' : '';
+  else if (!mod && (ev.key === 'Delete' || ev.key === 'Backspace')) act = 'clear';
+  else if (!mod && /^Arrow(Up|Down|Left|Right)$/.test(ev.key) && ev.target.closest('#tbeCanvas')) { ev.preventDefault(); ev.stopPropagation(); return tbeMove(ev.key, ev.shiftKey); }
+  if (act) { ev.preventDefault(); ev.stopPropagation(); tbeAct(act); }
+  else if (ev.key !== 'Escape') ev.stopPropagation();   // nada vaza para o diagrama por trás da janela
+}
+function tbeApplyField(f, v) {
+  const T = TBE.T;
+  for (const c of tbCellsIn(T, TBE.sel)) {
+    if (f === 'label' || f === 'value') { const t = tbTxt(v, f === 'label' ? 40 : 120); if (f === 'label' && t && !c.label) c.showLabel = true; c[f] = t; if (c.kind === 'empty' && t) c.kind = 'text'; }
+    else if (f === 'fs') { const n = +v; if (n >= 5 && n <= 40) c.fs = n; }
+    else if (f === 'showLabel' || f === 'bold') c[f] = !!v;
+    else if (f === 'logo') { if (v && tbHas(T.logos, v)) c.logo = v; else delete c.logo; }
+    else if (f === 'kind' && TB_KIND.has(v)) { c.kind = v; if (v !== 'logo') delete c.logo; }
+    else if (f === 'ha' && ['l', 'c', 'r'].includes(v)) c.ha = v; else if (f === 'va' && ['t', 'm', 'b'].includes(v)) c.va = v;
+  }
+}
+function tbeApplyDim(f, v) { const T = TBE.T, s = TBE.sel, n = +v;
+  if (f === 'colw') { if (!(n > 0 && n <= 1000)) return false; for (let k = s.c0; k <= s.c1; k++) T.cols[k].w = n; }
+  else if (f === 'colu') { if (!TB_U.has(v)) return false; for (let k = s.c0; k <= s.c1; k++) T.cols[k].u = v; }
+  else if (f === 'rowh') { if (!(n >= 0 && n <= 200) || v === '') return false; for (let r = s.r0; r <= s.r1; r++) T.rows[r] = n; }
+  return true; }
+function tbeSideInput(ev) {   // digitação: um passo de histórico por edição contínua; só redesenha a grade (o foco fica no campo)
+  const el = ev.target;
+  if (el.id === 'tbePW' || el.id === 'tbePH') { const n = +el.value, [a, b] = el.id === 'tbePW' ? [20, 400] : [8, 200]; if (n >= a && n <= b) { TBE[el.id === 'tbePW' ? 'pw' : 'ph'] = n; tbeDrawCanvas(); } return; }
+  const f = el.dataset.tbf, d = el.dataset.tbd, m = el.dataset.tbm; if (!(f || d || m) || el.tagName === 'SELECT' || el.type === 'checkbox') return;
+  if (!TBE.typing) { tbePush(); TBE.typing = true; }
+  if (f) tbeApplyField(f, el.value); else if (d) tbeApplyDim(d, el.value); else TBE.T[m] = tbTxt(el.value, m === 'name' ? 60 : 200);
+  TBE.dirty = true; tbeDrawCanvas(); }
+function tbeSideChange(ev) {
+  const el = ev.target;
+  if (el.id === 'tbeRaw') { TBE.raw = el.checked; return tbeDrawCanvas(); }
+  if (el.id === 'tbeVar') { const k = el.value; if (!k) return; const inp = $('#tbeValue'); el.value = ''; if (!inp) return;
+    const p0 = inp.selectionStart ?? inp.value.length, p1 = inp.selectionEnd ?? p0, v = inp.value.slice(0, p0) + '%{' + k + '}' + inp.value.slice(p1);
+    tbePush(); TBE.typing = false; tbeApplyField('value', v); tbeRefresh(); const n = $('#tbeValue'); if (n) { n.focus(); const q = p0 + k.length + 3; n.setSelectionRange(q, q); } return; }
+  if (el.id === 'tbeLogoFile') return tbeLogoAdd(el);
+  if (el.dataset.tblogo != null) return tbeLogoRename(el.dataset.tblogo, el.value);
+  const f = el.dataset.tbf, d = el.dataset.tbd;
+  if (el.tagName === 'SELECT' || el.type === 'checkbox') { if (!f && !d) return; tbePush(); if (f) tbeApplyField(f, el.type === 'checkbox' ? el.checked : el.value); else tbeApplyDim(d, el.value); TBE.typing = false; return tbeRefresh(); }
+  if (f || d || el.dataset.tbm) { TBE.typing = false; tbeDrawCanvas(); }   /* não reconstrói o painel: o foco segue para o próximo campo */   // fim da digitação: o próximo input abre outro passo de histórico
+}
+function tbeSideClick(ev) { const b = ev.target.closest('[data-tblogodel]'); if (!b) return; const k = b.dataset.tblogodel, T = TBE.T; if (!tbHas(T.logos, k)) return;
+  tbePush(); delete T.logos[k]; for (const c of T.cells) if (c.logo === k) delete c.logo; if (!Object.keys(T.logos).length) delete T.logos; tbeRefresh(); tbeMsg(`Logotipo “${k}” removido; as células voltam a usar o logotipo do projeto.`); }
+function tbeLogoName(raw) { const T = TBE.T; let n = tbTxt(raw, 36).trim() || 'logo'; if (TB_BAD.test(n)) n = 'logo'; let o = n, k = 2; while (tbHas(T.logos, o)) o = n + '-' + k++; return o; }
+function tbeLogoRename(old, raw) { const T = TBE.T; if (!tbHas(T.logos, old)) return; const t = tbTxt(raw, 40).trim(); if (!t || t === old) return tbeRefresh();
+  const n = tbeLogoName(t); tbePush(); const L = {}; for (const [k, v] of Object.entries(T.logos)) L[k === old ? n : k] = v; T.logos = L; for (const c of T.cells) if (c.logo === old) c.logo = n; tbeRefresh(); }
+function tbeLogoAdd(inp) {   // mesma conversão do logotipo do projeto: imagem → PNG (canvas), tamanho limitado
+  const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return; const T = TBE.T;
+  if (Object.keys(T.logos || {}).length >= 8) return tbeMsg('Limite de 8 logotipos por modelo.', true);
+  if (!/^image\/(png|jpeg|svg\+xml|webp)$/.test(f.type)) return tbeMsg('Formato não suportado. Use PNG, JPG, SVG ou WebP.', true);
+  if (f.size > 4e6) return tbeMsg('Imagem acima de 4 MB. Use um arquivo menor.', true);
+  const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { if (!TBE) return;
+    const k = Math.min(1, 800 / img.width, 400 / img.height), cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(img.width * k)); cv.height = Math.max(1, Math.round(img.height * k));
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); const url = safeImageData(cv.toDataURL('image/png')); if (!url) return tbeMsg('Não consegui converter essa imagem.', true);
+    const name = tbeLogoName(f.name.replace(/\.[^.]+$/, '')); tbePush(); TBE.T.logos = { ...(TBE.T.logos || {}), [name]: url };
+    for (const c of tbCellsIn(TBE.T, TBE.sel)) if (c.kind === 'logo' && !c.logo) c.logo = name;
+    tbeRefresh(); tbeMsg(`Logotipo “${name}” adicionado.`); }; img.onerror = () => tbeMsg('Não consegui ler essa imagem. Use PNG, JPG ou SVG.', true); img.src = r.result; };
+  r.readAsDataURL(f); }
 function crossRefs(d, c) {
   const T0 = TYPES[c.type];
   if (c.type === 'bobina' || TIMER_T.has(c.type)) {
@@ -3984,13 +4284,14 @@ function e7SheetHTML() {
     <p class="muted small" style="margin:2px 0 0" id="e7sExt">${esc(sheetExtInfo(sh))}</p>
     <div class="row" style="margin-top:6px;flex-wrap:wrap;gap:4px" role="group" aria-label="Ampliar ou reduzir a folha"><button class="btn" data-zone="1,0" ${dis} title="Acrescenta uma coluna à direita; a folha fica mais larga">+ Coluna</button><button class="btn" data-zone="-1,0" ${dis} title="Remove a última coluna acrescentada, se estiver vazia">− Coluna</button><button class="btn" data-zone="0,1" ${dis} title="Acrescenta uma linha embaixo; a folha fica mais alta">+ Linha</button><button class="btn" data-zone="0,-1" ${dis} title="Remove a última linha acrescentada, se estiver vazia">− Linha</button></div>
     ${ui.zoneMsg ? `<p class="small" id="e7sZoneMsg" role="alert" style="margin:4px 0 0;color:var(--warn,#B45309)">${esc(ui.zoneMsg)}</p>` : ''}
-    <div class="row" style="margin-top:6px;flex-wrap:wrap;gap:4px"><button class="btn" id="e7sProps" ${dis}>Folha e cartucho… <span class="kbd">Shift+F2</span></button><button class="btn" id="e7sArea" ${dis}>Área de trabalho…</button><button class="btn" id="e7sModel" ${dis}>Modelo…</button><button class="btn" data-advopen="sheet" ${dis}>Avançado…</button></div>${qxBoxHTML(sh.qx)}</div>`;
+    <div class="row" style="margin-top:6px;flex-wrap:wrap;gap:4px"><button class="btn" id="e7sProps" ${dis}>Folha e cartucho… <span class="kbd">Shift+F2</span></button><button class="btn" id="e7sArea" ${dis}>Área de trabalho…</button><button class="btn" id="e7sModel" ${dis}>Modelo…</button><button class="btn" id="e7sTbEd" ${dis}>Editor de cartucho…</button><button class="btn" data-advopen="sheet" ${dis}>Avançado…</button></div>${qxBoxHTML(sh.qx)}</div>`;
 }
 function bindE7() {
   for (const d of $$('.e7box')) d.addEventListener('toggle', () => { ui.e7open = d.open; });   // aberto/fechado sobrevive à renderização
   const F = $('#e7Filt'); if (F) F.onchange = () => setSelFilter(F.value);
   if ($('#e7sArea')) $('#e7sArea').onclick = () => areaDialog();   // Tarefa 3
   if ($('#e7sModel')) $('#e7sModel').onclick = () => sheetModelDialog();   // T4-B
+  if ($('#e7sTbEd')) $('#e7sTbEd').onclick = () => tbeOpen();   // T4-D
   for (const b of $$('[data-zone]')) b.onclick = () => { const [dc, dr] = b.dataset.zone.split(',').map(Number); sheetZones(dc, dr); };   // ampliação física da folha
   for (const b of $$('[data-advopen]')) b.onclick = () => advOpen(b.dataset.advopen, b.dataset.advopen === 'sheet' ? ui.sheet : ui.sel && ui.sel.id);   // Etapa 8
   const c = ui.sel && ui.sel.kind === 'comp' ? compById(ui.sel.id) : null, w = ui.sel && ui.sel.kind === 'wire' ? doc.wires.find(x => x.id === ui.sel.id) : null;
@@ -5767,7 +6068,7 @@ window.addEventListener('drop', ev => { document.body.classList.remove('dropping
 document.addEventListener('keydown', ev => {
   if (!(ev.ctrlKey || ev.metaKey)) return;
   const k = ev.key.toLowerCase();
-  if (k === 's') { ev.preventDefault(); if (Session.active) saveProjectFile(); }
+  if (k === 's') { ev.preventDefault(); if (TBE && $('#tbeRoot') && !$('#modal').hidden) tbeSave('save'); else if (Session.active) saveProjectFile(); }   // T4-D: no editor de cartucho, salva o modelo
   else if (k === 'o') { ev.preventDefault(); openFile(); }
   else if (k === 'p' && !ev.shiftKey) { ev.preventDefault(); if (Session.active) openPdfDialog(); }
 }, true);
@@ -7078,10 +7379,12 @@ if (window.ResizeObserver) { let cvSz = ''; new ResizeObserver(en => { const r =
 
 // ---------- Modals ----------
 let modalTimer = null;
-function openModal(html, cls = '') { clearTimeout(modalTimer); const m = $('#modal'); m.classList.remove('closing'); $('#sheet').className = 'msheet' + (cls ? ' ' + cls : ''); $('#sheet').innerHTML = html; m.hidden = false; }
+let modalGuard = null;   // T4-D: janela com alterações não salvas pode recusar o fechamento (Esc/fundo/✕)
+function openModal(html, cls = '') { modalGuard = null; clearTimeout(modalTimer); const m = $('#modal'); m.classList.remove('closing'); $('#sheet').className = 'msheet' + (cls ? ' ' + cls : ''); $('#sheet').innerHTML = html; m.hidden = false; }
 let modalOnClose = null;   // Etapa 7: janela que altera a seleção para se mostrar devolve a seleção anterior ao fechar
 function closeModal() {
   const m = $('#modal'); if (m.hidden) return;
+  if (modalGuard) { const g = modalGuard; if (!g()) return; modalGuard = null; }
   { const f = modalOnClose; modalOnClose = null; if (f) try { f(); } catch (e) {} }
   if ($('#sheet').classList.contains('holo') && !HOLO.reduced) { m.classList.add('closing'); clearTimeout(modalTimer); modalTimer = setTimeout(() => { m.hidden = true; m.classList.remove('closing'); }, 220); }
   else m.hidden = true;
@@ -12008,6 +12311,7 @@ const ACTIONS = [
   { id: 'sheet.addrow', qet: 'diagrameditor.add_row', label: 'Adicionar linha (amplia a folha)', key: '', ctx: ['sheet'], grp: 3, en: () => notRun() && (sheetCur().rows || 6) < SHEET_MAXR, run: () => sheetZones(0, 1) },
   { id: 'sheet.delrow', qet: 'diagrameditor.remove_row', label: 'Remover última linha', key: '', ctx: ['sheet'], grp: 3, en: notRun, run: () => sheetZones(0, -1) },
   { id: 'sheet.model', qet: '', label: 'Modelo da folha…', key: '', ctx: ['sheet'], grp: 3, en: notRun, run: () => sheetModelDialog() },   // T4-B
+  { id: 'sheet.tbedit', qet: '', label: 'Editor de cartucho…', key: '', ctx: ['sheet'], grp: 3, en: notRun, run: () => tbeOpen() },   // T4-D
   { id: 'sheet.area', qet: '', label: 'Área de trabalho…', key: '', ctx: ['sheet'], grp: 3, en: notRun, run: () => areaDialog() },   // Tarefa 3
   { id: 'sheet.grid', qet: 'diagrameditor.draw_grid', label: () => sheetCur() && sheetCur().noGrid ? 'Mostrar grade de desenho' : 'Ocultar grade de desenho', key: '', ctx: ['sheet'], grp: 4, en: notRun, run: () => { const s = sheetCur(); if (s.noGrid) delete s.noGrid; else s.noGrid = true; commit(); render(); } },
   { id: 'ui.insp', qet: '', label: () => ui.inspOpen ? 'Ocultar inspetor' : 'Mostrar inspetor', key: 'Ctrl+J', ctx: ['sheet'], grp: 4, run: () => wsToggleInspector() },
@@ -13816,7 +14120,7 @@ if (matchMedia('(max-width: 1100px)').matches) ui.inspOpen = false;
 render();
 requestAnimationFrame(fit);
 window.addEventListener('resize', () => fit());
-window.__va = { TB_VAR_HELP, tbUsedVars, tbPreviewHTML, projectPropsDialog, metaLoc, TB_BUILTIN, sanitizeTbt, sanitizeTpl, tbTplOf, tbVars, tbResolve, tbLayout, tbRenderSVG, SHEET_MODELS, sheetModelApply, sheetModelOf, sheetModelThumb, sheetModelDialog, sheetModelCheck, sheetMarginsPx, sheetTbOf, sheetRulH, sheetRulV, TB_POS, TB_LIM, AREA_MARGIN, stampSideSVG, areaDialog, areaCheck, areaPaperCell, sheetAreaOf, sheetAreaSync, sheetAreaMigrate, AREA_CELL, printSheetsHTML, sheetModel, sheetRowName, SHEET_M, SHEET_STAMP, SHEET_CUSTOM, compRect, gridLoc, crossRefs, sheetZones, sheetResizeCheck, sheetIssues, sheetCell, sheetBaseDims, sheetFmt, sheetExtInfo, sheetMMTxt, SHEET_MIN, SHEET_MAXMM, discOfKey, SIM_STATUS, SIM_LABEL, simStatusOfType, simStatusOfKey, simStatusOfComp, simStatusText, simUnsupported, LibUI, qetGridAlign, sheetGeom, stampFit, sheetOverflow, sheetPagePlan, sheetPage, PDF_FITS, frameSVG, labelLayout, SHEET_MAXC, SHEET_MAXR, QLAB_EXT, sheetDims, FEATURES, LIB_PRINCIPAL, LIB_TITLE, libPrincipalOf, libHiddenSet, libHidden, libVisible, libCanon, libApplyPrincipal, setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
+window.__va = { tbNormalize, tbCellAt, tbCellsIn, tbExpand, tbInsRow, tbDelRow, tbInsCol, tbDelCol, tbMerge, tbSplit, tbCopy, tbPaste, tbClear, tbCheck, tbBlank, tbLib, tbLibSave, tbLogoOf, tbeOpen, tbeState: () => TBE, TB_VAR_HELP, tbUsedVars, tbPreviewHTML, projectPropsDialog, metaLoc, TB_BUILTIN, sanitizeTbt, sanitizeTpl, tbTplOf, tbVars, tbResolve, tbLayout, tbRenderSVG, SHEET_MODELS, sheetModelApply, sheetModelOf, sheetModelThumb, sheetModelDialog, sheetModelCheck, sheetMarginsPx, sheetTbOf, sheetRulH, sheetRulV, TB_POS, TB_LIM, AREA_MARGIN, stampSideSVG, areaDialog, areaCheck, areaPaperCell, sheetAreaOf, sheetAreaSync, sheetAreaMigrate, AREA_CELL, printSheetsHTML, sheetModel, sheetRowName, SHEET_M, SHEET_STAMP, SHEET_CUSTOM, compRect, gridLoc, crossRefs, sheetZones, sheetResizeCheck, sheetIssues, sheetCell, sheetBaseDims, sheetFmt, sheetExtInfo, sheetMMTxt, SHEET_MIN, SHEET_MAXMM, discOfKey, SIM_STATUS, SIM_LABEL, simStatusOfType, simStatusOfKey, simStatusOfComp, simStatusText, simUnsupported, LibUI, qetGridAlign, sheetGeom, stampFit, sheetOverflow, sheetPagePlan, sheetPage, PDF_FITS, frameSVG, labelLayout, SHEET_MAXC, SHEET_MAXR, QLAB_EXT, sheetDims, FEATURES, LIB_PRINCIPAL, LIB_TITLE, libPrincipalOf, libHiddenSet, libHidden, libVisible, libCanon, libApplyPrincipal, setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
 const V97_API = { labelLayout, lastLabelLayout: () => lastLabelLayout, lblFields, LBX, AutoSave, FrameCost, lastLoadReport: () => lastLoadReport, commit: () => commit(), loadRepair, safeColor, safeImageData, stripAttrChars, qetSafe, XML_MAX, problems: () => problems() };
 const V99_API = { QB, QB_FAMILY, QetBehavior, qetBehaviorOf, qbContactState, qbMap, E6_SYM, E6_FAM, e6Profile, netInfo, compState, FEATURES, qetAutoBind, qetAutoBindDoc, qetRetag, qbGenericTag, bindBehavior, unbindBehavior, solve: resolve, visPlate };
 const V98_API = { ACTIONS, ACTION_BY, ACTION_KEYS, runAction, actionEnabled, sheetEmptyAt, sheetZones, wsRunCmd, wsOpenCtx, TREE_RAIL, closeModal, varSub, sheetExtra, sanitizeVars };

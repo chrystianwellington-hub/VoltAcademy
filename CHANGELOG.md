@@ -1,5 +1,9 @@
 # Changelog
 
+## Não publicado — Tarefa 4 · T4-D: editor de cartucho (somente Web; branch `feature/titleblock-editor`)
+- Editor completo de modelos de cartucho: novo/abrir/salvar/salvar como/duplicar, biblioteca do navegador, desfazer/refazer, recortar/copiar/colar, inserir/remover linhas e colunas, mesclar/dividir, formatação, dimensões, zoom/enquadrar/escala real.
+- Logotipos próprios do modelo (opcional `tpl.logos`/`cell.logo`), verificação de texto cortado e variáveis sem valor; salvar é um passo de desfazer do projeto.
+
 ## Não publicado — Tarefa 4 · T4-C: cliente, metadados por folha e prévia do cartucho (somente Web; branch `feature/titleblock-vars`)
 - `%{client}` e `%{drawing}` das Propriedades do projeto; instalação/localização por folha (também no `.qet`).
 - Prévia ao vivo do cartucho e tabela de variáveis em Propriedades da folha e do projeto; aviso de variável sem valor.
