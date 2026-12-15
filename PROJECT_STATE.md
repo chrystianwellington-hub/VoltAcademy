@@ -1,8 +1,14 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-15 · Fase atual: **Plano em 8 etapas — Etapa 7 (ferramentas de edição QET na Web) concluída, aguardando aprovação**. Etapas 3, 4, 5 e 6 aprovadas. Etapa 1: relatório em `docs/ETAPA1_AUDITORIA.md`. Antes: V9.10 fase A concluída (fases B–E sobrepostas ao plano, aguardando decisão) (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
+Atualizado em: 2026-12-15 · Fase atual: **Plano em 8 etapas — Etapa 8 (editor avançado e estabilização, fim do ciclo) concluída, aguardando aprovação**. Etapas 3 a 7 aprovadas. Etapa 1: relatório em `docs/ETAPA1_AUDITORIA.md`. Antes: V9.10 fase A concluída (fases B–E sobrepostas ao plano, aguardando decisão) (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
 
-## Plano em 8 etapas — Etapa 7: ferramentas de edição QET na Web (concluída, aguardando aprovação)
+## Plano em 8 etapas — Etapa 8: editor avançado e estabilização (concluída, aguardando aprovação)
+- Ponto de reversão: `13bf5f7`. Detalhes, matriz QET final, limitações e plano futuro: `docs/ETAPA8_EDITOR_AVANCADO.md`. Formato inalterado; CLP inalterado.
+- Editor avançado em tela dedicada (elemento/condutor/folha): informações, textos dinâmicos (livre/informação/composto), bornes e ligações, referências cruzadas (TAG + links_uuids), atributos QET; rascunho com Aplicar = 1 passo de Desfazer, Cancelar devolve o diagrama intacto.
+- Editor de símbolos: girar/espelhar/escalar o símbolo inteiro, tabela de pontos de conexão, verificação que impede salvar símbolo inválido; pastas em "Meus componentes" (`va.qet.user.folders`).
+- Testes: `tests/etapa8-editor-avancado.test.mjs` (13) + regressão completa e 69 projetos reais.
+
+## Plano em 8 etapas — Etapa 7: ferramentas de edição QET na Web (concluída e aprovada)
 - Ponto de reversão: `900900e`. Detalhes: `docs/ETAPA7_EDITOR_QET_WEB.md`. Formato `version: 6` (só campos opcionais: `qx`, `qfn`, `qtp`, `qfx`, `qn`, `qnNo`); CLP inalterado.
 - Preservação: atributos/blocos QET sem edição (uuid, links, textos dinâmicos, propriedades, cartucho, imagens, tabelas, Polygon/Path, dados do projeto) guardados no projeto e reemitidos no .qet; o calculado pelo editor prevalece; fragmento inválido descartado e contado. 69 projetos reais: ida-volta e preservação 69/69, nada "não suportado".
 - Painel lateral: rotação/espelho, informações do elemento, função/protocolo/fórmula do condutor, nome/numeração da folha; "Propriedades QElectroTech preservadas" (só leitura). Filtro de seleção (janela e Ctrl+A). Del exclui vários condutores. Desfazer/Refazer e janela do fio mantêm a seleção.

@@ -124,6 +124,12 @@ button[disabled] { cursor: default; opacity: .38; }
 .qinsp { margin-top: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; } .qinsp.warn { border-color: var(--live); }
 .e7box { margin: 10px 0; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; } .e7box > summary { cursor: pointer; font-weight: 600; font-size: 13px; padding: 4px 0; } .e7box[open] > summary { margin-bottom: 6px; }
 .e7filt select { width: 100%; }
+.msheet.adv { width: min(1120px, 96vw); max-width: 96vw; max-height: 94vh; overflow: auto; }
+.advgrid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; } @media (max-width: 820px) { .advgrid { grid-template-columns: 1fr; } }
+.advtbl { width: 100%; border-collapse: collapse; font-size: 12.5px; } .advtbl th, .advtbl td { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: middle; } .advtbl input, .advtbl select { width: 100%; min-width: 0; }
+.advprev { border: 1px solid var(--line); border-radius: 10px; background: var(--paper, #fff); min-height: 220px; }
+.advmsg { min-height: 1.2em; } .advmsg.err { color: var(--live); }
+.sechk li.err { color: var(--live); } .sechk li { font-size: 12.5px; }
 .qinsp .kv { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 2px 0; } .qinsp .kv b { text-align: right; overflow-wrap: anywhere; }
 .sym .qt { font-family: 'Liberation Sans', Arial, Helvetica, sans-serif; font-weight: 400; }
 
@@ -3753,13 +3759,13 @@ function e7CompHTML(c, T0, dis) {
   return `<details class="e7box" id="e7Comp" ${ui.e7open ? 'open' : ''}><summary>Edição rápida: orientação e informações do elemento</summary>
     <div class="row" style="gap:10px;align-items:end;flex-wrap:wrap"><div class="field" style="flex:1;min-width:110px"><label for="e7Rot">Rotação</label><select id="e7Rot" ${dis}>${[0, 90, 180, 270].map(v => `<option value="${v}" ${r === v ? 'selected' : ''}>${v}°</option>`).join('')}</select></div><label class="chk"><input type="checkbox" id="e7Mx" ${c.mx ? 'checked' : ''} ${dis}> Espelhado</label></div>
     ${keys.map((k, i) => `<div class="field"><label for="e7i${i}">${esc(E7_INFO_L[k] || k)}</label><input id="e7i${i}" data-e7info="${esc(k)}" value="${esc(q[k] || '')}" maxlength="120" ${dis}></div>`).join('')}
-    <p class="muted small" style="margin:0">Exportadas como informações do elemento no .qet e usadas nas listas de componentes.</p>${qxBoxHTML(c.qx)}</details>`;
+    <p class="muted small" style="margin:0">Exportadas como informações do elemento no .qet e usadas nas listas de componentes.</p>${qxBoxHTML(c.qx)}<div class="row" style="margin-top:6px"><button class="btn sm" data-advopen="comp" ${dis}>Editor avançado…</button></div></details>`;
 }
 function e7WireHTML(w) {
   const dis = sim.running ? 'disabled' : '';
   return `<details class="e7box" id="e7Wire" ${ui.e7open ? 'open' : ''}><summary>Edição rápida: dados QElectroTech do condutor</summary>
     ${[['qfn', 'Função', 'ex.: Comando'], ['qtp', 'Protocolo de tensão', 'ex.: 24 Vcc'], ['qfx', 'Fórmula de numeração', 'ex.: %F-%M']].map(([k, l, ph]) => `<div class="field"><label for="e7w_${k}">${l}</label><input id="e7w_${k}" data-e7w="${k}" value="${esc(w[k] || '')}" maxlength="120" placeholder="${ph}" ${dis}></div>`).join('')}
-    ${w.qn !== undefined ? `<p class="muted small" id="e7Qn" style="margin:0">Texto do condutor no QElectroTech: <b>${esc(w.qn)}</b> — ${qnOut(w) === w.qn ? 'volta no .qet enquanto o número deste fio não for alterado' : 'substituído pelo número atual do fio'}.</p>` : ''}${qxBoxHTML(w.qx)}</details>`;
+    <div class="row" style="margin:4px 0"><button class="btn sm" data-advopen="wire" ${dis}>Editor avançado…</button></div>${w.qn !== undefined ? `<p class="muted small" id="e7Qn" style="margin:0">Texto do condutor no QElectroTech: <b>${esc(w.qn)}</b> — ${qnOut(w) === w.qn ? 'volta no .qet enquanto o número deste fio não for alterado' : 'substituído pelo número atual do fio'}.</p>` : ''}${qxBoxHTML(w.qx)}</details>`;
 }
 function e7SheetHTML() {
   const sh = sheetCur(); if (!sh) return ''; const dis = sim.running ? 'disabled' : '';
@@ -3767,11 +3773,12 @@ function e7SheetHTML() {
     <div class="field"><label for="e7sName">Nome da folha</label><input id="e7sName" value="${esc(sh.name)}" maxlength="60" ${dis}></div>
     <div class="field"><label for="e7sFolio">Numeração / referência</label><input id="e7sFolio" value="${esc(sh.folio || '')}" maxlength="24" placeholder="automático (${esc(folioLabel(doc, sh))})" ${dis}></div>
     <p class="muted small" style="margin:0">${esc(sh.size === 'custom' ? `${sh.w}×${sh.h} mm` : sh.size)} · ${sh.orient === 'retrato' ? 'retrato' : 'paisagem'} · ${sh.cols || 12}×${sh.rows || 6} zonas</p>
-    <div class="row" style="margin-top:6px"><button class="btn" id="e7sProps" ${dis}>Folha e cartucho… <span class="kbd">Shift+F2</span></button></div>${qxBoxHTML(sh.qx)}</div>`;
+    <div class="row" style="margin-top:6px"><button class="btn" id="e7sProps" ${dis}>Folha e cartucho… <span class="kbd">Shift+F2</span></button><button class="btn" data-advopen="sheet" ${dis}>Avançado…</button></div>${qxBoxHTML(sh.qx)}</div>`;
 }
 function bindE7() {
   for (const d of $$('.e7box')) d.addEventListener('toggle', () => { ui.e7open = d.open; });   // aberto/fechado sobrevive à renderização
   const F = $('#e7Filt'); if (F) F.onchange = () => setSelFilter(F.value);
+  for (const b of $$('[data-advopen]')) b.onclick = () => advOpen(b.dataset.advopen, b.dataset.advopen === 'sheet' ? ui.sheet : ui.sel && ui.sel.id);   // Etapa 8
   const c = ui.sel && ui.sel.kind === 'comp' ? compById(ui.sel.id) : null, w = ui.sel && ui.sel.kind === 'wire' ? doc.wires.find(x => x.id === ui.sel.id) : null;
   if (c) {
     const R = $('#e7Rot'); if (R) R.onchange = () => { if (sim.running) return; c.rot = +R.value; qetGridAlign(c); commit(); render(); };
@@ -3785,6 +3792,189 @@ function bindE7() {
     const Fo = $('#e7sFolio'); if (Fo) Fo.onchange = () => { const v = Fo.value.trim().slice(0, 24); if (v === (sh.folio || '')) return; if (v) sh.folio = v; else delete sh.folio; commit(); render(); };
     const P = $('#e7sProps'); if (P) P.onclick = () => runAction('sheet.props');
   }
+}
+// ---------- Etapa 8: editor avançado em tela dedicada (elemento, condutor, folha) ----------
+// Trabalha numa cópia: "Aplicar" grava tudo num único passo de Desfazer; "Cancelar", ✕ ou Esc descartam.
+// Ao fechar, a seleção, o zoom, a rolagem e a folha do diagrama continuam os mesmos.
+const ADV = { kind: '', id: '', tab: '', draft: null, dt: null, dirty: false, msg: '' };
+const ADV_KIND = { comp: 'el', wire: 'cd', sheet: 'dg' };
+const ADV_ATTR_HELP = { freezeLabel: 'Congelar rótulo (true/false)', prefix: 'Prefixo de autonumeração', z: 'Camada de desenho (z)', is_movable: 'Pode ser movido', bicolor: 'Condutor bicolor (true/false)', color2: 'Segunda cor (#rrggbb)', 'dash-size': 'Tamanho do traço do bicolor', style: 'Estilo do traço', text_color: 'Cor do texto', numsize: 'Tamanho do número', onetextperfolio: 'Um texto por folha (0/1)', displaytext: 'Mostrar texto (0/1)', type: 'Tipo (multi/single)', titleblocktemplate: 'Modelo de cartucho', titleblocktemplateCollection: 'Coleção do modelo de cartucho', displayAt: 'Posição do cartucho', displaycols: 'Mostrar colunas', displayrows: 'Mostrar linhas', filename: 'Nome do arquivo', auto_page_num: 'Numeração automática de página', uuid: 'Identificador QET (somente leitura)' };
+const ADV_INFO_KEY = /^[A-Za-z_][\w.-]{0,40}$/;
+const advTarget = () => ADV.kind === 'comp' ? compById(ADV.id) : ADV.kind === 'wire' ? doc.wires.find(w => w.id === ADV.id) : doc.sheets.find(s => s.id === ADV.id);
+function advOpen(kind, id) {
+  if (!Session.active || sim.running || !ADV_KIND[kind]) return false;
+  ADV.kind = kind; ADV.id = id; const T = advTarget(); if (!T) return false;
+  if (kind === 'comp' && TYPES[T.type].ann) return false;
+  ADV.draft = JSON.parse(JSON.stringify({ qx: T.qx || {}, qinfo: T.qinfo || {}, qfn: T.qfn || '', qtp: T.qtp || '', qfx: T.qfx || '' }));
+  ADV.draft.qx.a = ADV.draft.qx.a || {}; ADV.dirty = false; ADV.msg = '';
+  ADV.dt = null;
+  if (kind === 'comp') { const f = (ADV.draft.qx.x || []).find(x => /^\s*<dynamic_texts\b/.test(x)); if (f) { const d = new DOMParser().parseFromString(f, 'application/xml'); if (!d.getElementsByTagName('parsererror').length) ADV.dt = d; } }
+  ADV.tab = kind === 'comp' ? 'info' : 'attrs';
+  const prev = { sel: ui.sel, multi: [...ui.multi], mw: [...(ui.multiWires || [])] };
+  advRender();
+  modalOnClose = () => { ADV.draft = null; ADV.dt = null; ui.sel = prev.sel; ui.multi = new Set(prev.multi); ui.multiWires = new Set(prev.mw); selKeep(() => {}); render(); };
+  return true;
+}
+function advTitle() {
+  const T = advTarget(); if (!T) return '';
+  if (ADV.kind === 'comp') return `${esc(T.tag || '')} · ${esc(TYPES[T.type].name)}`;
+  if (ADV.kind === 'wire') return `Condutor ${esc(T.no ?? '')}`;
+  return `Folha ${esc(T.name)}`;
+}
+function advTabs() {
+  const t = ADV.kind === 'comp' ? [['info', 'Informações'], ['texts', 'Textos dinâmicos'], ['terms', 'Bornes e ligações'], ['xref', 'Referências cruzadas'], ['attrs', 'Atributos QElectroTech']]
+    : ADV.kind === 'wire' ? [['attrs', 'Atributos QElectroTech'], ['data', 'Dados do condutor']] : [['attrs', 'Atributos QElectroTech']];
+  return t;
+}
+function advRender() {
+  const T = advTarget(); if (!T || !ADV.draft) return;
+  const tabs = advTabs();
+  openModal(`<div class="row" style="justify-content:space-between;align-items:center;gap:8px"><div><p class="h" style="margin:0">Editor avançado</p><p class="title-lg" style="margin:0">${advTitle()}</p></div><button class="btn" id="advX" aria-label="Fechar sem aplicar">✕</button></div>
+    <div class="pmtabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" data-advtab="${k}" class="${ADV.tab === k ? 'act' : ''}" aria-selected="${ADV.tab === k}">${n}</button>`).join('')}</div>
+    <div id="advBody">${advBodyHTML()}</div>
+    <p class="small advmsg${/^⚠/.test(ADV.msg) ? ' err' : ''}" id="advMsg" role="status">${esc(ADV.msg)}</p>
+    <div class="row" style="gap:6px;justify-content:flex-end"><span class="muted small" style="margin-right:auto">${ADV.dirty ? 'Alterações não aplicadas.' : 'Sem alterações.'} Aplicar grava tudo num único passo de Desfazer.</span><button class="btn" id="advCancel">Cancelar</button><button class="btn pri" id="advApply" ${ADV.dirty ? '' : 'disabled'}>Aplicar</button></div>`, 'wide adv');
+  advBind();
+}
+function advDirty(msg = '') { ADV.dirty = true; ADV.msg = msg; const keep = document.activeElement && document.activeElement.id; advRender(); if (keep && $('#' + keep)) $('#' + keep).focus(); }
+function advBodyHTML() {
+  const T = advTarget(), D = ADV.draft;
+  if (ADV.tab === 'info') {
+    const keys = [...new Set([...E7_INFO.map(k => k[0]), ...Object.keys(D.qinfo)])];
+    return `<table class="advtbl"><thead><tr><th style="width:34%">Informação</th><th>Valor</th><th style="width:40px"></th></tr></thead><tbody>${keys.map((k, i) => `<tr><td>${esc(E7_INFO_L[k] || k)}<div class="muted small mono">${esc(k)}</div></td><td><input id="advI${i}" data-advinfo="${esc(k)}" value="${esc(D.qinfo[k] || '')}" maxlength="200"></td><td>${E7_INFO_L[k] ? '' : `<button class="btn sm" data-advinfodel="${esc(k)}" aria-label="Remover ${esc(k)}">✕</button>`}</td></tr>`).join('')}</tbody></table>
+      <div class="row" style="gap:6px;margin-top:8px;align-items:end"><div class="field" style="flex:1"><label for="advNewInfo">Nova informação (nome)</label><input id="advNewInfo" class="mono" maxlength="40" placeholder="ex.: plant, auxiliary1"></div><button class="btn" id="advAddInfo">Adicionar</button></div>
+      <p class="muted small">"label" é a TAG (painel lateral). As informações são exportadas no .qet e aparecem nas listas.</p>`;
+  }
+  if (ADV.tab === 'texts') {
+    const rows = advTexts();
+    return `<div class="advgrid"><div><table class="advtbl"><thead><tr><th style="width:130px">Origem</th><th>Conteúdo</th><th style="width:62px">X</th><th style="width:62px">Y</th><th style="width:70px">Giro</th><th style="width:56px">pt</th><th style="width:36px"></th></tr></thead><tbody>${rows.length ? rows.map((r, i) => `<tr><td><select data-advtf="${i}"><option value="UserText" ${r.from === 'UserText' ? 'selected' : ''}>Texto livre</option><option value="ElementInfo" ${r.from === 'ElementInfo' ? 'selected' : ''}>Informação</option><option value="CompositeText" ${r.from === 'CompositeText' ? 'selected' : ''}>Composto</option></select></td>
+        <td>${r.from === 'ElementInfo' ? `<select data-advtv="${i}">${[...new Set(['label', ...E7_INFO.map(k => k[0]), ...Object.keys(D.qinfo), r.val])].filter(Boolean).map(k => `<option value="${esc(k)}" ${k === r.val ? 'selected' : ''}>${esc(E7_INFO_L[k] || (k === 'label' ? 'TAG (label)' : k))}</option>`).join('')}</select>` : `<input data-advtv="${i}" value="${esc(r.val)}" maxlength="200" placeholder="${r.from === 'CompositeText' ? '%{description} %{label}' : ''}">`}</td>
+        <td><input type="number" step="1" data-advtx="${i}" value="${r.x}"></td><td><input type="number" step="1" data-advty="${i}" value="${r.y}"></td>
+        <td><select data-advtr="${i}">${[0, 90, 180, 270].map(v => `<option ${+r.rot === v ? 'selected' : ''}>${v}</option>`).join('')}${[0, 90, 180, 270].includes(+r.rot) ? '' : `<option selected>${esc(r.rot)}</option>`}</select></td>
+        <td><input type="number" min="2" max="72" step="1" data-advts="${i}" value="${r.size}"></td><td><button class="btn sm" data-advtdel="${i}" aria-label="Remover texto">✕</button></td></tr>`).join('') : '<tr><td colspan="7" class="muted">Nenhum texto dinâmico neste elemento.</td></tr>'}</tbody></table>
+      <div class="row" style="gap:6px;margin-top:8px"><button class="btn" id="advAddUser">+ Texto livre</button><button class="btn" id="advAddInfoT">+ Texto de informação</button></div>
+      <p class="muted small">Coordenadas em unidades QElectroTech a partir da origem do símbolo. Os textos são exportados no .qet; no diagrama do VoltAcademy a TAG continua desenhada pelo editor (os demais textos aparecem na pré-visualização ao lado).</p></div>
+      <div><p class="h">Pré-visualização</p><div class="advprev">${advPreviewSVG()}</div></div></div>`;
+  }
+  if (ADV.tab === 'terms') {
+    const T0 = TYPES[T.type], ks = Object.keys(T0.terms);
+    return `<table class="advtbl"><thead><tr><th>Borne</th><th>Ligações</th><th>Estado</th></tr></thead><tbody>${ks.map(k => { const ws = doc.wires.filter(w => (w.a.c === T.id && w.a.t === k) || (w.b.c === T.id && w.b.t === k));
+      return `<tr><td class="mono">${esc(termNo(T, k))}</td><td>${ws.map(w => { const o = w.a.c === T.id && w.a.t === k ? w.b : w.a; return `<button class="lnk" data-advgow="${esc(w.id)}" ${ADV.dirty ? 'disabled' : ''}>fio ${esc(w.no ?? '')}</button> → ${esc(endLabel(o))}`; }).join('<br>') || '—'}</td><td>${ws.length ? `ligado (${ws.length})` : 'livre'}</td></tr>`; }).join('')}</tbody></table>
+      <p class="muted small">${ks.length} ponto(s) de conexão. A posição e a orientação dos bornes vêm do símbolo; para alterá-las use o Editor de símbolos.</p>`;
+  }
+  if (ADV.tab === 'xref') {
+    const xr = advXref(T);
+    return `<p class="h">Mesmo dispositivo (TAG ${esc(T.tag || '—')})</p>${xr.same.length ? `<table class="advtbl"><thead><tr><th>Item</th><th>Papel</th><th>Local</th><th></th></tr></thead><tbody>${xr.same.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.role)}</td><td class="mono">${esc(r.loc)}</td><td><button class="btn sm" data-advgo="${esc(r.id)}" ${ADV.dirty ? 'disabled' : ''}>Ir para</button></td></tr>`).join('')}</tbody></table>` : '<p class="muted small">Nenhum outro item com esta TAG.</p>'}
+      <p class="h" style="margin-top:10px">Ligações QElectroTech (links_uuids)</p>${xr.links.length ? `<table class="advtbl"><thead><tr><th>Identificador</th><th>Item</th><th>Local</th><th></th></tr></thead><tbody>${xr.links.map(r => `<tr><td class="mono small">${esc(r.u)}</td><td>${r.c ? esc((r.c.tag || '') + ' · ' + TYPES[r.c.type].name) : '<span class="muted">não está neste projeto</span>'}</td><td class="mono">${r.c ? esc(gridLoc(r.c)) : '—'}</td><td>${r.c ? `<button class="btn sm" data-advgo="${esc(r.c.id)}" ${ADV.dirty ? 'disabled' : ''}>Ir para</button>` : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="muted small">Nenhuma ligação QElectroTech registrada neste elemento.</p>'}
+      ${ADV.dirty ? '<p class="muted small">Aplique ou cancele as alterações para navegar.</p>' : ''}`;
+  }
+  if (ADV.tab === 'data') {
+    return `${[['qfn', 'Função', 'ex.: Comando'], ['qtp', 'Protocolo de tensão', 'ex.: 24 Vcc'], ['qfx', 'Fórmula de numeração', 'ex.: %F-%M']].map(([k, l, ph]) => `<div class="field"><label for="advW_${k}">${l}</label><input id="advW_${k}" data-advw="${k}" value="${esc(D[k] || '')}" maxlength="120" placeholder="${ph}"></div>`).join('')}
+      ${T.qn !== undefined ? `<p class="muted small">Texto do condutor no QElectroTech: <b>${esc(T.qn)}</b>.</p>` : ''}`;
+  }
+  // atributos
+  const a = D.qx.a || {}, kind = ADV_KIND[ADV.kind], calc = QX_SKIP[kind][0];
+  return `<table class="advtbl"><thead><tr><th style="width:38%">Atributo</th><th>Valor</th><th style="width:40px"></th></tr></thead><tbody>${Object.keys(a).length ? Object.entries(a).map(([k, v], i) => `<tr><td class="mono">${esc(k)}${ADV_ATTR_HELP[k] ? `<div class="muted small">${esc(ADV_ATTR_HELP[k])}</div>` : ''}</td><td><input id="advA${i}" data-advattr="${esc(k)}" value="${esc(v)}" maxlength="400" ${k === 'uuid' ? 'readonly' : ''}></td><td>${k === 'uuid' ? '' : `<button class="btn sm" data-advattrdel="${esc(k)}" aria-label="Remover ${esc(k)}">✕</button>`}</td></tr>`).join('') : '<tr><td colspan="3" class="muted">Nenhum atributo QElectroTech guardado.</td></tr>'}</tbody></table>
+    <div class="row" style="gap:6px;margin-top:8px;align-items:end;flex-wrap:wrap"><div class="field" style="flex:1;min-width:140px"><label for="advNewA">Novo atributo</label><input id="advNewA" class="mono" maxlength="64" placeholder="${kind === 'cd' ? 'ex.: bicolor' : kind === 'dg' ? 'ex.: titleblocktemplate' : 'ex.: freezeLabel'}"></div><div class="field" style="flex:1;min-width:140px"><label for="advNewV">Valor</label><input id="advNewV" maxlength="400"></div><button class="btn" id="advAddA">Adicionar</button></div>
+    <p class="muted small">Atributos que o VoltAcademy calcula (${esc([...calc].slice(0, 8).join(', '))}…) não podem ser definidos aqui: o editor sempre os recalcula ao exportar.</p>${advBlocksHTML()}`;
+}
+function advBlocksHTML() {
+  const x = [...(ADV.draft.qx.x || []), ...(ADV.draft.qx.shapes || [])]; if (!x.length) return '';
+  return `<p class="h" style="margin-top:10px">Blocos XML preservados (só leitura)</p><ul class="list small">${x.map(f => { const m = /^\s*<([A-Za-z_][\w.-]*)/.exec(f); return `<li><span class="mono">&lt;${esc(m ? m[1] : '?')}&gt;</span><span class="muted">${f.length > 1024 ? Math.round(f.length / 1024) + ' kB' : f.length + ' B'}</span></li>`; }).join('')}</ul>`;
+}
+function advTexts() {
+  if (!ADV.dt) return [];
+  return [...ADV.dt.getElementsByTagName('dynamic_elmt_text')].map(t => { const kid = n => [...t.children].find(k => k.tagName === n); const from = t.getAttribute('text_from') || 'UserText';
+    const val = from === 'ElementInfo' ? (kid('info_name') || {}).textContent || '' : from === 'CompositeText' ? (kid('composite_text') || {}).textContent || '' : (kid('text') || {}).textContent || '';
+    const f = String(t.getAttribute('font') || '').split(','); return { el: t, from, val, x: +t.getAttribute('x') || 0, y: +t.getAttribute('y') || 0, rot: t.getAttribute('rotation') || '0', size: Math.round(+f[1] || 9) }; });
+}
+function advTextResolve(r) {
+  const T = advTarget(), info = { ...ADV.draft.qinfo, label: T.tag || '' };
+  if (r.from === 'ElementInfo') return info[r.val] || '';
+  if (r.from === 'CompositeText') return r.val.replace(/%\{([\w.-]+)\}/g, (_, k) => info[k] || '');
+  return r.val;
+}
+function advPreviewSVG() {
+  const T = advTarget(), T0 = TYPES[T.type], S = QET_S, id = T0.qet || T.sym, D = id && QetLib.defs.get(id);
+  const rows = advTexts(); let body = '', b = [-20, -20, 20, 20];
+  if (D && !D.missing) { body = `<g stroke="currentColor" fill="none">${qetSVG(D, { tag: T.tag || '' })}</g>`; b = [-D.hx, -D.hy, D.w - D.hx, D.h - D.hy]; }
+  for (const r of rows) { b[0] = Math.min(b[0], r.x); b[1] = Math.min(b[1], r.y - r.size); b[2] = Math.max(b[2], r.x + Math.max(10, advTextResolve(r).length * r.size * .6)); b[3] = Math.max(b[3], r.y + r.size * 1.4); }
+  const tx = rows.map(r => `<text x="${r.x * S}" y="${(r.y + r.size) * S}" font-size="${r.size * S * 1.2}" fill="${r.from === 'UserText' ? '#1b1e23' : '#2563eb'}" stroke="none" transform="rotate(${+r.rot || 0} ${r.x * S} ${r.y * S})" font-family="sans-serif">${esc(advTextResolve(r))}</text>`).join('');
+  const pad = 10; return `<svg viewBox="${b[0] * S - pad} ${b[1] * S - pad} ${(b[2] - b[0]) * S + 2 * pad} ${(b[3] - b[1]) * S + 2 * pad}" style="width:100%;height:260px;color:#1b1e23" role="img" aria-label="Pré-visualização do símbolo com os textos dinâmicos">${body}${tx}</svg>`;
+}
+function advEnsureDT() {
+  if (ADV.dt) return ADV.dt;
+  ADV.dt = new DOMParser().parseFromString('<dynamic_texts/>', 'application/xml'); return ADV.dt;
+}
+function advNewText(from) {
+  const d = advEnsureDT(), t = d.createElement('dynamic_elmt_text'), n = d.getElementsByTagName('dynamic_elmt_text').length;
+  const at = { rotation: '0', x: '0', y: String(10 + n * 10), Halignment: 'AlignLeft', Valignment: 'AlignTop', font: 'Sans Serif,9,-1,5,50,0,0,0,0,0', text_width: '-1', keep_visual_rotation: 'true', frame: 'false', text_from: from, uuid: `{${uuidOf(ADV.id + ':dt:' + n + ':' + Date.now())}}` };
+  for (const [k, v] of Object.entries(at)) t.setAttribute(k, v);
+  const tx = d.createElement('text'); tx.textContent = from === 'UserText' ? 'Novo texto' : ''; t.appendChild(tx);
+  if (from === 'ElementInfo') { const i = d.createElement('info_name'); i.textContent = 'label'; t.appendChild(i); }
+  d.documentElement.appendChild(t);
+}
+function advSetFrom(t, from) {
+  const d = t.ownerDocument, kid = n => [...t.children].find(k => k.tagName === n);
+  t.setAttribute('text_from', from);
+  if (!kid('text')) t.insertBefore(d.createElement('text'), t.firstChild);
+  if (from === 'ElementInfo' && !kid('info_name')) { const i = d.createElement('info_name'); i.textContent = 'label'; t.appendChild(i); }
+  if (from === 'CompositeText' && !kid('composite_text')) { const i = d.createElement('composite_text'); i.textContent = '%{label}'; t.appendChild(i); }
+}
+function advXref(T) {
+  const isMaster = c => c.type === 'bobina' || TIMER_T.has(c.type) || (TYPES[c.type].qet && (QetLib.defs.get(TYPES[c.type].qet) || {}).lt === 'master');
+  const isSlave = c => TYPES[c.type].ref === 'coil' || TYPES[c.type].ref === 'timer' || (TYPES[c.type].qet && (QetLib.defs.get(TYPES[c.type].qet) || {}).lt === 'slave');
+  const same = T.tag ? doc.comps.filter(c => c !== T && c.tag === T.tag && TYPES[c.type] && !TYPES[c.type].ann).map(c => ({ id: c.id, name: TYPES[c.type].name, role: isMaster(c) ? 'mestre (bobina)' : isSlave(c) ? 'contato / escravo' : TYPES[c.type].linkGroup ? 'renvoi / ligação' : 'mesmo TAG', loc: gridLoc(c) })) : [];
+  const links = []; const f = ((ADV.draft || T).qx && ((ADV.draft || T).qx.x || []).find(x => /^\s*<links_uuids\b/.test(x)));
+  if (f) { const d = new DOMParser().parseFromString(f, 'application/xml'); for (const l of d.getElementsByTagName('link_uuid')) { const u = String(l.getAttribute('uuid') || '').replace(/[{}]/g, '').toLowerCase(); if (u) links.push({ u, c: doc.comps.find(c => c.qx && c.qx.u === u) || null }); } }
+  return { same, links };
+}
+function advCollect() {   // lê os campos visíveis para o rascunho (antes de trocar de aba ou aplicar)
+  const D = ADV.draft;
+  for (const i of $$('[data-advinfo]')) { const k = i.dataset.advinfo, v = i.value.trim().slice(0, 200); if (v) D.qinfo[k] = v; else delete D.qinfo[k]; }
+  for (const i of $$('[data-advattr]')) { const k = i.dataset.advattr; if (k !== 'uuid') D.qx.a[k] = i.value.slice(0, 400); }
+  for (const i of $$('[data-advw]')) D[i.dataset.advw] = i.value.trim().slice(0, 120);
+  const rows = advTexts();
+  for (const i of $$('[data-advtv]')) { const r = rows[+i.dataset.advtv]; if (!r) continue; const kid = n => [...r.el.children].find(k => k.tagName === n), name = r.from === 'ElementInfo' ? 'info_name' : r.from === 'CompositeText' ? 'composite_text' : 'text'; let k = kid(name); if (!k) { k = r.el.ownerDocument.createElement(name); r.el.appendChild(k); } k.textContent = i.value.slice(0, 200); }
+  for (const [sel, at] of [['[data-advtx]', 'x'], ['[data-advty]', 'y'], ['[data-advtr]', 'rotation']]) for (const i of $$(sel)) { const r = rows[+i.dataset[sel.slice(6, -1).replace(/-(\w)/, (_, c) => c.toUpperCase())]]; if (r && Number.isFinite(+i.value)) r.el.setAttribute(at, String(+i.value)); }
+  for (const i of $$('[data-advts]')) { const r = rows[+i.dataset.advts]; if (!r) continue; const v = Math.max(2, Math.min(72, Math.round(+i.value) || 9)), f = String(r.el.getAttribute('font') || 'Sans Serif,9,-1,5,50,0,0,0,0,0').split(','); f[1] = String(v); r.el.setAttribute('font', f.join(',')); }
+}
+function advBind() {
+  const ch = () => { if (!ADV.dirty) { ADV.dirty = true; const a = $('#advApply'); if (a) a.disabled = false; } };
+  for (const i of $$('#advBody input, #advBody select')) i.addEventListener('input', ch);
+  for (const b of $$('[data-advtab]')) b.onclick = () => { advCollect(); ADV.tab = b.dataset.advtab; ADV.msg = ''; advRender(); };
+  $('#advX').onclick = () => closeModal(); $('#advCancel').onclick = () => closeModal();
+  $('#advApply').onclick = () => { advCollect(); advApply(); };
+  const on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
+  on('#advAddInfo', () => { advCollect(); const k = $('#advNewInfo').value.trim(); if (!ADV_INFO_KEY.test(k) || k === 'label' || k === 'voltacademy_type' || k === 'voltacademy_props') { ADV.msg = '⚠ Nome inválido: use letras, números, "_", "-" ou "." (sem espaço), e não "label".'; advRender(); return; } if (!(k in ADV.draft.qinfo)) ADV.draft.qinfo[k] = ''; advDirty(`Informação "${k}" adicionada; preencha o valor.`); });
+  for (const b of $$('[data-advinfodel]')) b.onclick = () => { advCollect(); delete ADV.draft.qinfo[b.dataset.advinfodel]; advDirty(); };
+  on('#advAddA', () => { advCollect(); const k = $('#advNewA').value.trim(), v = $('#advNewV').value.slice(0, 400), kind = ADV_KIND[ADV.kind];
+    if (!QX_NAME.test(k)) { ADV.msg = '⚠ Nome de atributo inválido.'; advRender(); return; }
+    if (QX_SKIP[kind][0].has(k) || k === 'uuid') { ADV.msg = `⚠ "${k}" é calculado pelo VoltAcademy e não pode ser definido aqui.`; advRender(); return; }
+    ADV.draft.qx.a[k] = v; advDirty(`Atributo "${k}" adicionado.`); });
+  for (const b of $$('[data-advattrdel]')) b.onclick = () => { advCollect(); delete ADV.draft.qx.a[b.dataset.advattrdel]; advDirty(); };
+  on('#advAddUser', () => { advCollect(); advNewText('UserText'); advDirty('Texto livre adicionado.'); });
+  on('#advAddInfoT', () => { advCollect(); advNewText('ElementInfo'); advDirty('Texto de informação adicionado.'); });
+  for (const b of $$('[data-advtdel]')) b.onclick = () => { advCollect(); const r = advTexts()[+b.dataset.advtdel]; if (r) r.el.remove(); advDirty('Texto removido.'); };
+  for (const s of $$('[data-advtf]')) s.onchange = () => { advCollect(); const r = advTexts()[+s.dataset.advtf]; if (r) advSetFrom(r.el, s.value); advDirty(); };
+  for (const s of $$('select[data-advtv], [data-advtr]')) s.addEventListener('change', () => { advCollect(); advDirty(); });
+  for (const i of $$('input[data-advtv], [data-advtx], [data-advty], [data-advts]')) i.addEventListener('change', () => { advCollect(); const p = $('.advprev'); if (p) p.innerHTML = advPreviewSVG(); });
+  const go = id => { const c = compById(id); if (!c) return; ADV.draft = null; modalOnClose = null; closeModal(); ui.sheet = c.sheet; ui.multi.clear(); ui.multiWires = new Set(); ui.sel = { kind: 'comp', id }; wsCenterOn(c); render(); flashInfo(`${c.tag || TYPES[c.type].name} · folha ${refOf(doc, c)}`); };
+  for (const b of $$('[data-advgo]')) b.onclick = () => go(b.dataset.advgo);
+  for (const b of $$('[data-advgow]')) b.onclick = () => { const w = doc.wires.find(x => x.id === b.dataset.advgow); if (!w) return; ADV.draft = null; modalOnClose = null; closeModal(); ui.multi.clear(); ui.multiWires = new Set(); ui.sel = { kind: 'wire', id: w.id }; render(); };
+}
+function advApply() {
+  const T = advTarget(), D = ADV.draft; if (!T || !D) return false;
+  if (ADV.dt) { const xml = new XMLSerializer().serializeToString(ADV.dt.documentElement), x = (D.qx.x || []).filter(f => !/^\s*<dynamic_texts\b/.test(f)); if (ADV.dt.getElementsByTagName('dynamic_elmt_text').length || (D.qx.x || []).some(f => /^\s*<dynamic_texts\b/.test(f))) x.unshift(xml); D.qx.x = x; }
+  for (const [k, v] of Object.entries(D.qx.a)) if (!QX_NAME.test(k) || QX_SKIP[ADV_KIND[ADV.kind]][0].has(k)) delete D.qx.a[k]; else if (v === '' && k !== 'prefix') delete D.qx.a[k];
+  const q = qxSan(D.qx); const before = JSON.stringify([T.qx, T.qinfo, T.qfn, T.qtp, T.qfx]);
+  if (q && T.qx && T.qx.lbl) q.lbl = T.qx.lbl; if (q && T.qx && T.qx.u) q.u = T.qx.u;
+  if (q) T.qx = q; else delete T.qx;
+  if (ADV.kind === 'comp') { const qi = {}; for (const [k, v] of Object.entries(D.qinfo)) if (ADV_INFO_KEY.test(k) && String(v).trim()) qi[k] = String(v).trim().slice(0, 200); if (Object.keys(qi).length) T.qinfo = qi; else delete T.qinfo; }
+  if (ADV.kind === 'wire') for (const k of ['qfn', 'qtp', 'qfx']) { if (D[k]) T[k] = D[k]; else delete T[k]; }
+  const changed = before !== JSON.stringify([T.qx, T.qinfo, T.qfn, T.qtp, T.qfx]);
+  ADV.dirty = false; closeModal(); if (changed) { commit(); render(); flashInfo('Alterações do editor avançado aplicadas (Ctrl+Z desfaz).'); }
+  return changed;
 }
 function crossList(c) {
   const T0 = TYPES[c.type];
@@ -4462,6 +4652,12 @@ function libNeed(ids) {
   LibNeed.t = setTimeout(() => { const b = [...LibNeed.ids]; LibNeed.ids.clear(); b.forEach(id => LibNeed.tried.add(id));
     QetLib.ensure(b).then(() => { LibNeed.t = 0; if (ui.activeCategory === QET_RAIL) buildFolders(); }, () => { LibNeed.t = 0; }); }, 0);
 }
+function libUserRows(keys) {   // Etapa 8: Meus componentes agrupados por pasta (sem pasta primeiro)
+  const fm = UserLib.folderMap(), loose = keys.filter(k => !fm[k.slice(4)]), out = [];
+  for (const f of UserLib.folders()) { const ks = keys.filter(k => fm[k.slice(4)] === f); if (!ks.length) continue; const key = 'user/' + f, open = LibUI.open.has(key);
+    out.push(`<details data-lnode="${esc(key)}"${open ? ' open' : ''} class="ufolder">${libSummary(key, '📁 ' + f, ks.length)}${open ? libRows(key, ks) : ''}</details>`); }
+  return out.join('') + (loose.length ? libRows('user', loose) : '');
+}
 function libRows(key, keys) {   // lista com limite por nó (renderiza só o visível; "Mostrar mais" amplia)
   if (LibUI.simF !== 'all') { keys = keys.filter(simFilterPass); if (!keys.length) return `<p class="muted small">Nenhum item ${LibUI.simF === 'sim' ? 'com simulação validada' : 'somente gráfico'} aqui.</p>`; }
   const lim = LibUI.lim[key] || 40, shown = keys.slice(0, lim), need = shown.map(k => k.startsWith('qet~') ? k.slice(4) : libPrincipalOf(k)).filter(id => id && !QetLib.defs.has(id));
@@ -4501,7 +4697,7 @@ function libNodeHTML(n) {
   if (n.disc) { if (!I || !libNodeShown(n)) return ''; const cnt = libSubCounts(n.disc)[0]; if (!cnt) return '';
     return `<details data-lnode="${esc(n.k)}"${open ? ' open' : ''}>${libSummary(n.k, n.t, cnt)}${open ? libCatHTML(libDiscRoot(n.disc), n.disc) : ''}</details>`; }
   if (n.user) { const keys = UserLib.keys().filter(k => QetLib.defs.has(k.slice(4)));
-    return `<details data-lnode="user"${open ? ' open' : ''}>${libSummary('user', n.t, keys.length)}${open ? `<div class="row" style="gap:6px;margin:4px 0"><button class="btn sm" data-symed="1">Editor de símbolos…</button><button class="btn sm" data-elmtimp="1">Importar .elmt…</button></div>` + (keys.length ? libRows('user', keys) : '<p class="muted small">Símbolos criados no editor ou importados (.elmt) aparecem aqui.</p>') : ''}</details>`; }
+    return `<details data-lnode="user"${open ? ' open' : ''}>${libSummary('user', n.t, keys.length)}${open ? `<div class="row" style="gap:6px;margin:4px 0"><button class="btn sm" data-symed="1">Editor de símbolos…</button><button class="btn sm" data-elmtimp="1">Importar .elmt…</button></div>` + (keys.length ? libUserRows(keys) : '<p class="muted small">Símbolos criados no editor ou importados (.elmt) aparecem aqui.</p>') : ''}</details>`; }
   if (!libNodeShown(n)) return '';
   const nat = n.cat ? libNative(n.cat) : [], groups = (n.g || []).map(g => [g, libGroupRows(g)]);
   const title = n.t || (I && I.groups[n.g[0]]) || n.k, total = nat.length + groups.reduce((a, [, r]) => a + r.length, 0);
@@ -11478,6 +11674,7 @@ const notRun = () => !sim.running;
 const ACTIONS = [
   // folha vazia
   { id: 'sheet.paste', qet: 'diagrameditor.paste', label: 'Colar', key: 'Ctrl+V', ctx: ['sheet'], grp: 1, en: () => notRun() && !!ui.clip, run: () => { pasteClip(); commit(); render(); } },
+  { id: 'sheet.adv', qet: 'diagrameditor.edit_diagram_properties', label: 'Editor avançado da folha…', key: '', ctx: ['sheet'], grp: 2, en: notRun, run: () => advOpen('sheet', ui.sheet) },   // Etapa 8
   { id: 'sheet.selfilter', qet: '', label: () => `Filtro de seleção: ${selFilterName()} (trocar)`, key: '', ctx: ['sheet'], grp: 1, run: () => { const i = SEL_FILTERS.findIndex(f => f[0] === ui.selFilter); setSelFilter(SEL_FILTERS[(i + 1) % SEL_FILTERS.length][0]); flashInfo('Filtro de seleção: ' + selFilterName()); } },   // Etapa 7
   { id: 'sheet.selall', qet: 'diagrameditor.select_all', label: 'Selecionar tudo', key: 'Ctrl+A', ctx: ['sheet'], grp: 1, en: notRun, run: () => { selectAll(); render(); } },
   { id: 'sheet.fit', qet: 'diagrameditor.zoom_fit', label: 'Enquadrar folha', key: '', ctx: ['sheet'], grp: 2, run: () => fit() },
@@ -11492,6 +11689,7 @@ const ACTIONS = [
   // componente
   { id: 'comp.props', qet: 'diagrameditor.edit_selection', label: 'Propriedades', key: 'duplo clique', ctx: ['comp'], grp: 1, run: h => { openProps(h); render(); } },
   { id: 'comp.tag', qet: 'diagrameditor.edit_selection', label: 'Editar TAG e textos', key: '', ctx: ['comp'], grp: 1, en: notRun, run: h => { openProps(h); render(); const f = $('#fTag'); if (f) { f.focus(); f.select(); } } },
+  { id: 'comp.adv', qet: 'diagrameditor.edit_selection', label: 'Editor avançado…', key: '', ctx: ['comp'], grp: 1, show: h => { const c = compById(h.id); return !!c && !TYPES[c.type].ann; }, en: notRun, run: h => advOpen('comp', h.id) },   // Etapa 8
   { id: 'comp.ladder', qet: '', label: 'Abrir programação Ladder', key: '', ctx: ['comp'], grp: 1, show: h => { const c = compById(h.id); return !!c && !!TYPES[c.type].plc; }, run: h => openLadder(h.id) },
   { id: 'comp.xref', qet: 'diagrameditor.jump_to_element', label: 'Ir para referência cruzada', key: '', ctx: ['comp'], grp: 1, en: h => { const c = compById(h.id); return !!c && !!c.tag && doc.comps.some(x => x.id !== c.id && x.tag === c.tag); },
     run: h => { const t = xrefNext(compById(h.id)); if (!t) return; ui.sheet = t.sheet; ui.multi.clear(); ui.sel = { kind: 'comp', id: t.id }; wsCenterOn(t); render(); flashInfo(`${t.tag} · folha ${refOf(doc, t)}`); } },
@@ -11505,6 +11703,7 @@ const ACTIONS = [
   // condutor
   { id: 'wire.props', qet: 'diagrameditor.edit_selection', label: 'Propriedades do condutor', key: '', ctx: ['wire'], grp: 1, run: h => { openProps(h); render(); } },
   { id: 'wire.no', qet: 'diagrameditor.edit_selection', label: 'Editar número, bitola e estilo…', key: 'duplo clique', ctx: ['wire'], grp: 1, en: notRun, run: h => openWireDialog(h.id) },
+  { id: 'wire.adv', qet: 'diagrameditor.edit_selection', label: 'Editor avançado do condutor…', key: '', ctx: ['wire'], grp: 1, en: notRun, run: h => advOpen('wire', h.id) },   // Etapa 8
   { id: 'wire.route', qet: 'diagrameditor.conductor_reset', label: 'Refazer trajetória automática', key: '', ctx: ['wire'], grp: 2, en: h => notRun() && !!(doc.wires.find(x => x.id === h.id) || {}).pts?.length, run: h => { const w = doc.wires.find(x => x.id === h.id); w.pts = []; commit(); render(); } },
   { id: 'wire.label', qet: 'diagrameditor.reset_symbol_texts', label: 'Restaurar posição do número', key: '', ctx: ['wire'], grp: 2, en: h => notRun() && !!(doc.wires.find(x => x.id === h.id) || {}).noOfs, run: h => { delete doc.wires.find(x => x.id === h.id).noOfs; commit(); render(); } },
   { id: 'wire.del', qet: 'diagrameditor.delete_selection', label: 'Excluir condutor', key: 'Del', ctx: ['wire'], grp: 3, danger: true, en: notRun, run: () => deleteSel() },
@@ -11632,7 +11831,13 @@ const UserLib = {
   all() { try { const o = JSON.parse(localStorage.getItem(this.K) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } },
   keys() { return Object.keys(this.all()).map(id => 'qet~' + id); },
   put(id, D) { const o = this.all(); const { rs, ...rest } = D; o[id] = rest; try { localStorage.setItem(this.K, JSON.stringify(o)); } catch (e) { flashInfo('Armazenamento local cheio: o símbolo vale só nesta sessão.'); } },
-  del(id) { const o = this.all(); delete o[id]; try { localStorage.setItem(this.K, JSON.stringify(o)); } catch (e) {} },
+  del(id) { const o = this.all(); delete o[id]; try { localStorage.setItem(this.K, JSON.stringify(o)); } catch (e) {} this.setFolder(id, ''); },
+  // Etapa 8: pastas próprias (mapa id → pasta, separado das definições para não mudar o id do símbolo)
+  FK: 'va.qet.user.folders',
+  folderMap() { try { const o = JSON.parse(localStorage.getItem(this.FK) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } },
+  folderOf(id) { const v = this.folderMap()[id]; return typeof v === 'string' ? v : ''; },
+  setFolder(id, f) { f = String(f || '').replace(/[\u0000-\u001f<>"]/g, '').trim().slice(0, 40); const o = this.folderMap(); if (f) o[id] = f; else delete o[id]; try { localStorage.setItem(this.FK, JSON.stringify(o)); } catch (e) {} },
+  folders() { return [...new Set(Object.values(this.folderMap()).filter(v => typeof v === 'string' && v))].sort((a, b) => a.localeCompare(b, 'pt')); },
   boot() { QetLib.register(this.all()); },
 };
 function registerDef(D, salt) {
@@ -11718,6 +11923,59 @@ function seListHTML() {
   const keys = UserLib.keys();
   return keys.length ? keys.map(k => { const id = k.slice(4), D = QetLib.defs.get(id); return D ? `<div class="row seli" style="align-items:center;gap:6px;justify-content:space-between"><span class="small">${esc(qetNameOf(D))}</span><span><button class="btn sm" data-seopen="${id}">Editar</button><button class="btn sm" data-seins="${id}">Inserir</button><button class="btn sm" data-seexp="${id}">.elmt</button><button class="btn sm" data-sedel="${id}" title="Remover da biblioteca">✕</button></span></div>` : ''; }).join('') : '<p class="muted small">Nenhum símbolo salvo ainda.</p>';
 }
+// ---------- Etapa 8: transformações do símbolo inteiro, pontos de conexão e verificação ----------
+const SE_ROT = { n: 'e', e: 's', s: 'w', w: 'n' }, SE_MIR = { e: 'w', w: 'e', n: 'n', s: 's' };
+function seXform(D, f, ori, arc, size) {   // f: (x,y) → [x,y]; aplica a primitivas e bornes
+  const pt = (x, y) => f(x, y);
+  D.p = D.p.map(p0 => { const p = [...p0], k = p[0];
+    if (k === 'l') { const [a, b] = pt(p[1], p[2]), [c2, d] = pt(p[3], p[4]); p[1] = a; p[2] = b; p[3] = c2; p[4] = d; }
+    else if (k === 'r') { const [a, b] = pt(p[1], p[2]), [c2, d] = pt(p[1] + p[3], p[2] + p[4]); p[1] = Math.min(a, c2); p[2] = Math.min(b, d); p[3] = Math.abs(c2 - a); p[4] = Math.abs(d - b); }
+    else if (k === 'e' || k === 'a') { const [a, b] = pt(p[1], p[2]); p[1] = a; p[2] = b; const [rx, ry] = size(p[3], p[4]); p[3] = rx; p[4] = ry; if (k === 'a') { const [s0, sp] = arc(p[5], p[6]); p[5] = s0; p[6] = sp; } }
+    else if (k === 'p') { const q = []; for (let i = 0; i < p[1].length; i += 2) q.push(...pt(p[1][i], p[1][i + 1])); p[1] = q; }
+    else if (k === 't' || k === 'd') { const [a, b] = pt(p[1], p[2]); p[1] = a; p[2] = b; }
+    return p; });
+  D.t = D.t.map(t0 => { const t = [...t0], [a, b] = pt(t[1], t[2]); t[1] = a; t[2] = b; t[3] = ori(t[3]); return t; });
+  return D;
+}
+const seR2 = v => Math.round(v * 100) / 100;
+function seRotate(D) { return seXform(D, (x, y) => [seR2(-y), seR2(x)], o => SE_ROT[o] || o, (a, sp) => [((a - 90) % 360 + 360) % 360, sp], (rx, ry) => [ry, rx]); }
+function seMirror(D) { return seXform(D, (x, y) => [seR2(-x), y], o => SE_MIR[o] || o, (a, sp) => [((180 - a - sp) % 360 + 360) % 360, sp], (rx, ry) => [rx, ry]); }
+function seScale(D, f, grid = 5) {
+  if (!(f > 0) || f > 10) return D;
+  seXform(D, (x, y) => [seR2(x * f), seR2(y * f)], o => o, (a, sp) => [a, sp], (rx, ry) => [seR2(rx * f), seR2(ry * f)]);
+  D.p.forEach(p => { if (p[0] === 't' || p[0] === 'd') p[3] = Math.max(2, seR2(p[3] * f)); });
+  D.t.forEach(t => { t[1] = Math.round(t[1] / grid) * grid; t[2] = Math.round(t[2] / grid) * grid; });   // bornes voltam à grade para encaixar fios
+  return D;
+}
+function seCheck(D, grid = 5) {   // [nível, mensagem]; nível 'err' impede salvar
+  const out = [], nm = qetNameOf(D).trim();
+  if (!nm || nm === 'Novo símbolo') out.push([nm ? 'warn' : 'err', nm ? 'O símbolo ainda tem o nome padrão "Novo símbolo".' : 'O símbolo precisa de um nome.']);
+  if (!D.p.length && !D.t.length) out.push(['err', 'O símbolo está vazio.']);
+  if (!D.t.length) out.push(['warn', 'Sem bornes: o símbolo não poderá receber fios (só desenho).']);
+  const pos = new Map(), names = new Map();
+  D.t.forEach((t, i) => { const k = t[1] + ',' + t[2]; if (pos.has(k)) out.push(['err', `Bornes ${pos.get(k) + 1} e ${i + 1} na mesma posição (${k}).`]); else pos.set(k, i);
+    if (t[1] % grid || t[2] % grid) out.push(['warn', `Borne ${i + 1} (${esc(t[0] || 'sem nome')}) fora da grade de ${grid}: os fios podem não encaixar.`]);
+    if (!String(t[0] || '').trim()) out.push(['warn', `Borne ${i + 1} sem nome/número.`]);
+    else if (names.has(t[0])) out.push(['warn', `Nome de borne repetido: "${t[0]}" (bornes ${names.get(t[0]) + 1} e ${i + 1}).`]); else names.set(t[0], i);
+    if (!['n', 's', 'e', 'w'].includes(t[3])) out.push(['err', `Borne ${i + 1} sem orientação válida.`]); });
+  if (!D.p.some(p => p[0] === 'd')) out.push(['info', 'Sem texto de rótulo: a TAG será desenhada pelo VoltAcademy ao lado do símbolo.']);
+  const b = seBounds(D); if (b.w > 400 || b.h > 400) out.push(['warn', `Símbolo grande (${b.w}×${b.h} unidades); confira a escala.`]);
+  return out;
+}
+function seCheckHTML() { const r = seCheck(seFinal()); return r.length ? `<ul class="list sechk">${r.map(([l, m]) => `<li class="${l}">${l === 'err' ? '⛔' : l === 'warn' ? '⚠' : 'ℹ'} ${m}</li>`).join('')}</ul>` : '<p class="small">✓ Nenhum problema encontrado.</p>'; }
+function seTermsHTML() {
+  const D = SE.D; if (!D.t.length) return '<p class="muted small">Nenhum borne. Use a ferramenta Borne (B) para criar pontos de conexão.</p>';
+  return `<table class="advtbl"><thead><tr><th>#</th><th>Nome</th><th>X</th><th>Y</th><th>Orientação</th><th></th></tr></thead><tbody>${D.t.map((t, i) => `<tr><td>${i + 1}</td><td><input data-setn="${i}" value="${esc(t[0])}" maxlength="12"></td><td><input type="number" step="5" data-setx="${i}" value="${t[1]}"></td><td><input type="number" step="5" data-sety="${i}" value="${t[2]}"></td><td><select data-seto="${i}">${[['n', '↑'], ['s', '↓'], ['e', '→'], ['w', '←']].map(([k, l]) => `<option value="${k}" ${t[3] === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td><td><button class="btn sm" data-setdel="${i}" aria-label="Remover borne ${i + 1}">✕</button></td></tr>`).join('')}</tbody></table>`;
+}
+function seExtraRefresh() { const a = $('#seTerms'); if (a) a.innerHTML = seTermsHTML(); const c = $('#seChk'); if (c) c.innerHTML = seCheckHTML(); seExtraBind(); }
+function seExtraBind() {
+  const ch = (sel, f) => { for (const i of $$(sel)) i.onchange = () => { f(i, +Object.values(i.dataset)[0]); seRefresh(true); seExtraRefresh(); }; };
+  ch('[data-setn]', (i, k) => { SE.D.t[k][0] = i.value.trim().slice(0, 12); });
+  ch('[data-setx]', (i, k) => { if (Number.isFinite(+i.value)) SE.D.t[k][1] = +i.value; });
+  ch('[data-sety]', (i, k) => { if (Number.isFinite(+i.value)) SE.D.t[k][2] = +i.value; });
+  ch('[data-seto]', (i, k) => { SE.D.t[k][3] = i.value; });
+  for (const b of $$('[data-setdel]')) b.onclick = () => { SE.D.t.splice(+b.dataset.setdel, 1); SE.selT = -1; seRefresh(true); seExtraRefresh(); };
+}
 function symbolEditor(fromId) {
   const src = fromId && QetLib.defs.get(fromId);
   SE.D = src && !src.missing ? JSON.parse(JSON.stringify({ ...src, rs: undefined })) : seBlank(); delete SE.D.rs; delete SE.D.unsup;
@@ -11728,13 +11986,20 @@ function symbolEditor(fromId) {
       <select id="seWeight" class="sm" title="Espessura"><option value="thin">Fina</option><option value="normal" selected>Normal</option><option value="hight">Grossa</option></select>
       <select id="seFill" class="sm" title="Preenchimento"><option value="none" selected>Sem preenchimento</option><option value="black">Preto</option><option value="white">Branco</option></select>
       <select id="seOri" class="sm" title="Orientação do novo borne"><option value="n">Borne ↑</option><option value="s">Borne ↓</option><option value="e">Borne →</option><option value="w">Borne ←</option></select>
-      <button class="btn sm" id="seUndo" title="Desfazer última forma">↶</button></div>
+      <button class="btn sm" id="seUndo" title="Desfazer última forma">↶</button>
+      <span style="width:8px"></span><button class="btn sm" id="seRot" title="Girar o símbolo inteiro 90° (horário)">⟳ 90°</button><button class="btn sm" id="seMir" title="Espelhar o símbolo inteiro">⇋ Espelhar</button><label class="small" style="display:flex;gap:4px;align-items:center">Escala <input id="seScaleF" type="number" min="0.1" max="10" step="0.1" value="1.5" style="width:60px"></label><button class="btn sm" id="seScaleB" title="Escalar formas e bornes (bornes voltam à grade de 5)">Escalar</button></div>
     <div class="segrid" style="display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:10px"><div id="seStage">${seSVG()}</div>
       <div><div id="seProps">${sePropsHTML()}</div><p class="h" style="margin-top:8px">Pré-visualização</p><div id="sePrev" style="height:90px;border:1px solid var(--line,#ccd);border-radius:8px;background:var(--paper,#fff)"></div></div></div>
     <p class="muted small" id="seHint">Grade de 5 unidades QElectroTech. O ponto vermelho é a origem (hotspot).</p>
     <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn pri" id="seSave">Salvar em Meus símbolos</button>${SE.srcId ? '<label class="chk small"><input type="checkbox" id="seReplace"> Substituir no projeto</label>' : ''}<button class="btn" id="seSaveIns">Salvar e inserir</button><button class="btn" id="seExport">Exportar .elmt</button><button class="btn" id="seImport">Importar .elmt…</button><button class="btn" id="seNew">Novo</button></div>
+    <div class="row" style="gap:6px;align-items:end;flex-wrap:wrap;margin-top:6px"><div class="field" style="min-width:200px"><label for="seFolder">Pasta em Meus componentes</label><input id="seFolder" maxlength="40" list="seFolders" value="${esc(SE.srcId ? UserLib.folderOf(SE.srcId) : '')}" placeholder="(sem pasta)"><datalist id="seFolders">${UserLib.folders().map(f => `<option value="${esc(f)}">`).join('')}</datalist></div></div>
+    <details style="margin-top:8px" open><summary>Pontos de conexão (bornes)</summary><div id="seTerms">${seTermsHTML()}</div></details>
+    <details style="margin-top:8px" open><summary>Verificação do símbolo</summary><div id="seChk">${seCheckHTML()}</div></details>
     <details style="margin-top:8px"><summary>Meus símbolos</summary><div id="seList">${seListHTML()}</div></details>`, 'wide se');
-  seWire(); seRefresh(true);
+  seWire(); seRefresh(true); seExtraBind();
+  const tx = (f) => () => { f(SE.D); SE.sel = SE.selT = -1; seRefresh(true); seExtraRefresh(); };
+  $('#seRot').onclick = tx(seRotate); $('#seMir').onclick = tx(seMirror);
+  $('#seScaleB').onclick = () => { const f = +$('#seScaleF').value; if (!(f > 0 && f <= 10)) { flashInfo('Escala entre 0,1 e 10.'); return; } tx(D => seScale(D, f, SE.grid))(); };
 }
 function seRefresh(all) {
   $('#seStage').innerHTML = seSVG();
@@ -11742,6 +12007,7 @@ function seRefresh(all) {
   if (all !== false) $('#seProps').innerHTML = sePropsHTML();
   const D = seFinal(), S = QET_S, pad = 8; $('#sePrev').innerHTML = `<svg viewBox="${-D.hx * S - pad} ${-D.hy * S - pad} ${D.w * S + 2 * pad} ${D.h * S + 2 * pad}" style="width:100%;height:100%"><g stroke="currentColor" fill="none">${qetSVG(D, { tag: (D.i && D.i.label) || 'X' })}</g></svg>`;
   seBindCanvas();
+  if ($('#seChk') && all !== false) seExtraRefresh();   // Etapa 8
 }
 function sePtRaw(ev) { const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform($('#seCanvas').getScreenCTM().inverse()); return [p.x / QET_S, p.y / QET_S]; }
 function sePt(ev) {
@@ -11790,8 +12056,10 @@ function seClosePoly() { const d = SE.draft; if (!d) return; d[1].splice(-2, 2);
 function seDelete() { if (SE.selT >= 0) SE.D.t.splice(SE.selT, 1); else if (SE.sel >= 0) SE.D.p.splice(SE.sel, 1); else return; SE.sel = SE.selT = -1; seRefresh(); }
 function seSave(insert) {
   const D = seFinal(); if (!D.p.length && !D.t.length) { flashInfo('Desenhe ao menos uma forma ou borne.'); return null; }
+  { const bad = seCheck(D).filter(r => r[0] === 'err' && !/nome padrão/.test(r[1])); if (bad.length) { flashInfo('Corrija antes de salvar: ' + bad.map(r => r[1]).join(' ')); if ($('#seChk')) $('#seChk').innerHTML = seCheckHTML(); return null; } }   // Etapa 8
   D.u = D.u || uuidOf(JSON.stringify(D.p) + Date.now());
   const id = registerDef(D, 'u'); UserLib.put(id, QetLib.defs.get(id));
+  if ($('#seFolder')) UserLib.setFolder(id, $('#seFolder').value);   // Etapa 8: pasta em Meus componentes
   const rep = $('#seReplace') && $('#seReplace').checked && SE.srcId && SE.srcId !== id ? doc.comps.filter(c => c.type === 'qet~' + SE.srcId) : [];
   for (const c of rep) c.type = 'qet~' + id;
   if (rep.length) { commit(); render(); }
@@ -13229,8 +13497,9 @@ const V97_API = { labelLayout, lastLabelLayout: () => lastLabelLayout, lblFields
 const V99_API = { QB, QB_FAMILY, QetBehavior, qetBehaviorOf, qbContactState, qbMap, E6_SYM, E6_FAM, e6Profile, netInfo, compState, FEATURES, qetAutoBind, qetAutoBindDoc, qetRetag, qbGenericTag, bindBehavior, unbindBehavior, solve: resolve, visPlate };
 const V98_API = { ACTIONS, ACTION_BY, ACTION_KEYS, runAction, actionEnabled, sheetEmptyAt, sheetZones, wsRunCmd, wsOpenCtx, TREE_RAIL, closeModal, varSub, sheetExtra, sanitizeVars };
 const V911_API = { MOD_KINDS, modIO, modSig, modCfgFromSig, isModType, INST_SIG, HW_TC, HW_RTD, HW_RAW, HW_LAT, HW_ADDR, HW_SCAN_ORDER, hwState, hwChannels, hwChannelById, hwCandidates, hwCheckTarget, hwAttach, hwAutoAttach, hwImpact, hwReassign, hwRemove, hwReplace, hwLinkView, hwViewsOf, hwSetProcess, hwLinks, hwIO, hwTagRows, hwIssues, hwOrphanTags, hwFromQet, hwOnInsert, hwFamilyOf, hwModulesOf, QetHW, hwLibTag, plcSymbols, plcProgram, plcIO, plcSig, plcCfgDefault, addComp, ld: { NA: ldNA, NF: ldNF, OUT: ldOUT, X: ldX, PAR: ldPAR, rung: ldRung, prog: ldProg, io: ldIO } };
+const E8_API = { advOpen, advApply, advTexts, advXref, ADV, seRotate, seMirror, seScale, seCheck, seFinal, SE, UserLib, libUserRows, symbolEditor, seSave };   // Etapa 8
 const E7_API = { setSelFilter, selectAll, marqueeSelect, selectedWires, sheetWires, clearSelection, deleteSel, qnOut, qxSummary, qxSan, qxFrag, qxLabelFix, SEL_FILTERS, E7_INFO, ACTIONS, ACTION_KEYS, runAction, renderInspector, openWireDialog, reportsDialog, symbolEditor, openModal, closeModal, saveLocal, qetReportHTML, SAVE_KEY, hist: () => ({ idx: hist.idx, n: hist.stack.length }) };   // Etapa 7
-Object.assign(window.__va, V94_API, V95_API, V96_API, V97_API, V98_API, V99_API, V911_API, E7_API);
+Object.assign(window.__va, V94_API, V95_API, V96_API, V97_API, V98_API, V99_API, V911_API, E7_API, E8_API);
 visBindPreview();
 document.addEventListener('keydown', e => { if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey) return; const m = { Digit1: 'tech', Digit2: 'edu', Digit3: 'sim' }[e.code]; if (!m || e.target.closest('input, textarea, select, [contenteditable]')) return; e.preventDefault(); setVisualMode(m); });   // V9.6: Alt+Shift+1/2/3
 })();

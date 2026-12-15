@@ -42,6 +42,8 @@ As linhas citadas (`L1234`) referem-se a `simulador/comandos-eletricos.html` nes
 
 ## 3. Matriz de cobertura das funções do QElectroTech
 
+> Atualizada no fim do ciclo: a matriz vigente (implementado / parcial / não implementado, com evidências) está em `docs/ETAPA8_EDITOR_AVANCADO.md`, seção 2. A tabela abaixo é o retrato da Etapa 1.
+
 Legenda:
 - **Estado:** IMPLEMENTADO (com teste automático), PARCIAL, AUSENTE.
 - **Risco** é o de mexer na função nas próximas etapas.
