@@ -1,114 +1,203 @@
-# Etapa 1 (critérios de aceite) — Ampliação física da folha
+# Etapa 1 — Motor de folhas expansíveis e paginação profissional
 
-Commit-base: `66c1ea1` (fim da Etapa 8). Branch: `main`.
-Teste de aceite: `tests/etapa1-ampliacao-folha.test.mjs` (31 verificações). Roda em `npm test` e em `npm run test:ampliacao`.
+- **Commit de referência do prompt:** `66c1ea1`.
+- **Branch:** `feature/sheet-expansion-engine`.
+- **Escopo:** somente Web.
+- **Teste de aceite:** `tests/etapa1-ampliacao-folha.test.mjs` (38 verificações). Roda em `npm test` e em `npm run test:ampliacao`.
 
-## 1. Problema e solução
+> **Histórico.** A primeira versão (commit `c298fd8`) foi feita a partir do arquivo de critérios de aceite, antes de o prompt completo chegar, e foi publicada direto em `main`. O prompt completo pede uma branch própria e proíbe merge em `main` sem aprovação. Por isso a continuação (modelo geométrico único, limites e testes por formato) está em `feature/sheet-expansion-engine`, e o merge em `main` aguarda aprovação.
 
-**Antes:** "Adicionar coluna/linha" só redistribuía a grade dentro do formato. A folha não mudava de tamanho e as células encolhiam: num A3 com 12 colunas, a célula tinha 33,75 mm; com 13 colunas, passava a 31,15 mm.
+## 1. Diagnóstico confirmado no commit `66c1ea1`
 
-**Agora:** a folha cresce fisicamente.
-- Cada coluna acrescentada soma uma célula de largura à direita; cada linha soma uma célula de altura embaixo.
-- A célula mantém o tamanho do formato-base (largura útil ÷ colunas-base).
-- O desenho não muda de coordenada: componentes, bornes, condutores e TAGs ficam onde estavam.
-- O carimbo acompanha o canto inferior direito da folha ampliada.
+Todos os pontos da auditoria se confirmaram:
 
-**Modelo:**
-- A folha ganha dois campos opcionais: `xc` (colunas acrescentadas) e `xr` (linhas acrescentadas). Sem eles, a folha é o formato puro, como antes.
-- Largura física = largura do formato + `xc` × célula. Altura física = altura do formato + `xr` × célula.
-- O formato do projeto continua `version: 6`.
-- Projetos antigos não têm `xc`/`xr` e abrem idênticos.
-- Ao abrir, valores inválidos ou incoerentes são saneados (`0 ≤ xc ≤ colunas − 2`).
+| Ponto da auditoria | Situação encontrada |
+|---|---|
+| `sheetZones(dc, dr)` | Só alterava `s.cols`/`s.rows`. |
+| `sheetDims(sh)` | Calculava a dimensão física só a partir do formato (`SIZES[size]` ou `w×h`). |
+| `frameSVG()` | Dividia a área útil fixa por `cols`/`rows`, então as células encolhiam (A3 com 12 → 13 colunas: 33,75 → 31,15 mm). |
+| Limites | Divergentes: `SHEET_MAXC = 60` / `SHEET_MAXR = 52` contra 40/26 em `sheetZones` e nas ações. A importação `.qet` usava 60/40 e mínimo 1; o formato personalizado usava 100–2000 mm em três lugares. |
+| Fórmulas duplicadas | `(W − 60) / cols` aparecia em `frameSVG`, `colOf`, `gridLoc` e na exportação `.qet`. As margens 40/20 se repetiam em `sheetGeom` e `frameSVG`. |
 
-**Onde usar:**
-- Painel lateral "Folha atual": botões **+ Coluna**, **− Coluna**, **+ Linha** e **− Linha**.
-- Menu de contexto da folha: "Adicionar coluna (amplia a folha)" e "Remover última coluna" (o mesmo para linha).
-- A tela Propriedades da folha mostra a ampliação, o tamanho físico e o tamanho da célula.
+**Causa raiz:** a dimensão física e a divisão da grade eram calculadas em lugares diferentes, e nenhum dado persistido dizia que a folha tinha crescido.
 
-**Remoção segura:**
-- Só retira faixas acrescentadas, sempre a última.
-- Bloqueia a remoção quando um componente ou condutor ficaria fora da moldura ou sob o carimbo. A mensagem cita os itens; nada é apagado, nada é movido e o histórico não muda.
-- No formato-base, a remoção é recusada com o motivo "tamanho mínimo do formato".
+## 2. Decisão de arquitetura: modelo geométrico único
 
-**Limites (únicos, `SHEET_MIN`, `SHEET_MAXC`, `SHEET_MAXR`, `SHEET_MAXMM`):**
-- 2 a 60 colunas e 2 a 52 linhas.
-- No máximo 2000 mm por lado, o mesmo limite do formato personalizado.
-- As ações usam esses mesmos limites. Antes havia valores divergentes (40/26 nas ações e 60/52 no diálogo).
+`sheetModel(sh)` é a única fonte de geometria da folha.
 
-**Mudança de comportamento:**
-- O campo "Colunas/Linhas" de Propriedades da folha continua a redistribuir a grade dentro do formato. É uma escolha explícita de formato.
-- A ampliação fica nas ações acima.
-- O teste V9.8 antigo esperava que "Remover linha" comprimisse uma folha sem ampliação. Agora isso é recusado com motivo, e a asserção foi atualizada.
+**Persistido** (opcional, compatível com `version: 6`):
+- `xc` = colunas acrescentadas;
+- `xr` = linhas acrescentadas;
+- quando ausentes, valem 0.
 
-## 2. Valores físicos medidos (A3 paisagem, 12×6; evidência `valores.json`)
+**Derivado de forma determinística** (nunca do DOM):
 
-| | Antes | Depois de +6 colunas e +4 linhas |
+| Campo | Significado / fórmula |
+|---|---|
+| `W0`, `H0` | Dimensões de referência: o formato-base (`size`/`orient` ou `w×h` personalizado). |
+| `cols0 = cols − xc`, `rows0 = rows − xr` | Grade inicial. |
+| `cw = (W0 − 60) / cols0`, `rh = (H0 − 60) / rows0` | Célula física (as margens são 40 à esquerda/topo e 20 à direita/base). |
+| `W = W0 + xc·cw`, `H = H0 + xr·rh` | Dimensões resultantes. |
+| `mm`, `cellMM`, `baseMM` | Os mesmos valores em milímetros (4 px = 1 mm). |
+| `x0`, `y0`, `x1`, `y1` | Área útil. |
+| `stamp` | Carimbo (680 × 84) no canto inferior direito. |
+| `colAt(x)`, `rowAt(y)` | Referência folha.coluna+linha. |
+
+Os parâmetros de referência não são gravados porque derivá-los evita inconsistência entre campos redundantes. Projetos antigos recebem os mesmos parâmetros sempre (`xc = xr = 0` → folha = formato).
+
+**Consumidores ligados ao modelo:**
+- `sheetDims`, `sheetCell` e `sheetGeom` (wrappers de compatibilidade);
+- `frameSVG` (moldura, régua, carimbo);
+- `colOf`/`refOf` e `gridLoc` (referências e referências cruzadas);
+- `sheetOverflow` (área imprimível);
+- `sheetPagePlan`/`sheetPage` (PDF);
+- `sheetStandaloneSVG` (SVG);
+- exportação `.qet` (`colsize`/`rowsize` = célula);
+- `sheetIssues` e `sheetResizeCheck` (remoção segura).
+
+Outros consumidores leem as dimensões por `sheetDims`/`curDims`, que delegam ao modelo:
+- render e `viewBox`, enquadramento e zoom (`fit`), origem do zoom 3D;
+- limites de arrasto, colar e clique (hit-test);
+- miniaturas do laboratório;
+- aviso de componentes fora da folha no diálogo;
+- duplicar folha (copia `xc`/`xr`);
+- salvar/abrir e desfazer/refazer (o snapshot do documento inclui `xc`/`xr`).
+
+Seleção e hit-test de objetos usam coordenadas absolutas, que não mudam. A busca por fórmulas antigas (`W − 60`, `x0 = 40`) não encontrou outro consumidor de geometria; os restantes são limites de interação em px a partir das bordas, que já seguem `curDims`.
+
+## 3. Comportamento
+
+- **Adicionar coluna:** soma `cw` à largura, à direita. **Adicionar linha:** soma `rh` à altura, embaixo.
+  - Funciona com adições sucessivas, alternadas e simultâneas (`sheetZones(1, 1)`).
+  - Origem, coordenadas, símbolos, bornes, condutores, TAGs e referências ficam como estavam.
+  - O carimbo vai para o novo canto e mostra "FORMATO AMPLIADO" com o tamanho real.
+- **Remover:** só retira faixas acrescentadas, sempre a última.
+  - Bloqueia se algum componente ou condutor ficaria fora da moldura ou sob o carimbo. A mensagem cita os itens; nada é apagado, desconectado ou movido, e o histórico não muda.
+  - No formato-base, recusa com o motivo "tamanho mínimo do formato".
+- **Limites (fonte única):**
+  - `SHEET_MIN = 2`, `SHEET_MAXC = 60`, `SHEET_MAXR = 52`;
+  - `SHEET_MAXMM = 5000` mm por lado da folha ampliada;
+  - `SHEET_CUSTOM = [100, 2000]` mm para o formato personalizado.
+  - São usados nas ações, no painel, no diálogo, na carga e na importação `.qet`.
+- **Onde usar:**
+  - painel "Folha atual": **+ Coluna**, **− Coluna**, **+ Linha**, **− Linha** (com a mensagem de bloqueio);
+  - menu de contexto da folha;
+  - Propriedades da folha, que mostram a ampliação, a folha e a célula.
+- **Propriedades da folha:**
+  - trocar o formato mantém `xc`/`xr`, e a célula passa a ser a do novo formato;
+  - "Colunas/Linhas" continua definindo a grade-base dentro do formato. É uma escolha explícita de formato; `xc`/`xr` são ajustados para nunca passar de `cols − 2`.
+- **Sanitização ao abrir:**
+  - `xc`/`xr` inteiros com `0 ≤ xc ≤ cols − 2` (o mesmo para `xr`);
+  - zero, negativo ou inválido → o campo é removido.
+
+## 4. PDF, SVG e impressão
+
+O sistema existente foi reaproveitado, sem substituição. Como `sheetPagePlan` consome `sheetDims` e `sheetOverflow`, os três modos passam a ver a folha ampliada:
+
+| Modo | Comportamento com a folha ampliada |
+|---|---|
+| Ajustar (padrão) | Escala uniforme, centralizada, sem corte. A nota da página traz a escala. |
+| 1:1 | Escala 1. Avisa "ATENÇÃO … pode ficar cortado". |
+| Formato da folha ou maior | Escala 1. A página tem o tamanho da folha ampliada (ou o ISO maior que contenha o conteúdo). |
+
+- Todas as páginas usam `preserveAspectRatio="xMidYMid meet"`, então nenhum símbolo é esticado.
+- Continua uma página por folha.
+- O SVG exportado tem largura, altura e `viewBox` iguais aos da folha ampliada.
+
+**.qet:**
+- `colsize`/`rowsize` = célula.
+- Folhas QET acima de 2000 mm passam a ser importadas como "formato-base que cabe + ampliação `xc`/`xr`". Antes, eram limitadas a 2000 mm e comprimidas.
+
+## 5. Valores medidos (A3 paisagem 12×6 → +6 colunas e +4 linhas; `docs/evidencias/etapa1-ampliacao/valores.json`)
+
+| | Antes | Depois |
 |---|---|---|
 | Folha | 420 × 297 mm (1680 × 1188 px) | 622,5 × 485 mm (2490 × 1940 px) |
 | Célula | 33,75 × 47 mm (135 × 188 px) | 33,75 × 47 mm (135 × 188 px) |
-| Colunas × linhas | 12 × 6 | 18 × 10 |
-| Moldura útil | x 40…1660, y 40…1168 | x 40…2470, y 40…1920 |
-| Carimbo | 980,1084 → 1660,1168 (680 × 84) | 1790,1836 → 2470,1920 (680 × 84) |
-| Régua | passo 135 px / 188 px | passo 135 px / 188 px em todas as 18 / 10 faixas |
+| Grade | 12 × 6 | 18 × 10 |
+| Área útil | x 40…1660, y 40…1168 | x 40…2470, y 40…1920 |
+| Carimbo | 980,1084 → 1660,1168 | 1790,1836 → 2470,1920 (mesmo 680 × 84) |
+| Passo da régua | 135 / 188 px | 135 / 188 px em todas as faixas |
 
-## 3. Critérios × evidências
+## 6. Testes do prompt §9 × verificações
 
-| Critério | Verificação no teste |
+| Prompt §9 | Verificações |
 |---|---|
-| A1–A2: coluna aumenta a largura, linha aumenta a altura | A1, A2: crescimento de exatamente uma célula |
-| A3–A4: células constantes | A3/A4 |
-| A5: adições sucessivas sem compressão | A5: passo da régua igual em todas as faixas |
-| A6: margens, moldura e carimbo | A6 (carimbo "FORMATO AMPLIADO" com o tamanho real) |
-| A7: limites unificados | A7 |
-| B1–B7: coordenadas, dimensões, TAGs, bornes, condutores, referências, colisões | B1–B7 (referência folha.coluna+linha e referências cruzadas iguais; nenhuma colisão nova) |
-| C1: projeto antigo | C1: todos os exemplos |
-| C2: salvar e reabrir | C2: inclusive recarregando a página |
-| C3–C4: desfazer e refazer | C3/C4 |
-| C5: duplicar folha | C5 |
-| C6: formato | C6: version 6; só `xc`/`xr`; saneamento |
-| D1–D5: remoção segura | D1–D5: faixa vazia reduz; componente ou condutor bloqueia; nada apagado; mínimo; motivo exibido |
-| E1: SVG | E1: largura/altura/viewBox iguais às da folha ampliada |
-| E2–E6: PDF Ajustar / 1:1 / Formato maior; símbolos não esticados | E2–E6: escala uniforme (`meet`); Ajustar < 100% sem corte; 1:1 com aviso "ATENÇÃO … cortado"; Formato maior com página ≥ folha |
-| E7: margens e carimbo no SVG | E7 |
-| Extra: .qet | E8: reimporta sem corte e com as mesmas coordenadas |
-| F: regressão | Seção 4 |
+| 1–2 | A1, A2 |
+| 3–4 (10 colunas e 10 linhas) | F1, F2: em A5, A4, A3, A2, A1, A0 × retrato/paisagem e 2 personalizados, passo a passo |
+| 5 | A5, F4 (alternadas e simultâneas) |
+| 6–9 | B1–B7 |
+| 10 | C2 (inclusive recarregando a página) |
+| 11 | C3/C4 |
+| 12 | C5 |
+| 13 | D1, F5 |
+| 14 | D2–D5 |
+| 15–16 | F1–F6 |
+| 17 | A7 |
+| 18 | E1, E7 |
+| 19–20 | E2–E6 |
+| 21 | Regressão completa (seção 7) |
 
-## 4. Regressão
+Extras:
+- C1 e C6: projetos antigos e formato;
+- E8 e F7: `.qet`;
+- F3: régua renderizada;
+- F6: fonte única.
 
-Comandos:
-- `npm test` (suíte principal, E6, E7, E8 e este teste);
-- `baseline-eletrica`, `baseline-v8`, `qet-library`;
+## 7. Regressão
+
+Comandos de `package.json` e `tests/`:
+- `npm test`;
+- `node tests/baseline-eletrica.test.mjs`, `node tests/baseline-v8.test.mjs`, `node tests/qet-library.test.mjs`;
 - `npm run test:web`;
 - `npm run lint`;
 - `npm run qet:e6`;
-- `scripts/qet-validate.mjs` (69 projetos reais).
+- `node scripts/qet-validate.mjs --src <clone QET> --json …`.
 
-Resultados reais (2026-12-15):
-- `npm test`: 709/709; Etapa 6 17/17; Etapa 7 17/17; Etapa 8 13/13; **ampliação 31/31**.
-- `baseline-eletrica`: 32/32 cenários e 15/15 exemplos idênticos.
-- `baseline-v8`: 141/141.
-- `qet-library`: 9/9.
-- `web-deploy`: 6/6.
-- lint: OK.
-- Tabela E6: OK.
-- `qet-validate`: 69/69 importados, ida e volta e preservação; XML válido 69/69; 0 erros de página.
+Resultados reais (2026-12-15, branch `feature/sheet-expansion-engine`):
 
-O motor de simulação não foi alterado. A baseline elétrica está idêntica.
+| Comando | Resultado |
+|---|---|
+| `npm test` | 709/709 · Etapa 6 17/17 · Etapa 7 17/17 · Etapa 8 13/13 · **ampliação 38/38** |
+| `baseline-eletrica` | 32/32 cenários e 15/15 exemplos idênticos |
+| `baseline-v8` | 141/141 |
+| `qet-library` | 9/9 |
+| `test:web` | 6/6 |
+| lint | OK |
+| `qet:e6` | OK |
+| `qet-validate` | 69/69 importados, ida e volta, preservação e XML válido; 0 erros de página |
 
-## 4.1 Evidências (`docs/evidencias/etapa1-ampliacao/`)
-- `folha-antes.png` e `folha-depois.png`: a mesma folha antes e depois de +6 colunas e +4 linhas. O desenho fica no mesmo lugar e o carimbo vai para o novo canto.
-- `folha-ampliada-fit.pdf`, `folha-ampliada-keep.pdf` e `folha-ampliada-large.pdf`: os três modos de PDF, para inspeção.
-- `valores.json`: largura e altura físicas, células, moldura, carimbo e passos da régua, antes e depois. Também traz as notas de cada modo de PDF.
-- `logs/`: saída de cada comando de teste (`resumo.txt` traz o código de saída de cada um).
-- Para regerar: `EVID_DIR=docs/evidencias/etapa1-ampliacao node tests/etapa1-ampliacao-folha.test.mjs`.
+Os logs estão em `docs/evidencias/etapa1-ampliacao/logs/`. Motor de simulação, CLP, Ladder e HMI não foram tocados. Android não foi tocado.
 
-## 5. Limitações e riscos
+## 8. Evidências (`docs/evidencias/etapa1-ampliacao/`)
 
-- **.qet:** o QElectroTech guarda colunas × tamanho inteiro da coluna e soma o cartucho à altura. Ao reimportar, a folha ampliada vira formato "personalizado" alguns milímetros maior (menos de 3 % na largura e menos de 6 % na altura no teste). Nada é cortado e as coordenadas são mantidas. Os campos `xc`/`xr` não existem no QElectroTech.
-- A ampliação é sempre à direita e para baixo. Inserir uma faixa no meio exigiria mover o desenho e foi evitado de propósito (critério B1).
-- A tela Propriedades da folha ainda permite redistribuir colunas e linhas dentro do formato, o que muda o tamanho da célula. É uma escolha explícita e documentada.
-- Folhas muito ampliadas geram SVG e PDF maiores. O limite de 2000 mm por lado contém isso.
+| Arquivo | Conteúdo |
+|---|---|
+| `folha-antes.png`, `folha-depois.png` | A mesma folha antes e depois da ampliação. |
+| `folha-ampliada-fit.pdf`, `folha-ampliada-keep.pdf`, `folha-ampliada-large.pdf` | Os três modos de PDF. |
+| `valores.json` | Valores físicos. |
+| `logs/` | Saída de cada comando de teste. |
 
-## 6. Reversão
+Para regerar: `EVID_DIR=docs/evidencias/etapa1-ampliacao node tests/etapa1-ampliacao-folha.test.mjs`.
 
-`git revert` do commit desta etapa. Projetos salvos com folha ampliada continuam abrindo na versão anterior: `xc`/`xr` são ignorados e a folha volta ao formato-base com a grade redistribuída. Componentes fora do formato aparecem com o aviso de "fora da área imprimível". Nenhum dado é perdido.
+## 9. Compatibilidade
+
+- Projetos antigos abrem sem migração, com geometria idêntica. Isso foi testado em todos os exemplos (C1).
+- Nenhum campo é gravado enquanto a folha não é ampliada.
+- `version: 6` mantida: `xc`/`xr` são opcionais e versões anteriores os ignoram.
+- `.qet`:
+  - os 69 projetos reais continuam com ida e volta e preservação iguais;
+  - folhas ampliadas exportam o tamanho físico (cols × colsize);
+  - ao reimportar, viram formato personalizado, ou formato + ampliação acima de 2000 mm.
+
+## 10. Limitações e riscos
+
+- **Arredondamento no .qet:** o QElectroTech guarda colsize/rowsize como inteiros e soma o cartucho à altura. Uma folha ampliada reimportada fica alguns mm maior (menos de 3 % na largura e menos de 6 % na altura no teste), sem corte e com as mesmas coordenadas.
+- **Ampliação só à direita e para baixo:** inserir no meio deslocaria o desenho (prompt §6).
+- **Propriedades da folha redistribuem:** alterar "Colunas/Linhas" ali muda a célula de propósito. É a definição do formato, não ampliação.
+- **Folhas muito grandes** (até 5000 mm) geram SVG e PDF maiores. No modo "Formato maior", a página passa de A0 ("A0+").
+
+## 11. Reversão
+
+- Ponto de reversão: `66c1ea1`, ou `git revert` dos commits desta etapa.
+- Projetos com folha ampliada abertos numa versão anterior: `xc`/`xr` são ignorados e a folha volta ao formato com a grade redistribuída. O que ficar fora da área aparece com o aviso existente. Não há perda de dados.

@@ -67,10 +67,10 @@ ok('A6 margens, moldura e carimbo coerentes (margens 40/20 px, carimbo no canto 
   && await p.evaluate(() => /FORMATO AMPLIADO/.test(document.querySelector('#cv .stamp').textContent) && document.querySelector('#cv .stamp').textContent.includes(window.__va.sheetMMTxt(window.__va.doc().sheets.find(s => s.id === window.__va.ui.sheet)))), g3.fmt);
 const lim = await p.evaluate(() => { const va = window.__va, sh = va.doc().sheets.find(s => s.id === va.ui.sheet);
   const mx = va.sheetResizeCheck({ ...sh, cols: va.SHEET_MAXC }, 1, 0), mr = va.sheetResizeCheck({ ...sh, rows: va.SHEET_MAXR }, 0, 1);
-  const big = va.sheetResizeCheck({ ...sh, size: 'A0', cols: 12, xc: 10 }, 1, 0), mn = va.sheetResizeCheck({ ...sh, xc: 0 }, -1, 0);
-  return { mx: mx.ok === false && /60 colunas/.test(mx.why), mr: mr.ok === false && /52 linhas/.test(mr.why), big: big.ok === false && /2000 mm/.test(big.why), mn: mn.ok === false && /mínimo/.test(mn.why),
+  const big = va.sheetResizeCheck({ ...sh, size: 'A0', orient: 'paisagem', cols: 50, xc: 38 }, 1, 0), mn = va.sheetResizeCheck({ ...sh, xc: 0 }, -1, 0);
+  return { mx: mx.ok === false && /60 colunas/.test(mx.why), mr: mr.ok === false && /52 linhas/.test(mr.why), big: big.ok === false && /5000 mm/.test(big.why), mn: mn.ok === false && /mínimo/.test(mn.why),
     acts: ['sheet.addcol', 'sheet.addrow'].every(k => /SHEET_MAX/.test(String(va.ACTIONS ? va.ACTIONS.find(a => a.id === k).en : 'SHEET_MAX'))) }; });
-ok('A7 limites unificados (60 colunas, 52 linhas, 2000 mm por lado, mínimo = formato-base), sempre com motivo', lim.mx && lim.mr && lim.big && lim.mn, lim);
+ok('A7 limites unificados (60 colunas, 52 linhas, 5000 mm por lado, mínimo = formato-base), sempre com motivo', lim.mx && lim.mr && lim.big && lim.mn, lim);
 
 // ---------- B. preservação do desenho ----------
 const d3 = await drawing();
@@ -172,6 +172,42 @@ ok('E8 .qet: a folha ampliada exporta cols×colsize e reimporta sem cortar (tama
 if (EVID) { await shot('folha-exportada-ampliada.png'); for (const f of ['fit', 'keep', 'large']) writeFileSync(join(EVID, `folha-ampliada-${f}.pdf`), Buffer.from(ex.pdfs[f].b64, 'base64'));
   evid.export = { W: ex.W, H: ex.H, svg: ex.svg, fit: { scale: F.scale, note: F.note }, keep: { cut: K.cut, note: K.note }, large: { mm: L.mm, page: L.page, box: ex.pdfs.large.box } };
   writeFileSync(join(EVID, 'valores.json'), JSON.stringify(evid, (k, v) => typeof v === 'number' ? +v.toFixed(4) : v, 2)); }
+
+// ---------- F. cenários do prompt §9: formatos, orientações, 10 colunas/linhas, alternadas e simultâneas ----------
+const fm = await p.evaluate(() => { const va = window.__va, out = [], near = (a, b) => Math.abs(a - b) < 1e-6;
+  const cases = []; for (const size of ['A5', 'A4', 'A3', 'A2', 'A1', 'A0']) for (const orient of ['paisagem', 'retrato']) cases.push({ size, orient }); cases.push({ size: 'custom', w: 500, h: 350, orient: 'paisagem' }, { size: 'custom', w: 250, h: 600, orient: 'paisagem' });
+  for (const f of cases) { const ex = va.EXAMPLES[0].build(); ex.comps = []; ex.wires = []; va.load(ex); va.setView('diagram'); const sh = va.doc().sheets[0];   // folha vazia: em A5 o desenho do exemplo ocuparia as faixas (bloqueio correto, coberto em D2) va.ui.sheet = sh.id; Object.assign(sh, f, { cols: 12, rows: 6 }); delete sh.xc; delete sh.xr; va.commitNow(); va.render();
+    const m0 = va.sheetModel(sh), r = { f: f.size + (f.w ? f.w + 'x' + f.h : '') + ' ' + f.orient, steps: true };
+    for (let i = 0; i < 10; i++) { const a = va.sheetModel(sh); va.sheetZones(1, 0); const b = va.sheetModel(sh); if (!(near(b.W, a.W + m0.cw) && near(b.H, a.H) && near(b.cw, m0.cw) && near(b.rh, m0.rh))) r.steps = false; }
+    r.cols10 = sh.cols === 22 && near(va.sheetModel(sh).W, m0.W + 10 * m0.cw);
+    for (let i = 0; i < 10; i++) { const a = va.sheetModel(sh); va.sheetZones(0, 1); const b = va.sheetModel(sh); if (!(near(b.H, a.H + m0.rh) && near(b.W, a.W) && near(b.cw, m0.cw) && near(b.rh, m0.rh))) r.steps = false; }
+    r.rows10 = sh.rows === 16 && near(va.sheetModel(sh).H, m0.H + 10 * m0.rh);
+    // régua renderizada (DOM) com o passo da célula em todas as faixas
+    const vx = [...document.querySelectorAll('#cv .rul line')].filter(l => l.getAttribute('x1') === l.getAttribute('x2') && l.getAttribute('y1') === '20').map(l => +l.getAttribute('x1')).sort((x, y) => x - y);
+    r.ruler = vx.length === 22 && vx.every((x, i) => !i || near(x - vx[i - 1], m0.cw));
+    // alternadas e simultâneas
+    for (let i = 0; i < 3; i++) { va.sheetZones(-1, 0); va.sheetZones(0, -1); va.sheetZones(1, 0); va.sheetZones(0, 1); }
+    r.alt = sh.cols === 22 && sh.rows === 16;
+    va.sheetZones(1, 1); va.sheetZones(1, 1); const s2 = va.sheetModel(sh); r.sim = sh.cols === 24 && sh.rows === 18 && near(s2.W, m0.W + 12 * m0.cw) && near(s2.H, m0.H + 12 * m0.rh) && near(s2.cw, m0.cw) && near(s2.rh, m0.rh);
+    // remover tudo o que foi acrescentado volta exatamente ao formato-base
+    let n = 0; while (va.sheetZones(-1, 0)) n++; while (va.sheetZones(0, -1)) n++; const e = va.sheetModel(sh);
+    r.back = near(e.W, m0.W) && near(e.H, m0.H) && sh.cols === 12 && sh.rows === 6 && !('xc' in sh) && !('xr' in sh);
+    // fonte única: sheetGeom/sheetDims/sheetCell/colOf/gridLoc/carimbo = sheetModel
+    const g = va.sheetGeom(sh), d = va.sheetDims(sh), c = va.sheetCell(sh); r.single = g.W === e.W && d[0] === e.W && d[1] === e.H && c[0] === e.cw && JSON.stringify(g.stamp) === JSON.stringify(e.stamp);
+    out.push(r); }
+  return out; });
+const fOk = k => fm.every(r => r[k]);
+ok('F1 adicionar 10 colunas em A5…A0 (paisagem e retrato) e personalizados: cada passo soma uma célula; largura individual constante', fOk('cols10') && fOk('steps'), fm.filter(r => !r.cols10 || !r.steps));
+ok('F2 adicionar 10 linhas em todos os formatos/orientações: cada passo soma uma célula; altura individual constante', fOk('rows10') && fOk('steps'), fm.filter(r => !r.rows10));
+ok('F3 régua renderizada com o mesmo passo físico em todas as faixas (A5…A0, retrato, paisagem, personalizado)', fOk('ruler'), fm.filter(r => !r.ruler).map(r => r.f));
+ok('F4 adições alternadas e simultâneas (coluna+linha no mesmo comando) mantêm célula e dimensões exatas', fOk('alt') && fOk('sim'), fm.filter(r => !r.alt || !r.sim).map(r => r.f));
+ok('F5 remover todas as faixas acrescentadas volta exatamente ao formato-base (sem campos residuais)', fOk('back'), fm.filter(r => !r.back).map(r => r.f));
+ok('F6 fonte única de geometria: sheetGeom, sheetDims, sheetCell e carimbo idênticos ao sheetModel em todos os formatos', fOk('single') && fm.length === 14, fm.length);
+const qb = await p.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[0].build()); va.setView('diagram'); const sh = va.doc().sheets[0]; va.ui.sheet = sh.id; Object.assign(sh, { size: 'A0', orient: 'paisagem', cols: 12, rows: 6 }); va.commitNow();
+  for (let i = 0; i < 10; i++) va.sheetZones(1, 0); const m = va.sheetModel(sh), pos = va.doc().comps.map(c => [c.x, c.y]);
+  const R = va.qetImportDoc(va.qetExportDoc().xml, 'grande.qet').d, s2 = R.sheets[0]; va.load(R); const m2 = va.sheetModel(va.doc().sheets[0]);
+  return { mm: m.mm[0], mm2: m2.mm[0], cols: [m.cols, m2.cols], xc2: m2.xc, cw: [m.cw, m2.cw], same: JSON.stringify(va.doc().comps.map(c => [c.x, c.y])) === JSON.stringify(pos) }; });
+ok('F7 .qet com folha maior que o formato personalizado máximo (2000 mm): reimporta como formato + ampliação, sem comprimir colunas (célula ±1%) nem mover componentes', qb.mm > 2000 && qb.mm2 >= qb.mm - 1 && qb.cols[0] === qb.cols[1] && qb.xc2 > 0 && Math.abs(qb.cw[1] / qb.cw[0] - 1) < .01 && qb.same, qb);
 
 ok('Etapa 1 (ampliação) sem erros de página', errors.length === 0, errors.slice(0, 5));
 await browser.close();

@@ -1,12 +1,18 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-15 · Fase atual: **Critérios de aceite — Etapa 1 (ampliação física da folha) concluída, aguardando avaliação**. Plano em 8 etapas encerrado na Etapa 8 (validação do usuário pendente). Etapas 3 a 7 aprovadas. Etapa 1: relatório em `docs/ETAPA1_AUDITORIA.md`. Antes: V9.10 fase A concluída (fases B–E sobrepostas ao plano, aguardando decisão) (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
+Atualizado em: 2026-12-15 · Fase atual: **Etapa 1 — motor de folhas expansíveis concluído na branch `feature/sheet-expansion-engine`, aguardando aprovação (sem merge em `main`)**. Plano em 8 etapas encerrado na Etapa 8 (validação do usuário pendente). Etapas 3 a 7 aprovadas. Etapa 1: relatório em `docs/ETAPA1_AUDITORIA.md`. Antes: V9.10 fase A concluída (fases B–E sobrepostas ao plano, aguardando decisão) (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
 
-## Critérios de aceite — Etapa 1: ampliação física da folha (concluída, aguardando avaliação)
-- Commit-base `66c1ea1` (branch `main`). Detalhes, valores antes/depois, critérios × evidências, limitações e reversão: `docs/ETAPA1_AMPLIACAO_FOLHA.md`.
-- Adicionar coluna/linha amplia a folha fisicamente (campos opcionais `xc`/`xr`; célula do formato-base constante; desenho intacto; carimbo no canto da folha ampliada). Remoção só de faixas acrescentadas vazias, com motivo quando bloqueada. Limites únicos: 2–60 colunas, 2–52 linhas, ≤ 2000 mm por lado.
-- Formato `version: 6` inalterado; projetos antigos idênticos; motor de simulação e CLP inalterados.
-- Testes: `tests/etapa1-ampliacao-folha.test.mjs` (31) + regressão completa.
+## Etapa 1 — Motor de folhas expansíveis (concluída na branch `feature/sheet-expansion-engine`, aguardando aprovação; sem merge)
+- Commit de referência `66c1ea1`; a primeira versão (`c298fd8`) já está em `main` porque foi feita antes do prompt completo. A continuação está na branch. Detalhes: `docs/ETAPA1_AMPLIACAO_FOLHA.md`.
+- Geometria:
+  - `sheetModel(sh)` é a fonte única: formato-base, grade-base, célula, ampliação `xc`/`xr` (opcionais), dimensões resultantes, margens, carimbo e referências.
+  - Todos os consumidores (moldura, régua, referências, PDF, SVG, .qet, enquadramento) passam por ele.
+- Comportamento:
+  - coluna e linha ampliam a folha para a direita e para baixo; célula constante; desenho intacto;
+  - remoção só de faixas acrescentadas e vazias, com motivo quando bloqueada;
+  - limites únicos: 2–60 colunas, 2–52 linhas, até 5000 mm; formato personalizado de 100 a 2000 mm.
+- `version: 6` inalterado; projetos antigos idênticos; simulação, CLP, Ladder e HMI inalterados.
+- Testes: `tests/etapa1-ampliacao-folha.test.mjs` (38) + regressão completa. Evidências em `docs/evidencias/etapa1-ampliacao/`.
 
 ## Plano em 8 etapas — Etapa 8: editor avançado e estabilização (concluída; commit `66c1ea1`)
 - Ponto de reversão: `13bf5f7`. Detalhes, matriz QET final, limitações e plano futuro: `docs/ETAPA8_EDITOR_AVANCADO.md`. Formato inalterado; CLP inalterado.
