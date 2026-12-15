@@ -872,6 +872,8 @@ body.view3d #cv { visibility: hidden; } body.view3d #rail, body.view3d #drawer, 
 .anli { text-align: left; background: none; border: 0; border-radius: 6px; padding: 6px 8px; color: var(--fg); cursor: pointer; font: inherit; } .anli:hover { background: var(--surface-2); } .anli.act { background: var(--accent-soft); color: var(--accent-ink); }
 .antbl { overflow-x: auto; margin-top: 8px; } .antbl table { border-collapse: collapse; width: 100%; font-size: 12px; } .antbl th { text-align: left; font-weight: 500; color: var(--muted); padding: 2px 4px; } .antbl td { padding: 2px 4px; vertical-align: middle; }
 .antbl input, .antbl select { background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; color: var(--fg); font: inherit; max-width: 100%; } .annw { white-space: nowrap; }
+.rngrid { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 16px; align-items: start; } .rngrid > * { min-width: 0; } .rnsc { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px 8px; margin: 8px 0; display: flex; flex-direction: column; gap: 4px; } .rnsc select { width: auto; max-width: 118px; flex: 1; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; color: var(--fg); } .rnsc .row { flex-wrap: nowrap; align-items: center; } .rnsc legend { font-size: 12px; color: var(--muted); padding: 0 4px; } .rntab { max-height: 300px; overflow: auto; } .rnkept { margin: 0; padding-left: 18px; font-size: 12px; max-height: 120px; overflow: auto; }
+@media (max-width: 760px) { .rngrid { grid-template-columns: minmax(0, 1fr); } }
 .anmgr > * { min-width: 0; } .anset select, .anlist [role="listbox"] { max-width: 100%; }
 @media (max-width: 760px) { .anmgr { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) { .andock, .andock[data-dock] { left: 8px; right: 8px; top: auto; bottom: 70px; width: auto; max-height: 46vh; } .andock[data-dock="float"] .anhead { cursor: default; } }
@@ -2242,17 +2244,19 @@ function wireNets() {
 }
 const cmpNo = (a, b) => String(a).localeCompare(String(b), 'pt', { numeric: true });
 function normalizeWireNumbers() {
-  const nets = wireNets(), used = new Set();
+  const nets = wireNets(), used = new Set(), fresh = [];
   let max = Math.max(0, ...doc.wires.map(w => +w.no || 0));
   const first = net => net.map(w => w.no).filter(v => v !== undefined && v !== '' && v !== null).sort(cmpNo)[0];
   nets.sort((a, b) => { const fa = first(a), fb = first(b); return fa === undefined ? 1 : fb === undefined ? -1 : cmpNo(fa, fb); });
   for (const net of nets) {
     const cands = [...new Set(net.map(w => w.no).filter(v => v !== undefined && v !== '' && v !== null))].sort(cmpNo);
     let no = cands.find(v => !used.has(String(v)));
+    if (no === undefined && anWireAuto(cands.length > 0)) { fresh.push({ net, conflict: cands.length > 0 }); continue; }   // T5-C: regra de numeração escolhida / política
     if (no === undefined) { do { no = ++max; } while (used.has(String(no))); }
     used.add(String(no));
     for (const w of net) w.no = no;
   }
+  if (fresh.length) anNumberFresh(fresh, used);
 }
 const netOfWire = w => wireNets().find(n => n.includes(w)) || [w];
 function endLabel(e) { const c = compById(e.c); if (!c) return '?'; const T0 = TYPES[c.type], n = T0.nums[e.t] || (Object.keys(T0.terms).length > 1 ? e.t.toUpperCase() : ''); return `${c.tag || T0.name}${n ? ':' + n : ''}`; }
@@ -9202,7 +9206,7 @@ function openWireDialog(id) {
   const secOpts = k => SECTIONS[k].map(v => `<option value="${v}" ${+wireSection(w) === v ? 'selected' : ''}>${fmtSec(v)}</option>`).join('');
   openModal(`<div class="row" style="justify-content:space-between;align-items:center"><p class="title-lg">Editar fio ${esc(w.no)}</p><button class="btn" data-close>Fechar</button></div>
     <p class="muted small" style="margin:0">${esc(endLabel(w.a))} → ${esc(endLabel(w.b))}</p>
-    <div class="row" style="gap:12px"><div class="field" style="flex:1;min-width:120px"><label for="wNo">Número (tag do fio)</label><input id="wNo" class="mono" value="${esc(w.no)}" maxlength="8"></div>
+    <div class="row" style="gap:12px"><div class="field" style="flex:1;min-width:120px"><label for="wNo">Número (tag do fio)</label><input id="wNo" class="mono" value="${esc(w.no ?? '')}" maxlength="12"><label class="chk" style="margin-top:4px"><input type="checkbox" id="wFrz" ${netOfWire(w).some(x => x.nf) ? 'checked' : ''}> Número congelado (não muda ao renumerar)</label></div>
     <div class="field" style="flex:1;min-width:150px"><label for="wKind">Tipo de circuito</label><select id="wKind"><option value="comando" ${kind === 'comando' ? 'selected' : ''}>Comando</option><option value="potencia" ${kind === 'potencia' ? 'selected' : ''}>Potência (força)</option></select></div></div>
     <div class="field"><label>Cor</label><div class="swatches" id="wCols">${WIRE_COLORS.map(([col, n]) => `<button class="sw${w.color === col ? ' act' : ''}" data-wc="${col}" title="${n}" aria-label="${n}" style="background:${col}"></button>`).join('')}</div></div>
     <div class="field"><label for="wSec">Seção do cabo (bitola)</label><select id="wSec">${secOpts(kind)}</select>
@@ -9221,6 +9225,7 @@ function openWireDialog(id) {
     <p class="muted small" style="margin:0">O número identifica o ponto elétrico: ${netOfWire(w).length > 1 ? `os ${netOfWire(w).length} fios ligados a este ponto usam o mesmo número e mudam juntos.` : 'fios ligados ao mesmo ponto recebem o mesmo número.'}</p><p class="small" id="wMsg" style="margin:0;color:var(--critical)"></p>
     <div class="row" style="justify-content:space-between"><button class="btn" id="wAuto" ${w.pts.length ? '' : 'disabled'}>Refazer rota automática</button><button class="btn pri" id="wSave">Salvar</button></div>`);
   let col = w.color;
+  { const n0 = $('#wNo').value; $('#wNo').addEventListener('input', e => { if (e.target.value.trim() !== n0.trim()) $('#wFrz').checked = true; }); }   // T5-C: digitar um número congela o ponto
   $('#wCols').addEventListener('click', e => { const b = e.target.closest('[data-wc]'); if (!b) return; col = b.dataset.wc; $$('#wCols .sw').forEach(x => x.classList.toggle('act', x === b)); });
   $('#wKind').addEventListener('change', e => { const cur = +$('#wSec').value; $('#wSec').innerHTML = SECTIONS[e.target.value].map(v => `<option value="${v}" ${v === cur ? 'selected' : ''}>${fmtSec(v)}</option>`).join(''); });
   $('#wAuto').addEventListener('click', () => { w.pts = []; commit(); closeModal(); render(); });
@@ -9230,10 +9235,12 @@ function openWireDialog(id) {
       if (doc.wires.some(x => !net.includes(x) && String(x.no) === String(no))) { $('#wMsg').textContent = `O número ${v} já pertence a outro ponto do circuito. Escolha outro.`; return; }
       for (const x of net) x.no = no;
     }
+    { const frz = $('#wFrz').checked; for (const x of net) { if (frz) x.nf = true; else delete x.nf; } }   // T5-C: número digitado fica congelado (decisão 2)
     w.kind = $('#wKind').value; w.section = +$('#wSec').value; w.color = col; w.material = $('#wMat').value; w.insul = $('#wIns').value; w.method = $('#wMet').value; w.temp = +$('#wTmp').value; w.group = +$('#wGrp').value; w.loaded = +$('#wLd').value; commit(); closeModal(); render();
   });
 }
-function renumberWires() {
+function renumberWires() { return anRenumberWires(); }   // T5-C: Renumerar agora abre a prévia (escopo, regra, congelados)
+function renumberWiresLegacy() {
   const mid = w => { const P = fullPointsAny(w); return P ? P[Math.floor(P.length / 2)] : [0, 0]; };
   const nets = wireNets().map(net => { const ws = net.map(w => ({ s: sheetNo(doc, (compById(w.a.c) || {}).sheet), m: mid(w) })).sort((a, b) => a.s - b.s || a.m[0] - b.m[0] || a.m[1] - b.m[1]); return { net, k: ws[0] }; });
   nets.sort((a, b) => a.k.s - b.k.s || a.k.m[0] - b.k.m[0] || a.k.m[1] - b.k.m[1]);
@@ -12278,7 +12285,7 @@ const isDark = () => { const r = document.documentElement; return r.dataset.them
 function wsMenuItems() {
   const a = Session.active, P = WsPrefs.get();
   return [
-    ['Projeto', [['file', 'Novo, abrir ou salvar…', 'Ctrl+O', true], ['save', 'Salvar arquivo do projeto', 'Ctrl+S', a], ['props', 'Propriedades e revisões…', '', a], ['anmgr', 'Regras de numeração…', '', a], ['modality', 'Modalidade do projeto…', '', a], ['dupproj', 'Duplicar projeto…', '', a], ['qetimp', 'Importar projeto .qet…', '', true], ['qetexp', 'Exportar projeto .qet', '', a], ['pdf', 'Exportar PDF…', 'Ctrl+P', a], ['svg', 'Exportar SVG da folha', '', a], ['print', 'Imprimir…', '', a], ['tags', 'Área Listas', '', a], ['reports', 'Listas e relatórios…', '', a], ['v95chk', 'Integração: verificar projeto…', '', a], ['v95acc', 'Projeto de aceitação V9.5 (CLP + HMI)', '', true], ['home', 'Exemplos e exercícios', '', true]]],
+    ['Projeto', [['file', 'Novo, abrir ou salvar…', 'Ctrl+O', true], ['save', 'Salvar arquivo do projeto', 'Ctrl+S', a], ['props', 'Propriedades e revisões…', '', a], ['anmgr', 'Regras de numeração…', '', a], ['anrenw', 'Renumerar condutores…', '', a && !sim.running], ['modality', 'Modalidade do projeto…', '', a], ['dupproj', 'Duplicar projeto…', '', a], ['qetimp', 'Importar projeto .qet…', '', true], ['qetexp', 'Exportar projeto .qet', '', a], ['pdf', 'Exportar PDF…', 'Ctrl+P', a], ['svg', 'Exportar SVG da folha', '', a], ['print', 'Imprimir…', '', a], ['tags', 'Área Listas', '', a], ['reports', 'Listas e relatórios…', '', a], ['v95chk', 'Integração: verificar projeto…', '', a], ['v95acc', 'Projeto de aceitação V9.5 (CLP + HMI)', '', true], ['home', 'Exemplos e exercícios', '', true]]],
     ['Editar', [['undo', 'Desfazer', 'Ctrl+Z', !$('#bUndo').disabled], ['redo', 'Refazer', 'Ctrl+Y', !$('#bRedo').disabled], ['cut', 'Recortar', 'Ctrl+X', a && !sim.running && selIds().length > 0], ['selall', 'Selecionar tudo', 'Ctrl+A', a && ui.view === 'diagram' && !sim.running], ['mirror', 'Espelhar', 'M', a && !sim.running && selIds().length > 0], ['group', 'Agrupar', 'Ctrl+G', a && selIds().length > 1], ['ungroup', 'Desagrupar', 'Ctrl+Shift+G', a && selIds().length > 0], ['renum', 'Renumerar TAGs', '', a && !sim.running && !doc.app], ['newsheet', 'Nova folha…', '', a && !sim.running], ['anntext', 'Inserir texto', '', a && !sim.running], ['annrect', 'Inserir retângulo', '', a && !sim.running], ['annell', 'Inserir elipse', '', a && !sim.running], ['annline', 'Inserir linha', '', a && !sim.running], ['symed', 'Editor de símbolos…', '', true], ['elmtimp', 'Importar símbolo .elmt…', '', true]]],
     ['Exibir', [['side', 'Barra lateral', 'Ctrl+B', true, !P.sideOff], ['dock', 'Fixar barra lateral', '', true, !!P.docked], ['insp', 'Inspetor de propriedades', 'Ctrl+J', a, !!ui.inspOpen], ['anpanel', 'Painel de numeração', '', true, anPanelPrefs().open], ['nav', 'Navegação inferior', '', true, P.nav !== 'off'], ['fit', 'Enquadrar folha', '', a && ui.view === 'diagram'], ['vm:tech', 'Modo Técnico', 'Alt+Shift+1', true, ui.vmode === 'tech'], ['vm:edu', 'Modo Didático', 'Alt+Shift+2', true, ui.vmode === 'edu'], ['vm:sim', 'Modo Simulação', 'Alt+Shift+3', true, ui.vmode === 'sim'], ['theme', isDark() ? 'Tema claro' : 'Tema escuro', '', true]]],
     ['Área de trabalho', WS.filter(w => wsAllowed(w.k)).map(w => ['ws:' + w.k, w.n, 'Alt+' + (WS.indexOf(w) + 1), true, currentWorkspace() === w.k])],
@@ -12304,7 +12311,7 @@ function wsRunCmd(k) {
     file: () => $('#bFile').click(), save: () => saveProjectFile(), pdf: () => openPdfDialog(), tags: () => { if (ui.v3on) set3D(false); ui.view = 'tags'; render(); }, home: () => setWorkspace('core'),
     undo: () => undo(), redo: () => redo(), selall: () => { selectAll(); render(); }, newsheet: () => { ui.view = 'diagram'; render(); addSheetDialog(); },
     side: () => wsToggleSide(), dock: () => WsPrefs.set({ docked: !P.docked }), insp: () => wsToggleInspector(), nav: () => WsPrefs.set({ nav: P.nav === 'off' ? 'auto' : 'off' }), fit: () => fit(), theme: () => $('#bTheme').click(),
-    modality: () => modalityDialog(), anpanel: () => anTogglePanel(), anmgr: () => anManager('cond'), run: () => $('#bRun').click(), monitor: () => setWorkspace('sim'), keys: () => wsShortcuts(), help: () => openHelp(),
+    modality: () => modalityDialog(), anpanel: () => anTogglePanel(), anmgr: () => anManager('cond'), anrenw: () => anRenumberWires(), run: () => $('#bRun').click(), monitor: () => setWorkspace('sim'), keys: () => wsShortcuts(), help: () => openHelp(),
   }[k] || (() => {}))();
 }
 const WS_KEYS = [['Alt+1 … Alt+6', 'Áreas: Elétrica, CLP, HMI, 3D, Simulação, VOLT CORE'], ['Alt+M', 'Menu global'], ['Ctrl+B', 'Mostrar/ocultar a barra lateral'], ['Ctrl+J', 'Mostrar/ocultar o inspetor'],
@@ -14585,18 +14592,18 @@ function anPanelHTML() {
     return `<div class="anrow" data-ankind="${k}"><div class="anrh"><b>${l}</b><span class="muted small">${esc(AN_POLICY[R.cfg.policy])}</span></div>
       <label class="anSr" for="anPick_${k}">Regra de ${l.toLowerCase()}</label><select id="anPick_${k}" data-anpick="${k}" ${lock ? 'disabled' : ''}><option value="">Padrão (comportamento atual)</option>${Object.entries(R.cfg.schemes).map(([id, s]) => `<option value="${esc(id)}" ${id === R.cfg.cur ? 'selected' : ''}>${esc(s.title)}</option>`).join('')}</select>
       <dl class="anvals"><div><dt>Atual</dt><dd class="mono" data-anv="cur">${esc(R.cur)}</dd></div><div><dt>Incremento</dt><dd class="mono" data-anv="inc">${esc(R.inc)}</dd></div><div><dt>Próximo</dt><dd class="mono" data-anv="next">${esc(R.next)}</dd></div></dl>
-      <div class="row" style="gap:6px"><button class="btn sm" data-anreset="${k}" ${lock || R.builtin ? 'disabled' : ''} title="Volta os contadores da regra ao valor inicial">Restaurar</button><button class="btn sm" data-ancfg="${k}">Configurar…</button></div></div>`; }).join('');
+      <div class="row" style="gap:6px"><button class="btn sm" data-anreset="${k}" ${lock || R.builtin ? 'disabled' : ''} title="Volta os contadores da regra ao valor inicial">Restaurar</button><button class="btn sm" data-ancfg="${k}">Configurar…</button>${k === 'cond' ? `<button class="btn sm" data-anrenum="cond" ${lock ? 'disabled' : ''}>Renumerar…</button>` : ''}</div></div>`; }).join('');
   return `<div class="anhead" data-andrag><b>Numeração</b><span class="row" style="gap:2px">
     <button class="btn sm" data-andock="left" title="Encaixar à esquerda" aria-label="Encaixar à esquerda">⇤</button><button class="btn sm" data-andock="float" title="Flutuante (arraste pelo título)" aria-label="Flutuante">⧉</button><button class="btn sm" data-andock="right" title="Encaixar à direita" aria-label="Encaixar à direita">⇥</button><button class="btn sm" data-anclose aria-label="Fechar painel">×</button></span></div>
     <div class="anbody">${lock ? `<p class="muted small" id="anLock" style="margin:0 0 6px">${esc(lock)}</p>` : ''}${rows}
-    <p class="muted small" style="margin:6px 0 0">A regra escolhida vale para os próximos itens. Renumerar e aplicar a itens existentes chega nas próximas fases.</p></div>`;
+    <p class="muted small" style="margin:6px 0 0">A regra escolhida vale para os próximos itens. Condutores: Renumerar… mostra a prévia antes de aplicar. Elementos e folhas chegam nas próximas fases.</p></div>`;
 }
 function anPanelEl() {
   let el = document.getElementById('anDock'); if (el) return el;
   el = document.createElement('aside'); el.id = 'anDock'; el.className = 'andock'; el.setAttribute('role', 'complementary'); el.setAttribute('aria-label', 'Painel de numeração automática'); el.hidden = true; document.body.appendChild(el);
   el.addEventListener('change', ev => { const s = ev.target.closest('[data-anpick]'); if (s) anSetCur(s.dataset.anpick, s.value); });
   el.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b || b.disabled) return;
-    if (b.dataset.anreset) anResetCounters(b.dataset.anreset); else if (b.dataset.ancfg) anManager(b.dataset.ancfg); else if (b.dataset.andock) { anPanelPrefs({ dock: b.dataset.andock }); anPanelSync(); } else if (b.hasAttribute('data-anclose')) anTogglePanel(false); });
+    if (b.dataset.anreset) anResetCounters(b.dataset.anreset); else if (b.dataset.anrenum) anRenumberWires(); else if (b.dataset.ancfg) anManager(b.dataset.ancfg); else if (b.dataset.andock) { anPanelPrefs({ dock: b.dataset.andock }); anPanelSync(); } else if (b.hasAttribute('data-anclose')) anTogglePanel(false); });
   el.addEventListener('pointerdown', ev => { const h = ev.target.closest('[data-andrag]'); if (!h || ev.target.closest('button') || anPanelPrefs().dock !== 'float') return;
     const r = el.getBoundingClientRect(), ox = ev.clientX - r.left, oy = ev.clientY - r.top; h.setPointerCapture(ev.pointerId);
     const mv = e => { const x = Math.max(0, Math.min(innerWidth - 80, e.clientX - ox)), y = Math.max(0, Math.min(innerHeight - 40, e.clientY - oy)); el.style.left = x + 'px'; el.style.top = y + 'px'; };
@@ -14737,7 +14744,102 @@ function anMgrSave() {
   const ch = anApplyCfg(ANM.W); ANM = null; closeModal(); flashInfo(ch ? 'Regras de numeração salvas (Ctrl+Z desfaz).' : 'Nenhuma alteração nas regras.'); return ch;
 }
 
-window.__va = { histIdx: () => hist.idx, anPanelPrefs, anPanelSync, anTogglePanel, anPanelHTML, anRowInfo, anSetCur, anResetCounters, anResetParts, anApplyCfg, anManager, anMgrSave, anMgrState: () => ANM, AN_ALLOWED, anLocked, AN_KINDS, AN_POLICY, AN_STATUS, AN_PART, AN_LIM, anPartSan, anSchemeSan, anSan, anDefault, anCfg, anScheme, anAlphaInc, anPad, anStep, anLabel, anRun, anPreview, anFormula, anParts, anCtx, pdfFmtSan, pdfCfg, pdfFmtOf, sheetOutPlan, sheetOutPages, sheetMinText, pdfLegib, PDF_OUT, PDF_MODES, openPdfDialog, tbHash, tbFromTitleblock, tbParseTitleblock, tbToTitleblock, tbTitleblockFile, tbQetPlan, tbSvgClean, TB_MAXR, tbNormalize, tbCellAt, tbCellsIn, tbExpand, tbInsRow, tbDelRow, tbInsCol, tbDelCol, tbMerge, tbSplit, tbCopy, tbPaste, tbClear, tbCheck, tbBlank, tbLib, tbLibSave, tbLogoOf, tbeOpen, tbeState: () => TBE, TB_VAR_HELP, tbUsedVars, tbPreviewHTML, projectPropsDialog, metaLoc, TB_BUILTIN, sanitizeTbt, sanitizeTpl, tbTplOf, tbVars, tbResolve, tbLayout, tbRenderSVG, SHEET_MODELS, sheetModelApply, sheetModelOf, sheetModelThumb, sheetModelDialog, sheetModelCheck, sheetMarginsPx, sheetTbOf, sheetRulH, sheetRulV, TB_POS, TB_LIM, AREA_MARGIN, stampSideSVG, areaDialog, areaCheck, areaPaperCell, sheetAreaOf, sheetAreaSync, sheetAreaMigrate, AREA_CELL, printSheetsHTML, sheetModel, sheetRowName, SHEET_M, SHEET_STAMP, SHEET_CUSTOM, compRect, gridLoc, crossRefs, sheetZones, sheetResizeCheck, sheetIssues, sheetCell, sheetBaseDims, sheetFmt, sheetExtInfo, sheetMMTxt, SHEET_MIN, SHEET_MAXMM, discOfKey, SIM_STATUS, SIM_LABEL, simStatusOfType, simStatusOfKey, simStatusOfComp, simStatusText, simUnsupported, LibUI, qetGridAlign, sheetGeom, stampFit, sheetOverflow, sheetPagePlan, sheetPage, PDF_FITS, frameSVG, labelLayout, SHEET_MAXC, SHEET_MAXR, QLAB_EXT, sheetDims, FEATURES, LIB_PRINCIPAL, LIB_TITLE, libPrincipalOf, libHiddenSet, libHidden, libVisible, libCanon, libApplyPrincipal, setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
+// =====================================================================
+// Tarefa 5-C · Condutores por potencial: numeração de pontos novos pela regra/política, congelados, Renumerar com prévia
+// O número continua sendo do potencial (wireNets); um potencial que atravessa folhas usa a folha do seu primeiro fio.
+// =====================================================================
+function anWireAuto(conflict) {   // true → o ponto sem número vai para anNumberFresh (regra escolhida, política ou congelar novos)
+  const a = typeof doc !== 'undefined' && doc && doc.autonum && doc.autonum.cond; if (!a) return false;
+  const sc = !!(a.cur && a.schemes && a.schemes[a.cur]);
+  return conflict ? sc : sc || a.policy === 'existing' || a.policy === 'off' || !!a.freezeNew;
+}
+function anNetOrder(nets) {
+  const mid = w => { const P = fullPointsAny(w); return P ? P[Math.floor(P.length / 2)] : [0, 0]; };
+  return nets.map(net => { const ws = net.map(w => { const c = compById(w.a.c); return { sid: c ? c.sheet : '', s: sheetNo(doc, c ? c.sheet : ''), m: mid(w) }; }).sort((a, b) => a.s - b.s || a.m[0] - b.m[0] || a.m[1] - b.m[1]);
+    return { net, s: ws[0].s, sheet: ws[0].sid, x: ws[0].m[0], y: ws[0].m[1] }; }).sort((a, b) => a.s - b.s || a.x - b.x || a.y - b.y);
+}
+const anNo = v => /^\d+$/.test(String(v)) ? +v : v;
+function anNetCtx(o) { const sh = doc.sheets.find(s => s.id === o.sheet) || doc.sheets[0]; return anCtx(doc, sh); }
+function anNumberFresh(fresh, used) {   // chamado por normalizeWireNumbers (dentro de commit/load)
+  const a = doc.autonum.cond, pol = a.policy || 'both', sc = a.cur && a.schemes && a.schemes[a.cur];
+  const todo = [], skip = [];
+  for (const f of fresh) (f.conflict || !(pol === 'existing' || pol === 'off') ? todo : skip).push(f);
+  for (const f of skip) for (const w of f.net) delete w.no;   // política "Só existentes"/"Desabilitado": ponto novo fica sem número
+  if (!todo.length) return;
+  const order = anNetOrder(todo.map(f => f.net)), isNew = new Set(todo.filter(f => !f.conflict).map(f => f.net));
+  let labels;
+  if (sc) { const r = anRun(sc, order.map(anNetCtx), { taken: used, unique: true }); labels = r.labels; sc.parts = r.parts; }
+  else { let max = Math.max(0, ...doc.wires.map(w => +w.no || 0)); labels = order.map(() => { let n; do { n = ++max; } while (used.has(String(n))); used.add(String(n)); return n; }); }
+  order.forEach((o, i) => { const no = anNo(labels[i]); used.add(String(no)); for (const w of o.net) { w.no = no; if (a.freezeNew && isNew.has(o.net)) w.nf = true; } });
+}
+function anSelWireIds() { const ids = new Set(selectedWires().map(w => w.id)), cs = new Set(selIds()); for (const w of doc.wires) if (cs.has(w.a.c) || cs.has(w.b.c)) ids.add(w.id); return ids; }
+// plano de renumeração (não altera o projeto)
+function anWirePlan(o = {}) {
+  const cfg = anCfg(doc, 'cond'), rule = o.rule === undefined ? cfg.cur : o.rule, scheme = (rule && cfg.schemes[rule]) || anDefault('cond');
+  const sel = o.sel || new Set(), ns = doc.sheets.length, from = Math.max(1, Math.min(ns, +o.from || 1)), to = Math.max(from, Math.min(ns, +o.to || ns));
+  const order = anNetOrder(wireNets()), targets = [], kept = [], taken = [];
+  for (const n of order) {
+    const inScope = o.scope === 'range' ? n.s >= from && n.s <= to : o.scope === 'sel' ? n.net.some(w => sel.has(w.id)) : true;
+    const frozen = n.net.some(w => w.nf);
+    if (inScope && (!frozen || o.frozen)) targets.push(n);
+    else { if (n.net[0].no !== undefined && n.net[0].no !== '') taken.push(String(n.net[0].no)); if (inScope) kept.push({ s: n.s, no: n.net[0].no, why: 'congelado' }); }
+  }
+  const r = anRun(scheme, targets.map(anNetCtx), { taken, unique: true });
+  const changes = targets.map((n, i) => ({ s: n.s, before: n.net[0].no, after: anNo(r.labels[i]), frozen: n.net.some(w => w.nf), wires: n.net.length, n }));
+  return { rule, scheme, changes, kept, parts: r.parts, out: order.length - targets.length - kept.length, changed: changes.filter(c => String(c.before ?? '') !== String(c.after)).length };
+}
+function anWireApply(plan) {
+  if (anLocked() || !plan) return false;
+  for (const c of plan.changes) for (const w of c.n.net) w.no = c.after;
+  const a = doc.autonum && doc.autonum.cond; if (plan.rule && a && a.schemes[plan.rule]) a.schemes[plan.rule].parts = plan.parts;   // contador da regra avança
+  commit(); render(); return true;
+}
+let RN = null;   // estado do diálogo Renumerar condutores
+function anRenumberWires(opt = {}) {
+  if (!Session.active) return;
+  const sel = anSelWireIds(), cfg = anCfg(doc, 'cond');
+  RN = { scope: opt.scope || (sel.size ? 'sel' : 'project'), from: 1, to: doc.sheets.length, rule: cfg.cur, frozen: false, conf: false, sel };
+  openModal('<div id="rnDlg"></div>', 'wide'); anRnRender();
+}
+function anRnRender() {
+  const host = document.getElementById('rnDlg'); if (!host || !RN) return;
+  const cfg = anCfg(doc, 'cond'), lock = anLocked(), pol = cfg.policy, off = pol === 'new' || pol === 'off';
+  const P = anWirePlan(RN), sn = i => esc((doc.sheets[i - 1] || {}).name || i), shOpts = v => doc.sheets.map((s, i) => `<option value="${i + 1}" ${v === i + 1 ? 'selected' : ''}>${i + 1} · ${esc(s.name)}</option>`).join('');
+  const rows = P.changes.filter(c => String(c.before ?? '') !== String(c.after)), MAX = 300;
+  const block = lock || (off ? `Política "${AN_POLICY[pol]}": a renumeração está desligada. Mude a política em Regras de numeração.` : '') || (RN.frozen && !RN.conf ? 'Marque a confirmação para substituir números congelados.' : '') || (!rows.length ? 'Nada a mudar com estas opções.' : '');
+  host.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><p class="title-lg" style="margin:0">Renumerar condutores</p><button class="btn" data-close>Fechar</button></div>
+    <p class="muted small" style="margin:4px 0 10px">Um número por ponto elétrico (potencial), em ordem de folha e posição. Fios ligados entre si, inclusive por segmento de cabo em outra folha, recebem o mesmo número.</p>
+    <div class="rngrid"><div class="anset" style="margin-top:0">
+      <label for="rnRule">Regra</label><select id="rnRule" ${lock ? 'disabled' : ''}><option value="">Padrão (1, 2, 3…)</option>${Object.entries(cfg.schemes).map(([id, s]) => `<option value="${esc(id)}" ${id === RN.rule ? 'selected' : ''}>${esc(s.title)}</option>`).join('')}</select>
+      <fieldset class="rnsc"><legend>Aplicar a</legend>
+        <label class="chk"><input type="radio" name="rnScope" id="rnScS" value="sel" ${RN.scope === 'sel' ? 'checked' : ''} ${RN.sel.size ? '' : 'disabled'}> Locais selecionados${RN.sel.size ? '' : ' (nada selecionado)'}</label>
+        <label class="chk"><input type="radio" name="rnScope" id="rnScR" value="range" ${RN.scope === 'range' ? 'checked' : ''}> Folhas de</label>
+        <div class="row" style="gap:6px;padding-left:24px"><label class="anSr" for="rnFrom">Da folha</label><select id="rnFrom" ${RN.scope === 'range' ? '' : 'disabled'}>${shOpts(RN.from)}</select><span class="muted small">até</span><label class="anSr" for="rnTo">Até a folha</label><select id="rnTo" ${RN.scope === 'range' ? '' : 'disabled'}>${shOpts(RN.to)}</select></div>
+        <label class="chk"><input type="radio" name="rnScope" id="rnScP" value="project" ${RN.scope === 'project' ? 'checked' : ''}> Projeto inteiro</label></fieldset>
+      <label class="chk"><input type="checkbox" id="rnFrz" ${RN.frozen ? 'checked' : ''} ${lock ? 'disabled' : ''}> Substituir também números congelados</label>
+      ${RN.frozen ? `<label class="chk" style="color:var(--warn)"><input type="checkbox" id="rnConf" ${RN.conf ? 'checked' : ''}> Confirmo: os números digitados/congelados serão trocados</label>` : ''}
+    </div><div>
+      <p class="small" id="rnSum" style="margin:0 0 6px"><b>${P.changed}</b> ponto(s) mudam · <b>${P.changes.length - P.changed}</b> já estão certos · <b>${P.kept.length}</b> mantido(s)${P.out ? ` · ${P.out} fora do escopo` : ''}</p>
+      <div class="tablewrap rntab"><table id="rnTab"><thead><tr><th>Folha</th><th>Antes</th><th></th><th>Depois</th><th>Fios</th></tr></thead><tbody>${rows.slice(0, MAX).map(c => `<tr><td>${sn(c.s)}</td><td class="mono">${esc(c.before ?? '—')}</td><td>→</td><td class="mono"><b>${esc(c.after)}</b>${c.frozen ? ' <span class="muted small">(era congelado)</span>' : ''}</td><td>${c.wires}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Nenhuma mudança.</td></tr>'}</tbody></table></div>
+      ${rows.length > MAX ? `<p class="muted small">… e mais ${rows.length - MAX}.</p>` : ''}
+      ${P.kept.length ? `<p class="small" style="margin:8px 0 2px"><b>Mantidos</b></p><ul class="rnkept" id="rnKept">${P.kept.slice(0, 60).map(k => `<li><span class="mono">${esc(k.no ?? '—')}</span> · folha ${sn(k.s)} · ${esc(k.why)}</li>`).join('')}</ul>` : ''}
+    </div></div>
+    ${block ? `<p class="small" id="rnBlock" role="status" style="margin:8px 0 0;color:var(--warn)">${esc(block)}</p>` : ''}
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" data-close id="rnCancel">Cancelar</button><button class="btn pri" id="rnGo" ${block ? 'disabled' : ''}>Aplicar (${P.changed})</button></div>`;
+}
+document.addEventListener('change', ev => {
+  const host = document.getElementById('rnDlg'); if (!host || !RN || !host.contains(ev.target)) return; const t = ev.target;
+  if (t.name === 'rnScope') RN.scope = t.value; else if (t.id === 'rnRule') RN.rule = t.value; else if (t.id === 'rnFrom') { RN.from = +t.value; if (RN.to < RN.from) RN.to = RN.from; } else if (t.id === 'rnTo') { RN.to = +t.value; if (RN.from > RN.to) RN.from = RN.to; }
+  else if (t.id === 'rnFrz') { RN.frozen = t.checked; RN.conf = false; } else if (t.id === 'rnConf') RN.conf = t.checked; else return;
+  const id = t.id; anRnRender(); const g = id && document.getElementById(id); if (g) g.focus();
+});
+document.addEventListener('click', ev => {
+  const host = document.getElementById('rnDlg'); if (!host || !RN || !host.contains(ev.target)) return;
+  const b = ev.target.closest('#rnGo'); if (!b || b.disabled) return;
+  const P = anWirePlan(RN), n = P.changed; anWireApply(P); RN = null; closeModal(); flashInfo(`${n} ponto(s) renumerado(s) (Ctrl+Z desfaz).`);
+});
+
+window.__va = { openWireDialog, anWireAuto, anNetOrder, anNumberFresh, anWirePlan, anWireApply, anRenumberWires, anSelWireIds, rnState: () => RN, renumberWiresLegacy, histIdx: () => hist.idx, anPanelPrefs, anPanelSync, anTogglePanel, anPanelHTML, anRowInfo, anSetCur, anResetCounters, anResetParts, anApplyCfg, anManager, anMgrSave, anMgrState: () => ANM, AN_ALLOWED, anLocked, AN_KINDS, AN_POLICY, AN_STATUS, AN_PART, AN_LIM, anPartSan, anSchemeSan, anSan, anDefault, anCfg, anScheme, anAlphaInc, anPad, anStep, anLabel, anRun, anPreview, anFormula, anParts, anCtx, pdfFmtSan, pdfCfg, pdfFmtOf, sheetOutPlan, sheetOutPages, sheetMinText, pdfLegib, PDF_OUT, PDF_MODES, openPdfDialog, tbHash, tbFromTitleblock, tbParseTitleblock, tbToTitleblock, tbTitleblockFile, tbQetPlan, tbSvgClean, TB_MAXR, tbNormalize, tbCellAt, tbCellsIn, tbExpand, tbInsRow, tbDelRow, tbInsCol, tbDelCol, tbMerge, tbSplit, tbCopy, tbPaste, tbClear, tbCheck, tbBlank, tbLib, tbLibSave, tbLogoOf, tbeOpen, tbeState: () => TBE, TB_VAR_HELP, tbUsedVars, tbPreviewHTML, projectPropsDialog, metaLoc, TB_BUILTIN, sanitizeTbt, sanitizeTpl, tbTplOf, tbVars, tbResolve, tbLayout, tbRenderSVG, SHEET_MODELS, sheetModelApply, sheetModelOf, sheetModelThumb, sheetModelDialog, sheetModelCheck, sheetMarginsPx, sheetTbOf, sheetRulH, sheetRulV, TB_POS, TB_LIM, AREA_MARGIN, stampSideSVG, areaDialog, areaCheck, areaPaperCell, sheetAreaOf, sheetAreaSync, sheetAreaMigrate, AREA_CELL, printSheetsHTML, sheetModel, sheetRowName, SHEET_M, SHEET_STAMP, SHEET_CUSTOM, compRect, gridLoc, crossRefs, sheetZones, sheetResizeCheck, sheetIssues, sheetCell, sheetBaseDims, sheetFmt, sheetExtInfo, sheetMMTxt, SHEET_MIN, SHEET_MAXMM, discOfKey, SIM_STATUS, SIM_LABEL, simStatusOfType, simStatusOfKey, simStatusOfComp, simStatusText, simUnsupported, LibUI, qetGridAlign, sheetGeom, stampFit, sheetOverflow, sheetPagePlan, sheetPage, PDF_FITS, frameSVG, labelLayout, SHEET_MAXC, SHEET_MAXR, QLAB_EXT, sheetDims, FEATURES, LIB_PRINCIPAL, LIB_TITLE, libPrincipalOf, libHiddenSet, libHidden, libVisible, libCanon, libApplyPrincipal, setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
 const V97_API = { labelLayout, lastLabelLayout: () => lastLabelLayout, lblFields, LBX, AutoSave, FrameCost, lastLoadReport: () => lastLoadReport, commit: () => commit(), loadRepair, safeColor, safeImageData, stripAttrChars, qetSafe, XML_MAX, problems: () => problems() };
 const V99_API = { QB, QB_FAMILY, QetBehavior, qetBehaviorOf, qbContactState, qbMap, E6_SYM, E6_FAM, e6Profile, netInfo, compState, FEATURES, qetAutoBind, qetAutoBindDoc, qetRetag, qbGenericTag, bindBehavior, unbindBehavior, solve: resolve, visPlate };
 const V98_API = { ACTIONS, ACTION_BY, ACTION_KEYS, runAction, actionEnabled, sheetEmptyAt, sheetZones, wsRunCmd, wsOpenCtx, TREE_RAIL, closeModal, varSub, sheetExtra, sanitizeVars };

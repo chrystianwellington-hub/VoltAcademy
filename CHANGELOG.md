@@ -1,5 +1,9 @@
 # Changelog
 
+## Não publicado — Tarefa 5 · T5-C: condutores por potencial (somente Web; branch `feature/autonum-wires`)
+- Pontos novos numerados pela regra escolhida e pela política (Ambos / Só novos / Só existentes / Desabilitado / Congelar novos); sem regra, comportamento idêntico (maior + 1).
+- Número digitado no fio congela o ponto inteiro (`w.nf`); Renumerar condutores com regra, escopo (selecionados, folhas De/Até, projeto), prévia antes → depois, mantidos com motivo e confirmação para substituir congelados. Aplicar = um passo de desfazer.
+
 ## Não publicado — Tarefa 5 · T5-B: painel Numeração e gerenciador de regras (somente Web; branch `feature/autonum-panel`)
 - Painel encaixável (esquerda/direita/flutuante, lembrado) em Exibir → Painel de numeração: regra, atual, incremento, próximo, Restaurar e Configurar para Condutor/Elemento/Folha.
 - Gerenciador (Projeto → Regras de numeração…): criar, duplicar, renomear, excluir; editor de partes com prévia e fórmula; política, congelar novos, status. Salvar = um passo de desfazer; Cancelar não altera nada. Ainda não renumera.
