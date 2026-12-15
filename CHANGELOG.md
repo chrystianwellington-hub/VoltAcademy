@@ -1,5 +1,10 @@
 # Changelog
 
+## Não publicado — Tarefa 3 · T3-3/T3-4: papel de saída do PDF e mosaico (somente Web; branch `feature/pdf-paper-tiling`)
+- Diálogo Exportar PDF com papel (automático, A5–A0, personalizado), orientação automática/retrato/paisagem, margens e escala ajustar / 1:1 / mosaico, prévia da página e aviso de legibilidade (< 1,8 mm) com sugestões clicáveis.
+- Mosaico em várias páginas com 10 mm de sobreposição, marcas de corte e rótulo "página k/n · colunas · linhas"; limite de 48 páginas por folha.
+- Imprimir usa o mesmo plano de páginas (`@page`); a escolha fica em `doc.pdfFmt` (campos opcionais) e nunca altera as folhas.
+
 ## Não publicado — Tarefa 4 · T4-E: `.titleblock` e modelos no `.qet` (somente Web; branch `feature/titleblock-qet`)
 - Editor de cartucho abre e exporta arquivos `.titleblock` do QElectroTech (grade, campos, mesclas, logotipos, traduções), com sanitização de XML/SVG.
 - `.qet`: modelos embutidos são importados e desenhados nativamente; na exportação, modelos inalterados ficam byte a byte, editados são substituídos e novos são acrescentados.

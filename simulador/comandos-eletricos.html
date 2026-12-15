@@ -590,6 +590,10 @@ textarea.json { font-family: var(--font-mono); font-size: 12px; min-height: 200p
 .coverpv .cv-k { margin: 10px 0 2px; font-size: 7px; letter-spacing: .2em; color: #8A6210; font-weight: 700; } .coverpv .cv-t { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.1; } .coverpv .cv-d { margin: 4px 0 0; font-size: 9px; color: #4B5563; }
 .coverpv .cv-meta { position: absolute; left: 7%; right: 7%; bottom: 7%; display: flex; gap: 14px; background: #F6F7F9; border-radius: 4px; padding: 5px 8px; font-size: 9px; font-weight: 700; } .coverpv .cv-meta small { display: block; font-size: 6px; letter-spacing: .1em; color: #6A717C; font-weight: 400; text-transform: uppercase; }
 .bst { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; } .bst.verified { background: #DCF5E6; color: #146C3B; } .bst.pending { background: #FDF0D5; color: #8A5A00; } .bst.generic { background: #EAEDF1; color: #4B5563; }
+.pdfdlg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 320px); gap: 14px; align-items: start; }
+@media (max-width: 760px) { .pdfdlg { grid-template-columns: minmax(0, 1fr); } }
+.pdfpv { margin: 0; display: grid; gap: 6px; } .pdfpv-pg { height: 240px; background: #E2E5E9; border-radius: 6px; padding: 6px; box-sizing: border-box; } .pdfpv-pg img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.pdfwh { align-items: center; flex-wrap: nowrap; } .pdfwh input { min-width: 0; } .cfg [hidden] { display: none; }
 .bomiss { display: grid; gap: 6px; margin-top: 8px; } #dCover .coverpv { max-width: 420px; }
 #cv .sguides { pointer-events: none; }
 .viewseg { display: inline-flex; } .viewseg button { min-width: 46px; font-weight: 700; }
@@ -1880,6 +1884,9 @@ const SHEET_MAXC = 60, SHEET_MAXR = 52;   // Etapa 4: colunas/linhas livres (lin
 const SHEET_MIN = 2, SHEET_MAXMM = 5000;   // limites únicos do motor de folhas: mínimo de faixas; maior lado físico (mm) da folha ampliada
 const SHEET_CUSTOM = [100, 2000];   // faixa do formato-base personalizado (mm), usada na carga do projeto e no diálogo (a importação .qet mantém seus próprios limites — área protegida)
 const SIZES = { A5: [210, 148], A4: [297, 210], A3: [420, 297], A2: [594, 420], A1: [841, 594], A0: [1189, 841] };
+// Tarefa 3 · T3-3/T3-4: papel de saída (PDF e impressão); limites em mm, escala do mosaico em %
+const PDF_MODES = { fit: 'Ajustar desenho inteiro à página', one: 'Tamanho real (1:1)', tile: 'Mosaico em várias páginas' };
+const PDF_OUT = { margin: [0, 50], tile: [10, 400], custom: [50, 5000], overlap: 10, maxTiles: 48, minText: 1.8, tileMargin: 8, defMargin: 10 };
 const MM = 4;
 function sheetBaseDims(sh) { if (sh && sh.size === 'custom' && sh.w > 0 && sh.h > 0) return [sh.w * MM, sh.h * MM]; const [a, b] = SIZES[(sh && sh.size) || 'A3'] || SIZES.A3; const land = !sh || sh.orient !== 'retrato'; return land ? [a * MM, b * MM] : [b * MM, a * MM]; }
 // ===== Motor geométrico da folha (fonte única) =====
@@ -2124,7 +2131,7 @@ function load(json, { keepHistory = false, activate = true } = {}) {
   const sheets = (Array.isArray(d.sheets) && d.sheets.length ? d.sheets : [{ id: 's1', name: 'Folha 1' }]).map(s => ({ id: s.id, name: s.name || 'Folha', desc: s.desc || '', size: SIZES[s.size] || s.size === 'custom' ? s.size : 'A3', ...(s.size === 'custom' ? { w: Math.min(SHEET_CUSTOM[1], Math.max(SHEET_CUSTOM[0], Math.round(+s.w) || 420)), h: Math.min(SHEET_CUSTOM[1], Math.max(SHEET_CUSTOM[0], Math.round(+s.h) || 297)) } : {}), ...(s.folio ? { folio: String(s.folio).slice(0, 24) } : {}), orient: s.orient === 'retrato' ? 'retrato' : 'paisagem', cols: Math.min(SHEET_MAXC, Math.max(SHEET_MIN, +s.cols || 12)), rows: Math.min(SHEET_MAXR, Math.max(SHEET_MIN, +s.rows || 6)), ...sheetExtra(s), ...(qxSan(s.qx) ? { qx: qxSan(s.qx) } : {}) }));
   const ids = new Set(sheets.map(s => s.id));
   const ap = d.app && typeof d.app === 'object' && ApplicationRegistry.get(d.app.id) ? { id: d.app.id, mode: d.app.mode === 'exercise' ? 'exercise' : 'example', session: d.app.session || '', started: d.app.started || '', results: d.app.results && typeof d.app.results === 'object' ? d.app.results : {}, hints: d.app.hints && typeof d.app.hints === 'object' ? d.app.hints : {}, validatedAt: d.app.validatedAt || '' } : null;
-  doc = { pid: /^P[0-9a-f]{10}$/.test(d.pid || '') ? d.pid : undefined,   /* V9.5: criado sob demanda por EngModel.projectId (projetos V8 salvam idênticos) */ app: ap, elec: ProjectElectricalConfig.sanitize(d.elec), project: d.project || 'Projeto sem nome', author: d.author || '', hmi: sanitizeHmi(d.hmi, d.project), logoSize: Array.isArray(d.logoSize) && d.logoSize.length === 2 && d.logoSize.every(v => v > 0 && v < 10000) ? d.logoSize.map(Math.round) : undefined, company: String(d.company || '').slice(0, 60), pdesc: String(d.pdesc || '').slice(0, 160), pdfFmt: d.pdfFmt && SIZES[d.pdfFmt.size] ? { size: d.pdfFmt.size, orient: d.pdfFmt.orient === 'retrato' ? 'retrato' : 'paisagem' } : undefined, logo: safeImageData(d.logo), dateAuto: d.dateAuto !== false, date: d.date || '', dateIso: d.dateIso || '', meta: sanitizeMeta(d.meta), disc: discSanitize(d.disc), revs: sanitizeRevs(d.revs), vars: sanitizeVars(d.vars), tbt: sanitizeTbt(d.tbt), qx: qxSan(d.qx), sheets,
+  doc = { pid: /^P[0-9a-f]{10}$/.test(d.pid || '') ? d.pid : undefined,   /* V9.5: criado sob demanda por EngModel.projectId (projetos V8 salvam idênticos) */ app: ap, elec: ProjectElectricalConfig.sanitize(d.elec), project: d.project || 'Projeto sem nome', author: d.author || '', hmi: sanitizeHmi(d.hmi, d.project), logoSize: Array.isArray(d.logoSize) && d.logoSize.length === 2 && d.logoSize.every(v => v > 0 && v < 10000) ? d.logoSize.map(Math.round) : undefined, company: String(d.company || '').slice(0, 60), pdesc: String(d.pdesc || '').slice(0, 160), pdfFmt: pdfFmtSan(d.pdfFmt), logo: safeImageData(d.logo), dateAuto: d.dateAuto !== false, date: d.date || '', dateIso: d.dateIso || '', meta: sanitizeMeta(d.meta), disc: discSanitize(d.disc), revs: sanitizeRevs(d.revs), vars: sanitizeVars(d.vars), tbt: sanitizeTbt(d.tbt), qx: qxSan(d.qx), sheets,
     comps: d.comps.map(c => { const o = { ...c, sheet: ids.has(c.sheet) ? c.sheet : sheets[0].id, x: Math.max(-COORD_MAX, Math.min(COORD_MAX, finNum(c.x))), y: Math.max(-COORD_MAX, Math.min(COORD_MAX, finNum(c.y))), rot: finNum(c.rot) };   /* V9.7: números e cores de arquivo validados */ if ('color' in o && !(typeof o.color === 'string' && Object.prototype.hasOwnProperty.call(LAMP_COLORS, o.color))) o.color = safeColor(o.color, undefined); if (o.color === undefined) delete o.color; lblFields(o, 'tagOfs', 'tagHide'); qxFix(o); stripAttrChars(o); if (o.spec !== undefined) { const sp = o.type === 'bobina' ? DeviceCatalog.sanitize(o.spec) : null; if (sp) o.spec = sp; else delete o.spec; } return o; }),
     wires: d.wires.map(w => stripAttrChars(qxFix(lblFields({ ...w, color: safeColor(w.color, WIRE_COLORS[0][0]), pts: Array.isArray(w.pts) ? w.pts.filter(p => Array.isArray(p) && p.length >= 2 && p.every(Number.isFinite)).map(p => [+p[0], +p[1]]) : [] }, 'noOfs', 'noHide')))) };   // V9.7: cor e vértices validados (sem injeção em atributos)
   const num = x => +String(x).replace(/\D/g, '') || 0;
@@ -5980,7 +5987,7 @@ function sheetDialog(mode) {
       <label for="dAuth">Autor</label><input id="dAuth" value="${esc(D.author)}" maxlength="60" placeholder="Nome do autor">
       <label for="dProj">Projeto</label><input id="dProj" value="${esc(D.project)}" maxlength="60" placeholder="Nome do projeto">
       <label for="dCompany">Empresa / marca</label><input id="dCompany" value="${esc(D.company || '')}" maxlength="60" placeholder="Opcional · aparece na capa">
-      <label for="dPdf">Formato do PDF</label><select id="dPdf"><option value="">Automático (formato da folha 1)</option>${Object.keys(SIZES).flatMap(k => ['paisagem', 'retrato'].map(o => `<option value="${k}|${o}" ${D.pdfFmt && D.pdfFmt.size === k && D.pdfFmt.orient === o ? 'selected' : ''}>${k} ${o}</option>`)).join('')}</select>
+      <label for="dPdf">Formato do PDF</label><select id="dPdf"><option value="">Automático (formato da folha 1)</option>${D.pdfFmt && (D.pdfFmt.size === 'custom' || D.pdfFmt.orient === 'auto') ? `<option value="keep" selected>${esc(docFormat(D).label)} — definido no Exportar PDF</option>` : ''}${Object.keys(SIZES).flatMap(k => ['paisagem', 'retrato'].map(o => `<option value="${k}|${o}" ${D.pdfFmt && D.pdfFmt.size === k && D.pdfFmt.orient === o ? 'selected' : ''}>${k} ${o}</option>`)).join('')}</select>
       <label for="dPDesc">Descrição do projeto</label><input id="dPDesc" value="${esc(D.pdesc || '')}" maxlength="160" placeholder="Opcional · resumo na capa">
       <label for="dDate">Data</label><input id="dDate" type="date" value="${D.dateAuto === false && /^\d{4}-\d{2}-\d{2}$/.test(D.dateIso || '') ? D.dateIso : today}" ${D.dateAuto === false ? '' : 'disabled'}>
     </div>
@@ -6009,7 +6016,7 @@ function sheetDialog(mode) {
   const discGet = isNew ? bindDiscPicker('dn') : null;
   if (isNew) $('#dSkip').addEventListener('click', () => createProject(blankProject()));
   let smPick = 'padrao'; if (isNew) bindSheetModelPicker(id => { smPick = id; });   // T4-B: galeria de modelos
-  const pdfOf = () => { const v = $('#dPdf').value; return v ? { size: v.split('|')[0], orient: v.split('|')[1] } : null; };
+  const pdfOf = () => { const v = $('#dPdf').value, P = D.pdfFmt || {}; if (v === 'keep') return pdfFmtSan(P) || null; return pdfFmtSan({ margin: P.margin, mode: P.mode, tile: P.tile, ...(v ? { size: v.split('|')[0], orient: v.split('|')[1] } : {}) }) || null; };   /* T3-3: preserva margens/escala escolhidas no diálogo do PDF */
   const cover = () => { const t = { project: $('#dProj').value.trim() || D.project, author: $('#dAuth').value.trim(), company: $('#dCompany').value.trim(), pdesc: $('#dPDesc').value.trim(), logo, logoSize, pdfFmt: pdfOf(), sheets: [{ ...s, size: $('#dSize').value, orient: $('#dOrient').value }, ...D.sheets.filter(x => x !== s)], dateAuto: $('#dAuto').checked, date: (() => { const [y, m, dd] = ($('#dDate').value || today).split('-'); return `${dd}/${m}/${y}`; })() }; $('#dCover').innerHTML = coverPreviewHTML(t); };
   const showLogo = () => { $('#dLogoBox').innerHTML = logo ? `<img src="${logo}" alt="Logo">` : '<span class="muted small">Sem logo</span>'; cover(); };
   ['#dProj', '#dAuth', '#dCompany', '#dPDesc', '#dDate', '#dAuto'].forEach(q => $(q).addEventListener('input', cover)); ['#dAuto', '#dPdf', '#dSize', '#dOrient'].forEach(q => $(q).addEventListener('change', cover));
@@ -7783,9 +7790,11 @@ function netModel() {
 }
 // ---------- page format (global, from the project configuration) ----------
 function docFormat(d = doc) {
-  const s0 = (d.sheets && d.sheets[0]) || {}, f = d.pdfFmt && SIZES[d.pdfFmt.size] ? d.pdfFmt : { size: SIZES[s0.size] ? s0.size : 'A3', orient: s0.orient || 'paisagem' };
-  const [a, b] = SIZES[f.size], land = f.orient !== 'retrato', mm = land ? [a, b] : [b, a];
-  return { size: f.size, orient: land ? 'paisagem' : 'retrato', mm, W: mm[0] * MM, H: mm[1] * MM, k: Math.min(mm[0], mm[1]) / 210, label: `${f.size} ${land ? 'paisagem' : 'retrato'} (${mm[0]} × ${mm[1]} mm)`, auto: !(d.pdfFmt && SIZES[d.pdfFmt.size]) };
+  const s0 = (d.sheets && d.sheets[0]) || {}, P = d.pdfFmt, cu = !!(P && P.size === 'custom' && P.w > 0 && P.h > 0), has = !!(P && (SIZES[P.size] || cu));
+  const f = has ? P : { size: SIZES[s0.size] ? s0.size : 'A3', orient: s0.orient || 'paisagem' };
+  const [a, b] = cu ? [Math.max(P.w, P.h), Math.min(P.w, P.h)] : SIZES[f.size];
+  const land = f.orient === 'auto' ? (() => { const [w, h] = sheetDims(s0); return w >= h; })() : f.orient !== 'retrato', mm = land ? [a, b] : [b, a];   /* T3-3: 'auto' segue a proporção da folha 1 */
+  return { size: f.size, orient: land ? 'paisagem' : 'retrato', mm, W: mm[0] * MM, H: mm[1] * MM, k: Math.min(mm[0], mm[1]) / 210, label: `${cu ? 'Personalizado' : f.size} ${land ? 'paisagem' : 'retrato'} (${mm[0]} × ${mm[1]} mm)`, auto: !has };
 }
 const pgM = G => 14 * MM, pgFs = G => 3.6 * MM * G.k, pgFoot = G => 12 * MM * G.k;
 function wrapCell(t, max) {
@@ -7942,11 +7951,12 @@ function plcBodies(G) {
   }
   return out;
 }
-function planDocument({ sheets = doc.sheets, report = true, plc = true, fit = 'fit' } = {}) {
-  const G = docFormat(), B = bomOf(), N = netModel();
+function planDocument({ sheets = doc.sheets, report = true, plc = true, fit = 'fit', out = null } = {}) {
+  const G = out ? docFormat({ ...doc, pdfFmt: pdfFmtOf(out) }) : docFormat(), B = bomOf(), N = netModel();
   const bom = bomBodies(G, B), rep = report ? reportBodies(G, N, B) : [], plcB = plc ? plcBodies(G) : [];
   const entries = [{ k: 'cover', title: 'Capa', n: 1 }, { k: 'index', title: 'Índice', desc: 'Dados do projeto e lista de seções', n: 1 }];
-  for (const s of sheets) { const PP = sheetPagePlan(G, s, fit); entries.push({ k: 'sheet', id: s.id, title: `Folha ${sheetNo(doc, s.id)} · ${s.name}`, desc: s.desc || '', n: 1, scale: PP.scale, ovf: PP.ovf, cut: PP.cut, mode: fit, pageMm: PP.mm, fmt: `${s.size || 'A3'} ${s.orient === 'retrato' ? 'retrato' : 'paisagem'}` }); }
+  for (const s of sheets) { if (out) { const PP = sheetOutPlan(s, out); entries.push({ k: 'sheet', id: s.id, title: `Folha ${sheetNo(doc, s.id)} · ${s.name}`, desc: s.desc || '', n: PP.n, scale: PP.scale, ovf: PP.ovf, cut: PP.cut, mode: PP.mode, pageMm: PP.mm, paper: PP.paper.label, tiles: PP.mode === 'tile' ? [PP.nx, PP.ny] : undefined, fmt: sheetFmt(s) }); continue; }   /* T3-3/T3-4 */
+    const PP = sheetPagePlan(G, s, fit); entries.push({ k: 'sheet', id: s.id, title: `Folha ${sheetNo(doc, s.id)} · ${s.name}`, desc: s.desc || '', n: 1, scale: PP.scale, ovf: PP.ovf, cut: PP.cut, mode: fit, pageMm: PP.mm, fmt: `${s.size || 'A3'} ${s.orient === 'retrato' ? 'retrato' : 'paisagem'}` }); }
   entries.push({ k: 'bom', title: 'Lista de materiais', desc: `${B.devices} dispositivos físicos em ${B.rows.length} itens`, n: bom.length });
   if (plcB.length) entries.push({ k: 'plc', title: 'CLP: dados, mapa de E/S e Ladder', desc: `${doc.comps.filter(c => TYPES[c.type].plc).map(c => c.tag).join(', ')} · listagem com ${doc.comps.filter(c => TYPES[c.type].plc).reduce((a, c) => a + plcProgram(c).rungs.length, 0)} degrau(s)`, n: plcB.length });
   if (report) entries.push({ k: 'report', title: 'Relatório de conexões', desc: `${N.totals.nets} redes · ${N.totals.links} ligações definidas · lista de componentes`, n: rep.length });
@@ -7985,6 +7995,97 @@ function sheetPage(G, sh, opts = {}) {
   if (P.same && !P.ovf) return { ...P, svg: inner };
   const uw = P.vb[2] - P.vb[0], uh = P.vb[3] - P.vb[1];
   return wrap(resize(P.x, P.y, uw * P.scale, uh * P.scale), P.ovf ? `Folha ${P.fmt} com ${P.ovf} item(ns) fora da moldura ajustada a ${G.size} ${G.orient}: escala ${Math.round(P.scale * 100)}%` : `Folha em ${P.fmt} ajustada a ${G.size} ${G.orient}: escala ${Math.round(P.scale * 100)}%`); }
+// ===== Tarefa 3 · T3-3/T3-4: papel de saída do PDF e da impressão =====
+// Só preferência de saída do projeto (doc.pdfFmt); nunca altera folha, coordenada, grade, componente, borne, fio ou TAG.
+// cfg = { size: ''(formato de cada folha)|A5..A0|'custom', w, h, orient: 'auto'|'paisagem'|'retrato', margin (mm), mode: fit|one|tile, tile (%) }
+const pdfMmTxt = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: d });
+const pdfPct = s => `${Math.round(s * 100)}%`;
+function pdfFmtSan(p) {
+  if (!p || typeof p !== 'object') return undefined;
+  const n = (v, [a, b]) => { v = typeof v === 'number' || (typeof v === 'string' && v.trim()) ? +v : NaN; return isFinite(v) ? Math.min(b, Math.max(a, Math.round(v * 10) / 10)) : undefined; }, o = {};
+  if (SIZES[p.size]) o.size = p.size;
+  else if (p.size === 'custom') { const w = n(p.w, PDF_OUT.custom), h = n(p.h, PDF_OUT.custom); if (w && h) Object.assign(o, { size: 'custom', w, h }); }
+  if (o.size) o.orient = p.orient === 'retrato' ? 'retrato' : p.orient === 'auto' ? 'auto' : 'paisagem';
+  if (PDF_MODES[p.mode]) { o.mode = p.mode; const m = n(p.margin, PDF_OUT.margin), t = n(p.tile, PDF_OUT.tile); if (m !== undefined) o.margin = m; if (t !== undefined) o.tile = Math.round(t); }
+  return o.size || o.mode ? o : undefined;
+}
+function pdfCfg(d = doc) { const p = pdfFmtSan(d.pdfFmt) || {}; return { size: p.size || '', w: p.w || 420, h: p.h || 297, orient: p.size ? p.orient : 'auto', margin: p.margin ?? PDF_OUT.defMargin, mode: p.mode || 'fit', tile: p.tile || 100 }; }
+const pdfFmtOf = cfg => pdfFmtSan({ size: cfg.size, w: cfg.w, h: cfg.h, orient: cfg.orient, margin: cfg.margin, mode: cfg.mode, tile: cfg.tile });
+function pdfPaper(cfg, uw, uh) {
+  const land = cfg.orient === 'auto' ? uw >= uh : cfg.orient !== 'retrato', cu = cfg.size === 'custom';
+  const [a, b] = cu ? [Math.max(cfg.w, cfg.h), Math.min(cfg.w, cfg.h)] : SIZES[cfg.size], mm = land ? [a, b] : [b, a];
+  return { size: cfg.size, mm, label: `${cu ? 'Personalizado' : cfg.size} ${land ? 'paisagem' : 'retrato'} (${pdfMmTxt(mm[0])} × ${pdfMmTxt(mm[1])} mm)` };
+}
+// Plano de páginas de uma folha: ajustar (1 página, escala), 1:1 (1 página, avisa se não cabe) ou mosaico (nx × ny páginas com sobreposição).
+function sheetOutPlan(sh, cfg, d = doc) {
+  const [w, h] = sheetDims(sh), o = sheetOverflow(d, sh), U = o.n ? o.union : [0, 0, w, h], uw = U[2] - U[0], uh = U[3] - U[1], mode = PDF_MODES[cfg.mode] ? cfg.mode : 'fit';
+  const tile = mode === 'tile', mg = Math.min(PDF_OUT.margin[1], Math.max(tile ? PDF_OUT.tileMargin : 0, +cfg.margin || 0));
+  let paper;
+  if (cfg.size && (SIZES[cfg.size] || (cfg.size === 'custom' && cfg.w > 0 && cfg.h > 0))) paper = pdfPaper(cfg, uw, uh);
+  else if (tile) { paper = pdfPaper({ size: 'A4', orient: 'auto' }, uw, uh); paper.label = paper.label.replace(/^A4/, 'A4 (padrão do mosaico)'); }
+  else if (mode === 'one') { const mm = [uw / MM + 2 * mg, uh / MM + 2 * mg].map(v => Math.ceil(v * 10) / 10); paper = { size: '', mm, label: `formato da folha + margens (${pdfMmTxt(mm[0])} × ${pdfMmTxt(mm[1])} mm)` }; }
+  else { const mm = [w / MM, h / MM].map(v => Math.round(v * 10) / 10); paper = { size: '', mm, label: `formato da folha (${pdfMmTxt(mm[0])} × ${pdfMmTxt(mm[1])} mm)` }; }
+  const m = mg * MM, W = paper.mm[0] * MM, H = paper.mm[1] * MM, aw = Math.max(MM, W - 2 * m), ah = Math.max(MM, H - 2 * m);
+  const B = { mode, paper, mm: paper.mm, W, H, m, aw, ah, U, uw, uh, ovf: o.n, fmt: sheetFmt(sh), same: false };
+  if (mode === 'fit') { const same = !o.n && !m && Math.abs(uw - W) < 1 && Math.abs(uh - H) < 1, sc = same ? 1 : Math.min(aw / uw, ah / uh);
+    return { ...B, same, scale: sc, cut: 0, n: 1, pages: [{ x: m + (aw - uw * sc) / 2, y: m + (ah - uh * sc) / 2, w: uw * sc, h: uh * sc, vb: U }] }; }
+  if (mode === 'one') { const cut = uw > aw + 1 || uh > ah + 1, same = !o.n && !m && Math.abs(uw - W) < 1 && Math.abs(uh - H) < 1;
+    return { ...B, same, scale: 1, cut: cut ? 1 : 0, n: 1, pages: [{ x: m + (aw - uw) / 2, y: m + (ah - uh) / 2, w: uw, h: uh, vb: U }] }; }
+  const s = Math.min(PDF_OUT.tile[1], Math.max(PDF_OUT.tile[0], +cfg.tile || 100)) / 100, ov = Math.min(PDF_OUT.overlap * MM, aw / 3, ah / 3), cw = uw * s, ch = uh * s;
+  const nx = cw <= aw + 1 ? 1 : Math.ceil((cw - ov) / (aw - ov) - 1e-6), ny = ch <= ah + 1 ? 1 : Math.ceil((ch - ov) / (ah - ov) - 1e-6), n = nx * ny, M = sheetModel(sh), pages = [];
+  const rng = (a, b, one, many) => a === b ? `${one} ${a}` : `${many} ${a}–${b}`;
+  if (n <= PDF_OUT.maxTiles) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const vb = [U[0] + i * (aw - ov) / s, U[1] + j * (ah - ov) / s, aw / s, ah / s], x1 = Math.min(U[2], vb[0] + vb[2]) - .5, y1 = Math.min(U[3], vb[1] + vb[3]) - .5;
+    pages.push({ i, j, x: m, y: m, w: aw, h: ah, vb, cols: rng(M.colAt(vb[0]), M.colAt(x1), 'coluna', 'colunas'), rows: rng(sheetRowName(M.rowAt(vb[1])), sheetRowName(M.rowAt(y1)), 'linha', 'linhas') });
+  }
+  return { ...B, scale: s, cut: 0, nx, ny, ov, n, over: n > PDF_OUT.maxTiles, pages };
+}
+// Páginas (SVG + tamanho em mm) de uma folha pelo plano de saída; o mesmo resultado serve ao PDF, à impressão e à prévia.
+function sheetOutPages(sh, cfg, opts = {}, d = doc) {
+  const P = sheetOutPlan(sh, cfg, d), no = sheetNo(d, sh.id);
+  if (P.over) throw new Error(`a folha ${no} precisaria de ${P.n} páginas no mosaico (limite ${PDF_OUT.maxTiles}); reduza a escala ou use um papel maior`);
+  const inner = sheetStandaloneSVG(sh, opts), m = P.m, f1 = v => +(+v).toFixed(2);
+  const put = pg => inner.replace(/^<svg([^>]*?)\swidth="[^"]*"\sheight="[^"]*"\sviewBox="[^"]*"/, (_, a) => `<svg${a} x="${f1(pg.x)}" y="${f1(pg.y)}" width="${f1(pg.w)}" height="${f1(pg.h)}" viewBox="${pg.vb.map(f1).join(' ')}" preserveAspectRatio="xMidYMid meet"`);
+  const page = body => `<svg xmlns="http://www.w3.org/2000/svg" width="${f1(P.W)}" height="${f1(P.H)}" viewBox="0 0 ${f1(P.W)} ${f1(P.H)}"><rect width="${f1(P.W)}" height="${f1(P.H)}" fill="#fff"/>${body}</svg>`;
+  const fs = Math.min(2.4 * MM, Math.max(1.6 * MM, m * .3));
+  if (P.mode !== 'tile') {
+    if (P.same) return [{ svg: inner, mm: P.mm, plan: P }];
+    const t = P.mode === 'one' ? (P.cut ? `ATENÇÃO: folha ${no} (${P.fmt}) não cabe em 1:1 no ${P.paper.label}; partes ficam fora da página` : '')
+      : Math.abs(P.scale - 1) > .005 || P.ovf ? `Folha ${no} (${P.fmt}${P.ovf ? `, ${P.ovf} item(ns) fora da moldura` : ''}) ajustada ao ${P.paper.label}: escala ${pdfPct(P.scale)}` : '';
+    return [{ svg: page(put(P.pages[0]) + (t && m >= 3 * MM ? svgT(P.W - m, P.H - m * .3, t, fs, `text-anchor="end" fill="${P.cut ? '#B23A26' : '#6A717C'}"`) : '')), mm: P.mm, plan: P }];
+  }
+  const sw = MM * .15, gap = MM * .8, k = Math.min(3 * MM, m * .35), L = m, T = m, R = m + P.aw, Bt = m + P.ah;
+  const ln = (x1, y1, x2, y2, dash) => `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="#555" stroke-width="${f1(sw)}"${dash ? ` stroke-dasharray="${f1(MM * .8)} ${f1(MM * .5)}"` : ''}/>`;
+  return P.pages.map((pg, idx) => {
+    let g = '';
+    for (const [x, y, sx, sy] of [[L, T, -1, -1], [R, T, 1, -1], [L, Bt, -1, 1], [R, Bt, 1, 1]]) g += ln(x + sx * gap, y, x + sx * (gap + k), y) + ln(x, y + sy * gap, x, y + sy * (gap + k));   // marcas de corte
+    const ox = [], oy = []; if (pg.i > 0) ox.push(L + P.ov); if (pg.i < P.nx - 1) ox.push(R - P.ov); if (pg.j > 0) oy.push(T + P.ov); if (pg.j < P.ny - 1) oy.push(Bt - P.ov);
+    for (const x of ox) g += ln(x, T - gap - k, x, T - gap, 1) + ln(x, Bt + gap, x, Bt + gap + k, 1);   // início/fim da sobreposição com a página vizinha
+    for (const y of oy) g += ln(L - gap - k, y, L - gap, y, 1) + ln(R + gap, y, R + gap + k, y, 1);
+    const lab = `Folha ${no} · página ${idx + 1}/${P.n} · ${pg.cols}, ${pg.rows} · escala ${pdfPct(P.scale)} · sobreposição ${pdfMmTxt(P.ov / MM)} mm`;
+    g += svgT(L + gap + k + MM, P.H - m * .22, lab, fs, 'fill="#444"') + svgT(R - gap - k - MM, m * .22 + fs, `mosaico: linha ${pg.j + 1} de ${P.ny}, coluna ${pg.i + 1} de ${P.nx}`, fs, 'text-anchor="end" fill="#444"');
+    return { svg: page(put(pg) + g), mm: P.mm, plan: P, tile: idx };
+  });
+}
+// Menor altura de texto da folha em 1:1 (mm), medida no SVG exportado (fora do cartucho); null se não houver texto.
+const _pdfMinTxt = new Map();
+function sheetMinText(sh) {
+  const key = `${sh.id}|${docRev}|${ui.vmode}`; if (_pdfMinTxt.has(key)) return _pdfMinTxt.get(key);
+  let v = null; const host = document.createElement('div'); host.setAttribute('aria-hidden', 'true'); host.style.cssText = 'position:fixed;left:-100000px;top:0;visibility:hidden;pointer-events:none';
+  try { host.style.width = sheetDims(sh)[0] + 'px'; host.innerHTML = sheetStandaloneSVG(sh, {}).replace(/id="cv"/, 'id="vaMinTxt"').replace(/#cv\b/g, '#vaMinTxt'); document.body.appendChild(host);
+    for (const t of host.querySelectorAll('text')) { if (!t.textContent.trim() || t.closest('.stamp')) continue;
+      const f = parseFloat(getComputedStyle(t).fontSize), c = t.getCTM && t.getCTM(), k = c ? Math.sqrt(Math.abs(c.a * c.d - c.b * c.c)) : 1, px = f * k; if (px > .5 && (v === null || px < v)) v = px; }
+  } catch (e) { v = null; } finally { host.remove(); }
+  const r = v === null ? null : Math.round(v / MM * 100) / 100; if (_pdfMinTxt.size > 200) _pdfMinTxt.clear(); _pdfMinTxt.set(key, r); return r;
+}
+// Legibilidade: se o menor texto ficar abaixo de 1,8 mm, sugere papel ISO e mosaico que resolvem.
+function pdfLegib(sh, cfg, P = sheetOutPlan(sh, cfg)) {
+  const t = sheetMinText(sh); if (t == null) return null; const now = t * P.scale; if (now >= PDF_OUT.minText - .005) return { t, now, ok: true };
+  let paper = ''; for (const k of Object.keys(SIZES)) if (t * sheetOutPlan(sh, { ...cfg, size: k, orient: 'auto', mode: 'fit' }).scale >= PDF_OUT.minText - .005) { paper = k; break; }
+  const tp = cfg.size || 'A3', tileScale = Math.max(100, Math.ceil(PDF_OUT.minText / t * 100)), Q = sheetOutPlan(sh, { ...cfg, size: tp, orient: cfg.size ? cfg.orient : 'auto', mode: 'tile', tile: tileScale });
+  return { t, now, ok: false, paper, tiles: Q.n, tilePaper: tp, tileScale, over: Q.over };
+}
+const pdfLegTxt = L => `textos ficarão com ${pdfMmTxt(L.now)} mm (mínimo recomendado ${pdfMmTxt(PDF_OUT.minText)} mm). Sugestão: ${L.paper ? `${L.paper}, ou ` : ''}mosaico em ${L.tiles} páginas ${L.tilePaper === 'custom' ? 'do papel personalizado' : L.tilePaper}${L.tileScale > 100 ? ` a ${L.tileScale}%` : ''}`;
 const previewSVG = svg => svg.replace(/^<svg([^>]*?)\swidth="[^"]*"\sheight="[^"]*"/, '<svg$1 width="100%" height="100%"');
 function coverPreviewHTML(d) { return `<div class="coverpv" aria-label="Prévia da capa" style="aspect-ratio:${docFormat(d).mm[0]} / ${docFormat(d).mm[1]}">${previewSVG(coverSVG(docFormat(d), d))}</div>`; }
 // =====================================================================
@@ -8258,15 +8359,15 @@ function buildPDF(pages, title) {
   put(`trailer\n<< /Size ${infoId + 1} /Root 1 0 R /Info ${infoId} 0 R >>\nstartxref\n${xref}\n%%EOF`);
   return new Blob(parts, { type: 'application/pdf' });
 }
-async function exportPDF({ which = 'all', look = 'sym', grid = false, dpi = 150, plc = true, fit = 'fit' } = {}) {
+async function exportPDF({ which = 'all', look = 'sym', grid = false, dpi = 150, plc = true, fit = 'fit', out = null } = {}) {   // out: papel de saída (T3-3/T3-4); sem ele, modos da Etapa 4 (fit/keep/large)
   // 1) capture + 2) derive + 3) paginate: everything is built synchronously from one revision of the editor state
-  const all = which === 'all', sheets = all ? doc.sheets.slice() : doc.sheets.filter(x => x.id === ui.sheet), plan = planDocument({ sheets, plc, fit });
+  const all = which === 'all', sheets = all ? doc.sheets.slice() : doc.sheets.filter(x => x.id === ui.sheet), plan = planDocument({ sheets, plc, fit, out });
   const G = plan.G, jobs = [];
   if (all) {
     jobs.push(plan.bodies.cover);
     plan.bodies.index.forEach((b, i) => jobs.push(framePage(G, b, plan, plan.entries[1].page + i, 'índice')));
   }
-  for (const sh of sheets) { const pg = sheetPage(G, sh, { look, grid, fit }); jobs.push({ svg: pg.svg, mm: pg.mm }); }   // Etapa 4: página por modo (ajustar/manter/formato maior)
+  for (const sh of sheets) { if (out) { for (const pg of sheetOutPages(sh, out, { look, grid })) jobs.push({ svg: pg.svg, mm: pg.mm }); continue; } const pg = sheetPage(G, sh, { look, grid, fit }); jobs.push({ svg: pg.svg, mm: pg.mm }); }   // Etapa 4: página por modo (ajustar/manter/formato maior)
   if (all) {
     const pb = plan.entries.find(e => e.k === 'bom').page, pr = plan.entries.find(e => e.k === 'report').page;
     plan.bodies.bom.forEach((b, i) => jobs.push(framePage(G, b, plan, pb + i, 'lista de materiais')));
@@ -8274,7 +8375,7 @@ async function exportPDF({ which = 'all', look = 'sym', grid = false, dpi = 150,
     plan.bodies.report.forEach((b, i) => jobs.push(framePage(G, b, plan, pr + i, 'relatório de conexões')));
     if (jobs.length !== plan.total) throw new Error(`paginação inconsistente (${jobs.length} ≠ ${plan.total})`);
   }
-  const meta = { rev: plan.rev, total: all ? plan.total : jobs.length, format: G.label, mm: G.mm, fit, sheets: plan.entries.filter(e => e.k === 'sheet').map(e => ({ id: e.id, scale: e.scale, ovf: e.ovf, cut: e.cut, mm: e.pageMm })), entries: all ? plan.entries.map(e => ({ k: e.k, title: e.title, desc: e.desc || '', page: e.page, n: e.n, scale: e.scale, ...(e.k === 'sheet' ? { ovf: e.ovf, cut: e.cut, mode: e.mode, mm: e.pageMm } : {}) })) : [], bomRows: plan.bom.rows.length, nets: plan.nets.totals, project: doc.project };
+  const meta = { rev: plan.rev, total: all ? plan.total : jobs.length, format: G.label, mm: G.mm, fit: out ? out.mode : fit, out: out ? pdfFmtOf(out) : undefined, sheets: plan.entries.filter(e => e.k === 'sheet').map(e => ({ id: e.id, scale: e.scale, ovf: e.ovf, cut: e.cut, mm: e.pageMm, n: e.n, tiles: e.tiles })), entries: all ? plan.entries.map(e => ({ k: e.k, title: e.title, desc: e.desc || '', page: e.page, n: e.n, scale: e.scale, ...(e.k === 'sheet' ? { ovf: e.ovf, cut: e.cut, mode: e.mode, mm: e.pageMm } : {}) })) : [], bomRows: plan.bom.rows.length, nets: plan.nets.totals, project: doc.project };
   // 4) generation (rasterised pages, same physical size for every page)
   const pages = [];
   for (const j of jobs) { const mm = typeof j === 'string' ? G.mm : j.mm, sc = Math.min(dpi / 25.4, 9000 / Math.max(mm[0], mm[1])), wPx = Math.round(mm[0] * sc), hPx = Math.round(mm[1] * sc);
@@ -8283,28 +8384,69 @@ async function exportPDF({ which = 'all', look = 'sym', grid = false, dpi = 150,
   const blob = buildPDF(pages, doc.project); blob.meta = meta; window.__lastPdfMeta = meta; return blob;
 }
 function openPdfDialog() {
+  const C0 = pdfCfg(), cur = doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0];
   openModal(`<div class="row" style="justify-content:space-between;align-items:center"><p class="title-lg">Exportar PDF</p><button class="btn" data-close>Fechar</button></div>
-    <div class="cfg">
+    <div class="pdfdlg"><div class="cfg">
       <label for="xWhich">Folhas</label><select id="xWhich"><option value="all">Todas as folhas (${doc.sheets.length})</option><option value="cur">Só a folha atual</option></select>
       <label for="xLook">Aparência</label><select id="xLook"><option value="sym">Símbolos IEC (padrão de projeto)</option><option value="2d">2D (equipamentos)</option></select>
-      <label for="xFit">Folhas fora do formato</label><select id="xFit">${Object.entries(PDF_FITS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
+      <label for="xPaper">Papel</label><select id="xPaper"><option value="">Automático (formato de cada folha; A4 no mosaico)</option>${Object.keys(SIZES).map(k => `<option value="${k}">${k} (${SIZES[k][0]} × ${SIZES[k][1]} mm)</option>`).join('')}<option value="custom">Personalizado…</option></select>
+      <label for="xPw" data-xc>Largura × altura (mm)</label><div class="row pdfwh" data-xc><input id="xPw" type="number" min="${PDF_OUT.custom[0]}" max="${PDF_OUT.custom[1]}" step="1" aria-label="Largura do papel (mm)"><span aria-hidden="true">×</span><input id="xPh" type="number" min="${PDF_OUT.custom[0]}" max="${PDF_OUT.custom[1]}" step="1" aria-label="Altura do papel (mm)"></div>
+      <label for="xOrient">Orientação</label><select id="xOrient"><option value="auto">Automática (segue a proporção da folha)</option><option value="paisagem">Paisagem</option><option value="retrato">Retrato</option></select>
+      <label for="xMargin">Margens (mm)</label><input id="xMargin" type="number" min="${PDF_OUT.margin[0]}" max="${PDF_OUT.margin[1]}" step="1">
+      <label for="xMode">Escala</label><select id="xMode">${Object.entries(PDF_MODES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
+      <label for="xTile" data-xt>Escala do mosaico (%)</label><input id="xTile" type="number" min="${PDF_OUT.tile[0]}" max="${PDF_OUT.tile[1]}" step="5" data-xt>
       <label for="xDpi">Qualidade</label><select id="xDpi"><option value="110">Rascunho (arquivo leve)</option><option value="150" selected>Normal</option><option value="220">Alta (impressão grande)</option></select>
     </div>
-    <p class="muted small" style="margin:0">PDF completo: capa, índice com os dados do projeto, todas as folhas, lista de materiais e relatório de conexões — gerados agora a partir do projeto aberto.</p>
-    <p class="muted small" style="margin:0" id="xPlan"></p><p class="small" style="margin:0;color:#B23A26" id="xWarn" role="status"></p>
+    <figure class="pdfpv"><div id="xPrev" class="pdfpv-pg" role="img" aria-label="Prévia da página"></div><figcaption class="muted small" id="xInfo"></figcaption></figure></div>
+    <p class="muted small" style="margin:0">PDF completo: capa, índice com os dados do projeto, todas as folhas, lista de materiais e relatório de conexões — gerados agora a partir do projeto aberto. Mudar o papel não altera folhas, grade nem componentes.</p>
+    <p class="muted small" style="margin:0" id="xPlan"></p><p class="small" style="margin:0;color:#B23A26" id="xWarn" role="status"></p><div class="row" id="xSug"></div>
     <label class="chk"><input type="checkbox" id="xGrid"> Mostrar a grade pontilhada</label>${doc.comps.some(c => TYPES[c.type].plc) ? '<label class="chk"><input type="checkbox" id="xPlc" checked> Incluir CLP: dados, mapa de E/S e listagem Ladder</label>' : ''}
     <p class="muted small" id="xMsg" style="margin:0"></p>
-    <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="xGo">Gerar PDF</button></div>`);
-  const planTxt = () => { const pl = planDocument(), sc = pl.entries.filter(e => e.k === 'sheet' && e.scale < 1); if ($('#xWhich').value !== 'all') { $('#xPlan').textContent = `Só a folha atual, em ${pl.G.label}: sem capa, índice e listas.`; return; }
-    $('#xPlan').textContent = `${pl.total} páginas em ${pl.G.label} · revisão ${pl.rev} · ` + pl.entries.filter(e => e.k !== 'index').map(e => `${e.title.replace(/^Folha \d+ · /, '')} p. ${e.n > 1 ? e.page + '–' + (e.page + e.n - 1) : e.page}`).join(' · ') + (sc.length ? ` · ${sc.map(e => `${e.title.replace(/ · .*/, '')} (${e.fmt}) reduzida a ${Math.round(e.scale * 100)}%`).join(', ')}` : ''); };
-  const warnTxt = () => { const fit = $('#xFit').value, sh = $('#xWhich').value === 'all' ? doc.sheets : doc.sheets.filter(x => x.id === ui.sheet), G = docFormat();   // Etapa 4: aviso de estouro/escala antes de gerar
-    const L = sh.map(x => ({ x, P: sheetPagePlan(G, x, fit) })).filter(({ P }) => P.ovf || P.scale < 1 || P.cut || P.mm[0] !== G.mm[0] || P.mm[1] !== G.mm[1]);
-    $('#xWarn').textContent = L.length ? '⚠ ' + L.map(({ x, P }) => `Folha ${sheetNo(doc, x.id)}${P.ovf ? `: ${P.ovf} item(ns) fora da área imprimível` : ` (${P.fmt})`}${fit === 'fit' ? ` → escala ${Math.round(P.scale * 100)}%` : fit === 'keep' ? (P.cut ? ' → pode ser cortada' : ' → 1:1') : ` → página ${P.mm[0]}×${P.mm[1]} mm`}`).join(' · ') + '. Alternativas: ajustar escala, manter 1:1 ou formato maior.' : ''; };
-  $('#xWhich').addEventListener('change', () => { planTxt(); warnTxt(); }); $('#xFit').addEventListener('change', warnTxt); planTxt(); warnTxt();
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancelar</button><button class="btn" id="xPrint">Imprimir…</button><button class="btn pri" id="xGo">Gerar PDF</button></div>`, 'wide');
+  $('#xPaper').value = C0.size; $('#xPw').value = C0.w; $('#xPh').value = C0.h; $('#xOrient').value = C0.orient; $('#xMargin').value = C0.margin; $('#xMode').value = C0.mode; $('#xTile').value = C0.tile;
+  const num = (id, [a, b], d) => { const v = +$(id).value; return isFinite(v) && $(id).value !== '' ? Math.min(b, Math.max(a, v)) : d; };
+  const cfg = () => ({ size: $('#xPaper').value, w: num('#xPw', PDF_OUT.custom, 420), h: num('#xPh', PDF_OUT.custom, 297), orient: $('#xPaper').value ? $('#xOrient').value : 'auto', margin: num('#xMargin', PDF_OUT.margin, PDF_OUT.defMargin), mode: $('#xMode').value, tile: Math.round(num('#xTile', PDF_OUT.tile, 100)) });
+  const sel = () => $('#xWhich').value === 'all' ? doc.sheets : doc.sheets.filter(x => x.id === ui.sheet);
+  const vis = () => { const c = $('#xPaper').value === 'custom', t = $('#xMode').value === 'tile'; $$('[data-xc]').forEach(e => { e.hidden = !c; }); $$('[data-xt]').forEach(e => { e.hidden = !t; }); $('#xOrient').disabled = !$('#xPaper').value; };
+  const sug = list => { const box = $('#xSug'); box.innerHTML = list.map((s, i) => `<button class="btn" data-xs="${i}">${esc(s.t)}</button>`).join(''); for (const b of box.querySelectorAll('[data-xs]')) b.onclick = () => { list[+b.dataset.xs].f(); vis(); upd(); }; };
+  const preview = C => { const P = sheetOutPlan(cur, C), f1 = v => +(+v).toFixed(1);
+    if (P.mode === 'tile') { const U = P.U, pad = Math.max(P.uw, P.uh) * .02, inner = sheetStandaloneSVG(cur, { look: $('#xLook').value }).replace(/^<svg([^>]*?)\swidth="[^"]*"\sheight="[^"]*"\sviewBox="[^"]*"/, (_, a) => `<svg${a} x="${f1(U[0])}" y="${f1(U[1])}" width="${f1(P.uw)}" height="${f1(P.uh)}" viewBox="${U.map(f1).join(' ')}"`);
+      const sw = Math.max(P.uw, P.uh) / 300, tiles = P.over ? '' : P.pages.map((pg, i) => `<rect x="${f1(pg.vb[0])}" y="${f1(pg.vb[1])}" width="${f1(pg.vb[2])}" height="${f1(pg.vb[3])}" fill="rgba(45,107,176,.06)" stroke="#2D6BB0" stroke-width="${f1(sw)}"/><text x="${f1(pg.vb[0] + sw * 4)}" y="${f1(pg.vb[1] + sw * 14)}" font-family="Arial" font-size="${f1(sw * 12)}" fill="#2D6BB0" font-weight="700">${i + 1}</text>`).join('');
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${f1(P.uw + 2 * pad)}" height="${f1(P.uh + 2 * pad)}" viewBox="${f1(U[0] - pad)} ${f1(U[1] - pad)} ${f1(P.uw + 2 * pad)} ${f1(P.uh + 2 * pad)}"><rect fill="#E2E5E9" x="${f1(U[0] - pad)}" y="${f1(U[1] - pad)}" width="${f1(P.uw + 2 * pad)}" height="${f1(P.uh + 2 * pad)}"/><rect x="${f1(U[0])}" y="${f1(U[1])}" width="${f1(P.uw)}" height="${f1(P.uh)}" fill="#fff"/>${inner}${tiles}</svg>`; }
+    const pg = sheetOutPages(cur, C, { look: $('#xLook').value })[0], sw = Math.max(P.W, P.H) / 300;
+    return (pg.svg.replace(/<\/svg>\s*$/, `<rect x="${f1(P.m)}" y="${f1(P.m)}" width="${f1(P.aw)}" height="${f1(P.ah)}" fill="none" stroke="#2D6BB0" stroke-width="${f1(sw)}" stroke-dasharray="${f1(sw * 4)} ${f1(sw * 3)}"/></svg>`)); };
+  let tm = 0;
+  const upd = () => { const C = cfg(), L = sel(), G = docFormat({ ...doc, pdfFmt: pdfFmtOf(C) }), warn = [], S = [];
+    const plans = L.map(x => ({ x, P: sheetOutPlan(x, C) })), over = plans.filter(({ P }) => P.over);
+    for (const { x, P } of plans) { const no = sheetNo(doc, x.id), bits = [];
+      if (P.ovf) bits.push(`${P.ovf} item(ns) fora da área imprimível`);
+      if (P.mode === 'fit' && P.ovf) bits.push(`escala ${pdfPct(P.scale)}`);
+      if (P.mode === 'one' && P.cut) { bits.push(`não cabe em 1:1 no ${P.paper.label} e seria cortada`);
+        const iso = Object.keys(SIZES).find(k => !sheetOutPlan(x, { ...C, size: k, orient: 'auto', mode: 'one' }).cut);
+        if (iso && !S.some(s => s.k === 'p' + iso)) S.push({ k: 'p' + iso, t: `Usar papel ${iso}`, f: () => { $('#xPaper').value = iso; $('#xOrient').value = 'auto'; } });
+        if (!S.some(s => s.k === 'tile')) S.push({ k: 'tile', t: 'Usar mosaico 1:1', f: () => { $('#xMode').value = 'tile'; $('#xTile').value = 100; } }); }
+      if (P.mode === 'tile') bits.push(P.over ? `${P.n} páginas: acima do limite de ${PDF_OUT.maxTiles}` : `${P.n} página(s) no mosaico (${P.nx} × ${P.ny})`);
+      if (P.mode !== 'tile' || P.n > 1 || P.ovf) { const Lg = x === cur || L.length <= 6 ? pdfLegib(x, C, P) : null; if (Lg && !Lg.ok) { bits.push(pdfLegTxt(Lg));
+        if (Lg.paper && Lg.paper !== C.size && !S.some(s => s.k === 'f' + Lg.paper)) S.push({ k: 'f' + Lg.paper, t: `Usar ${Lg.paper}`, f: () => { $('#xPaper').value = Lg.paper; $('#xOrient').value = 'auto'; $('#xMode').value = 'fit'; } });
+        if (!Lg.over && !S.some(s => s.k === 'lt')) S.push({ k: 'lt', t: `Usar mosaico (${Lg.tiles} páginas ${Lg.tilePaper === 'custom' ? 'personalizadas' : Lg.tilePaper})`, f: () => { $('#xPaper').value = Lg.tilePaper; $('#xMode').value = 'tile'; $('#xTile').value = Lg.tileScale; } }); } }
+      if (bits.length && (P.mode !== 'tile' || P.ovf || P.over || bits.length > 1)) warn.push(`Folha ${no}: ${bits.join(' → ')}`); }
+    $('#xWarn').textContent = warn.length ? '⚠ ' + warn.join(' · ') + '.' : ''; sug(S);
+    $('#xGo').disabled = $('#xPrint').disabled = over.length > 0;
+    if ($('#xWhich').value !== 'all') { const P = plans[0] && plans[0].P; $('#xPlan').textContent = `Só a folha atual: ${P ? P.n : 1} página(s) em ${P ? P.paper.label : G.label}; sem capa, índice e listas.`; }
+    else { const pl = planDocument({ out: C }); $('#xPlan').textContent = `${pl.total} páginas · capa, índice e listas em ${pl.G.label} · folhas: ${C.size ? `${C.size === 'custom' ? `personalizado ${pdfMmTxt(C.w)} × ${pdfMmTxt(C.h)} mm` : C.size}, ${C.orient === 'auto' ? 'orientação automática' : C.orient}` : 'formato de cada folha'} · ${PDF_MODES[C.mode].toLowerCase()} · revisão ${pl.rev} · ` + pl.entries.filter(e => e.k !== 'index').map(e => `${e.title.replace(/^Folha \d+ · /, '')} p. ${e.n > 1 ? e.page + '–' + (e.page + e.n - 1) : e.page}`).join(' · '); }
+    clearTimeout(tm); tm = setTimeout(() => { if (!$('#xPrev')) return; const P = sheetOutPlan(cur, C); let h = ''; try { h = preview(C); } catch (e) { h = ''; }
+      $('#xPrev').innerHTML = h ? `<img alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(h)}">` : ''; const t = sheetMinText(cur);
+      $('#xInfo').textContent = `Prévia da folha ${sheetNo(doc, cur.id)}: ${P.mode === 'tile' ? (P.over ? `${P.n} páginas (acima do limite)` : `${P.n} página(s) de ${P.paper.label}, ${P.nx} × ${P.ny}, sobreposição ${pdfMmTxt(P.ov / MM)} mm`) : P.paper.label} · área imprimível ${pdfMmTxt(P.aw / MM)} × ${pdfMmTxt(P.ah / MM)} mm · escala ${pdfPct(P.scale)}${t != null ? ` · menor texto ${pdfMmTxt(t * P.scale)} mm` : ''}`; }, 120); };
+  for (const id of ['#xWhich', '#xPaper', '#xOrient', '#xMode', '#xLook']) $(id).addEventListener('change', () => { vis(); upd(); });
+  for (const id of ['#xPw', '#xPh', '#xMargin', '#xTile']) $(id).addEventListener('input', upd);
+  vis(); upd();
+  const keep = C => { const nf = pdfFmtOf(C); if (JSON.stringify(nf) !== JSON.stringify(doc.pdfFmt)) { doc.pdfFmt = nf; commit(); } };   // preferência do projeto (desfazível); não toca nas folhas
+  $('#xPrint').addEventListener('click', () => { const C = cfg(); keep(C); closeModal(); printSheets(C, $('#xWhich').value === 'all' ? null : [ui.sheet]); });
   $('#xGo').addEventListener('click', async () => {
     const btn = $('#xGo'); btn.disabled = true; $('#xMsg').textContent = 'Gerando as páginas…';
     try {
-      const blob = await exportPDF({ which: $('#xWhich').value, fit: $('#xFit').value, look: $('#xLook').value, dpi: +$('#xDpi').value, grid: $('#xGrid').checked, plc: !$('#xPlc') || $('#xPlc').checked });
+      const C = cfg(); keep(C);
+      const blob = await exportPDF({ which: $('#xWhich').value, out: C, look: $('#xLook').value, dpi: +$('#xDpi').value, grid: $('#xGrid').checked, plc: !$('#xPlc') || $('#xPlc').checked });
       const name = `${safeName(doc.project)}.pdf`;
       const r = await saveBlob(blob, name, [{ description: 'PDF', accept: { 'application/pdf': ['.pdf'] } }]);
       if (r !== 'cancel') { closeModal(); flashInfo(`PDF gerado: ${name} (${(blob.size / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB)`); }
@@ -13234,13 +13376,18 @@ function exportSheetSVGFile(id = ui.sheet) {
   saveBlob(new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + svg], { type: 'image/svg+xml' }), `${safeName(doc.project)}-${safeName(sh.name)}.svg`, [{ description: 'SVG', accept: { 'image/svg+xml': ['.svg'] } }]);
   return svg;
 }
-function printSheetsHTML() {
-  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(doc.project)}</title><style>@page{margin:8mm}html,body{margin:0;background:#fff}.pg{page-break-after:always;break-after:page;display:flex;align-items:center;justify-content:center;height:100vh}.pg:last-child{page-break-after:auto}.pg svg{max-width:100%;max-height:100%;width:auto;height:auto}</style></head><body>${doc.sheets.map(sh => `<div class="pg">${previewSVG(sheetStandaloneSVG(sh, { mono: ui.vmode === 'tech' }))}</div>`).join('')}</body></html>`;
+function printSheetsHTML(cfg = null, ids = null) {   // T3-3: com papel de saída escolhido (doc.pdfFmt.mode ou cfg), mesmo plano de páginas do PDF
+  const list = ids ? doc.sheets.filter(s => ids.includes(s.id)) : doc.sheets;
+  if (cfg || (doc.pdfFmt && doc.pdfFmt.mode)) { const C = cfg || pdfCfg(), pages = list.flatMap(sh => sheetOutPages(sh, C, { mono: ui.vmode === 'tech' })), sizes = [...new Set(pages.map(p => p.mm.join('x')))];
+    const css = sizes.map((z, i) => { const [w, h] = z.split('x'); return `@page p${i}{size:${w}mm ${h}mm;margin:0}.pg.p${i}{page:p${i};width:${w}mm;height:${h}mm}`; }).join('');
+    return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(doc.project)}</title><style>@page{margin:0}html,body{margin:0;background:#fff}.pg{overflow:hidden;break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}.pg svg{display:block;width:100%;height:100%}${css}</style></head><body>${pages.map(p => `<div class="pg p${sizes.indexOf(p.mm.join('x'))}">${previewSVG(p.svg)}</div>`).join('')}</body></html>`; }
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(doc.project)}</title><style>@page{margin:8mm}html,body{margin:0;background:#fff}.pg{page-break-after:always;break-after:page;display:flex;align-items:center;justify-content:center;height:100vh}.pg:last-child{page-break-after:auto}.pg svg{max-width:100%;max-height:100%;width:auto;height:auto}</style></head><body>${list.map(sh => `<div class="pg">${previewSVG(sheetStandaloneSVG(sh, { mono: ui.vmode === 'tech' }))}</div>`).join('')}</body></html>`;
 }
-function printSheets() {
+function printSheets(cfg = null, ids = null) {
   if (!Session.active) return false;
+  let html; try { html = printSheetsHTML(cfg, ids); } catch (e) { flashInfo('Não foi possível preparar a impressão: ' + e.message); return false; }
   const fr = document.createElement('iframe'); fr.setAttribute('aria-hidden', 'true'); fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
-  document.body.appendChild(fr); const w = fr.contentWindow; w.document.open(); w.document.write(printSheetsHTML()); w.document.close();
+  document.body.appendChild(fr); const w = fr.contentWindow; w.document.open(); w.document.write(html); w.document.close();
   setTimeout(() => { try { w.focus(); w.print(); } catch (e) { flashInfo('A impressão foi bloqueada pelo navegador.'); } setTimeout(() => fr.remove(), 4000); }, 250);
   return true;
 }
@@ -14219,7 +14366,7 @@ if (matchMedia('(max-width: 1100px)').matches) ui.inspOpen = false;
 render();
 requestAnimationFrame(fit);
 window.addEventListener('resize', () => fit());
-window.__va = { tbHash, tbFromTitleblock, tbParseTitleblock, tbToTitleblock, tbTitleblockFile, tbQetPlan, tbSvgClean, TB_MAXR, tbNormalize, tbCellAt, tbCellsIn, tbExpand, tbInsRow, tbDelRow, tbInsCol, tbDelCol, tbMerge, tbSplit, tbCopy, tbPaste, tbClear, tbCheck, tbBlank, tbLib, tbLibSave, tbLogoOf, tbeOpen, tbeState: () => TBE, TB_VAR_HELP, tbUsedVars, tbPreviewHTML, projectPropsDialog, metaLoc, TB_BUILTIN, sanitizeTbt, sanitizeTpl, tbTplOf, tbVars, tbResolve, tbLayout, tbRenderSVG, SHEET_MODELS, sheetModelApply, sheetModelOf, sheetModelThumb, sheetModelDialog, sheetModelCheck, sheetMarginsPx, sheetTbOf, sheetRulH, sheetRulV, TB_POS, TB_LIM, AREA_MARGIN, stampSideSVG, areaDialog, areaCheck, areaPaperCell, sheetAreaOf, sheetAreaSync, sheetAreaMigrate, AREA_CELL, printSheetsHTML, sheetModel, sheetRowName, SHEET_M, SHEET_STAMP, SHEET_CUSTOM, compRect, gridLoc, crossRefs, sheetZones, sheetResizeCheck, sheetIssues, sheetCell, sheetBaseDims, sheetFmt, sheetExtInfo, sheetMMTxt, SHEET_MIN, SHEET_MAXMM, discOfKey, SIM_STATUS, SIM_LABEL, simStatusOfType, simStatusOfKey, simStatusOfComp, simStatusText, simUnsupported, LibUI, qetGridAlign, sheetGeom, stampFit, sheetOverflow, sheetPagePlan, sheetPage, PDF_FITS, frameSVG, labelLayout, SHEET_MAXC, SHEET_MAXR, QLAB_EXT, sheetDims, FEATURES, LIB_PRINCIPAL, LIB_TITLE, libPrincipalOf, libHiddenSet, libHidden, libVisible, libCanon, libApplyPrincipal, setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
+window.__va = { pdfFmtSan, pdfCfg, pdfFmtOf, sheetOutPlan, sheetOutPages, sheetMinText, pdfLegib, PDF_OUT, PDF_MODES, openPdfDialog, tbHash, tbFromTitleblock, tbParseTitleblock, tbToTitleblock, tbTitleblockFile, tbQetPlan, tbSvgClean, TB_MAXR, tbNormalize, tbCellAt, tbCellsIn, tbExpand, tbInsRow, tbDelRow, tbInsCol, tbDelCol, tbMerge, tbSplit, tbCopy, tbPaste, tbClear, tbCheck, tbBlank, tbLib, tbLibSave, tbLogoOf, tbeOpen, tbeState: () => TBE, TB_VAR_HELP, tbUsedVars, tbPreviewHTML, projectPropsDialog, metaLoc, TB_BUILTIN, sanitizeTbt, sanitizeTpl, tbTplOf, tbVars, tbResolve, tbLayout, tbRenderSVG, SHEET_MODELS, sheetModelApply, sheetModelOf, sheetModelThumb, sheetModelDialog, sheetModelCheck, sheetMarginsPx, sheetTbOf, sheetRulH, sheetRulV, TB_POS, TB_LIM, AREA_MARGIN, stampSideSVG, areaDialog, areaCheck, areaPaperCell, sheetAreaOf, sheetAreaSync, sheetAreaMigrate, AREA_CELL, printSheetsHTML, sheetModel, sheetRowName, SHEET_M, SHEET_STAMP, SHEET_CUSTOM, compRect, gridLoc, crossRefs, sheetZones, sheetResizeCheck, sheetIssues, sheetCell, sheetBaseDims, sheetFmt, sheetExtInfo, sheetMMTxt, SHEET_MIN, SHEET_MAXMM, discOfKey, SIM_STATUS, SIM_LABEL, simStatusOfType, simStatusOfKey, simStatusOfComp, simStatusText, simUnsupported, LibUI, qetGridAlign, sheetGeom, stampFit, sheetOverflow, sheetPagePlan, sheetPage, PDF_FITS, frameSVG, labelLayout, SHEET_MAXC, SHEET_MAXR, QLAB_EXT, sheetDims, FEATURES, LIB_PRINCIPAL, LIB_TITLE, libPrincipalOf, libHiddenSet, libHidden, libVisible, libCanon, libApplyPrincipal, setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
 const V97_API = { labelLayout, lastLabelLayout: () => lastLabelLayout, lblFields, LBX, AutoSave, FrameCost, lastLoadReport: () => lastLoadReport, commit: () => commit(), loadRepair, safeColor, safeImageData, stripAttrChars, qetSafe, XML_MAX, problems: () => problems() };
 const V99_API = { QB, QB_FAMILY, QetBehavior, qetBehaviorOf, qbContactState, qbMap, E6_SYM, E6_FAM, e6Profile, netInfo, compState, FEATURES, qetAutoBind, qetAutoBindDoc, qetRetag, qbGenericTag, bindBehavior, unbindBehavior, solve: resolve, visPlate };
 const V98_API = { ACTIONS, ACTION_BY, ACTION_KEYS, runAction, actionEnabled, sheetEmptyAt, sheetZones, wsRunCmd, wsOpenCtx, TREE_RAIL, closeModal, varSub, sheetExtra, sanitizeVars };
