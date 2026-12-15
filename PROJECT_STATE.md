@@ -13,6 +13,7 @@ Atualizado em: 2026-12-15 · Fase atual: **Etapa 1 — motor de folhas expansív
 - T3-3/T3-4 (papel de saída do PDF e mosaico): branch `feature/pdf-paper-tiling`, `docs/TAREFA3_FASES_3_4_PAPEL_PDF_E_MOSAICO.md`. Teste: `npm run test:papel` (15/15). Encerra a ordem T3-1 → … → T3-3/T3-4.
 - Tarefa 5 (numeração automática): proposta `docs/TAREFA5_PROPOSTA_NUMERACAO_AUTOMATICA.md` aprovada (decisões 1–7 como recomendadas). Ordem T5-A → T5-B → T5-C → T5-D → T5-E → T5-F.
 - T5-A (motor e modelo de dados, sem interface): branch `feature/autonum-engine`, `docs/TAREFA5_FASE_A_MOTOR_NUMERACAO.md`. Teste: `npm run test:autonum` (12/12).
+- T5-B (painel Numeração e gerenciador de regras, sem renumerar): branch `feature/autonum-panel`, `docs/TAREFA5_FASE_B_PAINEL_E_REGRAS.md`. Teste: `npm run test:autonum` (12/12 + 14/14).
 
 ## Etapa 1 — Motor de folhas expansíveis (concluída na branch `feature/sheet-expansion-engine`, aguardando aprovação; sem merge)
 - Commit de referência `66c1ea1`; a primeira versão (`c298fd8`) já está em `main` porque foi feita antes do prompt completo. A continuação está na branch. Detalhes: `docs/ETAPA1_AMPLIACAO_FOLHA.md`.

@@ -855,6 +855,26 @@ body.view3d #cv { visibility: hidden; } body.view3d #rail, body.view3d #drawer, 
 .logobox { width: 120px; height: 56px; border: 1px dashed var(--line); border-radius: 8px; display: grid; place-items: center; background: var(--paper); overflow: hidden; }
 .logobox img { max-width: 100%; max-height: 100%; }
 .chk { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+.andock { position: fixed; z-index: 60; top: 112px; width: 268px; max-height: calc(100vh - 140px); overflow: auto; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); font-size: 13px; }
+.andock[data-dock="right"] { right: 56px; } .andock[data-dock="left"] { left: 76px; } .andock[hidden] { display: none; }
+.andock .anhead { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px 6px 12px; border-bottom: 1px solid var(--line); background: var(--surface-2); border-radius: 12px 12px 0 0; }
+.andock[data-dock="float"] .anhead { cursor: move; touch-action: none; }
+.andock .anbody { padding: 8px 10px 10px; }
+.anrow { padding: 8px 0; border-bottom: 1px solid var(--line); } .anrow:last-of-type { border-bottom: 0; }
+.anrh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.anrow select { width: 100%; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; color: var(--fg); }
+.anvals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 6px 0; } .anvals dt { font-size: 11px; color: var(--muted); } .anvals dd { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.anSr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.antabs { display: flex; gap: 4px; margin: 10px 0; } .antabs .btn.act { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
+.anset { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; } .anset > label:not(.chk) { font-size: 12px; color: var(--muted); margin-top: 6px; } .anset select { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; color: var(--fg); }
+.anmgr { display: grid; grid-template-columns: minmax(200px, 260px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.anlist [role="listbox"] { display: flex; flex-direction: column; gap: 2px; max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
+.anli { text-align: left; background: none; border: 0; border-radius: 6px; padding: 6px 8px; color: var(--fg); cursor: pointer; font: inherit; } .anli:hover { background: var(--surface-2); } .anli.act { background: var(--accent-soft); color: var(--accent-ink); }
+.antbl { overflow-x: auto; margin-top: 8px; } .antbl table { border-collapse: collapse; width: 100%; font-size: 12px; } .antbl th { text-align: left; font-weight: 500; color: var(--muted); padding: 2px 4px; } .antbl td { padding: 2px 4px; vertical-align: middle; }
+.antbl input, .antbl select { background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; color: var(--fg); font: inherit; max-width: 100%; } .annw { white-space: nowrap; }
+.anmgr > * { min-width: 0; } .anset select, .anlist [role="listbox"] { max-width: 100%; }
+@media (max-width: 760px) { .anmgr { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .andock, .andock[data-dock] { left: 8px; right: 8px; top: auto; bottom: 70px; width: auto; max-height: 46vh; } .andock[data-dock="float"] .anhead { cursor: default; } }
 @media (max-width: 520px) { .cfg { grid-template-columns: 1fr; gap: 4px; } }
 .banner.info { background: var(--brand); color: #F3E9CF; }
 .fgrid { display: grid; gap: 10px; }
@@ -4237,6 +4257,7 @@ function render() {
   if (ui.view === 'lab') renderLab();
   if (ui.view === 'exlab') renderExLab();
   updateTop();
+  anPanelSync();   // T5-B: painel de numeração (só na folha, com projeto aberto)
   holoSync();
   focusOnView(ui.view);
 }
@@ -12257,9 +12278,9 @@ const isDark = () => { const r = document.documentElement; return r.dataset.them
 function wsMenuItems() {
   const a = Session.active, P = WsPrefs.get();
   return [
-    ['Projeto', [['file', 'Novo, abrir ou salvar…', 'Ctrl+O', true], ['save', 'Salvar arquivo do projeto', 'Ctrl+S', a], ['props', 'Propriedades e revisões…', '', a], ['modality', 'Modalidade do projeto…', '', a], ['dupproj', 'Duplicar projeto…', '', a], ['qetimp', 'Importar projeto .qet…', '', true], ['qetexp', 'Exportar projeto .qet', '', a], ['pdf', 'Exportar PDF…', 'Ctrl+P', a], ['svg', 'Exportar SVG da folha', '', a], ['print', 'Imprimir…', '', a], ['tags', 'Área Listas', '', a], ['reports', 'Listas e relatórios…', '', a], ['v95chk', 'Integração: verificar projeto…', '', a], ['v95acc', 'Projeto de aceitação V9.5 (CLP + HMI)', '', true], ['home', 'Exemplos e exercícios', '', true]]],
+    ['Projeto', [['file', 'Novo, abrir ou salvar…', 'Ctrl+O', true], ['save', 'Salvar arquivo do projeto', 'Ctrl+S', a], ['props', 'Propriedades e revisões…', '', a], ['anmgr', 'Regras de numeração…', '', a], ['modality', 'Modalidade do projeto…', '', a], ['dupproj', 'Duplicar projeto…', '', a], ['qetimp', 'Importar projeto .qet…', '', true], ['qetexp', 'Exportar projeto .qet', '', a], ['pdf', 'Exportar PDF…', 'Ctrl+P', a], ['svg', 'Exportar SVG da folha', '', a], ['print', 'Imprimir…', '', a], ['tags', 'Área Listas', '', a], ['reports', 'Listas e relatórios…', '', a], ['v95chk', 'Integração: verificar projeto…', '', a], ['v95acc', 'Projeto de aceitação V9.5 (CLP + HMI)', '', true], ['home', 'Exemplos e exercícios', '', true]]],
     ['Editar', [['undo', 'Desfazer', 'Ctrl+Z', !$('#bUndo').disabled], ['redo', 'Refazer', 'Ctrl+Y', !$('#bRedo').disabled], ['cut', 'Recortar', 'Ctrl+X', a && !sim.running && selIds().length > 0], ['selall', 'Selecionar tudo', 'Ctrl+A', a && ui.view === 'diagram' && !sim.running], ['mirror', 'Espelhar', 'M', a && !sim.running && selIds().length > 0], ['group', 'Agrupar', 'Ctrl+G', a && selIds().length > 1], ['ungroup', 'Desagrupar', 'Ctrl+Shift+G', a && selIds().length > 0], ['renum', 'Renumerar TAGs', '', a && !sim.running && !doc.app], ['newsheet', 'Nova folha…', '', a && !sim.running], ['anntext', 'Inserir texto', '', a && !sim.running], ['annrect', 'Inserir retângulo', '', a && !sim.running], ['annell', 'Inserir elipse', '', a && !sim.running], ['annline', 'Inserir linha', '', a && !sim.running], ['symed', 'Editor de símbolos…', '', true], ['elmtimp', 'Importar símbolo .elmt…', '', true]]],
-    ['Exibir', [['side', 'Barra lateral', 'Ctrl+B', true, !P.sideOff], ['dock', 'Fixar barra lateral', '', true, !!P.docked], ['insp', 'Inspetor de propriedades', 'Ctrl+J', a, !!ui.inspOpen], ['nav', 'Navegação inferior', '', true, P.nav !== 'off'], ['fit', 'Enquadrar folha', '', a && ui.view === 'diagram'], ['vm:tech', 'Modo Técnico', 'Alt+Shift+1', true, ui.vmode === 'tech'], ['vm:edu', 'Modo Didático', 'Alt+Shift+2', true, ui.vmode === 'edu'], ['vm:sim', 'Modo Simulação', 'Alt+Shift+3', true, ui.vmode === 'sim'], ['theme', isDark() ? 'Tema claro' : 'Tema escuro', '', true]]],
+    ['Exibir', [['side', 'Barra lateral', 'Ctrl+B', true, !P.sideOff], ['dock', 'Fixar barra lateral', '', true, !!P.docked], ['insp', 'Inspetor de propriedades', 'Ctrl+J', a, !!ui.inspOpen], ['anpanel', 'Painel de numeração', '', true, anPanelPrefs().open], ['nav', 'Navegação inferior', '', true, P.nav !== 'off'], ['fit', 'Enquadrar folha', '', a && ui.view === 'diagram'], ['vm:tech', 'Modo Técnico', 'Alt+Shift+1', true, ui.vmode === 'tech'], ['vm:edu', 'Modo Didático', 'Alt+Shift+2', true, ui.vmode === 'edu'], ['vm:sim', 'Modo Simulação', 'Alt+Shift+3', true, ui.vmode === 'sim'], ['theme', isDark() ? 'Tema claro' : 'Tema escuro', '', true]]],
     ['Área de trabalho', WS.filter(w => wsAllowed(w.k)).map(w => ['ws:' + w.k, w.n, 'Alt+' + (WS.indexOf(w) + 1), true, currentWorkspace() === w.k])],
     ['Simulação', [['run', sim.running ? 'Parar simulação' : 'Iniciar simulação', 'Espaço', a], ['monitor', 'Monitoramento e diagnóstico', '', true]]],
     ['Ajuda', [['keys', 'Atalhos do teclado', '', true], ['help', 'Como usar', '', true]]],
@@ -12283,7 +12304,7 @@ function wsRunCmd(k) {
     file: () => $('#bFile').click(), save: () => saveProjectFile(), pdf: () => openPdfDialog(), tags: () => { if (ui.v3on) set3D(false); ui.view = 'tags'; render(); }, home: () => setWorkspace('core'),
     undo: () => undo(), redo: () => redo(), selall: () => { selectAll(); render(); }, newsheet: () => { ui.view = 'diagram'; render(); addSheetDialog(); },
     side: () => wsToggleSide(), dock: () => WsPrefs.set({ docked: !P.docked }), insp: () => wsToggleInspector(), nav: () => WsPrefs.set({ nav: P.nav === 'off' ? 'auto' : 'off' }), fit: () => fit(), theme: () => $('#bTheme').click(),
-    modality: () => modalityDialog(), run: () => $('#bRun').click(), monitor: () => setWorkspace('sim'), keys: () => wsShortcuts(), help: () => openHelp(),
+    modality: () => modalityDialog(), anpanel: () => anTogglePanel(), anmgr: () => anManager('cond'), run: () => $('#bRun').click(), monitor: () => setWorkspace('sim'), keys: () => wsShortcuts(), help: () => openHelp(),
   }[k] || (() => {}))();
 }
 const WS_KEYS = [['Alt+1 … Alt+6', 'Áreas: Elétrica, CLP, HMI, 3D, Simulação, VOLT CORE'], ['Alt+M', 'Menu global'], ['Ctrl+B', 'Mostrar/ocultar a barra lateral'], ['Ctrl+J', 'Mostrar/ocultar o inspetor'],
@@ -14533,7 +14554,190 @@ if (matchMedia('(max-width: 1100px)').matches) ui.inspOpen = false;
 render();
 requestAnimationFrame(fit);
 window.addEventListener('resize', () => fit());
-window.__va = { AN_KINDS, AN_POLICY, AN_STATUS, AN_PART, AN_LIM, anPartSan, anSchemeSan, anSan, anDefault, anCfg, anScheme, anAlphaInc, anPad, anStep, anLabel, anRun, anPreview, anFormula, anParts, anCtx, pdfFmtSan, pdfCfg, pdfFmtOf, sheetOutPlan, sheetOutPages, sheetMinText, pdfLegib, PDF_OUT, PDF_MODES, openPdfDialog, tbHash, tbFromTitleblock, tbParseTitleblock, tbToTitleblock, tbTitleblockFile, tbQetPlan, tbSvgClean, TB_MAXR, tbNormalize, tbCellAt, tbCellsIn, tbExpand, tbInsRow, tbDelRow, tbInsCol, tbDelCol, tbMerge, tbSplit, tbCopy, tbPaste, tbClear, tbCheck, tbBlank, tbLib, tbLibSave, tbLogoOf, tbeOpen, tbeState: () => TBE, TB_VAR_HELP, tbUsedVars, tbPreviewHTML, projectPropsDialog, metaLoc, TB_BUILTIN, sanitizeTbt, sanitizeTpl, tbTplOf, tbVars, tbResolve, tbLayout, tbRenderSVG, SHEET_MODELS, sheetModelApply, sheetModelOf, sheetModelThumb, sheetModelDialog, sheetModelCheck, sheetMarginsPx, sheetTbOf, sheetRulH, sheetRulV, TB_POS, TB_LIM, AREA_MARGIN, stampSideSVG, areaDialog, areaCheck, areaPaperCell, sheetAreaOf, sheetAreaSync, sheetAreaMigrate, AREA_CELL, printSheetsHTML, sheetModel, sheetRowName, SHEET_M, SHEET_STAMP, SHEET_CUSTOM, compRect, gridLoc, crossRefs, sheetZones, sheetResizeCheck, sheetIssues, sheetCell, sheetBaseDims, sheetFmt, sheetExtInfo, sheetMMTxt, SHEET_MIN, SHEET_MAXMM, discOfKey, SIM_STATUS, SIM_LABEL, simStatusOfType, simStatusOfKey, simStatusOfComp, simStatusText, simUnsupported, LibUI, qetGridAlign, sheetGeom, stampFit, sheetOverflow, sheetPagePlan, sheetPage, PDF_FITS, frameSVG, labelLayout, SHEET_MAXC, SHEET_MAXR, QLAB_EXT, sheetDims, FEATURES, LIB_PRINCIPAL, LIB_TITLE, libPrincipalOf, libHiddenSet, libHidden, libVisible, libCanon, libApplyPrincipal, setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
+// =====================================================================
+// Tarefa 5-B · Painel "Numeração" e gerenciador de regras (ainda sem renumerar nada: isso começa na T5-C)
+// Preferência do painel (aberto, encaixe, posição) fica no navegador (va.an.panel) — é da interface, não do projeto.
+// =====================================================================
+function anPanelPrefs(patch) {
+  const D = { open: false, dock: 'right', x: 80, y: 120 }; let o = {};
+  try { o = JSON.parse(localStorage.getItem('va.an.panel') || '{}') || {}; } catch (e) { o = {}; }
+  o = { ...D, ...o }; if (!['right', 'left', 'float'].includes(o.dock)) o.dock = 'right';
+  o.x = Number.isFinite(+o.x) ? Math.round(+o.x) : D.x; o.y = Number.isFinite(+o.y) ? Math.round(+o.y) : D.y; o.open = o.open === true;
+  if (patch) { o = { ...o, ...patch }; try { localStorage.setItem('va.an.panel', JSON.stringify({ open: !!o.open, dock: o.dock, x: o.x, y: o.y })); } catch (e) {} }
+  return o;
+}
+function anLocked() { return !Session.active ? 'Abra um projeto.' : doc.app ? 'Exemplo/exercício: as TAGs e números são usados pela aplicação; as regras ficam só para consulta.' : sim.running ? 'Pare a simulação para mudar a numeração.' : ''; }
+function anCounter(s) { const i = s.parts.findIndex(p => AN_PART[p.t].n); return i < 0 ? null : s.parts[i]; }
+function anCurCtx() { const sh = doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]; return anCtx(doc, sh, { prefix: 'K', c: 1, l: 'A' }); }
+// "Próximo": o que um item novo receberia agora (pula números/TAGs já usados; folha = próxima folha a ser criada)
+function anNextLabel(kind, s, builtin) {
+  if (kind === 'cond') return builtin ? String(nextWireNo()) : anRun(s, [anCurCtx()], { taken: doc.wires.map(w => String(w.no)), unique: true }).labels[0];
+  if (kind === 'elem') return anRun(s, [anCurCtx()], { taken: doc.comps.map(c => c.tag).filter(Boolean), unique: true }).labels[0];
+  const m = doc.meta || {}; return anRun(s, [{ id: doc.sheets.length + 1, F: String(doc.sheets.length + 1), M: m.plant || '', LM: m.loc || '', sheet: '_novo' }]).labels[0];
+}
+function anRowInfo(kind) {
+  const c = anCfg(doc, kind), s = anScheme(doc, kind), P = anCounter(s);
+  return { cfg: c, s, cur: !c.cur ? 'auto' : P ? (AN_PART[P.t].n === 2 ? P.v : anPad(P.v, P)) : '—', inc: !c.cur ? (kind === 'folio' ? '—' : 1) : P ? P.inc : '—', next: anNextLabel(kind, s, !c.cur) || '—', builtin: !c.cur };
+}
+function anPanelHTML() {
+  const lock = anLocked();
+  const rows = Object.entries(AN_KINDS).map(([k, l]) => { const R = anRowInfo(k);
+    return `<div class="anrow" data-ankind="${k}"><div class="anrh"><b>${l}</b><span class="muted small">${esc(AN_POLICY[R.cfg.policy])}</span></div>
+      <label class="anSr" for="anPick_${k}">Regra de ${l.toLowerCase()}</label><select id="anPick_${k}" data-anpick="${k}" ${lock ? 'disabled' : ''}><option value="">Padrão (comportamento atual)</option>${Object.entries(R.cfg.schemes).map(([id, s]) => `<option value="${esc(id)}" ${id === R.cfg.cur ? 'selected' : ''}>${esc(s.title)}</option>`).join('')}</select>
+      <dl class="anvals"><div><dt>Atual</dt><dd class="mono" data-anv="cur">${esc(R.cur)}</dd></div><div><dt>Incremento</dt><dd class="mono" data-anv="inc">${esc(R.inc)}</dd></div><div><dt>Próximo</dt><dd class="mono" data-anv="next">${esc(R.next)}</dd></div></dl>
+      <div class="row" style="gap:6px"><button class="btn sm" data-anreset="${k}" ${lock || R.builtin ? 'disabled' : ''} title="Volta os contadores da regra ao valor inicial">Restaurar</button><button class="btn sm" data-ancfg="${k}">Configurar…</button></div></div>`; }).join('');
+  return `<div class="anhead" data-andrag><b>Numeração</b><span class="row" style="gap:2px">
+    <button class="btn sm" data-andock="left" title="Encaixar à esquerda" aria-label="Encaixar à esquerda">⇤</button><button class="btn sm" data-andock="float" title="Flutuante (arraste pelo título)" aria-label="Flutuante">⧉</button><button class="btn sm" data-andock="right" title="Encaixar à direita" aria-label="Encaixar à direita">⇥</button><button class="btn sm" data-anclose aria-label="Fechar painel">×</button></span></div>
+    <div class="anbody">${lock ? `<p class="muted small" id="anLock" style="margin:0 0 6px">${esc(lock)}</p>` : ''}${rows}
+    <p class="muted small" style="margin:6px 0 0">A regra escolhida vale para os próximos itens. Renumerar e aplicar a itens existentes chega nas próximas fases.</p></div>`;
+}
+function anPanelEl() {
+  let el = document.getElementById('anDock'); if (el) return el;
+  el = document.createElement('aside'); el.id = 'anDock'; el.className = 'andock'; el.setAttribute('role', 'complementary'); el.setAttribute('aria-label', 'Painel de numeração automática'); el.hidden = true; document.body.appendChild(el);
+  el.addEventListener('change', ev => { const s = ev.target.closest('[data-anpick]'); if (s) anSetCur(s.dataset.anpick, s.value); });
+  el.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b || b.disabled) return;
+    if (b.dataset.anreset) anResetCounters(b.dataset.anreset); else if (b.dataset.ancfg) anManager(b.dataset.ancfg); else if (b.dataset.andock) { anPanelPrefs({ dock: b.dataset.andock }); anPanelSync(); } else if (b.hasAttribute('data-anclose')) anTogglePanel(false); });
+  el.addEventListener('pointerdown', ev => { const h = ev.target.closest('[data-andrag]'); if (!h || ev.target.closest('button') || anPanelPrefs().dock !== 'float') return;
+    const r = el.getBoundingClientRect(), ox = ev.clientX - r.left, oy = ev.clientY - r.top; h.setPointerCapture(ev.pointerId);
+    const mv = e => { const x = Math.max(0, Math.min(innerWidth - 80, e.clientX - ox)), y = Math.max(0, Math.min(innerHeight - 40, e.clientY - oy)); el.style.left = x + 'px'; el.style.top = y + 'px'; };
+    const up = e => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); anPanelPrefs({ x: parseInt(el.style.left) || 0, y: parseInt(el.style.top) || 0 }); };
+    h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); });
+  return el;
+}
+function anPanelSync() {
+  const P = anPanelPrefs(), show = P.open && Session.active && ui.view === 'diagram';
+  let el = document.getElementById('anDock'); if (!el && !show) return; el = anPanelEl();
+  el.hidden = !show; if (!show) return;
+  const f = document.activeElement && el.contains(document.activeElement) ? document.activeElement.id || (document.activeElement.dataset && document.activeElement.dataset.andock) : null;
+  el.dataset.dock = P.dock; el.innerHTML = anPanelHTML();
+  if (P.dock === 'float' && innerWidth > 600) { el.style.left = Math.max(0, Math.min(innerWidth - 80, P.x)) + 'px'; el.style.top = Math.max(0, Math.min(innerHeight - 40, P.y)) + 'px'; } else { el.style.left = ''; el.style.top = ''; }
+  if (f) { const g = document.getElementById(f) || el.querySelector(`[data-andock="${f}"]`); if (g) g.focus(); }
+}
+function anTogglePanel(force) { const open = typeof force === 'boolean' ? force : !anPanelPrefs().open; anPanelPrefs({ open }); if (open && Session.active && ui.view !== 'diagram') { ui.view = 'diagram'; render(); } else anPanelSync(); return open; }
+// ---- alterações no projeto (cada uma = um passo de desfazer) ----
+function anApplyCfg(next) {   // next: doc.autonum novo; grava só se mudou; limpa referências a regras excluídas
+  const before = JSON.stringify(doc.autonum || null), a = anSan(next);
+  const fs = new Set(Object.keys(((a || {}).folio || {}).schemes || {})), es = new Set(Object.keys(((a || {}).elem || {}).schemes || {}));
+  let refs = 0; for (const sh of doc.sheets) if (sh.an && !fs.has(sh.an)) refs++; for (const c of doc.comps) if (c.an && !es.has(c.an)) refs++;
+  if (JSON.stringify(a || null) === before && !refs) return false;
+  if (a) doc.autonum = a; else delete doc.autonum;
+  for (const sh of doc.sheets) if (sh.an && !fs.has(sh.an)) delete sh.an;
+  for (const c of doc.comps) if (c.an && !es.has(c.an)) delete c.an;
+  commit(); render(); return true;
+}
+const anClone = () => JSON.parse(JSON.stringify(doc.autonum || {}));
+function anSetCur(kind, id) { if (anLocked() || !AN_KINDS[kind]) return false; const a = anClone(); a[kind] = a[kind] || { schemes: {} }; if (id) { if (!(a[kind].schemes || {})[id]) return false; a[kind].cur = id; } else delete a[kind].cur; return anApplyCfg(a); }
+function anResetParts(parts) { return parts.map(p => { const P = AN_PART[p.t]; if (!P.n) return p; return { ...p, v: P.n === 2 ? (p.init || 'a') : p.t === 'wrap' ? 0 : (p.init ?? 1) }; }); }
+function anResetCounters(kind) { if (anLocked()) return false; const a = anClone(), c = a[kind]; if (!c || !c.cur || !c.schemes[c.cur]) return false; c.schemes[c.cur].parts = anResetParts(c.schemes[c.cur].parts); const ok = anApplyCfg(a); if (ok) flashInfo(`${AN_KINDS[kind]}: contadores da regra "${c.schemes[c.cur].title}" voltaram ao valor inicial.`); return ok; }
+// ---- gerenciador de regras ----
+const AN_ALLOWED = {
+  cond: ['string', 'unit', 'ten', 'hundred', 'unitfolio', 'tenfolio', 'hundredfolio', 'wrap', 'alpha', 'idfolio', 'folio', 'plant', 'locmach'],
+  elem: ['string', 'unit', 'ten', 'hundred', 'unitfolio', 'tenfolio', 'hundredfolio', 'wrap', 'alpha', 'idfolio', 'folio', 'plant', 'locmach', 'elementline', 'elementcolumn', 'elementprefix'],
+  folio: ['string', 'unit', 'ten', 'hundred', 'wrap', 'alpha', 'plant', 'locmach'],
+};
+let ANM = null;   // estado do gerenciador aberto: { kind, sel, W (cópia de trabalho), del }
+function anNewId(W, kind) { const used = new Set(Object.keys(((W[kind] || {}).schemes) || {})); let i = used.size + 1, id; do { id = 'r' + (i++); } while (used.has(id)); return id; }
+function anUses(kind, id) { return kind === 'folio' ? doc.sheets.filter(s => s.an === id).length : kind === 'elem' ? doc.comps.filter(c => c.an === id).length : 0; }
+function anManager(kind = 'cond') {
+  if (!Session.active || !AN_KINDS[kind]) return;
+  const W = anClone(); for (const k of Object.keys(AN_KINDS)) W[k] = W[k] || { schemes: {} }, W[k].schemes = W[k].schemes || {};
+  ANM = { kind, sel: W[kind].cur || '', W, del: null, err: '' };
+  openModal(`<div id="anMgr"></div>`, 'wide'); anMgrRender();
+}
+function anMgrPartRow(p, i, n, ro) {
+  const P = AN_PART[p.t], num = P.n === 1, opts = AN_ALLOWED[ANM.kind].concat(AN_ALLOWED[ANM.kind].includes(p.t) ? [] : [p.t]);
+  const inp = (f, val, attrs, show) => show ? `<input data-anp="${i}|${f}" value="${esc(val ?? '')}" aria-label="${f} da parte ${i + 1}" ${attrs} ${ro ? 'disabled' : ''}>` : '<span class="muted">—</span>';
+  return `<tr><td><select data-anp="${i}|t" aria-label="Tipo da parte ${i + 1}" ${ro || P.ro ? 'disabled' : ''}>${opts.map(t => `<option value="${t}" ${t === p.t ? 'selected' : ''}>${esc(AN_PART[t].l)}</option>`).join('')}</select></td>
+    <td>${inp('v', p.v, p.t === 'string' ? 'maxlength="40" placeholder="texto"' : P.n === 2 ? 'maxlength="4" style="width:60px"' : 'inputmode="numeric" style="width:72px"', p.t === 'string' || !!P.n)}</td>
+    <td>${inp('inc', p.inc, 'inputmode="numeric" style="width:56px"', !!P.n)}</td>
+    <td>${inp('init', p.init, P.n === 2 ? 'maxlength="4" style="width:56px"' : 'inputmode="numeric" style="width:56px"', !!P.per)}</td>
+    <td>${inp('mod', p.mod, 'inputmode="numeric" style="width:56px"', p.t === 'wrap')}</td>
+    <td>${inp('fmt', p.fmt, 'maxlength="6" placeholder="00" style="width:64px"', num)}</td>
+    <td class="annw"><button class="btn sm" data-anmv="${i}|-1" ${ro || i === 0 ? 'disabled' : ''} aria-label="Subir parte ${i + 1}">↑</button><button class="btn sm" data-anmv="${i}|1" ${ro || i === n - 1 ? 'disabled' : ''} aria-label="Descer parte ${i + 1}">↓</button><button class="btn sm" data-anrm="${i}" ${ro || n < 2 ? 'disabled' : ''} aria-label="Remover parte ${i + 1}">×</button></td></tr>`;
+}
+function anMgrRender() {
+  const host = document.getElementById('anMgr'); if (!host || !ANM) return;
+  const { kind, W } = ANM, C = W[kind], lock = anLocked(), ids = Object.keys(C.schemes), sel = ANM.sel && C.schemes[ANM.sel] ? ANM.sel : '';
+  ANM.sel = sel; const S = sel ? C.schemes[sel] : anDefault(kind), ro = !sel || !!lock;
+  let prev = [], fx = '', warn = '';
+  try { const sch = anSchemeSan(S) || S, base = anCurCtx(), ctxs = Array.from({ length: 5 }, (_, i) => kind === 'folio' ? { ...base, id: i + 1, sheet: 'p' + i } : { ...base, prefix: kind === 'elem' ? ['K', 'K', 'S', 'K', 'H'][i] : '' }); prev = anRun(sch, ctxs).labels; fx = anFormula(sch.parts); } catch (e) { prev = []; }
+  if (sel && kind !== 'folio' && !S.parts.some(p => AN_PART[p.t].n)) warn = 'Esta regra não tem contador: todos os itens receberiam o mesmo texto.';
+  const uses = sel ? anUses(kind, sel) : 0;
+  host.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><p class="title-lg" style="margin:0">Regras de numeração</p><button class="btn" data-close>Fechar</button></div>
+    <div class="antabs" role="tablist">${Object.entries(AN_KINDS).map(([k, l]) => `<button class="btn sm${k === kind ? ' act' : ''}" role="tab" aria-selected="${k === kind}" data-antab="${k}">${l}</button>`).join('')}</div>
+    ${lock ? `<p class="muted small" id="anMgrLock">${esc(lock)}</p>` : ''}
+    <div class="anmgr">
+      <div class="anlist"><p class="muted small" style="margin:0 0 4px">Regras de ${AN_KINDS[kind].toLowerCase()}</p>
+        <div role="listbox" aria-label="Regras" id="anList"><button class="anli${!sel ? ' act' : ''}" role="option" aria-selected="${!sel}" data-ansel="">Padrão <span class="muted small">(comportamento atual${!C.cur ? ' · em uso' : ''})</span></button>${ids.map(id => `<button class="anli${id === sel ? ' act' : ''}" role="option" aria-selected="${id === sel}" data-ansel="${esc(id)}">${esc(C.schemes[id].title)}${C.cur === id ? ' <span class="muted small">(em uso)</span>' : ''}</button>`).join('')}</div>
+        <div class="row wrap" style="gap:4px;margin-top:6px"><button class="btn sm" id="anNew" ${lock || ids.length >= AN_LIM.schemes ? 'disabled' : ''}>Nova</button><button class="btn sm" id="anDup" ${lock || ids.length >= AN_LIM.schemes ? 'disabled' : ''}>Duplicar</button><button class="btn sm" id="anDel" ${lock || !sel ? 'disabled' : ''}>${ANM.del === sel && sel ? 'Confirmar exclusão' : 'Excluir'}</button><button class="btn sm" id="anUse" ${lock || C.cur === sel ? 'disabled' : ''}>Usar esta regra</button></div>
+        ${ANM.del === sel && sel ? `<p class="small" role="alert" id="anDelMsg" style="color:var(--warn)">Excluir "${esc(S.title)}"?${uses ? ` ${uses} ${kind === 'folio' ? 'folha(s)' : 'elemento(s)'} usam esta regra e voltarão ao padrão.` : ''} Clique de novo para confirmar.</p>` : ''}
+        <div class="anset"><label for="anPol">Política de atualização</label><select id="anPol" ${lock ? 'disabled' : ''}>${Object.entries(AN_POLICY).map(([k, l]) => `<option value="${k}" ${(C.policy || 'both') === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        ${kind !== 'folio' ? `<label class="chk"><input type="checkbox" id="anFrz" ${C.freezeNew ? 'checked' : ''} ${lock ? 'disabled' : ''}> Congelar ${kind === 'cond' ? 'números de condutores' : 'TAGs de elementos'} novos</label>` : ''}
+        <label for="anStat">Status do projeto (informativo)</label><select id="anStat" ${lock ? 'disabled' : ''}><option value="">—</option>${Object.entries(AN_STATUS).map(([k, l]) => `<option value="${k}" ${W.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+        <p class="muted small" style="margin:6px 0 0">${{ both: 'Novos itens recebem número pela regra; a renumeração atua nos existentes.', new: 'Só itens novos são numerados; a renumeração fica desligada.', existing: 'Itens novos ficam sem número; a renumeração atua nos existentes.', off: 'Nada é numerado automaticamente; números digitados continuam valendo.' }[C.policy || 'both']}</p>
+      </div>
+      <div class="aned">
+        <div class="cfg" style="grid-template-columns:90px 1fr"><label for="anTitle">Nome</label><input id="anTitle" value="${esc(S.title)}" maxlength="40" ${ro ? 'disabled' : ''}></div>
+        ${kind === 'elem' ? `<label class="chk" style="margin:6px 0"><input type="checkbox" id="anPerPrefix" ${S.perPrefix ? 'checked' : ''} ${ro ? 'disabled' : ''}> Contar separado para cada prefixo (K1, K2, S1…)</label>` : ''}
+        <div class="antbl"><table><thead><tr><th>Tipo</th><th>Valor</th><th>Incremento</th><th>Inicial</th><th>Módulo</th><th>Formato</th><th></th></tr></thead><tbody>${S.parts.map((p, i) => anMgrPartRow(p, i, S.parts.length, ro)).join('')}</tbody></table></div>
+        <div class="row wrap" style="gap:6px;margin-top:6px"><button class="btn sm" id="anAdd" ${ro || S.parts.length >= AN_LIM.parts ? 'disabled' : ''}>+ Parte</button>${!sel ? '<span class="muted small">A regra padrão não é editável: use Duplicar para criar uma regra a partir dela.</span>' : ''}</div>
+        <p class="small" style="margin:10px 0 2px"><b>Prévia:</b> <span class="mono" id="anPrev">${prev.map(esc).join(' · ') || '—'}</span></p>
+        <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><label class="muted small" for="anFx">Fórmula (.qet)</label><input id="anFx" class="mono" value="${esc(fx)}" maxlength="120" style="flex:1;min-width:160px" ${ro ? 'disabled' : ''}><button class="btn sm" id="anFxGo" ${ro ? 'disabled' : ''}>Montar pela fórmula</button></div>
+        <p class="muted small" style="margin:6px 0 0">Valor = próximo número a ser dado · Inicial = onde o contador recomeça a cada folha · Módulo = ciclo (0 = sem ciclo) · Formato = zeros para o mínimo de dígitos.</p>
+        ${warn ? `<p class="small" id="anWarn" style="color:var(--warn)">${esc(warn)}</p>` : ''}
+        ${ANM.err ? `<p class="small" role="alert" id="anErr" style="color:var(--stop)">${esc(ANM.err)}</p>` : ''}
+      </div></div>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" data-close id="anCancel">Cancelar</button><button class="btn pri" id="anSave" ${lock ? 'disabled' : ''}>Salvar</button></div>`;
+}
+function anMgrScheme() { const C = ANM.W[ANM.kind]; return ANM.sel ? C.schemes[ANM.sel] : null; }
+function anMgrField(i, f, val) {
+  const S = anMgrScheme(); if (!S) return; const p = S.parts[i]; if (!p) return;
+  if (f === 't') { S.parts[i] = anPartSan({ t: val, v: val === p.t ? p.v : undefined }) || p; return; }
+  if (val === '' && f !== 'v') { delete p[f]; return; }
+  p[f] = f === 'v' && (p.t === 'string' || AN_PART[p.t].n === 2) ? val : f === 'fmt' || (f === 'init' && AN_PART[p.t].n === 2) ? val : +val;
+  const q = anPartSan(p); if (q) S.parts[i] = q;
+}
+document.addEventListener('click', ev => {
+  const host = document.getElementById('anMgr'); if (!host || !ANM || !host.contains(ev.target)) return;
+  const b = ev.target.closest('button'); if (!b || b.disabled) return;
+  const C = ANM.W[ANM.kind], S = anMgrScheme(); ANM.err = '';
+  if (b.dataset.antab) { ANM.kind = b.dataset.antab; ANM.sel = ANM.W[ANM.kind].cur || ''; ANM.del = null; }
+  else if (b.dataset.ansel !== undefined) { ANM.sel = b.dataset.ansel; ANM.del = null; }
+  else if (b.id === 'anNew' || b.id === 'anDup') { const id = anNewId(ANM.W, ANM.kind), base = b.id === 'anDup' ? (S || anDefault(ANM.kind)) : { title: 'Nova regra', parts: ANM.kind === 'elem' ? [{ t: 'elementprefix' }, { t: 'unit', v: 1, inc: 1 }] : [{ t: 'unit', v: 1, inc: 1 }] };
+    C.schemes[id] = JSON.parse(JSON.stringify({ ...base, title: b.id === 'anDup' ? (base.title + ' (cópia)').slice(0, 40) : base.title })); ANM.sel = id; ANM.del = null; }
+  else if (b.id === 'anDel' && S) { if (ANM.del !== ANM.sel) ANM.del = ANM.sel; else { delete C.schemes[ANM.sel]; if (C.cur === ANM.sel) delete C.cur; ANM.sel = C.cur || ''; ANM.del = null; } }
+  else if (b.id === 'anUse') { if (ANM.sel) C.cur = ANM.sel; else delete C.cur; }
+  else if (b.id === 'anAdd' && S) S.parts.push({ t: 'string', v: '' });
+  else if (b.dataset.anmv && S) { const [i, d] = b.dataset.anmv.split('|').map(Number), j = i + d; if (S.parts[j]) [S.parts[i], S.parts[j]] = [S.parts[j], S.parts[i]]; }
+  else if (b.dataset.anrm && S && S.parts.length > 1) S.parts.splice(+b.dataset.anrm, 1);
+  else if (b.id === 'anFxGo' && S) { const ps = anParts(document.getElementById('anFx').value); if (ps.length) S.parts = ps.filter(p => AN_ALLOWED[ANM.kind].includes(p.t)); if (!S.parts.length) S.parts = [{ t: 'unit', v: 1, inc: 1 }]; }
+  else if (b.id === 'anSave') return anMgrSave();
+  else return;
+  anMgrRender(); const f = b.id && document.getElementById(b.id); if (f && !f.disabled) f.focus();
+});
+document.addEventListener('change', ev => {
+  const host = document.getElementById('anMgr'); if (!host || !ANM || !host.contains(ev.target)) return;
+  const t = ev.target, C = ANM.W[ANM.kind], S = anMgrScheme();
+  if (t.dataset.anp) { const [i, f] = t.dataset.anp.split('|'); anMgrField(+i, f, t.value); }
+  else if (t.id === 'anTitle' && S) S.title = t.value.replace(/[<>"'`]/g, '').slice(0, 40);
+  else if (t.id === 'anPerPrefix' && S) { if (t.checked) S.perPrefix = true; else delete S.perPrefix; }
+  else if (t.id === 'anPol') C.policy = t.value;
+  else if (t.id === 'anFrz') { if (t.checked) C.freezeNew = true; else delete C.freezeNew; }
+  else if (t.id === 'anStat') { if (t.value) ANM.W.status = t.value; else delete ANM.W.status; }
+  else return;
+  const id = t.id || null, ap = t.dataset.anp; anMgrRender(); const g = id ? document.getElementById(id) : ap ? document.querySelector(`[data-anp="${ap}"]`) : null; if (g) g.focus();
+});
+function anMgrSave() {
+  if (!ANM || anLocked()) return false;
+  for (const k of Object.keys(AN_KINDS)) for (const [id, s] of Object.entries(ANM.W[k].schemes)) {
+    if (!String(s.title || '').trim()) { ANM.kind = k; ANM.sel = id; ANM.err = 'Dê um nome à regra.'; anMgrRender(); return false; }
+    const dup = Object.entries(ANM.W[k].schemes).find(([j, o]) => j !== id && o.title.trim().toLowerCase() === s.title.trim().toLowerCase());
+    if (dup) { ANM.kind = k; ANM.sel = id; ANM.err = `Já existe uma regra de ${AN_KINDS[k].toLowerCase()} chamada "${s.title}".`; anMgrRender(); return false; }
+  }
+  const ch = anApplyCfg(ANM.W); ANM = null; closeModal(); flashInfo(ch ? 'Regras de numeração salvas (Ctrl+Z desfaz).' : 'Nenhuma alteração nas regras.'); return ch;
+}
+
+window.__va = { histIdx: () => hist.idx, anPanelPrefs, anPanelSync, anTogglePanel, anPanelHTML, anRowInfo, anSetCur, anResetCounters, anResetParts, anApplyCfg, anManager, anMgrSave, anMgrState: () => ANM, AN_ALLOWED, anLocked, AN_KINDS, AN_POLICY, AN_STATUS, AN_PART, AN_LIM, anPartSan, anSchemeSan, anSan, anDefault, anCfg, anScheme, anAlphaInc, anPad, anStep, anLabel, anRun, anPreview, anFormula, anParts, anCtx, pdfFmtSan, pdfCfg, pdfFmtOf, sheetOutPlan, sheetOutPages, sheetMinText, pdfLegib, PDF_OUT, PDF_MODES, openPdfDialog, tbHash, tbFromTitleblock, tbParseTitleblock, tbToTitleblock, tbTitleblockFile, tbQetPlan, tbSvgClean, TB_MAXR, tbNormalize, tbCellAt, tbCellsIn, tbExpand, tbInsRow, tbDelRow, tbInsCol, tbDelCol, tbMerge, tbSplit, tbCopy, tbPaste, tbClear, tbCheck, tbBlank, tbLib, tbLibSave, tbLogoOf, tbeOpen, tbeState: () => TBE, TB_VAR_HELP, tbUsedVars, tbPreviewHTML, projectPropsDialog, metaLoc, TB_BUILTIN, sanitizeTbt, sanitizeTpl, tbTplOf, tbVars, tbResolve, tbLayout, tbRenderSVG, SHEET_MODELS, sheetModelApply, sheetModelOf, sheetModelThumb, sheetModelDialog, sheetModelCheck, sheetMarginsPx, sheetTbOf, sheetRulH, sheetRulV, TB_POS, TB_LIM, AREA_MARGIN, stampSideSVG, areaDialog, areaCheck, areaPaperCell, sheetAreaOf, sheetAreaSync, sheetAreaMigrate, AREA_CELL, printSheetsHTML, sheetModel, sheetRowName, SHEET_M, SHEET_STAMP, SHEET_CUSTOM, compRect, gridLoc, crossRefs, sheetZones, sheetResizeCheck, sheetIssues, sheetCell, sheetBaseDims, sheetFmt, sheetExtInfo, sheetMMTxt, SHEET_MIN, SHEET_MAXMM, discOfKey, SIM_STATUS, SIM_LABEL, simStatusOfType, simStatusOfKey, simStatusOfComp, simStatusText, simUnsupported, LibUI, qetGridAlign, sheetGeom, stampFit, sheetOverflow, sheetPagePlan, sheetPage, PDF_FITS, frameSVG, labelLayout, SHEET_MAXC, SHEET_MAXR, QLAB_EXT, sheetDims, FEATURES, LIB_PRINCIPAL, LIB_TITLE, libPrincipalOf, libHiddenSet, libHidden, libVisible, libCanon, libApplyPrincipal, setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
 const V97_API = { labelLayout, lastLabelLayout: () => lastLabelLayout, lblFields, LBX, AutoSave, FrameCost, lastLoadReport: () => lastLoadReport, commit: () => commit(), loadRepair, safeColor, safeImageData, stripAttrChars, qetSafe, XML_MAX, problems: () => problems() };
 const V99_API = { QB, QB_FAMILY, QetBehavior, qetBehaviorOf, qbContactState, qbMap, E6_SYM, E6_FAM, e6Profile, netInfo, compState, FEATURES, qetAutoBind, qetAutoBindDoc, qetRetag, qbGenericTag, bindBehavior, unbindBehavior, solve: resolve, visPlate };
 const V98_API = { ACTIONS, ACTION_BY, ACTION_KEYS, runAction, actionEnabled, sheetEmptyAt, sheetZones, wsRunCmd, wsOpenCtx, TREE_RAIL, closeModal, varSub, sheetExtra, sanitizeVars };

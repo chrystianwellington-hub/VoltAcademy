@@ -1,5 +1,9 @@
 # Changelog
 
+## Não publicado — Tarefa 5 · T5-B: painel Numeração e gerenciador de regras (somente Web; branch `feature/autonum-panel`)
+- Painel encaixável (esquerda/direita/flutuante, lembrado) em Exibir → Painel de numeração: regra, atual, incremento, próximo, Restaurar e Configurar para Condutor/Elemento/Folha.
+- Gerenciador (Projeto → Regras de numeração…): criar, duplicar, renomear, excluir; editor de partes com prévia e fórmula; política, congelar novos, status. Salvar = um passo de desfazer; Cancelar não altera nada. Ainda não renumera.
+
 ## Não publicado — Tarefa 5 · T5-A: motor de numeração automática (somente Web; branch `feature/autonum-engine`)
 - Motor puro de regras de numeração (texto fixo, contadores do projeto/por folha/por instalação, 2/3 dígitos, máscara de zeros, cíclico com transporte, letras, folha, instalação, localização, linha/coluna, prefixo) e conversão fórmula ⇄ partes no formato do QElectroTech.
 - Modelo opcional `doc.autonum`, `sheet.an`, `w.nf`/`c.nf`/`c.an` com sanitização; sem regras o arquivo e o comportamento ficam idênticos. Ainda sem interface.
