@@ -1,5 +1,10 @@
 # Changelog
 
+## Não publicado — Tarefa 4 · T4-B: modelos de cartucho e galeria (somente Web; branch `feature/titleblock-models`)
+- Cartucho desenhado a partir de modelos em grade (renderizador nativo único) com variáveis `%{…}` resolvidas na hora.
+- Galeria de 7 modelos de folha no "Novo projeto" (miniaturas reais), sem escolher papel; troca de modelo numa folha existente com bloqueio e desfazer.
+- Campos opcionais `doc.tbt`/`sheet.tb`; projetos sem eles idênticos.
+
 ## Não publicado — Tarefa 4 · T4-A: propriedades de folha e grade (somente Web; branch `feature/sheet-grid-props`)
 - Réguas horizontal e vertical independentes, moldura opcional, margens da área de trabalho.
 - Cartucho com posição (canto, faixa inferior, faixa lateral) e dimensão; bloqueio quando cobriria itens.
