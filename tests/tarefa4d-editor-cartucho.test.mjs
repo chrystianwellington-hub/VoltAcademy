@@ -29,7 +29,7 @@ const ops = await p.evaluate(() => {
   R = va.tbInsCol(base(), 2); out.insc = R.T.cols.length === 5 && cov(R.T) && R.T.cols[2].u === 'mm';
   R = va.tbDelCol(base(), 0); out.delc = R.T.cols.length === 3 && cov(R.T) && !R.T.cells.some(c => c.kind === 'logo');
   out.lastRow = !!va.tbDelRow(va.tbNormalize({ name: 'x', cols: [{ w: 10, u: 'mm' }], rows: [5], cells: [] }), 0).err;
-  const big = va.tbNormalize({ name: 'x', cols: [{ w: 10, u: 'mm' }], rows: Array(30).fill(5), cells: [] }); out.limit = !!va.tbInsRow(big, 0).err;
+  const big = va.tbNormalize({ name: 'x', cols: [{ w: 10, u: 'mm' }], rows: Array(va.TB_MAXR).fill(5), cells: [] }); out.limit = !!va.tbInsRow(big, 0).err;
   R = va.tbMerge(base(), { r0: 0, c0: 2, r1: 1, c1: 3 }); out.merge = cov(R.T) && R.T.cells.length === 4 && R.T.cells.some(c => c.r === 0 && c.c === 2 && c.rs === 2 && c.cs === 2 && c.value === '%{author}');
   const S = va.tbSplit(R.T, { r0: 0, c0: 2, r1: 0, c1: 2 }); out.split = cov(S.T) && S.T.cells.length === 7;
   out.expand = JSON.stringify(va.tbExpand(base(), { r0: 1, c0: 0, r1: 1, c1: 1 })) === JSON.stringify({ r0: 0, c0: 0, r1: 1, c1: 1 });   // logo mesclado puxa a linha de cima
@@ -37,14 +37,14 @@ const ops = await p.evaluate(() => {
   let T = base(), seed = 7, bad = 0; const rnd = n => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; };
   for (let i = 0; i < 300; i++) { const s = va.tbExpand(T, { r0: rnd(T.rows.length), c0: rnd(T.cols.length), r1: rnd(T.rows.length), c1: rnd(T.cols.length) }), C = JSON.parse(JSON.stringify(T));
     const f = [() => va.tbInsRow(C, rnd(C.rows.length + 1)), () => va.tbDelRow(C, s.r0, s.r1), () => va.tbInsCol(C, rnd(C.cols.length + 1)), () => va.tbDelCol(C, s.c0, s.c1), () => va.tbMerge(C, s), () => va.tbSplit(C, s), () => va.tbClear(C, s)][rnd(7)]();
-    if (!f.err) T = f.T; if (!cov(T) || T.rows.length > 30 || T.cols.length > 20 || T.cells.length > 120) bad++; }
+    if (!f.err) T = f.T; if (!cov(T) || T.rows.length > va.TB_MAXR || T.cols.length > 20 || T.cells.length > 120) bad++; }
   out.fuzz = bad === 0;
   const cp = va.tbCopy(base(), { r0: 0, c0: 1, r1: 0, c1: 1 }), P = va.tbPaste(base(), { r0: 0, c0: 3, r1: 1, c1: 3 }, cp);
   out.paste = P.n === 2 && P.T.cells.filter(c => c.c === 3).every(c => c.value === '%{projecttitle}' && c.label === 'PROJETO') && P.T.cols.length === 4;
   out.clear = va.tbClear(base(), { r0: 0, c0: 1, r1: 1, c1: 1 }).T.cells.filter(c => c.c === 1).every(c => c.kind === 'empty' && !c.value);
   return out; });
 ok('O1 inserir/remover linhas e colunas mantém a grade coberta e ajusta células mescladas que atravessam', ops.base && ops.ins && ops.del && ops.insc && ops.delc, ops);
-ok('O2 limites: não remove a última linha e não passa de 30 linhas', ops.lastRow && ops.limit, ops);
+ok('O2 limites: não remove a última linha e não passa do limite de linhas (40 desde a T4-E)', ops.lastRow && ops.limit, ops);
 ok('O3 mesclar guarda o conteúdo da primeira célula preenchida; dividir restaura células unitárias; seleção não corta mesclagem', ops.merge && ops.split && ops.expand, ops);
 ok('O4 300 operações aleatórias: grade sempre íntegra e dentro dos limites', ops.fuzz, ops);
 ok('O5 copiar/colar e limpar mexem só no conteúdo (estrutura intacta)', ops.paste && ops.clear, ops);

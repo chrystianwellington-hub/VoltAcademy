@@ -3442,13 +3442,13 @@ const TB_BUILTIN = {
     cells: [TB_LOGO(0, 0, 3), TB_CELL(0, 1, 'PROJETO', '%{projecttitle}'), TB_CELL(1, 1, 'TÍTULO DA FOLHA', '%{title}', { fs: 16, bold: true }), TB_CELL(2, 1, 'EMPRESA', '%{company}'),
       TB_CELL(0, 2, 'AUTOR', '%{author}'), TB_CELL(1, 2, 'DATA', '%{date}'), TB_CELL(2, 2, 'FOLHA · REV', '%{folio} · %{indexrev}')] }
 };
-const TB_ID = /^[A-Za-z0-9_-]{1,40}$/, TB_U = new Set(['mm', 't%', 'r%']), TB_KIND = new Set(['text', 'logo', 'empty']);
+const TB_MAXC = 20, TB_MAXR = 40, TB_ID = /^[A-Za-z0-9_-]{1,40}$/, TB_U = new Set(['mm', 't%', 'r%']), TB_KIND = new Set(['text', 'logo', 'empty']);
 const tbHas = (o, k) => !!o && typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k), TB_BAD = /^(__proto__|constructor|prototype)$/;
 const tbTxt = (v, n) => String(v == null ? '' : v).replace(/[<>"'`]/g, '').slice(0, n);
 function sanitizeTpl(t) {   // modelo vindo de arquivo: estrutura limitada, só texto simples
   if (!t || typeof t !== 'object' || !Array.isArray(t.cols) || !Array.isArray(t.rows) || !Array.isArray(t.cells)) return null;
-  const cols = t.cols.slice(0, 20).map(c => ({ w: Math.min(1000, Math.max(0, +(c && c.w) || 0)), u: TB_U.has(c && c.u) ? c.u : 'mm' })).filter(c => c.w > 0);
-  const rows = t.rows.slice(0, 30).map(v => Math.min(200, Math.max(0, +v || 0)));
+  const cols = t.cols.slice(0, TB_MAXC).map(c => ({ w: Math.min(1000, Math.max(0, +(c && c.w) || 0)), u: TB_U.has(c && c.u) ? c.u : 'mm' })).filter(c => c.w > 0);
+  const rows = t.rows.slice(0, TB_MAXR).map(v => Math.min(200, Math.max(0, +v || 0)));
   if (!cols.length || !rows.length) return null;
   const logos = {}; let nl = 0, sz = 0;   /* T4-D: logotipos do próprio modelo (até 8 imagens seguras, nomes de texto simples) */
   if (t.logos && typeof t.logos === 'object' && !Array.isArray(t.logos)) for (const [k, v] of Object.entries(t.logos)) { const n = tbTxt(k, 40).trim(), u = safeImageData(v);
@@ -3457,8 +3457,8 @@ function sanitizeTpl(t) {   // modelo vindo de arquivo: estrutura limitada, só 
   for (const c of t.cells.slice(0, 120)) { if (!c || typeof c !== 'object') continue; const r = c.r | 0, k = c.c | 0; if (r < 0 || k < 0 || r >= rows.length || k >= cols.length) continue;
     cells.push({ r, c: k, rs: Math.max(1, Math.min(rows.length - r, c.rs | 0 || 1)), cs: Math.max(1, Math.min(cols.length - k, c.cs | 0 || 1)), kind: TB_KIND.has(c.kind) ? c.kind : 'text',
       label: tbTxt(c.label, 40), showLabel: c.showLabel === true, value: tbTxt(c.value, 120), ha: ['l', 'c', 'r'].includes(c.ha) ? c.ha : 'l', va: ['t', 'm', 'b'].includes(c.va) ? c.va : 'm',
-      fs: Math.min(40, Math.max(5, +c.fs || 14)), bold: c.bold === true, ...(c.kind === 'logo' && tbHas(logos, c.logo) ? { logo: c.logo } : {}) }); }
-  return { name: tbTxt(t.name, 60) || 'Modelo', info: tbTxt(t.info, 200), cols, rows, cells, ...(nl ? { logos } : {}) };
+      fs: Math.min(40, Math.max(5, +c.fs || 14)), bold: c.bold === true, ...(c.kind === 'logo' && tbHas(logos, c.logo) ? { logo: c.logo } : {}), ...(c.name && typeof c.name === 'string' ? { name: tbTxt(c.name, 40) } : {}) }); }
+  return { name: tbTxt(t.name, 60) || 'Modelo', info: tbTxt(t.info, 200), cols, rows, cells, ...(nl ? { logos } : {}), ...(t.qet && typeof t.qet === 'string' ? { qet: tbTxt(t.qet, 120) } : {}), ...(typeof t.qh === 'string' && /^[0-9a-z]{1,16}$/.test(t.qh) ? { qh: t.qh } : {}) };   /* T4-E: nome no .qet e impressão digital do modelo importado */
 }
 function sanitizeTbt(o) { if (!o || typeof o !== 'object' || Array.isArray(o)) return undefined; const r = {}; let n = 0;
   for (const [id, t] of Object.entries(o)) { if (!TB_ID.test(id)) continue; const s = sanitizeTpl(t); if (s) { r[id] = s; if (++n >= 24) break; } } return n ? r : undefined; }
@@ -3467,7 +3467,7 @@ function tbTplOf(d, sh) { const id = sh && sh.tb; if (!id) return null; return (
 // Variáveis do cartucho: nomes no padrão %{…} do .qet; valores resolvidos na hora de desenhar (mudou o projeto/folha → cartucho atualiza)
 function tbVars(d, sh) { const m = d.meta || {}, rv = sh.rev ? { i: sh.rev } : curRev(d), amp = sh.xc > 0 || sh.xr > 0 || !!sheetAreaOf(sh);
   const date = sh.date ? sh.date.split('-').reverse().join('/') : d.dateAuto === false && d.date ? d.date : new Date().toLocaleDateString('pt-BR');
-  return { ...(d.vars || {}), ...(sh.vars || {}), projecttitle: d.project || '', title: varSub(sh.name, d, sh), description: sh.desc || d.pdesc || '', author: sh.author || d.author || '—', company: d.company || '', client: m.client || '', drawing: m.drawing || '',
+  return { filename: '', projectpath: '', projectfilename: '', saveddate: '', version: '', 'previous-folio-num': '', 'next-folio-num': '', ...(d.vars || {}), ...(sh.vars || {}), projecttitle: d.project || '', title: varSub(sh.name, d, sh), description: sh.desc || d.pdesc || '', author: sh.author || d.author || '—', company: d.company || '', client: m.client || '', drawing: m.drawing || '',
     date, folio: folioLabel(d, sh), 'folio-id': String(sheetNo(d, sh.id)), 'folio-total': String(d.sheets.length), indexrev: rv ? rv.i : '—', plant: sh.plant || m.plant || '', locmach: sh.loc || m.loc || '', format: amp ? sheetMMTxt(sh) : sheetFmt(sh) }; }
 const tbResolve = (str, V) => String(str || '').replace(/%\{([A-Za-z_][\w.-]*)\}/g, (m, k) => k in V ? V[k] : m);
 function tbLayout(T, box) {   // larguras: mm fixos → % do total → % do restante; alturas: mm, 0 = flexível; tudo cabe na caixa
@@ -3586,13 +3586,13 @@ function tbExpand(T, s) {   // seleção retangular que nunca corta uma célula 
     if (c.r < r0) { r0 = c.r; ch = true; } if (e > r1) { r1 = e; ch = true; } if (c.c < c0) { c0 = c.c; ch = true; } if (f > c1) { c1 = f; ch = true; } } }
   return { r0, c0, r1, c1 }; }
 const tbOk = T => T.cells.length > 120 ? { err: 'Limite de 120 células por modelo.' } : { T };
-function tbInsRow(T, at, h) { if (T.rows.length >= 30) return { err: 'Limite de 30 linhas por modelo.' }; at = Math.max(0, Math.min(T.rows.length, at | 0));
+function tbInsRow(T, at, h) { if (T.rows.length >= TB_MAXR) return { err: `Limite de ${TB_MAXR} linhas por modelo.` }; at = Math.max(0, Math.min(T.rows.length, at | 0));
   const ref = T.rows[Math.min(at, T.rows.length - 1)]; T.rows.splice(at, 0, h == null ? ref || 8 : h);
   for (const c of T.cells) { if (c.r >= at) c.r++; else if (c.r + c.rs > at) c.rs++; } return tbOk(tbNormalize(T)); }
 function tbDelRow(T, r0, r1 = r0) { const n = r1 - r0 + 1; if (T.rows.length - n < 1) return { err: 'O modelo precisa de ao menos uma linha.' };
   for (let r = r1; r >= r0; r--) { T.rows.splice(r, 1); T.cells = T.cells.filter(c => { if (c.r <= r && r < c.r + c.rs) { if (c.rs === 1) return false; c.rs--; } else if (c.r > r) c.r--; return true; }); }
   return tbOk(tbNormalize(T)); }
-function tbInsCol(T, at, col) { if (T.cols.length >= 20) return { err: 'Limite de 20 colunas por modelo.' }; at = Math.max(0, Math.min(T.cols.length, at | 0));
+function tbInsCol(T, at, col) { if (T.cols.length >= TB_MAXC) return { err: `Limite de ${TB_MAXC} colunas por modelo.` }; at = Math.max(0, Math.min(T.cols.length, at | 0));
   T.cols.splice(at, 0, col || { w: 20, u: 'mm' }); for (const c of T.cells) { if (c.c >= at) c.c++; else if (c.c + c.cs > at) c.cs++; } return tbOk(tbNormalize(T)); }
 function tbDelCol(T, c0, c1 = c0) { const n = c1 - c0 + 1; if (T.cols.length - n < 1) return { err: 'O modelo precisa de ao menos uma coluna.' };
   for (let k = c1; k >= c0; k--) { T.cols.splice(k, 1); T.cells = T.cells.filter(c => { if (c.c <= k && k < c.c + c.cs) { if (c.cs === 1) return false; c.cs--; } else if (c.c > k) c.c--; return true; }); }
@@ -3649,6 +3649,7 @@ function tbeOpen() {
   $('#tbeCanvas').addEventListener('dblclick', ev => { if (ev.target.closest('[data-cell]') && $('#tbeValue')) $('#tbeValue').focus(); });
   const side = $('#tbeSide'); side.addEventListener('input', tbeSideInput); side.addEventListener('change', tbeSideChange); side.addEventListener('click', tbeSideClick);
   $('#tbeUse').addEventListener('change', e => { TBE.use = e.target.checked; });
+  $('#tbeTbFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) tbeImportFile(f); });   // T4-E
   tbeRefresh();
 }
 function tbeOpenOptions() {
@@ -3658,7 +3659,7 @@ function tbeHTML() {
   const B = (k, l, t) => `<button type="button" class="btn" data-tbe="${k}" title="${esc(t || l)}">${l}</button>`;
   return `<div id="tbeRoot" class="tbe"><p class="title-lg" style="margin:0">Editor de cartucho</p>
   <div class="tbe-bar" role="toolbar" aria-label="Ferramentas do editor de cartucho">
-    <span class="tbe-grp">${B('new', 'Novo', 'Modelo em branco')}<select id="tbeOpenSel" aria-label="Modelo para abrir">${tbeOpenOptions()}</select>${B('open', 'Abrir', 'Abre o modelo escolhido na lista')}${B('saveas', 'Salvar como…', 'Salva como um novo modelo do projeto')}${B('dup', 'Duplicar', 'Cria uma cópia no projeto e passa a editá-la')}${B('lib', 'Salvar na biblioteca', 'Guarda neste navegador para usar em outros projetos')}</span>
+    <span class="tbe-grp">${B('new', 'Novo', 'Modelo em branco')}<select id="tbeOpenSel" aria-label="Modelo para abrir">${tbeOpenOptions()}</select>${B('open', 'Abrir', 'Abre o modelo escolhido na lista')}${B('saveas', 'Salvar como…', 'Salva como um novo modelo do projeto')}${B('dup', 'Duplicar', 'Cria uma cópia no projeto e passa a editá-la')}${B('lib', 'Salvar na biblioteca', 'Guarda neste navegador para usar em outros projetos')}${B('importtb', 'Abrir .titleblock…', 'Abre um modelo de cartucho do QElectroTech (arquivo .titleblock)')}${B('exporttb', 'Exportar .titleblock', 'Salva este modelo como arquivo .titleblock do QElectroTech')}<input type="file" id="tbeTbFile" accept=".titleblock,.xml,application/xml" hidden></span>
     <span class="tbe-grp">${B('undo', '↶ Desfazer', 'Desfazer (Ctrl+Z)')}${B('redo', '↷ Refazer', 'Refazer (Ctrl+Y)')}${B('cut', 'Recortar', 'Recortar o conteúdo (Ctrl+X)')}${B('copy', 'Copiar', 'Copiar o conteúdo (Ctrl+C)')}${B('paste', 'Colar', 'Colar o conteúdo (Ctrl+V)')}${B('clear', 'Limpar', 'Esvaziar as células (Delete)')}</span>
     <span class="tbe-grp">${B('rowAbove', '+ Linha acima')}${B('rowBelow', '+ Linha abaixo')}${B('rowDel', '− Linha', 'Remove as linhas selecionadas')}${B('colLeft', '+ Coluna à esq.')}${B('colRight', '+ Coluna à dir.')}${B('colDel', '− Coluna', 'Remove as colunas selecionadas')}${B('merge', 'Mesclar', 'Mescla as células selecionadas')}${B('split', 'Dividir', 'Desfaz a mesclagem')}</span>
     <span class="tbe-grp">${B('zoomOut', '−', 'Diminuir zoom')}<span id="tbeZoomLbl" class="small mono" aria-live="polite"></span>${B('zoomIn', '+', 'Aumentar zoom')}${B('fit', 'Enquadrar', 'Ajusta à janela')}${B('reset', '1:1', 'Resetar zoom (1 px do desenho = 1 px da tela)')}${B('real', 'Escala real', '1 mm do cartucho = 1 mm na tela (aproximado: depende do monitor)')}</span>
@@ -3682,7 +3683,7 @@ function tbeDrawCanvas() {
   const ck = $('#tbeCheck'); if (ck) ck.innerHTML = tbeCheckHTML(tbCheck(doc, sh, T, box));
   const dis = (k, v) => { for (const b of $$(`#tbeRoot [data-tbe="${k}"]`)) b.disabled = v; };
   dis('undo', !TBE.hist.length); dis('redo', !TBE.fut.length); dis('paste', !TBE.clip); dis('rowDel', T.rows.length - (s.r1 - s.r0 + 1) < 1); dis('colDel', T.cols.length - (s.c1 - s.c0 + 1) < 1);
-  dis('rowAbove', T.rows.length >= 30); dis('rowBelow', T.rows.length >= 30); dis('colLeft', T.cols.length >= 20); dis('colRight', T.cols.length >= 20);
+  dis('rowAbove', T.rows.length >= TB_MAXR); dis('rowBelow', T.rows.length >= TB_MAXR); dis('colLeft', T.cols.length >= 20); dis('colRight', T.cols.length >= 20);
   dis('merge', tbCellsIn(T, s).length < 2); dis('split', !tbCellsIn(T, s).some(c => c.rs > 1 || c.cs > 1));
 }
 function tbeCheckHTML(k) { const pos = i => { const c = TBE.T.cells[i]; return `${String.fromCharCode(65 + c.r % 26)}${c.c + 1}`; }, L = [];
@@ -3738,7 +3739,8 @@ function tbeSave(mode = 'save') {   // salva no projeto (um passo de desfazer do
   const T = sanitizeTpl(tbNormalize(tbClone(TBE.T))); if (!T) return tbeMsg('Modelo inválido: nada foi salvo.', true);
   doc.tbt = doc.tbt || {}; let id = mode === 'save' ? TBE.id : null;
   if (!id) { if (Object.keys(doc.tbt).length >= 24) return tbeMsg('O projeto já tem 24 modelos de cartucho: nada foi salvo.', true);
-    let n = 1; while (doc.tbt['custom-' + n]) n++; id = 'custom-' + n; if (Object.values(doc.tbt).some(t => t.name === T.name)) T.name = (T.name + ' (cópia)').slice(0, 60); }
+    let n = 1; while (doc.tbt['custom-' + n]) n++; id = 'custom-' + n; if (Object.values(doc.tbt).some(t => t.name === T.name)) T.name = (T.name + ' (cópia)').slice(0, 60);
+    if (mode !== 'save' && TBE.id) { delete T.qet; delete T.qh; } }   /* cópia de um modelo do .qet: modelo novo, não substitui o original */
   doc.tbt[id] = T; const sh = tbeSheet(); if (TBE.use && sh) sh.tb = id;
   commit(); render();
   TBE.id = id; TBE.T = tbClone(T); TBE.dirty = false; TBE.armed = ''; TBE.typing = false; TBE.sel = tbExpand(TBE.T, TBE.sel);
@@ -3755,6 +3757,10 @@ function tbeAct(k) {
     case 'open': { if (!tbeGuard('open')) return; const v = $('#tbeOpenSel').value, i = v.indexOf(':'), w = v.slice(0, i), id = v.slice(i + 1);
       const src = w === 'p' ? doc.tbt && doc.tbt[id] : w === 'b' ? TB_BUILTIN[id] : w === 'u' ? tbLib()[id] : null; if (!src) return tbeMsg('Modelo não encontrado.', true);
       tbeLoad(w === 'p' ? id : null, src); return tbeMsg(w === 'p' ? `Editando “${src.name}” do projeto.` : `Cópia de “${src.name}”: ao salvar, vira um modelo novo do projeto.`); }
+    case 'importtb': if (!tbeGuard('importtb')) return; return $('#tbeTbFile').click();
+    case 'exporttb': { const S = sanitizeTpl(tbNormalize(tbClone(T))); if (!S) return tbeMsg('Modelo inválido.', true);
+      saveBlob(new Blob([tbTitleblockFile(doc, S)], { type: 'application/xml' }), safeName(S.name) + '.titleblock', [{ description: 'Modelo de cartucho QElectroTech', accept: { 'application/xml': ['.titleblock'] } }]);
+      return tbeMsg('Exportado como .titleblock (negrito e alturas flexíveis não existem no formato do QElectroTech; viram texto normal e altura fixa).'); }
     case 'close': if (!tbeGuard('close')) return; modalGuard = null; TBE = null; return closeModal();
     case 'undo': if (!TBE.hist.length) return; TBE.fut.push(JSON.stringify(T)); TBE.T = JSON.parse(TBE.hist.pop()); TBE.dirty = true; TBE.typing = false; TBE.sel = tbExpand(TBE.T, s); return tbeRefresh();
     case 'redo': if (!TBE.fut.length) return; TBE.hist.push(JSON.stringify(T)); TBE.T = JSON.parse(TBE.fut.pop()); TBE.dirty = true; TBE.typing = false; TBE.sel = tbExpand(TBE.T, s); return tbeRefresh();
@@ -3777,6 +3783,10 @@ function tbeAct(k) {
     case 'real': TBE.zoom = 'real'; return tbeDrawCanvas();
   }
 }
+async function tbeImportFile(f) {   // T4-E: abrir .titleblock do QElectroTech no editor (vira um modelo novo ao salvar)
+  if (f.size > 10e6) return tbeMsg('Arquivo grande demais (limite 10 MB).', true);
+  try { const { T, warn } = tbParseTitleblock(await f.text()); if (!TBE) return; tbeLoad(null, T); tbeMsg(`Aberto “${T.name}” do arquivo ${f.name}. Salve para guardá-lo no projeto.${warn.length ? ' ' + warn.join(' ') : ''}`, warn.length > 0); }
+  catch (e) { tbeMsg('Não consegui abrir esse arquivo: ' + e.message, true); } }
 function tbeCanvasClick(ev) {
   const r = ev.target.closest('[data-cell]'); if (!r) return; const c = TBE.T.cells[+r.dataset.cell]; if (!c) return;
   const s = { r0: c.r, c0: c.c, r1: c.r + c.rs - 1, c1: c.c + c.cs - 1 }, a = TBE.anchor;
@@ -7451,7 +7461,7 @@ async function saveBlob(blob, name, types) {
   if (window.claude && window.claude.use) {
     const ns = dlNS || await Promise.race([dlReady, new Promise(r => setTimeout(() => r(null), 2500))]);
     if (ns) {
-      const fname = /\.(json|pdf|csv|qet|elmt|svg)$/i.test(name) ? name : name + '.json';
+      const fname = /\.(json|pdf|csv|qet|elmt|svg|titleblock)$/i.test(name) ? name : name + '.json';
       try { await ns.save({ filename: fname, data: blob }); return 'saved'; }
       catch (e) { if (e && e.code === 'declined') return 'cancel'; flashInfo(e && e.code === 'rate_limited' ? 'Já existe um pedido de download aberto. Tente de novo em instantes.' : 'Não foi possível salvar o arquivo nesta página.'); return 'cancel'; }
     }
@@ -12838,6 +12848,91 @@ function qxSummary(q) {   // inspector: o que está preservado (só leitura)
   for (const s of [...(q.x || []), ...(q.shapes || [])]) { const m = /^\s*<([A-Za-z_][\w.-]*)/.exec(s); if (m) out.push(['<' + m[1] + '>', (s.length > 1024 ? Math.round(s.length / 1024) + ' kB' : s.length + ' B') + ' de XML']); }
   return out;
 }
+// ===== Tarefa 4 · T4-E: modelo de cartucho ⇄ .titleblock / modelos embutidos no .qet =====
+// Formato XML do QElectroTech lido e escrito por implementação própria (só o formato de dados observado; nenhum código do QET).
+// Unidades: px do QET × QET_S = px do VoltAcademy; mm = px VA ÷ MM. Vãos (rowspan/colspan) do QET contam as células a mais.
+function tbHash(T) { const s = JSON.stringify({ ...T, qh: undefined }); let h = 5381; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
+const tbSlug = (s, n = 34) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, n) || 'modelo';
+const b64utf8 = s => btoa(unescape(encodeURIComponent(s)));
+function tbSvgClean(el) {   // logotipo SVG: sem scripts, objetos estranhos, eventos nem referências externas (é desenhado como imagem inerte)
+  for (const x of [...el.querySelectorAll('script,foreignObject,iframe,object,embed,audio,video')]) x.remove();
+  for (const x of [el, ...el.querySelectorAll('*')]) for (const a of [...x.attributes]) { const n = a.name.toLowerCase(), v = a.value.trim();
+    if (n.startsWith('on') || ((n === 'href' || n === 'xlink:href') && !/^(#|data:image\/(png|jpe?g|gif|webp);base64,)/i.test(v)) || /javascript:|url\(\s*['"]?\s*(?!#)/i.test(v)) x.removeAttribute(a.name); }
+  return new XMLSerializer().serializeToString(el); }
+function tbTr(el) { if (!el) return ''; const tr = xKids(el, 'translation'); if (!tr.length) return el.textContent.trim();
+  const by = l => tr.find(t => t.getAttribute('lang') === l); return (by('pt_BR') || by('pt') || by('en') || tr[0]).textContent.replace(/\r\n?/g, '\n'); }
+const tbQVar = s => String(s || '').replace(/%(?!\{)([A-Za-z][\w-]*)/g, '%{$1}');   // %author (forma antiga) → %{author}
+function tbQUnit(x) { let m; x = x.trim();
+  if ((m = /^([tr])(\d+(?:\.\d+)?)%$/.exec(x))) return { w: +m[2], u: m[1] + '%' };
+  if ((m = /^(\d+(?:\.\d+)?)(px)?$/.exec(x))) return { w: Math.round(+m[1] * QET_S / MM * 1e4) / 1e4, u: 'mm' };
+  return null; }
+function tbFromTitleblock(tpl) {   // <titleblocktemplate> → { T (saneado e normalizado), warn[] }
+  const warn = []; if (!tpl || tpl.tagName !== 'titleblocktemplate') throw new Error('raiz <titleblocktemplate> ausente: não é um modelo de cartucho');
+  const g = xKid(tpl, 'grid'); if (!g) throw new Error('modelo sem <grid>');
+  const cs = String(g.getAttribute('cols') || '').split(';').filter(s => s.trim()), cols = cs.map(tbQUnit), rows = String(g.getAttribute('rows') || '').split(';').filter(s => s.trim()).map(v => { const n = parseFloat(v); return n > 0 ? Math.round(n * QET_S / MM * 1e4) / 1e4 : 5; });
+  if (!cols.length || cols.some(c => !c) || !rows.length) throw new Error('grade do modelo inválida (colunas/linhas)');
+  if (cols.length > TB_MAXC || rows.length > TB_MAXR) warn.push(`Grade ${cols.length}×${rows.length} reduzida ao limite de ${TB_MAXC} colunas × ${TB_MAXR} linhas.`);
+  const logos = {}; let nl = 0;
+  for (const l of xKids(xKid(tpl, 'logos'), 'logo')) { const name = tbTxt(l.getAttribute('name'), 40).trim(), st = l.getAttribute('storage'), ty = String(l.getAttribute('type') || '').toLowerCase(); let url = '';
+    try { if (st === 'xml' && ty === 'svg') { const s = [...l.children].find(x => x.localName === 'svg'); if (s) url = 'data:image/svg+xml;base64,' + b64utf8(tbSvgClean(s.cloneNode(true))); }
+      else if (st === 'base64') { const mime = { png: 'png', jpg: 'jpeg', jpeg: 'jpeg', gif: 'gif', bmp: 'bmp', webp: 'webp', svg: 'svg+xml' }[ty], b = l.textContent.replace(/\s+/g, ''); if (mime && b) url = `data:image/${mime};base64,${b}`; } } catch (e) { url = ''; }
+    url = safeImageData(url);
+    if (!name || TB_BAD.test(name) || !url) { warn.push(`Logotipo “${name || '?'}” não pôde ser lido (formato ${ty || '?'}); a célula usa o logotipo do projeto.`); continue; }
+    if (nl >= 8) { warn.push(`Logotipo “${name}” ignorado (limite de 8 por modelo).`); continue; } logos[name] = url; nl++; }
+  const cells = [], A = { left: 'l', center: 'c', right: 'r' }, V = { top: 't', center: 'm', bottom: 'b' }; let cut = 0;
+  for (const f of g.children) {
+    const n = (a, d) => { const v = parseInt(f.getAttribute(a), 10); return v >= 0 ? v : d; }, r = n('row', 0), c = n('col', 0), rs = 1 + n('rowspan', 0), cc = 1 + n('colspan', 0), base = { r, c, rs, cs: cc, ha: 'l', va: 'm', fs: 18, bold: false, label: '', showLabel: false, value: '' };
+    if (f.tagName === 'field') { const lab = tbTr(xKid(f, 'label')), val = tbQVar(tbTr(xKid(f, 'value'))); if (lab.length > 40 || val.length > 120) cut++;
+      cells.push({ ...base, kind: 'text', name: f.getAttribute('name') || '', label: lab, showLabel: f.getAttribute('displaylabel') === 'true', value: val, ha: A[f.getAttribute('align')] || 'l', va: V[f.getAttribute('valign')] || 'm', fs: (parseFloat(f.getAttribute('fontsize')) || 9) * QET_S }); }
+    else if (f.tagName === 'logo') { const res = f.getAttribute('resource') || ''; cells.push(tbHas(logos, res) ? { ...base, kind: 'logo', ha: 'c', name: f.getAttribute('name') || '', logo: res } : { ...base, kind: 'empty' }); }   /* sem imagem (ex.: “Aucun logo”): célula vazia, nunca o logotipo do VoltAcademy */
+    else cells.push({ ...base, kind: 'empty' });
+  }
+  if (cut) warn.push(`${cut} texto(s) longo(s) encurtado(s) (rótulo até 40, valor até 120 caracteres).`);
+  const name = tbTxt(tpl.getAttribute('name'), 120).trim() || 'Modelo QElectroTech';
+  const raw = tbNormalize({ name: name.slice(0, 60), info: tbTxt(tbTr(xKid(tpl, 'information')), 200), cols: cols.slice(0, TB_MAXC), rows: rows.slice(0, TB_MAXR), cells, logos, qet: name });
+  const T = sanitizeTpl(raw); if (!T) throw new Error('modelo vazio');
+  return { T, warn };
+}
+function tbParseTitleblock(text) { return tbFromTitleblock(xmlDoc(text).documentElement); }
+function tbToTitleblock(d, T, name) {   // modelo VoltAcademy → XML <titleblocktemplate> (lido pelo QElectroTech)
+  const AL = { l: 'left', c: 'center', r: 'right' }, VA = { t: 'top', m: 'center', b: 'bottom' }, px = mm => +(mm * MM / QET_S).toFixed(2), logos = { ...(T.logos || {}) };
+  let proj = ''; if (d && d.logo && T.cells.some(c => c.kind === 'logo' && !tbHas(T.logos, c.logo))) { proj = 'logo-projeto'; let k = 2; while (tbHas(logos, proj)) proj = 'logo-projeto-' + k++; logos[proj] = d.logo; }
+  const lx = Object.entries(logos).map(([n, u]) => { const m = /^data:image\/([\w+]+);base64,(.+)$/.exec(u); if (!m) return '';
+    if (m[1] === 'svg+xml') { try { const x = new DOMParser().parseFromString(decodeURIComponent(escape(atob(m[2]))), 'image/svg+xml'); if (x.getElementsByTagName('parsererror').length) return ''; return `<logo name="${xa(n)}" type="svg" storage="xml">${tbSvgClean(x.documentElement)}</logo>`; } catch (e) { return ''; } }
+    const ty = { png: 'png', jpeg: 'jpg', jpg: 'jpg', gif: 'gif', bmp: 'bmp', webp: 'webp' }[m[1]]; return ty ? `<logo name="${xa(n)}" type="${ty}" storage="base64">${m[2]}</logo>` : ''; }).filter(Boolean);
+  const tr = s => s ? `<translation lang="pt_BR">${xt(s)}</translation><translation lang="en">${xt(s)}</translation>` : '';
+  const span = c => (c.rs > 1 ? ` rowspan="${c.rs - 1}"` : '') + (c.cs > 1 ? ` colspan="${c.cs - 1}"` : '');
+  const cells = T.cells.map(c => c.kind === 'logo' ? `<logo row="${c.r}" col="${c.c}"${span(c)} name="${xa(c.name || '')}" resource="${xa(tbHas(T.logos, c.logo) ? c.logo : proj)}"/>`
+    : c.kind === 'empty' && (c.rs > 1 || c.cs > 1) ? `<field row="${c.r}" col="${c.c}"${span(c)} name="${xa(c.name || '')}" displaylabel="false" align="left" valign="center" hadjust="true" fontsize="9"><value/><label/></field>`   /* célula vazia mesclada: mantém o vão */
+    : c.kind === 'text' ? `<field row="${c.r}" col="${c.c}"${span(c)} name="${xa(c.name || '')}" displaylabel="${c.showLabel ? 'true' : 'false'}" align="${AL[c.ha] || 'left'}" valign="${VA[c.va] || 'center'}" hadjust="true" fontsize="${Math.max(4, Math.round(c.fs / QET_S))}"><value>${tr(c.value)}</value><label>${tr(c.label)}</label></field>` : '').filter(Boolean);
+  const cols = T.cols.map(c => c.u === 'mm' ? px(c.w) + 'px' : c.u[0] + c.w + '%').join(';') + ';', rows = T.rows.map(v => px(v || 10)).join(';') + ';';
+  return `<titleblocktemplate name="${xa(name)}"><information>${xt(T.info || '')}</information><logos>${lx.join('')}</logos><grid cols="${cols}" rows="${rows}">${cells.join('')}</grid></titleblocktemplate>`;
+}
+const tbTitleblockFile = (d, T) => '<?xml version="1.0" encoding="UTF-8"?>\n' + tbToTitleblock(d, T, T.qet || tbSlug(T.name, 60));
+function tbQetImport(pr, diagrams, sheets, R) {   // .qet: modelos embutidos → doc.tbt; folhas que os usam passam a desenhá-los (leitura apenas; o XML preservado não muda)
+  const tbt = {}, byName = new Map();
+  for (const t of xKids(xKid(pr, 'titleblocktemplates'), 'titleblocktemplate')) {
+    if (byName.size >= 24) { R.warnings.push('Mais de 24 modelos de cartucho embutidos: os excedentes ficam só preservados.'); break; }
+    try { const { T, warn } = tbFromTitleblock(t); T.qh = tbHash(T); let id = 'qet-' + tbSlug(T.qet), k = 2; while (tbt[id]) id = 'qet-' + tbSlug(T.qet, 30) + '-' + k++;
+      tbt[id] = T; byName.set(T.qet, id); warn.forEach(w => R.warnings.push(`Cartucho “${T.qet}”: ${w}`)); }
+    catch (e) { R.warnings.push('Modelo de cartucho embutido ilegível (fica só preservado): ' + e.message); }
+  }
+  let n = 0; diagrams.forEach((dg, i) => { const nm = dg.getAttribute('titleblocktemplate'), col = dg.getAttribute('titleblocktemplateCollection') || 'embedded', sh = sheets[i];
+    if (sh && col === 'embedded' && byName.has(nm) && dg.getAttribute('displayAt') !== 'right') { sh.tb = byName.get(nm); sh.tbBox = { pos: 'bottom', w: 170, h: QET_TB / MM }; n++; } });
+  R.titleblocks = { templates: byName.size, sheets: n };
+  return byName.size ? tbt : undefined;
+}
+function tbQetPlan(d, pq) {   // exportação .qet: quais folhas apontam para um modelo nativo e o XML de cada modelo
+  const pre = new Set(); for (const f of (pq && pq.x) || []) if (/^\s*<titleblocktemplates\b/.test(f)) for (const m of f.matchAll(/<titleblocktemplate\s[^>]*?\bname="([^"]*)"/g)) pre.add(m[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
+  const sheet = new Map(), xml = new Map(), owner = new Map();
+  for (const sh of d.sheets) { const id = sh.tb, T = id && d.tbt && d.tbt[id]; if (!T) continue;
+    if (T.qet && T.qh && tbHash(T) === T.qh && pre.has(T.qet)) continue;   // importado e não alterado: segue o XML original preservado
+    let name = T.qet || 'voltacademy-' + id; if (owner.has(name) && owner.get(name) !== id) name += ' (' + id + ')'; owner.set(name, id); sheet.set(sh.id, name); if (!xml.has(name)) xml.set(name, tbToTitleblock(d, T, name)); }
+  return { sheet, xml };
+}
+function tbQetMerge(xml) {   // ajuste do bloco <titleblocktemplates> preservado: substitui/acrescenta os modelos exportados
+  return el => { for (const [name, s] of xml) { for (const t of [...el.children]) if (t.tagName === 'titleblocktemplate' && t.getAttribute('name') === name) t.remove();
+    const n = new DOMParser().parseFromString(s, 'application/xml').documentElement; el.appendChild(el.ownerDocument.importNode(n, true)); } }; }
 function qetImportDoc(text, fileName = 'projeto.qet') {
   const pr = xmlDoc(text).documentElement;
   if (pr.tagName !== 'project') throw new Error('raiz <project> ausente: não é um projeto QElectroTech');
@@ -12858,6 +12953,7 @@ function qetImportDoc(text, fileName = 'projeto.qet') {
     const SH = { id: sid, name: (g('title', '') || `Folha ${si + 1}`).slice(0, 60), desc: '', ...qetSheetFmt(cols, colsize, rows, rowsize) }; sheets.push(SH);
     const fo = (g('folio', '') || '').trim(); if (fo && fo !== '%id/%total') SH.folio = fo.slice(0, 24);
     const sq = qxGrab(dg, 'dg', B); if (sq.a || sq.x) SH.qx = sq;   // Etapa 7
+    { const dv = {}; for (const pp of xKids(xKid(dg, 'properties'), 'property')) { const k = pp.getAttribute('name'); if (k) dv[k] = pp.textContent; } if (Object.keys(dv).length) SH.vars = dv; }   // T4-E: variáveis do cartucho da folha (só leitura; o XML segue preservado)
     if (!meta.plant && g('plant')) meta.plant = g('plant'); if (!meta.loc && g('locmach')) meta.loc = g('locmach');
     if (g('indexrev') && !revs.length) revs.push({ i: g('indexrev').slice(0, 8), date: g('date', '') === 'null' ? '' : g('date', ''), author: g('author', ''), desc: 'Revisão importada do QElectroTech' });
     const termById = new Map(), termByUuid = new Map(), compByUuid = new Map();
@@ -12943,7 +13039,8 @@ function qetImportDoc(text, fileName = 'projeto.qet') {
   const props = {}; for (const p of xKids(xKid(pr, 'properties'), 'property')) props[p.getAttribute('name')] = p.textContent;
   const pq = qxGrab(pr, 'pr', B), pp = Object.entries(props).filter(([k]) => k && !['saveddate', 'voltacademy'].includes(k)); if (pp.length) pq.p = pp;
   if (B.drop) { R.warnings.push(`${B.drop} bloco(s) QElectroTech grande(s) demais não foram preservados (limite ${QX_MAX / 1e6} MB por projeto).`); R.unsupported['bloco grande demais (não preservado)'] = B.drop; }
-  const d = { app: undefined, kind: 'comandos-eletricos', version: 6, project: (pr.getAttribute('title') || fileName.replace(/\.qet$/i, '') || 'Projeto QElectroTech').slice(0, 60), author: diagrams[0] && diagrams[0].getAttribute('author') || '', company: '', pdesc: `Importado de ${fileName} (QElectroTech ${R.version}).`, sheets, comps, wires, symbols, meta: Object.keys(meta).length ? meta : undefined, revs: revs.length ? revs : undefined, qx: pq.a || pq.x || pq.p ? pq : undefined };
+  const tbt = tbQetImport(pr, diagrams, sheets, R);   // T4-E
+  const d = { app: undefined, kind: 'comandos-eletricos', version: 6, project: (pr.getAttribute('title') || fileName.replace(/\.qet$/i, '') || 'Projeto QElectroTech').slice(0, 60), author: diagrams[0] && diagrams[0].getAttribute('author') || '', company: '', pdesc: `Importado de ${fileName} (QElectroTech ${R.version}).`, sheets, comps, wires, symbols, meta: Object.keys(meta).length ? meta : undefined, revs: revs.length ? revs : undefined, tbt, vars: pp.length ? Object.fromEntries(pp) : undefined, qx: pq.a || pq.x || pq.p ? pq : undefined };
   R.sheets = sheets.length; R.comps = comps.length; R.wires = wires.length; R.symbols = Object.keys(symbols).length;
   return { d, report: R };
 }
@@ -13025,7 +13122,9 @@ function qetExportDoc(d = doc) {
   const st0 = { qxDropped: 0, qxUuid: 0 }, uuids = new Set(), pq = d.qx || {};
   const S = QET_S, out = ['<?xml version="1.0" encoding="UTF-8"?>', `<project${qxAttrs({}, pq, { version: '0.80', title: d.project }, uuids, st0)}>`];
   out.push(` <properties><property name="saveddate">${xt(new Date().toISOString().slice(0, 10))}</property><property name="voltacademy">${xt(BUILD && BUILD.version || '')}</property>${(pq.p || []).map(([k, v]) => `<property name="${xa(k)}">${xt(v)}</property>`).join('')}</properties>`);
-  for (const f of pq.x || []) { const x = qxFrag(f, st0); if (x) out.push(' ' + x); }
+  const TBX = tbQetPlan(d, pq); let tbMerged = false;   // T4-E: modelos nativos vão embutidos; importados sem alteração seguem o XML preservado
+  for (const f of pq.x || []) { const tb = TBX.xml.size > 0 && /^\s*<titleblocktemplates\b/.test(f); if (tb) tbMerged = true; const x = qxFrag(f, st0, tb ? tbQetMerge(TBX.xml) : undefined); if (x) out.push(' ' + x); }
+  if (TBX.xml.size && !tbMerged) out.push(` <titleblocktemplates>${[...TBX.xml.values()].join('')}</titleblocktemplates>`);
   const defs = new Map();   // caminho embed → definição
   const pathOf = c => { if (c.type.startsWith('qet~') || (c.sym && symGeom(c))) { const id = c.type.startsWith('qet~') ? c.type.slice(4) : c.sym, D = QetLib.defs.get(id); if (!D || D.missing) return null; const p = 'import/voltacademy/qet/' + id + '.elmt'; if (!defs.has(p)) defs.set(p, D); return p; }
     const p = 'import/voltacademy/nativos/' + c.type + '.elmt'; if (!defs.has(p)) { const D = nativeDef(c.type); if (!D) return null; defs.set(p, D); } return p; };
@@ -13035,7 +13134,7 @@ function qetExportDoc(d = doc) {
     const colsize = Math.max(10, Math.round(SM.cw / S)), rowsize = Math.max(10, Math.round(SM.rh / S));
     const r = (d.revs && d.revs.length) ? d.revs[d.revs.length - 1] : null;
     const sq = sh.qx || {}, sx = (sq.x || []).filter(f => !/^\s*<defaultconductor\b/.test(f)), dc = (sq.x || []).find(f => /^\s*<defaultconductor\b/.test(f));
-    out.push(` <diagram${qxAttrs({ displaycols: 'true', displayrows: 'true', titleblocktemplate: 'default', filename: '' }, sq, { version: '0.80', order: si + 1, title: sh.name, author: d.author || '', date: d.dateIso || '', folio: sh.folio || '%id/%total', plant: sh.plant || d.meta && d.meta.plant || '', locmach: sh.loc || d.meta && d.meta.loc || '', indexrev: r ? r.i : '', cols, colsize, rows, rowsize, height: rows * rowsize + 20, ...(sheetRulH(sh) ? {} : { displaycols: 'false' }), ...(sheetRulV(sh) ? {} : { displayrows: 'false' }) }, uuids, stats)}>`);
+    out.push(` <diagram${qxAttrs({ displaycols: 'true', displayrows: 'true', titleblocktemplate: 'default', filename: '' }, sq, { ...(TBX.sheet.has(sh.id) ? { titleblocktemplate: TBX.sheet.get(sh.id), titleblocktemplateCollection: 'embedded', displayAt: 'bottom' } : {}), version: '0.80', order: si + 1, title: sh.name, author: d.author || '', date: d.dateIso || '', folio: sh.folio || '%id/%total', plant: sh.plant || d.meta && d.meta.plant || '', locmach: sh.loc || d.meta && d.meta.loc || '', indexrev: r ? r.i : '', cols, colsize, rows, rowsize, height: rows * rowsize + 20, ...(sheetRulH(sh) ? {} : { displaycols: 'false' }), ...(sheetRulV(sh) ? {} : { displayrows: 'false' }) }, uuids, stats)}>`);
     const dcx = dc ? qxFrag(dc, stats) : ''; out.push(dcx ? '  ' + dcx : '  <defaultconductor type="multi" num="" numsize="9" displaytext="1" onetextperfolio="0" vertirotatetext="270" horizrotatetext="0" condsize="1"/>');
     const cs = d.comps.filter(c => c.sheet === sh.id), termId = new Map(); let tid = 0;
     out.push('  <elements>');
@@ -14129,7 +14228,7 @@ if (matchMedia('(max-width: 1100px)').matches) ui.inspOpen = false;
 render();
 requestAnimationFrame(fit);
 window.addEventListener('resize', () => fit());
-window.__va = { tbNormalize, tbCellAt, tbCellsIn, tbExpand, tbInsRow, tbDelRow, tbInsCol, tbDelCol, tbMerge, tbSplit, tbCopy, tbPaste, tbClear, tbCheck, tbBlank, tbLib, tbLibSave, tbLogoOf, tbeOpen, tbeState: () => TBE, TB_VAR_HELP, tbUsedVars, tbPreviewHTML, projectPropsDialog, metaLoc, TB_BUILTIN, sanitizeTbt, sanitizeTpl, tbTplOf, tbVars, tbResolve, tbLayout, tbRenderSVG, SHEET_MODELS, sheetModelApply, sheetModelOf, sheetModelThumb, sheetModelDialog, sheetModelCheck, sheetMarginsPx, sheetTbOf, sheetRulH, sheetRulV, TB_POS, TB_LIM, AREA_MARGIN, stampSideSVG, areaDialog, areaCheck, areaPaperCell, sheetAreaOf, sheetAreaSync, sheetAreaMigrate, AREA_CELL, printSheetsHTML, sheetModel, sheetRowName, SHEET_M, SHEET_STAMP, SHEET_CUSTOM, compRect, gridLoc, crossRefs, sheetZones, sheetResizeCheck, sheetIssues, sheetCell, sheetBaseDims, sheetFmt, sheetExtInfo, sheetMMTxt, SHEET_MIN, SHEET_MAXMM, discOfKey, SIM_STATUS, SIM_LABEL, simStatusOfType, simStatusOfKey, simStatusOfComp, simStatusText, simUnsupported, LibUI, qetGridAlign, sheetGeom, stampFit, sheetOverflow, sheetPagePlan, sheetPage, PDF_FITS, frameSVG, labelLayout, SHEET_MAXC, SHEET_MAXR, QLAB_EXT, sheetDims, FEATURES, LIB_PRINCIPAL, LIB_TITLE, libPrincipalOf, libHiddenSet, libHidden, libVisible, libCanon, libApplyPrincipal, setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
+window.__va = { tbHash, tbFromTitleblock, tbParseTitleblock, tbToTitleblock, tbTitleblockFile, tbQetPlan, tbSvgClean, TB_MAXR, tbNormalize, tbCellAt, tbCellsIn, tbExpand, tbInsRow, tbDelRow, tbInsCol, tbDelCol, tbMerge, tbSplit, tbCopy, tbPaste, tbClear, tbCheck, tbBlank, tbLib, tbLibSave, tbLogoOf, tbeOpen, tbeState: () => TBE, TB_VAR_HELP, tbUsedVars, tbPreviewHTML, projectPropsDialog, metaLoc, TB_BUILTIN, sanitizeTbt, sanitizeTpl, tbTplOf, tbVars, tbResolve, tbLayout, tbRenderSVG, SHEET_MODELS, sheetModelApply, sheetModelOf, sheetModelThumb, sheetModelDialog, sheetModelCheck, sheetMarginsPx, sheetTbOf, sheetRulH, sheetRulV, TB_POS, TB_LIM, AREA_MARGIN, stampSideSVG, areaDialog, areaCheck, areaPaperCell, sheetAreaOf, sheetAreaSync, sheetAreaMigrate, AREA_CELL, printSheetsHTML, sheetModel, sheetRowName, SHEET_M, SHEET_STAMP, SHEET_CUSTOM, compRect, gridLoc, crossRefs, sheetZones, sheetResizeCheck, sheetIssues, sheetCell, sheetBaseDims, sheetFmt, sheetExtInfo, sheetMMTxt, SHEET_MIN, SHEET_MAXMM, discOfKey, SIM_STATUS, SIM_LABEL, simStatusOfType, simStatusOfKey, simStatusOfComp, simStatusText, simUnsupported, LibUI, qetGridAlign, sheetGeom, stampFit, sheetOverflow, sheetPagePlan, sheetPage, PDF_FITS, frameSVG, labelLayout, SHEET_MAXC, SHEET_MAXR, QLAB_EXT, sheetDims, FEATURES, LIB_PRINCIPAL, LIB_TITLE, libPrincipalOf, libHiddenSet, libHidden, libVisible, libCanon, libApplyPrincipal, setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
 const V97_API = { labelLayout, lastLabelLayout: () => lastLabelLayout, lblFields, LBX, AutoSave, FrameCost, lastLoadReport: () => lastLoadReport, commit: () => commit(), loadRepair, safeColor, safeImageData, stripAttrChars, qetSafe, XML_MAX, problems: () => problems() };
 const V99_API = { QB, QB_FAMILY, QetBehavior, qetBehaviorOf, qbContactState, qbMap, E6_SYM, E6_FAM, e6Profile, netInfo, compState, FEATURES, qetAutoBind, qetAutoBindDoc, qetRetag, qbGenericTag, bindBehavior, unbindBehavior, solve: resolve, visPlate };
 const V98_API = { ACTIONS, ACTION_BY, ACTION_KEYS, runAction, actionEnabled, sheetEmptyAt, sheetZones, wsRunCmd, wsOpenCtx, TREE_RAIL, closeModal, varSub, sheetExtra, sanitizeVars };

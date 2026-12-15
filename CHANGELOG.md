@@ -1,5 +1,10 @@
 # Changelog
 
+## Não publicado — Tarefa 4 · T4-E: `.titleblock` e modelos no `.qet` (somente Web; branch `feature/titleblock-qet`)
+- Editor de cartucho abre e exporta arquivos `.titleblock` do QElectroTech (grade, campos, mesclas, logotipos, traduções), com sanitização de XML/SVG.
+- `.qet`: modelos embutidos são importados e desenhados nativamente; na exportação, modelos inalterados ficam byte a byte, editados são substituídos e novos são acrescentados.
+- Campos opcionais `tpl.qet`/`tpl.qh`/`cell.name`; limite de linhas do modelo 40.
+
 ## Não publicado — Tarefa 4 · T4-D: editor de cartucho (somente Web; branch `feature/titleblock-editor`)
 - Editor completo de modelos de cartucho: novo/abrir/salvar/salvar como/duplicar, biblioteca do navegador, desfazer/refazer, recortar/copiar/colar, inserir/remover linhas e colunas, mesclar/dividir, formatação, dimensões, zoom/enquadrar/escala real.
 - Logotipos próprios do modelo (opcional `tpl.logos`/`cell.logo`), verificação de texto cortado e variáveis sem valor; salvar é um passo de desfazer do projeto.
