@@ -1,8 +1,14 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-15 · Fase atual: **Plano em 8 etapas — Etapa 6 (simulação elétrica dos símbolos QET) concluída, aguardando aprovação**. Etapas 3, 4 e 5 aprovadas. Etapa 1: relatório em `docs/ETAPA1_AUDITORIA.md`. Antes: V9.10 fase A concluída (fases B–E sobrepostas ao plano, aguardando decisão) (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
+Atualizado em: 2026-12-15 · Fase atual: **Plano em 8 etapas — Etapa 7 (ferramentas de edição QET na Web) concluída, aguardando aprovação**. Etapas 3, 4, 5 e 6 aprovadas. Etapa 1: relatório em `docs/ETAPA1_AUDITORIA.md`. Antes: V9.10 fase A concluída (fases B–E sobrepostas ao plano, aguardando decisão) (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
 
-## Plano em 8 etapas — Etapa 6: integração da simulação elétrica (concluída, aguardando aprovação)
+## Plano em 8 etapas — Etapa 7: ferramentas de edição QET na Web (concluída, aguardando aprovação)
+- Ponto de reversão: `900900e`. Detalhes: `docs/ETAPA7_EDITOR_QET_WEB.md`. Formato `version: 6` (só campos opcionais: `qx`, `qfn`, `qtp`, `qfx`, `qn`, `qnNo`); CLP inalterado.
+- Preservação: atributos/blocos QET sem edição (uuid, links, textos dinâmicos, propriedades, cartucho, imagens, tabelas, Polygon/Path, dados do projeto) guardados no projeto e reemitidos no .qet; o calculado pelo editor prevalece; fragmento inválido descartado e contado. 69 projetos reais: ida-volta e preservação 69/69, nada "não suportado".
+- Painel lateral: rotação/espelho, informações do elemento, função/protocolo/fórmula do condutor, nome/numeração da folha; "Propriedades QElectroTech preservadas" (só leitura). Filtro de seleção (janela e Ctrl+A). Del exclui vários condutores. Desfazer/Refazer e janela do fio mantêm a seleção.
+- Testes: `tests/etapa7-editor-qet.test.mjs` (17); `scripts/qet-validate.mjs` agora confere preservação.
+
+## Plano em 8 etapas — Etapa 6: integração da simulação elétrica (concluída e aprovada)
 - Ponto de reversão: `c4d85f8`. Detalhes: `docs/ETAPA6_SIMULACAO_ELETRICA_QET.md`. Motor elétrico legado reutilizado (sem motor novo); CLP inalterado.
 - `E6_SYM` (101 símbolos, 8 famílias) gerado por `scripts/qet-e6-profiles.mjs` (curadoria por pasta/arquivo, tipo da função real, bornes por número/simetria/colunas). Só esses ligam automaticamente ao inserir/abrir; demais perfis V9.9 ficam desenho. Chave `qetE6` (false = regra V9.9).
 - Lâmpada/motor QET com realce pelo estado calculado; condutores pelo cálculo da rede.

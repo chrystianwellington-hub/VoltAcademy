@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build-standalone.mjs",
-    "test": "node scripts/build-standalone.mjs && node tests/simulacao.test.mjs && node tests/etapa6-simulacao-qet.test.mjs",
+    "test": "node scripts/build-standalone.mjs && node tests/simulacao.test.mjs && node tests/etapa6-simulacao-qet.test.mjs && node tests/etapa7-editor-qet.test.mjs",
     "test:e6": "node scripts/build-standalone.mjs && node tests/etapa6-simulacao-qet.test.mjs",
+    "test:e7": "node scripts/build-standalone.mjs && node tests/etapa7-editor-qet.test.mjs",
     "qet:e6": "node scripts/qet-e6-profiles.mjs",
     "test:qet": "node scripts/build-standalone.mjs && node tests/qet-library.test.mjs",
     "qet:import": "node scripts/qet-import.mjs",
