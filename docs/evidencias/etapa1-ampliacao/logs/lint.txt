@@ -1,1 +1,0 @@
-Lint OK: JavaScript embutido e scripts sem erros de sintaxe, JSON válidos, nenhum segredo versionado.

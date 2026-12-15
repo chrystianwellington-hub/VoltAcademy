@@ -1,2 +1,0 @@
-{"total":101,"byFam":{"protecao":33,"timer":9,"conexao":12,"sensor":18,"contator":11,"sinal":10,"comando":7,"motor":1},"conf":{"simetria (2 bornes)":67,"colunas de polos":15,"número do borne":19}}
-Tabela embutida confere com a curadoria

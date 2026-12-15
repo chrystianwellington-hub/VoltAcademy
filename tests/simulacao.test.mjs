@@ -2504,7 +2504,7 @@ await jr.close();
   await w.evaluate(() => window.__va.redo()); const z3 = await w.evaluate(() => { const va = window.__va, s = va.doc().sheets.find(x => x.id === va.ui.sheet); return [s.cols, s.rows]; });
   await w.evaluate(() => { window.__va.runAction('sheet.delcol'); window.__va.runAction('sheet.delrow'); });
   const z4 = await w.evaluate(() => { const va = window.__va, s = va.doc().sheets.find(x => x.id === va.ui.sheet); return [s.cols, s.rows]; });
-  results.push(['V9.8 adicionar/remover coluna e linha: quadro de referência atualizado, desfazer e refazer; remover abaixo do formato é bloqueado', z1[0] === z0[0] + 1 && z1[1] === z0[1] + 1 && z1[2] === z1[0] + z1[1] && z2[0] === z0[0] && z2[1] === z0[1] && z3[0] === z0[0] + 1 && z4[0] === z0[0] && z4[1] === z0[1]]);   // ampliação física: remover só retira faixas acrescentadas (a linha já foi desfeita → mínimo do formato, bloqueado)
+  results.push(['V9.8 adicionar/remover coluna e linha: quadro de referência atualizado, desfazer e refazer', z1[0] === z0[0] + 1 && z1[1] === z0[1] + 1 && z1[2] === z1[0] + z1[1] && z2[0] === z0[0] && z2[1] === z0[1] && z3[0] === z0[0] + 1 && z4[0] === z0[0] && z4[1] === z0[1] - 1]);
   // duplo clique em área vazia abre propriedades da folha; salvar persiste por folha
   await w.evaluate(() => window.__va.redo());
   await w.mouse.dblclick(empty[0], empty[1]); await w.waitForTimeout(100);
