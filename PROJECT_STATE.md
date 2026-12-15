@@ -2,6 +2,10 @@
 
 Atualizado em: 2026-12-15 · Fase atual: **Etapa 1 — motor de folhas expansíveis concluído na branch `feature/sheet-expansion-engine`, aguardando aprovação (sem merge em `main`)**. Plano em 8 etapas encerrado na Etapa 8 (validação do usuário pendente). Etapas 3 a 7 aprovadas. Etapa 1: relatório em `docs/ETAPA1_AUDITORIA.md`. Antes: V9.10 fase A concluída (fases B–E sobrepostas ao plano, aguardando decisão) (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
 
+## Tarefas 3 e 4 — área de trabalho, papel, modelos e cartucho (aprovadas; fase T3-1 concluída na branch `feature/workspace-paper`, aguardando revisão; sem merge)
+- Plano: `docs/TAREFA3_PROPOSTA_AREA_E_PAPEL.md` e `docs/TAREFA4_PLANO_MODELOS_E_CARTUCHO.md`. Ordem: T3-1 → T4-A → T4-B → T4-C → T4-D → T4-E → T3-3/T3-4.
+- T3-1 (área de trabalho): `docs/TAREFA3_FASE1_AREA_DE_TRABALHO.md`. Teste: `npm run test:area` (20/20).
+
 ## Etapa 1 — Motor de folhas expansíveis (concluída na branch `feature/sheet-expansion-engine`, aguardando aprovação; sem merge)
 - Commit de referência `66c1ea1`; a primeira versão (`c298fd8`) já está em `main` porque foi feita antes do prompt completo. A continuação está na branch. Detalhes: `docs/ETAPA1_AMPLIACAO_FOLHA.md`.
 - Geometria:

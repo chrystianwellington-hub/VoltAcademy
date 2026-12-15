@@ -1,5 +1,10 @@
 # Changelog
 
+## Não publicado — Tarefa 3 · T3-1: área de trabalho independente do papel (somente Web; branch `feature/workspace-paper`)
+- Campo opcional `sheet.area` (célula em mm): a folha é medida em células e não depende mais do papel. +Coluna/+Linha nunca encolhem a célula.
+- Diálogo "Área de trabalho…" com prévia de referências que mudam, bloqueio de itens fora da área, preenchimento a partir de um papel e desfazer.
+- Projetos sem área idênticos (SVG byte a byte); a migração não move nada; os campos de compatibilidade permitem que versões anteriores abram o arquivo.
+
 ## Não publicado — Etapa 1: motor de folhas expansíveis (somente Web; branch `feature/sheet-expansion-engine`)
 - Adicionar coluna/linha amplia a folha fisicamente (direita/baixo). As células mantêm o tamanho do formato-base e o desenho não muda de coordenada.
 - Remover faixa: só as acrescentadas e vazias. Quando bloqueia, informa o motivo; nada é apagado nem movido.
