@@ -3,7 +3,7 @@
 - **Commit de referência do prompt:** `66c1ea1`.
 - **Branch:** `feature/sheet-expansion-engine`.
 - **Escopo:** somente Web.
-- **Teste de aceite:** `tests/etapa1-ampliacao-folha.test.mjs` (38 verificações). Roda em `npm test` e em `npm run test:ampliacao`.
+- **Teste de aceite:** `tests/etapa1-ampliacao-folha.test.mjs` (41 verificações). Roda em `npm test` e em `npm run test:ampliacao`.
 
 > **Histórico.** A primeira versão (commit `c298fd8`) foi feita a partir do arquivo de critérios de aceite, antes de o prompt completo chegar, e foi publicada direto em `main`. O prompt completo pede uma branch própria e proíbe merge em `main` sem aprovação. Por isso a continuação (modelo geométrico único, limites e testes por formato) está em `feature/sheet-expansion-engine`, e o merge em `main` aguarda aprovação.
 
@@ -142,7 +142,8 @@ Extras:
 - C1 e C6: projetos antigos e formato;
 - E8 e F7: `.qet` (F7 confirma que a importação de folhas acima de 2000 mm se comporta como antes);
 - F3: régua renderizada;
-- F6: fonte única.
+- F6: fonte única;
+- G1–G3 (roadmap pós-V9.9, Etapa 1): o enquadramento e o zoom usam a folha ampliada; um ponto vazio na faixa nova conta como área da folha, e o arraste com o mouse leva o componente para a coluna nova; a impressão usa a mesma geometria (viewBox da folha ampliada, proporção preservada).
 
 ## 7. Regressão
 
@@ -158,7 +159,7 @@ Resultados reais (2026-12-15, branch `feature/sheet-expansion-engine`):
 
 | Comando | Resultado |
 |---|---|
-| `npm test` | 709/709 · Etapa 6 17/17 · Etapa 7 17/17 · Etapa 8 13/13 · **ampliação 38/38** |
+| `npm test` | 709/709 · Etapa 6 17/17 · Etapa 7 17/17 · Etapa 8 13/13 · **ampliação 41/41** |
 | `baseline-eletrica` | 32/32 cenários e 15/15 exemplos idênticos |
 | `baseline-v8` | 141/141 |
 | `qet-library` | 9/9 |

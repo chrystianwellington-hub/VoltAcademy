@@ -209,6 +209,27 @@ const qb = await p.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[
   return { mm: m.mm[0], mm2: m2.mm[0], cols: [m.cols, m2.cols], xc2: m2.xc, cw: [m.cw, m2.cw], same: JSON.stringify(va.doc().comps.map(c => [c.x, c.y])) === JSON.stringify(pos) }; });
 ok('F7 importação .qet inalterada nesta etapa (área protegida): folha QET > 2000 mm continua limitada ao formato personalizado máximo, sem ampliação automática; componentes não se movem', qb.mm > 2000 && qb.mm2 <= 2000 && !qb.xc2 && qb.cols[0] === qb.cols[1] && qb.same, qb);
 
+// ---------- G. roadmap Etapa 1: zoom/enquadramento, hit-testing e impressão na folha ampliada ----------
+await loadEx();
+const z0 = await p.evaluate(() => { const va = window.__va; va.runAction('sheet.fit'); return va.ui.zoom; });
+await p.evaluate(() => { for (let i = 0; i < 4; i++) window.__va.runAction('sheet.addcol'); for (let i = 0; i < 2; i++) window.__va.runAction('sheet.addrow'); window.__va.runAction('sheet.fit'); });
+await p.waitForTimeout(120);
+const zf = await p.evaluate(() => { const va = window.__va, u = va.ui, sh = va.doc().sheets.find(s => s.id === u.sheet), M = va.sheetModel(sh), r = document.querySelector('#cv').getBoundingClientRect();
+  return { zoom: u.zoom, w: M.W * u.zoom, h: M.H * u.zoom, rw: r.width, rh: r.height, px: u.px, py: u.py }; });
+ok('G1 enquadrar (zoom) usa a folha ampliada: folha inteira visível e centralizada, zoom menor que antes', zf.zoom < z0 && zf.w <= zf.rw - 23 && zf.h <= zf.rh - 23 && Math.abs(zf.px - (zf.rw - zf.w) / 2) < 1 && Math.abs(zf.py - (zf.rh - zf.h) / 2) < 1, { z0, zf });
+// hit-testing: ponto vazio na faixa nova é área da folha; arrastar um componente com o mouse para a faixa nova funciona
+const ht = await p.evaluate(() => { const va = window.__va, u = va.ui, sh = va.doc().sheets.find(s => s.id === u.sheet), M = va.sheetModel(sh), r = document.querySelector('#cv').getBoundingClientRect();
+  const scr = (x, y) => [r.x + u.px + x * u.zoom, r.y + u.py + y * u.zoom], tx = M.x0 + (M.cols0 + 1.5) * M.cw, ty = M.y0 + 1.5 * M.rh, [sx, sy] = scr(tx, ty);
+  const c = va.doc().comps.find(x => x.sheet === sh.id && x.type === 'lampada') || va.doc().comps.find(x => x.sheet === sh.id && !va.TYPES[x.type].ann), el = document.querySelector(`#cv [data-comp="${c.id}"]`), b = el.getBoundingClientRect();
+  return { empty: va.sheetEmptyAt(sx, sy), target: [sx, sy], tx, ty, id: c.id, from: [b.x + b.width / 2, b.y + b.height / 2], x0: c.x, cols0: M.cols0 }; });
+await p.mouse.move(ht.from[0], ht.from[1]); await p.mouse.down(); await p.mouse.move((ht.from[0] + ht.target[0]) / 2, (ht.from[1] + ht.target[1]) / 2, { steps: 4 }); await p.mouse.move(ht.target[0], ht.target[1], { steps: 6 }); await p.mouse.up();
+const ht2 = await p.evaluate(id => { const va = window.__va, c = va.doc().comps.find(x => x.id === id); return { x: c.x, y: c.y, col: va.gridLoc(c) }; }, ht.id);
+ok('G2 hit-testing na faixa nova: ponto vazio é área da folha e o arraste com o mouse leva o componente para a coluna acrescentada (não fica preso na borda antiga)', ht.empty && ht2.x > ht.x0 && Math.abs(ht2.x - ht.tx) < 60 && +ht2.col.split('.')[1].match(/\d+/)[0] > ht.cols0, { ht, ht2 });
+await p.evaluate(() => window.__va.undo());
+const pr = await p.evaluate(() => { const va = window.__va, sh = va.doc().sheets.find(s => s.id === va.ui.sheet), M = va.sheetModel(sh), h = va.printSheetsHTML ? va.printSheetsHTML() : '';
+  const vbs = [...h.matchAll(/<svg[^>]*viewBox="([^"]+)"/g)].map(m => m[1].split(/\s+/).map(Number)); return { has: !!h, vb: vbs[va.doc().sheets.indexOf(sh)], W: M.W, H: M.H, keep: /max-width:100%;max-height:100%;width:auto;height:auto/.test(h) }; });
+ok('G3 impressão usa a geometria ampliada (viewBox = folha ampliada) e preserva a proporção (largura/altura automáticas)', pr.has && pr.vb && Math.abs(pr.vb[2] - pr.W) < .6 && Math.abs(pr.vb[3] - pr.H) < .6 && pr.keep, pr);
+
 ok('Etapa 1 (ampliação) sem erros de página', errors.length === 0, errors.slice(0, 5));
 await browser.close();
 const nOk = results.filter(r => r[1]).length;

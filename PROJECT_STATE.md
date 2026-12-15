@@ -12,7 +12,7 @@ Atualizado em: 2026-12-15 · Fase atual: **Etapa 1 — motor de folhas expansív
   - remoção só de faixas acrescentadas e vazias, com motivo quando bloqueada;
   - limites únicos: 2–60 colunas, 2–52 linhas, até 5000 mm; formato personalizado de 100 a 2000 mm.
 - `version: 6` inalterado; projetos antigos idênticos; simulação, CLP, Ladder e HMI inalterados.
-- Testes: `tests/etapa1-ampliacao-folha.test.mjs` (38) + regressão completa. Evidências em `docs/evidencias/etapa1-ampliacao/`.
+- Testes: `tests/etapa1-ampliacao-folha.test.mjs` (41) + regressão completa. Evidências em `docs/evidencias/etapa1-ampliacao/`.
 
 ## Plano em 8 etapas — Etapa 8: editor avançado e estabilização (concluída; commit `66c1ea1`)
 - Ponto de reversão: `13bf5f7`. Detalhes, matriz QET final, limitações e plano futuro: `docs/ETAPA8_EDITOR_AVANCADO.md`. Formato inalterado; CLP inalterado.
