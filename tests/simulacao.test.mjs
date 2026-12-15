@@ -2903,6 +2903,97 @@ await jr.close();
   await ctx.close();
 }
 
+// ---- Etapa 4: escala, TAGs, folhas e PDF (colisões, rotação/espelho, carimbo responsivo, área imprimível, modos do PDF) ----
+{
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
+  const b4 = await ctx.newPage(); const errs = []; b4.on('pageerror', e => errs.push(e.message));
+  await b4.goto(page); await b4.waitForFunction(() => window.__va && window.__va.EXAMPLES);
+  const t = await b4.evaluate(async () => {
+    window.requestAnimationFrame = () => 0;
+    const va = window.__va, o = {}; await va.QetLib.loadIndex(); await va.QetBehavior.load(); await va.QetLib.ensure(Object.values(va.LIB_PRINCIPAL)); va.setView('diagram');
+    // auditoria em coordenadas de tela: TAG × primitivas do desenho, bornes, fios e outras TAGs
+    const audit = () => { const cv = document.getElementById('cv'), R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, hit = (a, b, m = 0) => a[0] < b[2] - m && a[2] > b[0] + m && a[1] < b[3] - m && a[3] > b[1] + m;
+      const tags = [...cv.querySelectorAll('text[data-tagof]')].map(e => ({ id: e.dataset.tagof, r: R(e), t: e.textContent, col: e.classList.contains('lblcol'), e })).concat([...cv.querySelectorAll('text.qlab')].map(e => ({ id: e.closest('g.comp').dataset.comp, r: R(e), t: e.textContent, inn: 1, e })));
+      const PR = new Map(), prim = id => { if (!PR.has(id)) { const g = cv.querySelector(`g.comp[data-comp="${id}"] > g.sym, g.comp[data-comp="${id}"] > g.d2, g.comp[data-comp="${id}"] > g.vpw`); PR.set(id, g ? [...g.querySelectorAll('line,path,rect,circle,ellipse,polygon,polyline,text')].filter(e => !e.classList.contains('qlab')).map(R) : []); } return PR.get(id); };
+      const comps = [...cv.querySelectorAll('g.comp[data-comp]')].map(g => g.dataset.comp), terms = [...cv.querySelectorAll('circle.term')].map(e => ({ id: e.dataset.term.split('|')[0], r: R(e) }));
+      const pts = []; for (const p of cv.querySelectorAll('path.w')) { const L = p.getTotalLength(), M = p.getScreenCTM(); for (let s = 0; s <= L; s += 2) { const q = p.getPointAtLength(s); pts.push([M.a * q.x + M.c * q.y + M.e, M.b * q.x + M.d * q.y + M.f]); } }
+      const bad = []; let flagged = 0, skew = 0;
+      for (const x of tags) { if (x.col) flagged++; const M = x.e.getScreenCTM(); if (Math.abs(M.b) > 1e-3 || M.a <= 0 || M.d <= 0) skew++;
+        for (const id of comps) if ((!x.inn || id !== x.id) && prim(id).some(q => hit(x.r, q, 1))) bad.push(x.t + '→sym ' + id);
+        for (const q of terms) if ((!x.inn || q.id !== x.id) && hit(x.r, q.r, .5)) bad.push(x.t + '→borne');
+        if (pts.some(([px, py]) => px > x.r[0] + .5 && px < x.r[2] - .5 && py > x.r[1] + .5 && py < x.r[3] - .5)) bad.push(x.t + '→fio');
+        for (const y of tags) if (y !== x && (y.id < x.id || (y.id === x.id && y.t < x.t)) && hit(x.r, y.r, .5)) bad.push(x.t + '/' + y.t); }
+      return { n: tags.length, bad, flagged, skew }; };
+    // 1) exemplos: todas as folhas
+    o.ex = { sheets: 0, tags: 0, bad: [], flagged: 0, skew: 0 };
+    for (const ex of va.EXAMPLES) { va.load(ex.build()); for (const s of va.doc().sheets) { va.ui.sheet = s.id; va.render(); const a = audit(); o.ex.sheets++; o.ex.tags += a.n; o.ex.flagged += a.flagged; o.ex.skew += a.skew; o.ex.bad.push(...a.bad.map(b => ex.name + ': ' + b)); } }
+    // 2) estresse: símbolos pequenos/largos QET, TAGs longas, 0/90/180/270°, espelhados, vizinhos próximos
+    va.load({ project: 'stress', author: '', sheets: [{ id: 's1', name: 'F1', size: 'A2', orient: 'paisagem', cols: 16, rows: 8 }], comps: [], wires: [] }); va.ui.sheet = 's1';
+    const kinds = ['contato_na', 'bobina', 'contator_forca', 'disjuntor_motor', 'sinaleiro', 'botao_na', 'rele_termico', 'motor_3f'], tr = [[0, 0], [90, 0], [180, 0], [270, 0], [0, 1], [90, 1]];
+    let x = 140, y = 160, n = 0; for (const k of kinds) { for (const [rot, mx] of tr) { const c = va.addComp(k, x, y); va.libApplyPrincipal(c); c.rot = rot; if (mx) c.mx = true; if (n % 3 === 0) c.tag = 'KA-PARTIDA-PRINCIPAL-' + n; x += 230; n++; } x = 140; y += 150; }
+    va.commitNow(); va.render(); o.st = audit(); o.stN = n;
+    const legible = e => { const M = e.getScreenCTM(), ang = Math.atan2(M.b, M.a) * 180 / Math.PI; return M.a * M.d - M.b * M.c > 0 && ang > -90.5 && ang < .5; };   // sem espelho; horizontal ou vertical de baixo para cima (como no arquivo QET)
+    o.upright = [...document.querySelectorAll('#cv g.comp g.qup text')].every(legible) && document.querySelectorAll('#cv g.comp g.qup').length > 20;
+    o.qlabExt = va.QLAB_EXT.size; o.xref = [...document.querySelectorAll('#cv g.xrw text.xref')].every(e => { const M = e.getScreenCTM(); return Math.abs(M.b) < 1e-3 && M.a > 0; }) && document.querySelectorAll('#cv g.xrw').length > 0;
+    // 3) bornes e conectividade não mudam por causa das TAGs; deslocamento manual persiste
+    const termsNow = () => JSON.stringify(va.doc().comps.map(c => [...document.querySelectorAll(`#cv circle.term[data-term^="${c.id}|"]`)].map(e => e.dataset.term + '@' + va.termPos(c.id, e.dataset.term.split('|')[1])))); const t0 = termsNow(), s0 = va.serialize();
+    va.render(); va.render(); o.termsSame = termsNow() === t0 && va.serialize() === s0;
+    { const c = va.addComp('bobina', 1900, 1300); va.commitNow(); const LL = va.labelLayout(va.doc(), va.doc().comps, [], va.doc().sheets[0]), L0 = LL.tags.get(c.id); c.tagOfs = [36, -18]; va.commitNow(); const js = va.serialize(); va.load(js); va.render();
+      const L1 = va.labelLayout(va.doc(), va.doc().comps, [], va.doc().sheets[0]).tags.get(c.id); o.manual = !!L1 && L1.man === 1 && Math.abs(L1.x - L1.d[0] - 36) < .01 && Math.abs(L1.y - L1.d[1] + 18) < .01 && JSON.stringify(va.doc().comps.find(x => x.id === c.id).tagOfs) === '[36,-18]' && !!L0; }
+    // 4) unidades: QET na mesma escala em qualquer formato; 1º borne na grade de 5 mm após inserir/girar
+    { const P = va.LIB_PRINCIPAL, k = 'botao_na', w = []; for (const size of ['A5', 'A4', 'A3', 'A1']) { va.load({ project: 'u', sheets: [{ id: 's1', name: 'F', size, orient: 'paisagem' }], comps: [], wires: [] }); const c = va.addComp(k, 401, 403); va.libApplyPrincipal(c); va.qetGridAlign(c); va.render();
+        const g = document.querySelector(`#cv g.comp[data-comp="${c.id}"] g.sym`).getBBox(); w.push([g.width.toFixed(1), g.height.toFixed(1)].join('x')); }
+      o.scaleSame = new Set(w).size === 1;
+      va.load({ project: 'u', sheets: [{ id: 's1', name: 'F' }], comps: [], wires: [] }); let ok = 0, tot = 0;
+      for (const kk of Object.keys(P)) for (const rot of [0, 90, 180, 270]) { const c = va.addComp(kk, 400, 400); va.libApplyPrincipal(c); c.rot = rot; va.qetGridAlign(c); va.render(); const e = document.querySelector(`#cv circle.term[data-term^="${c.id}|"]`); if (!e) continue; tot++; const q = va.termPos(c.id, e.dataset.term.split('|')[1]); if (q[0] % 20 === 0 && q[1] % 20 === 0) ok++; }
+      o.grid = { ok, tot }; }
+    // 5) carimbo: 6 formatos ISO × 2 orientações + personalizado — textos dentro das células, logotipo centrado
+    o.stamp = []; for (const logo of [false, true]) for (const size of ['A5', 'A4', 'A3', 'A2', 'A1', 'A0', 'custom']) for (const orient of ['paisagem', 'retrato']) {
+      const sh = { id: 'x', name: 'Título de folha extremamente longo para testar o ajuste no carimbo', size, orient, cols: 12, rows: 6, ...(size === 'custom' ? { w: 160, h: 120 } : {}) };
+      const d = { project: 'Projeto com nome bastante comprido para o carimbo VoltAcademy 2026', author: 'Autor de nome longo da Silva Souza', sheets: [sh], comps: [], wires: [], ...(logo ? { logo: 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="80"><rect width="300" height="80" fill="#f3c21f"/></svg>') } : {}) };
+      const host = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), [W, H] = va.sheetDims(sh); host.setAttribute('viewBox', `0 0 ${W} ${H}`); host.setAttribute('width', W); host.setAttribute('height', H); host.style.cssText = 'position:fixed;left:0;top:0'; document.body.appendChild(host);
+      host.innerHTML = va.frameSVG(d, sh); const g = host.querySelector('g.stamp'), box = g.querySelector('rect').getBBox(), xs = [...g.querySelectorAll('line')].slice(0, 3).map(l => +l.getAttribute('x1')), cells = [box.x, ...xs, box.x + box.width];
+      const over = [...g.querySelectorAll('text')].filter(t => { const bb = t.getBBox(), cx = bb.x + bb.width / 2, i = cells.findIndex((c, k) => cx >= c && cx <= cells[k + 1]); return i < 0 || bb.x < cells[i] - .5 || bb.x + bb.width > cells[i + 1] + .5 || bb.y < box.y - .5 || bb.y + bb.height > box.y + box.height + .5; }).map(t => t.textContent);
+      const lg = g.querySelector('.stlogo').getBBox(), off = Math.abs(lg.x + lg.width / 2 - (cells[0] + cells[1]) / 2);
+      o.stamp.push({ k: `${logo ? 'logo ' : ''}${size} ${orient}`, ok: !over.length && off <= 1 && box.x >= 40 && box.x + box.width <= W - 20 + .5, over }); host.remove(); }
+    // 6) colunas/linhas livres (até 60 × 52) sem rótulos sobrepostos
+    { const L = JSON.parse(JSON.stringify({ project: 'cr', sheets: [{ id: 's1', name: 'F', size: 'A4', orient: 'paisagem', cols: 60, rows: 52 }], comps: [], wires: [] })); va.load(L); va.render();
+      const sh = va.doc().sheets[0], R = [...document.querySelectorAll('#cv .rul text')].map(e => e.getBoundingClientRect()); let ov = 0; for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) { const a = R[i], b = R[j]; if (a.left < b.right - .5 && a.right > b.left + .5 && a.top < b.bottom - .5 && a.bottom > b.top + .5) ov++; }
+      o.cr = { cols: sh.cols, rows: sh.rows, ov, last: [...document.querySelectorAll('#cv .rul text')].some(e => e.textContent === 'AY') || [...document.querySelectorAll('#cv .rul text')].some(e => e.textContent === 'AZ'), max: [va.SHEET_MAXC, va.SHEET_MAXR] }; }
+    // 7) área imprimível: aviso visual não bloqueia; desfazer restaura; zoom e seleção preservados
+    { va.load(va.EXAMPLES[1].build()); va.ui.sheet = va.doc().sheets[0].id; va.render(); const d = va.doc(), sh = d.sheets[0], c = d.comps.find(x => x.sheet === sh.id); va.ui.zoom = 0.73; va.ui.sel = { kind: 'comp', id: c.id };
+      const before = va.sheetOverflow(d, sh).n, x0 = c.x; c.x += 3000; va.commitNow(); va.render(); const ov = va.sheetOverflow(d, sh), txt = (document.querySelector('#cv .ovfl text') || {}).textContent || '', selKept = !!va.ui.sel && va.ui.sel.id === c.id && !!document.querySelector(`#cv g.comp.sel[data-comp="${c.id}"]`);
+      c.y += 20; va.commitNow(); const edited = c.y; va.undo(); va.undo(); va.render(); const c2 = va.doc().comps.find(x => x.id === c.id);
+      o.ovf = { before, n: ov.n, txt, fit: ov.fit, editable: edited > 0, undo: c2.x === x0 && !document.querySelector('#cv .ovfl'), zoom: va.ui.zoom === 0.73, sel: selKept, redo: (va.redo(), va.doc().comps.find(x => x.id === c.id).x === x0 + 3000) }; }
+    // 8) PDF: ajustar / manter / formato maior, com estouro informado nos metadados
+    { const d = va.doc(), c = d.comps.find(x => x.sheet === d.sheets[0].id); c.x += 3000; va.commitNow(); o.pdf = {};
+      for (const fit of ['fit', 'keep', 'large']) { const bl = await va.exportPDF({ dpi: 20, fit }), t = new TextDecoder('latin1').decode(await bl.arrayBuffer());
+        o.pdf[fit] = { boxes: [...t.matchAll(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/g)].map(m => m[1] + 'x' + m[2]), s1: bl.meta.sheets[0], fit: bl.meta.fit, total: bl.meta.total, n: (t.match(/\/Type \/Page\b/g) || []).length, e: bl.meta.entries.find(e => e.k === 'sheet') }; }
+      c.x -= 3000; va.commitNow(); }
+    return o; });
+  // diálogo do PDF: opções e aviso
+  await b4.evaluate(() => { const va = window.__va, c = va.doc().comps.find(x => x.sheet === va.doc().sheets[0].id); c.x += 3000; va.commitNow(); });
+  await b4.click('#bFile'); await b4.click('#pPdf'); await b4.waitForSelector('#xFit', { timeout: 5000 }).catch(() => {}); const opened = await b4.$('#xFit');
+  const dlgInfo = opened ? await b4.evaluate(() => { const s = document.getElementById('xFit'), w = () => document.getElementById('xWarn').textContent; const r = { opts: [...s.options].map(o => o.value), w1: w() }; s.value = 'keep'; s.dispatchEvent(new Event('change')); r.w2 = w(); s.value = 'large'; s.dispatchEvent(new Event('change')); r.w3 = w(); return r; }) : null;
+  const ex = t.ex, st = t.st, okSt = t.stamp.filter(s => !s.ok);
+  results.push([`Etapa 4: TAGs dos ${ex.sheets} folhas de exemplo (${ex.tags} TAGs) sem colisão com desenho, bornes, fios ou outras TAGs; nenhuma sinalizada; todas horizontais`, ex.bad.length === 0 && ex.flagged === 0 && ex.skew === 0 && ex.tags > 100]);
+  results.push([`Etapa 4: estresse (${t.stN} símbolos QET/nativos, TAGs longas, 0/90/180/270°, espelho, vizinhos próximos) sem colisão conhecida e TAGs legíveis`, st.bad.length === 0 && st.flagged === 0 && st.skew === 0 && st.n >= t.stN]);
+  results.push(['Etapa 4: girado/espelhado — textos QET (bornes, informações) e referências cruzadas na vertical correta; TAG QET levada para fora do corpo', t.upright && t.xref && t.qlabExt > 0]);
+  results.push(['Etapa 4: posicionamento das TAGs não move bornes nem altera o projeto; deslocamento manual da TAG persiste ao salvar/abrir', t.termsSame && t.manual]);
+  results.push([`Etapa 4: escala QET igual em A5/A4/A3/A1 e 1º borne na grade de 5 mm após inserir/girar (${t.grid.ok}/${t.grid.tot})`, t.scaleSame && t.grid.ok === t.grid.tot && t.grid.tot > 50]);
+  results.push([`Etapa 4: carimbo e logotipo centrados/contidos em ${t.stamp.length} combinações (A5–A0 × orientação + personalizado, com e sem logo)`, okSt.length === 0 && t.stamp.length === 28]);
+  results.push(['Etapa 4: colunas/linhas livres (60 × 52) com rótulos sem sobreposição', t.cr.cols === 60 && t.cr.rows === 52 && t.cr.ov === 0 && t.cr.max.join() === '60,52']);
+  results.push(['Etapa 4: conteúdo fora da área imprimível gera aviso visual sem bloquear a edição; desfazer, zoom e seleção preservados', t.ovf.before === 0 && t.ovf.n > 0 && /fora da área imprimível/.test(t.ovf.txt) && t.ovf.editable && t.ovf.undo && t.ovf.zoom && t.ovf.sel && t.ovf.redo]);
+  const P = t.pdf;
+  results.push(['Etapa 4: PDF respeita o formato e informa o estouro — ajustar (escala < 100%, mesmo formato), manter (1:1, corte sinalizado) e formato maior (página ISO maior, 1:1)',
+    P.fit.s1.ovf > 0 && P.fit.s1.scale < 1 && new Set(P.fit.boxes).size === 1 && P.fit.fit === 'fit' && P.keep.s1.scale === 1 && P.keep.s1.cut > 0 && new Set(P.keep.boxes).size === 1 && P.large.s1.scale === 1 && P.large.s1.mm[0] > 420 && new Set(P.large.boxes).size === 2 && P.fit.n === P.fit.total && P.large.n === P.large.total && P.fit.e.ovf > 0]);
+  results.push(['Etapa 4: diálogo do PDF oferece ajustar/manter/formato maior e avisa a folha com estouro', !!dlgInfo && dlgInfo.opts.join() === 'fit,keep,large' && /fora da área imprimível/.test(dlgInfo.w1) && /escala/.test(dlgInfo.w1) && /cortada/.test(dlgInfo.w2) && /página/.test(dlgInfo.w3)]);
+  results.push(['Etapa 4 sem erros de página', errs.length === 0]); if (errs.length) console.log(errs);
+  if (ex.bad.length || st.bad.length || okSt.length) console.log('Etapa 4 colisões:', JSON.stringify({ ex: ex.bad.slice(0, 10), st: st.bad.slice(0, 10), stamp: okSt }));
+  console.log('Etapa 4 fixtures:', JSON.stringify({ ex: { sheets: ex.sheets, tags: ex.tags }, st: { n: st.n }, grid: t.grid, cr: t.cr, ovf: t.ovf, pdf: Object.fromEntries(Object.entries(P).map(([k, v]) => [k, { s1: v.s1, boxes: [...new Set(v.boxes)] }])), dlg: dlgInfo }));
+  await ctx.close();
+}
+
 // ---- Plataforma móvel/Android: ponte nativa simulada (Capacitor), botão Voltar, arquivos, toque e telas pequenas ----
 {
   const ctx = await browser.newContext({ viewport: { width: 915, height: 412 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });

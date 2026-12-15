@@ -1,8 +1,16 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-14 · Fase atual: **Plano em 8 etapas — Etapa 3 (biblioteca única VoltAcademy) concluída, aguardando aprovação**. Etapa 1: relatório em `docs/ETAPA1_AUDITORIA.md`. Antes: V9.10 fase A concluída (fases B–E sobrepostas ao plano, aguardando decisão) (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
+Atualizado em: 2026-12-15 · Fase atual: **Plano em 8 etapas — Etapa 4 (escala, TAGs, folhas e PDF) concluída, aguardando aprovação**. Etapa 3 aprovada. Etapa 1: relatório em `docs/ETAPA1_AUDITORIA.md`. Antes: V9.10 fase A concluída (fases B–E sobrepostas ao plano, aguardando decisão) (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
 
-## Plano em 8 etapas — Etapa 3: biblioteca única VoltAcademy (concluída, aguardando aprovação)
+## Plano em 8 etapas — Etapa 4: escala, TAGs, folhas e PDF (concluída, aguardando aprovação)
+- Ponto de reversão: `819abad`. Detalhes: `docs/ETAPA4_GRAFICA_TAG_FOLHAS.md`. Formato `version: 6` inalterado; CLP não alterado.
+- TAGs: obstáculos completos (corpo, bornes e pernas, fios, TAGs, fora da moldura, carimbo); TAG QET interna levada para fora quando girada/espelhada/em colisão; textos QET e referências cruzadas legíveis em símbolos girados/espelhados.
+- Carimbo proporcional com texto medido (reduz/corta), logotipo centrado em A5–A0 e personalizado; colunas/linhas 2–60 × 2–52.
+- Aviso visual de conteúdo fora da área imprimível (não bloqueia). PDF: ajustar (padrão) / manter 1:1 / formato da folha ou maior, com aviso no diálogo, nota na página e metadados.
+- QET: 1º borne na grade de 5 mm na inserção e rotação (`qetGridAlign`).
+- Testes: bloco "Etapa 4" (11) em `tests/simulacao.test.mjs`.
+
+## Plano em 8 etapas — Etapa 3: biblioteca única VoltAcademy (concluída e aprovada)
 - Ponto de reversão: `1ffaa59`. Detalhes e tabela de compatibilidade: `docs/ETAPA3_BIBLIOTECA.md`.
 - Uma "Biblioteca VoltAcademy": Elétrica, Automação / CLP, Pneumática, Hidráulica, Eletrônica, Documentação, Meus componentes (+ Favoritos/Recentes); sem rótulos de origem; créditos CC-BY mantidos.
 - 22 funções com entrada principal: componente simulável inserido com o símbolo IEC equivalente (mesmo comportamento, bornes verificados); símbolo principal e 184 duplicatas de geometria fora da navegação (nada apagado).
