@@ -207,7 +207,7 @@ const qb = await p.evaluate(() => { const va = window.__va; va.load(va.EXAMPLES[
   for (let i = 0; i < 10; i++) va.sheetZones(1, 0); const m = va.sheetModel(sh), pos = va.doc().comps.map(c => [c.x, c.y]);
   const R = va.qetImportDoc(va.qetExportDoc().xml, 'grande.qet').d, s2 = R.sheets[0]; va.load(R); const m2 = va.sheetModel(va.doc().sheets[0]);
   return { mm: m.mm[0], mm2: m2.mm[0], cols: [m.cols, m2.cols], xc2: m2.xc, cw: [m.cw, m2.cw], same: JSON.stringify(va.doc().comps.map(c => [c.x, c.y])) === JSON.stringify(pos) }; });
-ok('F7 .qet com folha maior que o formato personalizado máximo (2000 mm): reimporta como formato + ampliação, sem comprimir colunas (célula ±1%) nem mover componentes', qb.mm > 2000 && qb.mm2 >= qb.mm - 1 && qb.cols[0] === qb.cols[1] && qb.xc2 > 0 && Math.abs(qb.cw[1] / qb.cw[0] - 1) < .01 && qb.same, qb);
+ok('F7 importação .qet inalterada nesta etapa (área protegida): folha QET > 2000 mm continua limitada ao formato personalizado máximo, sem ampliação automática; componentes não se movem', qb.mm > 2000 && qb.mm2 <= 2000 && !qb.xc2 && qb.cols[0] === qb.cols[1] && qb.same, qb);
 
 ok('Etapa 1 (ampliação) sem erros de página', errors.length === 0, errors.slice(0, 5));
 await browser.close();

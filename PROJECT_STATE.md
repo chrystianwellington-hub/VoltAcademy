@@ -6,7 +6,7 @@ Atualizado em: 2026-12-15 · Fase atual: **Etapa 1 — motor de folhas expansív
 - Commit de referência `66c1ea1`; a primeira versão (`c298fd8`) já está em `main` porque foi feita antes do prompt completo. A continuação está na branch. Detalhes: `docs/ETAPA1_AMPLIACAO_FOLHA.md`.
 - Geometria:
   - `sheetModel(sh)` é a fonte única: formato-base, grade-base, célula, ampliação `xc`/`xr` (opcionais), dimensões resultantes, margens, carimbo e referências.
-  - Todos os consumidores (moldura, régua, referências, PDF, SVG, .qet, enquadramento) passam por ele.
+  - Todos os consumidores (moldura, régua, referências, PDF, SVG, exportação .qet, enquadramento) passam por ele. A importação .qet não foi alterada (área protegida; proposta pendente de aprovação).
 - Comportamento:
   - coluna e linha ampliam a folha para a direita e para baixo; célula constante; desenho intacto;
   - remoção só de faixas acrescentadas e vazias, com motivo quando bloqueada;

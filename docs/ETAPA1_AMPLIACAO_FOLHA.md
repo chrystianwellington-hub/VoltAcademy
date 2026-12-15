@@ -52,7 +52,7 @@ Os parâmetros de referência não são gravados porque derivá-los evita incons
 - `sheetOverflow` (área imprimível);
 - `sheetPagePlan`/`sheetPage` (PDF);
 - `sheetStandaloneSVG` (SVG);
-- exportação `.qet` (`colsize`/`rowsize` = célula);
+- exportação `.qet`: `colsize`/`rowsize` passam a ser lidos da célula do modelo. É uma troca equivalente, porque `(W − 60)/cols` é igual a `cw` em toda folha, com ou sem ampliação. A prova é o `qet-validate`: 69/69 projetos com ida e volta idêntica.
 - `sheetIssues` e `sheetResizeCheck` (remoção segura).
 
 Outros consumidores leem as dimensões por `sheetDims`/`curDims`, que delegam ao modelo:
@@ -78,7 +78,7 @@ Seleção e hit-test de objetos usam coordenadas absolutas, que não mudam. A bu
   - `SHEET_MIN = 2`, `SHEET_MAXC = 60`, `SHEET_MAXR = 52`;
   - `SHEET_MAXMM = 5000` mm por lado da folha ampliada;
   - `SHEET_CUSTOM = [100, 2000]` mm para o formato personalizado.
-  - São usados nas ações, no painel, no diálogo, na carga e na importação `.qet`.
+  - São usados nas ações, no painel, no diálogo e na carga do projeto. A importação `.qet` não foi alterada (área protegida, ver seção 10.1).
 - **Onde usar:**
   - painel "Folha atual": **+ Coluna**, **− Coluna**, **+ Linha**, **− Linha** (com a mensagem de bloqueio);
   - menu de contexto da folha;
@@ -105,8 +105,8 @@ O sistema existente foi reaproveitado, sem substituição. Como `sheetPagePlan` 
 - O SVG exportado tem largura, altura e `viewBox` iguais aos da folha ampliada.
 
 **.qet:**
-- `colsize`/`rowsize` = célula.
-- Folhas QET acima de 2000 mm passam a ser importadas como "formato-base que cabe + ampliação `xc`/`xr`". Antes, eram limitadas a 2000 mm e comprimidas.
+- Exportação: `colsize`/`rowsize` = célula. O resultado é numericamente igual ao de antes.
+- Importação: **não foi alterada** (área protegida). Uma folha QET acima de 2000 mm continua limitada ao formato personalizado máximo, como em `66c1ea1`. Uma proposta de melhoria está na seção 10.1.
 
 ## 5. Valores medidos (A3 paisagem 12×6 → +6 colunas e +4 linhas; `docs/evidencias/etapa1-ampliacao/valores.json`)
 
@@ -140,7 +140,7 @@ O sistema existente foi reaproveitado, sem substituição. Como `sheetPagePlan` 
 
 Extras:
 - C1 e C6: projetos antigos e formato;
-- E8 e F7: `.qet`;
+- E8 e F7: `.qet` (F7 confirma que a importação de folhas acima de 2000 mm se comporta como antes);
 - F3: régua renderizada;
 - F6: fonte única.
 
@@ -188,7 +188,7 @@ Para regerar: `EVID_DIR=docs/evidencias/etapa1-ampliacao node tests/etapa1-ampli
 - `.qet`:
   - os 69 projetos reais continuam com ida e volta e preservação iguais;
   - folhas ampliadas exportam o tamanho físico (cols × colsize);
-  - ao reimportar, viram formato personalizado, ou formato + ampliação acima de 2000 mm.
+  - ao reimportar, viram formato personalizado; a importação é a mesma de `66c1ea1`.
 
 ## 10. Limitações e riscos
 
@@ -196,6 +196,27 @@ Para regerar: `EVID_DIR=docs/evidencias/etapa1-ampliacao node tests/etapa1-ampli
 - **Ampliação só à direita e para baixo:** inserir no meio deslocaria o desenho (prompt §6).
 - **Propriedades da folha redistribuem:** alterar "Colunas/Linhas" ali muda a célula de propósito. É a definição do formato, não ampliação.
 - **Folhas muito grandes** (até 5000 mm) geram SVG e PDF maiores. No modo "Formato maior", a página passa de A0 ("A0+").
+
+## 10.1 Áreas protegidas (registro da auditoria, §7) e itens que precisam de aprovação
+
+| Área | O que esta etapa fez |
+|---|---|
+| Motor de simulação elétrica, CLP, Ladder, HMI | Não alterados. Baseline elétrica 32/32 cenários e 15/15 exemplos idênticos; baseline V8 141/141. |
+| Biblioteca de símbolos e processo de importação | Não alterados (`qet-library` 9/9). |
+| Formato do projeto | `version: 6` mantida. Só os campos opcionais `xc`/`xr`, previstos no prompt da Etapa 1 (§4, "campos opcionais compatíveis"). Projetos antigos são gravados sem eles. |
+| Exportação `.qet` | Mudança só de origem do dado: `colsize`/`rowsize` lidos de `sheetModel`, numericamente idênticos. `qet-validate` 69/69 com ida e volta e preservação iguais. |
+| Importação `.qet` | **Não alterada.** Uma mudança feita durante a etapa (folhas QET acima de 2000 mm importadas como formato + ampliação, limites 52/2 em vez de 40/1) foi desfeita para respeitar o §7. |
+| Identidade e créditos (§5) | Não alterados. O carimbo continua com a marca VoltAcademy. Créditos CC-BY e NOTICE intactos. |
+
+**Proposta para aprovação:** importar folhas QET acima de 2000 mm como formato + ampliação (`xc`/`xr`), sem comprimir colunas, e unificar com `SHEET_MAXR`/`SHEET_MIN` os limites da importação (hoje 60 colunas, 40 linhas, mínimo 1). Fica fora desta etapa até a sua aprovação.
+
+## 10.2 Ambiente e testes não executados
+- Ambiente: contêiner Linux na nuvem, Node.js 22.23.5, Playwright 1.63.0 com Chromium headless e viewport 1440×900.
+- Não executados:
+  - navegadores Firefox e Safari, porque a suíte do projeto é só Chromium;
+  - impressão física em papel;
+  - aparelho real e APK, fora do escopo (só Web).
+- Os PDFs foram gerados pelo exportador do próprio VoltAcademy e conferidos por MediaBox e notas de página. Conferência visual humana: pendente com o proprietário.
 
 ## 11. Reversão
 

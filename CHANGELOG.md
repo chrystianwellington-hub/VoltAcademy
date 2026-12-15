@@ -4,7 +4,7 @@
 - Adicionar coluna/linha amplia a folha fisicamente (direita/baixo). As células mantêm o tamanho do formato-base e o desenho não muda de coordenada.
 - Remover faixa: só as acrescentadas e vazias. Quando bloqueia, informa o motivo; nada é apagado nem movido.
 - Fonte única de geometria (`sheetModel`) para moldura, régua, carimbo, referências, PDF/SVG e .qet. Limites unificados: 2–60 colunas, 2–52 linhas, até 5000 mm por lado; formato personalizado de 100–2000 mm.
-- .qet com folha maior que 2000 mm passa a ser importado como formato + ampliação, sem comprimir colunas.
+- Importação .qet inalterada (área protegida). Exportação .qet numericamente igual (69/69 projetos com ida e volta idêntica).
 - Formato `version: 6` inalterado (campos opcionais `xc`/`xr`); projetos antigos idênticos.
 
 ## Não publicado — V9.7 (validação da versão Web, somente Web)

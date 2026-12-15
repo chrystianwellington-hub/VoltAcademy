@@ -8,4 +8,4 @@ OK   Geometria dentro do retângulo declarado (fora: 0)
 OK   Cache: recarga usa IndexedDB (cache 3, rede 0)
 OK   Sem erros de JavaScript
 
-9/9 verificações da biblioteca passaram · índice em 84 ms · fora do retângulo: {"n":0,"ex":[]}
+9/9 verificações da biblioteca passaram · índice em 135 ms · fora do retângulo: {"n":0,"ex":[]}
