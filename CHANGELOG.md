@@ -1,5 +1,9 @@
 # Changelog
 
+## Não publicado — Tarefa 5 · T5-F: regras de numeração no `.qet` (somente Web; branch `feature/autonum-qet`)
+- Importa do `.qet` as regras de condutor, elemento e folha (regra em uso, congelar novos), `folio="%autonum"` + `auto_page_num` e `freezeLabel`; exporta de volta: bloco idêntico se as regras não mudaram, regravado se mudaram; campos só do VoltAcademy na propriedade `voltacademy_autonum`. Projetos sem regras exportam como antes.
+- Número de fio importado do `.qet` e campo do fio: limite de 12 → 40 caracteres (rótulos de regra completos).
+
 ## Não publicado — Tarefa 5 · T5-E: folhas (somente Web; branch `feature/autonum-folios`)
 - `%autonum` no número da folha = rótulo da regra de folha, recalculado ao adicionar, remover, duplicar ou reordenar (cartucho, índice do PDF, total, referências cruzadas); folhas novas recebem a regra conforme a política; sem regra, nada muda.
 - Numerar folhas (painel e menu Projeto) com regra, folhas De/Até ou projeto, prévia antes → depois, números digitados e outra regra mantidos salvo confirmação; Aplicar = um passo de desfazer. Opção do projeto: referências cruzadas pelo número da folha ("E-03.4").

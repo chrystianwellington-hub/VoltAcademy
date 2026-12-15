@@ -17,6 +17,7 @@ Atualizado em: 2026-12-15 · Fase atual: **Etapa 1 — motor de folhas expansív
 - T5-C (condutores por potencial: regra/política nos pontos novos, congelados, Renumerar com prévia): branch `feature/autonum-wires`, `docs/TAREFA5_FASE_C_CONDUTORES.md`. Teste: `npm run test:autonum` (+ 11/11).
 - T5-D (elementos/TAGs: regra/política nos novos, congeladas, Numerar com prévia por grupo, CLP/E/S intocados): branch `feature/autonum-tags`, `docs/TAREFA5_FASE_D_ELEMENTOS.md`. Teste: `npm run test:autonum` (+ 10/10).
 - T5-E (folhas: `%autonum` pela regra, recálculo ao adicionar/remover/reordenar, Numerar folhas com prévia, referência cruzada pelo número da folha): branch `feature/autonum-folios`, `docs/TAREFA5_FASE_E_FOLHAS.md`. Teste: `npm run test:autonum` (+ 10/10).
+- T5-F (`.qet`: ler/gravar conductors/element/folio_autonums, `freezeLabel`, `auto_page_num`; extras em `voltacademy_autonum`; nº de fio até 40): branch `feature/autonum-qet`, `docs/TAREFA5_FASE_F_QET.md`. Teste: `npm run test:autonum` (+ 9/9). Acervo: 69/69, 12 projetos com regras. Tarefa 5 concluída (T5-A…F), sem merge em `main`.
 
 ## Etapa 1 — Motor de folhas expansíveis (concluída na branch `feature/sheet-expansion-engine`, aguardando aprovação; sem merge)
 - Commit de referência `66c1ea1`; a primeira versão (`c298fd8`) já está em `main` porque foi feita antes do prompt completo. A continuação está na branch. Detalhes: `docs/ETAPA1_AMPLIACAO_FOLHA.md`.
