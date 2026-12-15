@@ -3016,12 +3016,12 @@ await jr.close();
     // 3) símbolos QET: validada só via perfil verificado ligado a tipo validado; CPU/E/S/módulos e fluidos nunca validados
     const I = va.QetLib.idx; let qOk = 0, qBad = [], hwOk = 0, fluidOk = 0, devNoProf = 0; const q = { ok: 0, dev: 0, gfx: 0 };
     for (const r of I.e) { const k = 'qet~' + r[0], s = va.simStatusOfKey(k), B = va.QetBehavior.of(r[0]); q[s.st]++;
-      if (s.st === 'ok') { qOk++; if (!Object.values(va.LIB_PRINCIPAL).includes(r[0]) || va.simStatusOfType(s.via).st !== 'ok') qBad.push(r[0]); }   // só o desenho principal da Etapa 3
+      if (s.st === 'ok') { qOk++; if ((!Object.values(va.LIB_PRINCIPAL).includes(r[0]) && !va.E6_SYM[r[0]]) || va.simStatusOfType(s.via).st !== 'ok') qBad.push(r[0]); }   // desenho principal da Etapa 3 ou família revisada da Etapa 6
       if ((r[11] || B.fam === 'plc') && s.st !== 'gfx') hwOk++;
       if (['pneu', 'hid', 'eletronica'].includes(va.discOfKey ? va.discOfKey(k) : '') && s.st === 'ok') fluidOk++;
-      if (s.st === 'dev' && !B.type && B.st !== 'PARTIAL') devNoProf++; if (B.verified && B.type && s.st === 'ok' && !Object.values(va.LIB_PRINCIPAL).includes(r[0])) qBad.push('auto:' + r[0]); }
-    o.prin = va.LIB_PRINCIPAL; { const v = I.e.find(r => { const B = va.QetBehavior.of(r[0]); return B.verified && B.type === 'sensor' && !Object.values(va.LIB_PRINCIPAL).includes(r[0]); }); o.autoDev = !!v && va.simStatusOfKey('qet~' + v[0]).st === 'dev'; }
-    o.qet = { total: I.e.length, ...q, qBad: qBad.length, hwOk, fluidOk, devNoProf, verifiedV: (va.QetBehavior.report || {}).count };
+      if (s.st === 'dev' && !B.type && B.st !== 'PARTIAL') devNoProf++; if (B.verified && B.type && s.st === 'ok' && !Object.values(va.LIB_PRINCIPAL).includes(r[0]) && !va.E6_SYM[r[0]]) qBad.push('auto:' + r[0]); }
+    o.prin = va.LIB_PRINCIPAL; { const v = I.e.find(r => { const B = va.QetBehavior.of(r[0]); return B.verified && B.type === 'sensor' && !Object.values(va.LIB_PRINCIPAL).includes(r[0]) && !va.E6_SYM[r[0]]; }); o.autoDev = !!v && va.simStatusOfKey('qet~' + v[0]).st === 'dev'; }
+    o.qet = { total: I.e.length, e6: Object.keys(va.E6_SYM).length, ...q, qBad: qBad.length, hwOk, fluidOk, devNoProf, verifiedV: (va.QetBehavior.report || {}).count };
     // 4) filtros = metadados reais (pasta Comando aberta + pasta QET)
     va.LibUI.lim = new Proxy({}, { get: () => 5000 });   // lista completa por pasta para comparar as partições
     va.load(va.EXAMPLES[0].build()); va.LibUI.open.add('el'); va.LibUI.open.add('el.cmd'); va.LibUI.open.add('el.prot');
@@ -3052,7 +3052,7 @@ await jr.close();
   const q = t.qet;
   results.push([`Etapa 5: metadado explícito para os ${t.nNat} tipos nativos (${JSON.stringify(t.counts)}); "validada" só com evidência reproduzível (baseline elétrica ou suíte de CLP existente)`, t.explicit && t.okNoEvidence.length === 0 && t.counts.ok > 30 && t.counts.dev > 10]);
   results.push(['Etapa 5: status não é inferido por categoria, nome ou animação (sinaleiro≠sirene, buzina≠buzzer, emergência NF≠NA; tipo desconhecido = somente gráfico)', t.notInferred]);
-  results.push([`Etapa 5: símbolos QET (${q.total}): validada só para o desenho principal com simulação comprovada (${q.ok}); perfil automático (bornes conferidos) = em desenvolvimento; CPU/E/S/módulos e fluidos nunca validados; demais em desenvolvimento (${q.dev}) ou somente gráfico (${q.gfx})`, q.qBad === 0 && q.hwOk === 0 && q.fluidOk === 0 && q.devNoProf === 0 && q.ok > 0 && q.ok <= Object.keys(t.prin).length && q.ok + q.dev + q.gfx === q.total && t.autoDev]);
+  results.push([`Etapa 5: símbolos QET (${q.total}): validada só para o desenho principal ou família revisada da Etapa 6 (${q.ok}); perfil automático (bornes conferidos) = em desenvolvimento; CPU/E/S/módulos e fluidos nunca validados; demais em desenvolvimento (${q.dev}) ou somente gráfico (${q.gfx})`, q.qBad === 0 && q.hwOk === 0 && q.fluidOk === 0 && q.devNoProf === 0 && q.ok > 0 && q.ok <= Object.keys(t.prin).length + q.e6 && q.ok + q.dev + q.gfx === q.total && t.autoDev]);
   results.push([`Etapa 5: filtros Todos/Simuláveis/Somente gráficos correspondem ao metadado (${t.filt.all}/${t.filt.sim}/${t.filt.gfx} itens)`, t.filt.allMatch && t.filt.simOnly && t.filt.gfxOnly && t.filt.partition && t.filt.hasDev && t.filt.persisted]);
   results.push(['Etapa 5: dica do indicador e painel do componente explicam o comportamento suportado, limitações e evidência', t.tooltip && t.insp]);
   results.push(['Etapa 5: indicadores não entram no desenho, na impressão (SVG) nem nas páginas do PDF', t.noDraw]);

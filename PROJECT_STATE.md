@@ -1,8 +1,14 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-15 · Fase atual: **Plano em 8 etapas — Etapa 5 (indicadores de simulação) concluída, aguardando aprovação**. Etapas 3 e 4 aprovadas. Etapa 1: relatório em `docs/ETAPA1_AUDITORIA.md`. Antes: V9.10 fase A concluída (fases B–E sobrepostas ao plano, aguardando decisão) (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
+Atualizado em: 2026-12-15 · Fase atual: **Plano em 8 etapas — Etapa 6 (simulação elétrica dos símbolos QET) concluída, aguardando aprovação**. Etapas 3, 4 e 5 aprovadas. Etapa 1: relatório em `docs/ETAPA1_AUDITORIA.md`. Antes: V9.10 fase A concluída (fases B–E sobrepostas ao plano, aguardando decisão) (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
 
-## Plano em 8 etapas — Etapa 5: indicadores de simulação (concluída, aguardando aprovação)
+## Plano em 8 etapas — Etapa 6: integração da simulação elétrica (concluída, aguardando aprovação)
+- Ponto de reversão: `c4d85f8`. Detalhes: `docs/ETAPA6_SIMULACAO_ELETRICA_QET.md`. Motor elétrico legado reutilizado (sem motor novo); CLP inalterado.
+- `E6_SYM` (101 símbolos, 8 famílias) gerado por `scripts/qet-e6-profiles.mjs` (curadoria por pasta/arquivo, tipo da função real, bornes por número/simetria/colunas). Só esses ligam automaticamente ao inserir/abrir; demais perfis V9.9 ficam desenho. Chave `qetE6` (false = regra V9.9).
+- Lâmpada/motor QET com realce pelo estado calculado; condutores pelo cálculo da rede.
+- Testes: `tests/etapa6-simulacao-qet.test.mjs` (17; 249 execuções de equivalência em 52 circuitos). Validação manual pendente: `docs/etapa6-validacao-manual.json`.
+
+## Plano em 8 etapas — Etapa 5: indicadores de simulação (concluída e aprovada)
 - Ponto de reversão: `3c006ac`. Detalhes: `docs/ETAPA5_INDICADORES_SIMULACAO.md`. Motor, CLP e formato inalterados (só interface/metadado).
 - `SIM_STATUS` explícito por tipo nativo (50 validados com evidência na baseline elétrica ou suíte de CLP existente, 24 em desenvolvimento, 4 gráficos); tipo fora da tabela = somente gráfico.
 - Símbolos QET: validados só os desenhos principais da Etapa 3; perfil automático da V9.9 (só bornes conferidos) = em desenvolvimento; CPU/E/S QET e fluidos nunca validados.
