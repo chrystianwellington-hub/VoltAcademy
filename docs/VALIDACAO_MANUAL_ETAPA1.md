@@ -131,6 +131,10 @@ Grafo real (2026-12-15):
 
 A base comum é `c298fd8`. Um merge simples da branch em `main` **não** reaplicaria `c298fd8`: o Git considera essa alteração já incorporada e mantém o revert `ec990b7`, e os commits seguintes dependeriam de código ausente (conflitos ou build quebrada).
 
+Simulação feita sem alterar `main` (`git merge-tree`, worktree temporário descartado):
+- merge simples `main` + branch: **14 conflitos**;
+- revert de `ec990b7` seguido do merge: **sem conflitos**, e a árvore resultante é **idêntica** à da branch.
+
 Procedimento proposto, somente após aprovação:
 
 1. Em uma branch de integração a partir de `main`: `git revert ec990b7` (revert do revert; reaplica `c298fd8`).
