@@ -1,5 +1,9 @@
 # Changelog
 
+## Não publicado — Tarefa 5 · T5-E: folhas (somente Web; branch `feature/autonum-folios`)
+- `%autonum` no número da folha = rótulo da regra de folha, recalculado ao adicionar, remover, duplicar ou reordenar (cartucho, índice do PDF, total, referências cruzadas); folhas novas recebem a regra conforme a política; sem regra, nada muda.
+- Numerar folhas (painel e menu Projeto) com regra, folhas De/Até ou projeto, prévia antes → depois, números digitados e outra regra mantidos salvo confirmação; Aplicar = um passo de desfazer. Opção do projeto: referências cruzadas pelo número da folha ("E-03.4").
+
 ## Não publicado — Tarefa 5 · T5-D: elementos (TAGs) (somente Web; branch `feature/autonum-tags`)
 - Elementos novos numerados pela regra escolhida e pela política; contatos e cabo IN continuam herdando a TAG; sem regra, comportamento idêntico.
 - TAG digitada congela o elemento (`c.nf`); caixa "TAG congelada" no inspetor para o grupo. Numerar elementos (painel, menu Projeto e o antigo Renumerar TAGs) com regra, escopo (selecionados, folhas De/Até, projeto), prévia antes → depois por grupo (bobina + contatos, cabo OUT + IN juntos), mantidos com motivo e confirmação para substituir. CLP, módulos, E/S e IHM nunca renumerados. Aplicar = um passo de desfazer.
