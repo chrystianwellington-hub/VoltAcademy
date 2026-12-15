@@ -44,6 +44,9 @@ O comando `npx http-server` é só uma sugestão de servidor local; ele não faz
 | 2.3 | Veja as referências cruzadas sob uma bobina (ex.: "13-14 1.3"). | Os números de coluna não mudam. | |
 | 2.4 | Arraste um componente para a coluna nova e solte. | Ele vai para a área nova; não fica preso na borda antiga. | |
 | 2.5 | Ctrl+Z. | O componente volta ao lugar. | |
+| 2.6 | Na coluna nova, clique num componente, depois faça seleção por retângulo envolvendo-o. | O clique seleciona exatamente o componente sob o cursor; o retângulo seleciona só o que está dentro. | |
+| 2.7 | Dê zoom (roda do mouse e botões +/−) sobre a área nova e use **Enquadrar folha**. | O zoom acompanha o cursor; o enquadramento mostra a folha ampliada inteira, sem cortar a última coluna nem o carimbo. | |
+| 2.8 | Insira um componente da biblioteca dentro da coluna nova e ligue um fio a um componente antigo. | Inserção e ligação normais; o fio conecta nos bornes certos. | |
 
 ## 3. Persistência e histórico (critério C)
 
@@ -111,3 +114,28 @@ A build `dist/VoltAcademy-Comandos-Eletricos.html` reconstruída tem o mesmo SHA
 
 **Não executado (fica para a validação manual):** Firefox e Safari, impressão física em papel, abertura no celular e no Android (V9 é somente Web; nenhum APK foi gerado).
 
+## 9. Integração futura em `main` (proposta, não executada)
+
+Grafo real (2026-12-15):
+
+```
+* ca07d54 (feature/sheet-expansion-engine) docs: roteiro de validação manual
+* 2952814 testes de zoom, hit-testing e impressão
+* 799268a importação .qet restaurada (áreas protegidas)
+* 2570131 motor de folhas expansíveis (sheetModel)
+| * ec990b7 (main) revert de c298fd8
+|/
+* c298fd8 primeira implementação da ampliação
+* 66c1ea1 Etapa 8
+```
+
+A base comum é `c298fd8`. Um merge simples da branch em `main` **não** reaplicaria `c298fd8`: o Git considera essa alteração já incorporada e mantém o revert `ec990b7`, e os commits seguintes dependeriam de código ausente (conflitos ou build quebrada).
+
+Procedimento proposto, somente após aprovação:
+
+1. Em uma branch de integração a partir de `main`: `git revert ec990b7` (revert do revert; reaplica `c298fd8`).
+2. `git merge --no-ff feature/sheet-expansion-engine`.
+3. Rodar `npm test`, baselines, `qet-validate`, `npm run build`, e confirmar que o `dist/` resultante é idêntico ao da branch.
+4. Só então avançar `main`, com autorização explícita.
+
+Alternativa equivalente: rebase da branch sobre `main` com o revert do revert como primeiro commit.
