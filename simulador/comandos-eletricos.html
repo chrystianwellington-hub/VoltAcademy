@@ -1857,9 +1857,19 @@ const uid = p => p + (nextId++);
 const snap = v => Math.round(v / GRID) * GRID;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const SHEET_MAXC = 60, SHEET_MAXR = 52;   // Etapa 4: colunas/linhas livres (linhas A…Z, AA…AZ)
+const SHEET_MIN = 2, SHEET_MAXMM = 2000;   // Ampliação da folha: limites únicos (mínimo de faixas; maior lado físico em mm, igual ao formato personalizado)
 const SIZES = { A5: [210, 148], A4: [297, 210], A3: [420, 297], A2: [594, 420], A1: [841, 594], A0: [1189, 841] };
 const MM = 4;
-function sheetDims(sh) { if (sh && sh.size === 'custom' && sh.w > 0 && sh.h > 0) return [sh.w * MM, sh.h * MM]; const [a, b] = SIZES[(sh && sh.size) || 'A3'] || SIZES.A3; const land = !sh || sh.orient !== 'retrato'; return land ? [a * MM, b * MM] : [b * MM, a * MM]; }
+function sheetBaseDims(sh) { if (sh && sh.size === 'custom' && sh.w > 0 && sh.h > 0) return [sh.w * MM, sh.h * MM]; const [a, b] = SIZES[(sh && sh.size) || 'A3'] || SIZES.A3; const land = !sh || sh.orient !== 'retrato'; return land ? [a * MM, b * MM] : [b * MM, a * MM]; }
+// Ampliação física: xc/xr = colunas/linhas acrescentadas ao formato. A célula conserva o tamanho do formato-base
+// (largura útil ÷ colunas-base) e a folha cresce para a direita/para baixo; nada no desenho muda de coordenada.
+function sheetCell(sh) { const [W0, H0] = sheetBaseDims(sh), c = (sh && sh.cols) || 12, r = (sh && sh.rows) || 6, xc = (sh && sh.xc) | 0, xr = (sh && sh.xr) | 0; return [(W0 - 60) / (c - xc), (H0 - 60) / (r - xr)]; }
+function sheetDims(sh) { const [W0, H0] = sheetBaseDims(sh); if (!sh || !(sh.xc > 0 || sh.xr > 0)) return [W0, H0]; const [cw, rh] = sheetCell(sh); return [W0 + ((sh.xc | 0) * cw), H0 + ((sh.xr | 0) * rh)]; }
+const sheetMM = v => (Math.round(v / MM * 10) / 10).toLocaleString('pt-BR');   // px → mm com 1 casa (ex.: 622,5)
+function sheetMMTxt(sh) { const [W, H] = sheetDims(sh); return `${sheetMM(W)}×${sheetMM(H)} mm`; }
+function sheetFmt(sh) { const b = sh.size === 'custom' ? `${sh.w}×${sh.h} mm` : `${sh.size || 'A3'} ${sh.orient === 'retrato' ? 'retrato' : 'paisagem'}`; if (!(sh.xc > 0 || sh.xr > 0)) return b; return `${b} ampliada ${sheetMMTxt(sh)}`; }
+function sheetExtInfo(sh) { const [cw, rh] = sheetCell(sh), xc = sh.xc | 0, xr = sh.xr | 0, f = sheetMM;
+  return `${xc || xr ? `+${xc} coluna(s), +${xr} linha(s) sobre o formato` : 'Sem ampliação'} · folha ${sheetMMTxt(sh)} · célula ${f(cw)}×${f(rh)} mm`; }
 const sheetOf = (c, d = doc) => d.sheets.find(s => s.id === c.sheet) || d.sheets[0];
 const colOf = (c, d = doc) => { const sh = sheetOf(c, d), [W] = sheetDims(sh), cols = sh.cols || 12; return Math.min(cols, Math.max(1, Math.floor((c.x - 40) / ((W - 60) / cols)) + 1)); };
 const curDims = () => sheetDims(doc.sheets.find(s => s.id === ui.sheet));
@@ -3309,7 +3319,7 @@ function frameSVG(d, sheet) {
   const G = sheetGeom(sheet), [bx, by, , ] = G.stamp, bw = x1 - bx, bh = y1 - by, half = by + bh / 2;
   const k = bw / 680, c1 = bx + 150 * k, c2 = bx + 430 * k, c3 = bx + 570 * k;   // Etapa 4: colunas proporcionais (A5/A4 retrato não estouram)
   const date = sheet.date ? sheet.date.split('-').reverse().join('/') : d.dateAuto === false && d.date ? d.date : new Date().toLocaleDateString('pt-BR'), rv = sheet.rev ? { i: sheet.rev } : curRev(d);
-  const fmt = sheet.size === 'custom' ? `${sheet.w}×${sheet.h} mm` : `${sheet.size || 'A3'} ${sheet.orient === 'retrato' ? 'retrato' : 'paisagem'}`;
+  const amp = sheet.xc > 0 || sheet.xr > 0, fmt = amp ? sheetMMTxt(sheet) : sheetFmt(sheet);   // folha ampliada: o carimbo mostra o tamanho físico real
   const T = (x, y, cls, txt, w, fs, mid) => { const f = stampFit(txt, w, fs, /st/.test(cls)); return `<text x="${qn(x)}" y="${y}" class="${cls}"${mid ? ' text-anchor="middle"' : ''}${f.fs !== fs ? ` style="font-size:${f.fs}px"` : ''}>${esc(f.t)}</text>`; };
   const lw = c1 - bx, lcx = bx + lw / 2, lfs = Math.min(20, Math.floor((lw - 16) / 7.4));
   s += `<g class="stamp"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="var(--paper)"/>
@@ -3322,7 +3332,7 @@ function frameSVG(d, sheet) {
     ${T(c2 + 8, by + 16, 'sk', 'AUTOR', c3 - c2 - 12, 9)}${T(c2 + 8, by + 34, 'sv', sheet.author || d.author || '—', c3 - c2 - 12, 14)}
     ${T(c2 + 8, half + 16, 'sk', 'DATA', c3 - c2 - 12, 9)}${T(c2 + 8, half + 34, 'sv', date, c3 - c2 - 12, 14)}
     ${T(c3 + 8, by + 16, 'sk', 'FOLHA Nº', x1 - c3 - 12, 9)}${T(c3 + 8, by + 34, 'sv', folioLabel(d, sheet), x1 - c3 - 12, 14)}
-    ${T(c3 + 8, half + 16, 'sk', 'FORMATO' + (rv ? ' · REV' : ''), x1 - c3 - 12, 9)}${T(c3 + 8, half + 34, 'sv', fmt + (rv ? ' · ' + rv.i : ''), x1 - c3 - 12, 14)}</g>`;
+    ${T(c3 + 8, half + 16, 'sk', (amp ? 'FORMATO AMPLIADO' : 'FORMATO') + (rv ? ' · REV' : ''), x1 - c3 - 12, 9)}${T(c3 + 8, half + 34, 'sv', fmt + (rv ? ' · ' + rv.i : ''), x1 - c3 - 12, 14)}</g>`;
   return s;
 }
 function crossRefs(d, c) {
@@ -3763,12 +3773,16 @@ function e7SheetHTML() {
   return `<div class="card" id="e7Sheet"><p class="h">Folha atual</p>
     <div class="field"><label for="e7sName">Nome da folha</label><input id="e7sName" value="${esc(sh.name)}" maxlength="60" ${dis}></div>
     <div class="field"><label for="e7sFolio">Numeração / referência</label><input id="e7sFolio" value="${esc(sh.folio || '')}" maxlength="24" placeholder="automático (${esc(folioLabel(doc, sh))})" ${dis}></div>
-    <p class="muted small" style="margin:0">${esc(sh.size === 'custom' ? `${sh.w}×${sh.h} mm` : sh.size)} · ${sh.orient === 'retrato' ? 'retrato' : 'paisagem'} · ${sh.cols || 12}×${sh.rows || 6} zonas</p>
+    <p class="muted small" style="margin:0">${esc(sheetFmt(sh))} · ${sh.cols || 12}×${sh.rows || 6} zonas</p>
+    <p class="muted small" style="margin:2px 0 0" id="e7sExt">${esc(sheetExtInfo(sh))}</p>
+    <div class="row" style="margin-top:6px;flex-wrap:wrap;gap:4px" role="group" aria-label="Ampliar ou reduzir a folha"><button class="btn" data-zone="1,0" ${dis} title="Acrescenta uma coluna à direita; a folha fica mais larga">+ Coluna</button><button class="btn" data-zone="-1,0" ${dis} title="Remove a última coluna acrescentada, se estiver vazia">− Coluna</button><button class="btn" data-zone="0,1" ${dis} title="Acrescenta uma linha embaixo; a folha fica mais alta">+ Linha</button><button class="btn" data-zone="0,-1" ${dis} title="Remove a última linha acrescentada, se estiver vazia">− Linha</button></div>
+    ${ui.zoneMsg ? `<p class="small" id="e7sZoneMsg" role="alert" style="margin:4px 0 0;color:var(--warn,#B45309)">${esc(ui.zoneMsg)}</p>` : ''}
     <div class="row" style="margin-top:6px"><button class="btn" id="e7sProps" ${dis}>Folha e cartucho… <span class="kbd">Shift+F2</span></button><button class="btn" data-advopen="sheet" ${dis}>Avançado…</button></div>${qxBoxHTML(sh.qx)}</div>`;
 }
 function bindE7() {
   for (const d of $$('.e7box')) d.addEventListener('toggle', () => { ui.e7open = d.open; });   // aberto/fechado sobrevive à renderização
   const F = $('#e7Filt'); if (F) F.onchange = () => setSelFilter(F.value);
+  for (const b of $$('[data-zone]')) b.onclick = () => { const [dc, dr] = b.dataset.zone.split(',').map(Number); sheetZones(dc, dr); };   // ampliação física da folha
   for (const b of $$('[data-advopen]')) b.onclick = () => advOpen(b.dataset.advopen, b.dataset.advopen === 'sheet' ? ui.sheet : ui.sel && ui.sel.id);   // Etapa 8
   const c = ui.sel && ui.sel.kind === 'comp' ? compById(ui.sel.id) : null, w = ui.sel && ui.sel.kind === 'wire' ? doc.wires.find(x => x.id === ui.sel.id) : null;
   if (c) {
@@ -5399,6 +5413,7 @@ function sheetDialog(mode) {
       <label for="dCw">Personalizado (mm)</label><div class="row" id="dCustom"><input id="dCw" type="number" min="100" max="2000" value="${s.w || 420}" style="flex:1" aria-label="Largura em mm"><span class="muted">×</span><input id="dCh" type="number" min="100" max="2000" value="${s.h || 297}" style="flex:1" aria-label="Altura em mm"></div>
       <label for="dCols">Colunas</label><input id="dCols" type="number" min="2" max="${SHEET_MAXC}" value="${s.cols || 12}">
       <label for="dRows">Linhas</label><input id="dRows" type="number" min="2" max="${SHEET_MAXR}" value="${s.rows || 6}">
+      <label>Ampliação</label><p class="muted small" id="dExt" style="margin:0">${esc(sheetExtInfo(s))}. Use “+ Coluna/+ Linha” no painel da folha para ampliar sem alterar o desenho.</p>
       <label for="dName">Título (centro)</label><input id="dName" value="${esc(s.name)}" maxlength="40">
       <label for="dDesc">Descrição</label><input id="dDesc" value="${esc(s.desc)}" maxlength="80" placeholder="Ex.: circuito de força do motor M1">
       <label for="dAuth">Autor</label><input id="dAuth" value="${esc(D.author)}" maxlength="60" placeholder="Nome do autor">
@@ -5446,7 +5461,7 @@ function sheetDialog(mode) {
     const fmt = { size: $('#dSize').value, ...($('#dSize').value === 'custom' ? { w: Math.min(2000, Math.max(100, Math.round(+$('#dCw').value) || 420)), h: Math.min(2000, Math.max(100, Math.round(+$('#dCh').value) || 297)) } : { w: undefined, h: undefined }), orient: $('#dOrient').value, cols: Math.min(SHEET_MAXC, Math.max(2, +$('#dCols').value || 12)), rows: Math.min(SHEET_MAXR, Math.max(2, +$('#dRows').value || 6)) };
     const e = ProjectElectricalConfig.sanitize(es.e);
     if (!e || !NET_TYPES[e.net] || !(e.v >= 12)) { $('#dMsg').textContent = 'Revise a configuração elétrica.'; return; }
-    for (const sh of $('#dAll').checked ? D.sheets : [s]) Object.assign(sh, fmt);
+    for (const sh of $('#dAll').checked ? D.sheets : [s]) { Object.assign(sh, fmt); if ((sh.xc | 0) > sh.cols - SHEET_MIN) sh.xc = sh.cols - SHEET_MIN; if ((sh.xr | 0) > sh.rows - SHEET_MIN) sh.xr = sh.rows - SHEET_MIN; if (!(sh.xc > 0)) delete sh.xc; if (!(sh.xr > 0)) delete sh.xr; }
     s.name = $('#dName').value.trim() || s.name; s.desc = $('#dDesc').value.trim();
     if (!isNew) sheetPropsSave(s, D);
     D.author = $('#dAuth').value.trim(); D.project = $('#dProj').value.trim() || D.project; D.logo = logo; D.logoSize = logo ? logoSize : undefined; D.company = $('#dCompany').value.trim(); D.pdesc = $('#dPDesc').value.trim(); D.pdfFmt = pdfOf() || undefined;
@@ -7372,7 +7387,7 @@ const PDF_FITS = { fit: 'Ajustar à página (escala)', keep: 'Manter tamanho 1:1
 function isoFor(wmm, hmm, land) { for (const k of ['A5', 'A4', 'A3', 'A2', 'A1', 'A0']) { const [a, b] = SIZES[k], m = land ? [a, b] : [b, a]; if (m[0] + .5 >= wmm && m[1] + .5 >= hmm) return { size: k, mm: m }; } const [a, b] = SIZES.A0; return { size: 'A0+', mm: [Math.max(land ? a : b, Math.ceil(wmm)), Math.max(land ? b : a, Math.ceil(hmm))] }; }
 function sheetPagePlan(G, sh, fit = 'fit') {
   const [w, h] = sheetDims(sh), o = sheetOverflow(doc, sh), same = Math.abs(w - G.W) < 1 && Math.abs(h - G.H) < 1, U = o.union, uw = U[2] - U[0], uh = U[3] - U[1];
-  const fmt = sh.size === 'custom' ? `${sh.w}×${sh.h} mm` : `${sh.size || 'A3'} ${sh.orient === 'retrato' ? 'retrato' : 'paisagem'}`;
+  const fmt = sheetFmt(sh);
   if (fit === 'large') { const land = uw >= uh, own = [w / MM, h / MM], need = [uw / MM, uh / MM];
     const pg = !o.n ? { size: fmt, mm: own } : isoFor(Math.max(need[0], land ? own[0] : 0), Math.max(need[1], land ? own[1] : 0), land);
     return { mode: fit, mm: pg.mm.map(Math.round), W: Math.round(pg.mm[0]) * MM, H: Math.round(pg.mm[1]) * MM, scale: 1, ovf: o.n, cut: 0, vb: o.n ? U : [0, 0, w, h], page: pg.size, fmt }; }
@@ -11611,6 +11626,8 @@ function sheetExtra(s) {
   if (s.author != null && String(s.author).trim()) o.author = String(s.author).trim().slice(0, 40);
   if (/^\d{4}-\d{2}-\d{2}$/.test(s.date || '')) o.date = s.date;
   for (const k of ['noGrid', 'noRul', 'noStamp']) if (s[k] === true) o[k] = true;
+  const nc = Math.min(SHEET_MAXC, Math.max(SHEET_MIN, +s.cols || 12)), nr = Math.min(SHEET_MAXR, Math.max(SHEET_MIN, +s.rows || 6));   // ampliação física (opcional; ausente = formato puro)
+  const xc = Math.min(nc - SHEET_MIN, Math.floor(+s.xc) || 0), xr = Math.min(nr - SHEET_MIN, Math.floor(+s.xr) || 0); if (xc > 0) o.xc = xc; if (xr > 0) o.xr = xr;
   const v = sanitizeVars(s.vars); if (v) o.vars = v;
   return o;
 }
@@ -11647,11 +11664,33 @@ function sheetEmptyAt(x, y) {   // nada editável sob o ponteiro (componente, fi
   return !!el && !!el.closest('#cv') && !el.closest('[data-comp],[data-wire],.whandle,[data-tagof],[data-wno],[data-seg]');
 }
 const sheetCur = () => doc.sheets.find(x => x.id === ui.sheet);
-function sheetZones(dc, dr) {   // adicionar/remover coluna ou linha do quadro de referência
+function sheetIssues(d, sh) {   // itens fora da moldura útil ou sob o carimbo (chaves c:id / w:id)
+  const G = sheetGeom(sh), st = G.stamp, set = new Set(), map = new Map(d.comps.map(c => [c.id, c]));
+  const bad = r => r[0] < G.x0 - .5 || r[1] < G.y0 - .5 || r[2] > G.x1 + .5 || r[3] > G.y1 + .5 || (st && r[0] < st[2] && r[2] > st[0] && r[1] < st[3] && r[3] > st[1]);
+  for (const c of d.comps) if (c.sheet === sh.id && bad(compRect(c))) set.add('c:' + c.id);
+  for (const w of d.wires) { const a = map.get(w.a.c), b = map.get(w.b && w.b.c); if (!a || a.sheet !== sh.id) continue;
+    const P = [termPos(a, w.a.t), ...(w.pts || []), ...(b && b.sheet === sh.id ? [termPos(b, w.b.t)] : [])].filter(q => Array.isArray(q));
+    for (let i = 0; i < P.length; i++) { const q = P[i], n = P[i + 1] || q; if (bad([Math.min(q[0], n[0]), Math.min(q[1], n[1]), Math.max(q[0], n[0]), Math.max(q[1], n[1])])) { set.add('w:' + w.id); break; } } }
+  return set; }
+function sheetResizeCheck(s, dc, dr, d = doc) {   // valida antes de alterar; nunca apaga nem move nada
+  const cols = s.cols || 12, rows = s.rows || 6, xc = s.xc | 0, xr = s.xr | 0, t = { ...s, cols: cols + dc, rows: rows + dr, xc: xc + dc, xr: xr + dr };
+  const what = dc ? 'coluna' : 'linha', rn = j => j < 26 ? String.fromCharCode(65 + j) : 'A' + String.fromCharCode(39 + j);
+  if (t.cols > SHEET_MAXC) return { ok: false, why: `Limite de ${SHEET_MAXC} colunas atingido.` };
+  if (t.rows > SHEET_MAXR) return { ok: false, why: `Limite de ${SHEET_MAXR} linhas atingido.` };
+  if (t.xc < 0 || t.xr < 0 || t.cols < SHEET_MIN || t.rows < SHEET_MIN) return { ok: false, why: `A folha já está no tamanho mínimo do formato ${sheetFmt({ ...s, xc: 0, xr: 0 })}: não há ${what} acrescentada para remover. Para trocar o formato, use Propriedades da folha.` };
+  const [W, H] = sheetDims(t); if (W / MM > SHEET_MAXMM + .5 || H / MM > SHEET_MAXMM + .5) return { ok: false, why: `A folha ficaria com ${Math.round(W / MM)}×${Math.round(H / MM)} mm; o limite é ${SHEET_MAXMM} mm por lado.` };
+  if (dc < 0 || dr < 0) { const now = sheetIssues(d, s), nw = [...sheetIssues(d, t)].filter(k => !now.has(k));
+    if (nw.length) { const nm = nw.slice(0, 4).map(k => { const [y, id] = [k[0], k.slice(2)]; if (y === 'c') { const c = d.comps.find(x => x.id === id); return c && (c.tag || (TYPES[c.type] && TYPES[c.type].name)) || 'componente'; } const w = d.wires.find(x => x.id === id); return `condutor ${w && w.no ? w.no : ''}`.trim(); });
+      return { ok: false, blockers: nw, why: `A ${what} ${dc ? cols : rn(rows - 1)} não está vazia: ${nw.length} item(ns) ficariam fora da moldura ou sob o carimbo (${nm.join(', ')}${nw.length > 4 ? '…' : ''}). Mova-os antes de remover; nada foi apagado.` }; } }
+  return { ok: true, trial: t };
+}
+function sheetZones(dc, dr) {   // adicionar/remover coluna ou linha: a folha cresce/encolhe fisicamente; células e desenho intactos
   const s = sheetCur(); if (!s || sim.running) return false;
-  const c = Math.min(40, Math.max(2, (s.cols || 12) + dc)), r = Math.min(26, Math.max(2, (s.rows || 6) + dr));
-  if (c === (s.cols || 12) && r === (s.rows || 6)) return false;
-  s.cols = c; s.rows = r; commit(); render(); return true;
+  const R = sheetResizeCheck(s, dc, dr); ui.zoneMsg = R.ok ? '' : R.why;
+  if (!R.ok) { flash(R.why); render(); return false; }
+  s.cols = R.trial.cols; s.rows = R.trial.rows;
+  if (R.trial.xc > 0) s.xc = R.trial.xc; else delete s.xc; if (R.trial.xr > 0) s.xr = R.trial.xr; else delete s.xr;
+  commit(); render(); return true;
 }
 function xrefNext(c) {   // próximo elemento ligado (mesma TAG em outro componente: bobina ↔ contatos, renvois)
   const L = doc.comps.filter(x => x.id !== c.id && x.tag && x.tag === c.tag && (TYPES[x.type].ref || TYPES[x.type].linkGroup || x.type === 'bobina' || TIMER_T.has(x.type) || TYPES[c.type].ref || TYPES[c.type].linkGroup || c.type === 'bobina' || TIMER_T.has(c.type)));
@@ -11671,10 +11710,10 @@ const ACTIONS = [
   { id: 'sheet.fit', qet: 'diagrameditor.zoom_fit', label: 'Enquadrar folha', key: '', ctx: ['sheet'], grp: 2, run: () => fit() },
   { id: 'sheet.new', qet: 'diagrameditor.project_add_diagram', label: 'Nova folha…', key: '', ctx: ['sheet', 'tree'], grp: 2, en: notRun, run: () => addSheetDialog() },
   { id: 'sheet.props', qet: 'diagrameditor.edit_diagram_properties', label: 'Propriedades da folha…', key: '', ctx: ['sheet', 'tree'], grp: 2, en: notRun, run: () => sheetDialog('config') },
-  { id: 'sheet.addcol', qet: 'diagrameditor.add_column', label: 'Adicionar coluna', key: '', ctx: ['sheet'], grp: 3, status: 'parcial', en: () => notRun() && (sheetCur().cols || 12) < 40, run: () => sheetZones(1, 0) },
-  { id: 'sheet.delcol', qet: 'diagrameditor.remove_column', label: 'Remover coluna', key: '', ctx: ['sheet'], grp: 3, status: 'parcial', en: () => notRun() && (sheetCur().cols || 12) > 2, run: () => sheetZones(-1, 0) },
-  { id: 'sheet.addrow', qet: 'diagrameditor.add_row', label: 'Adicionar linha', key: '', ctx: ['sheet'], grp: 3, status: 'parcial', en: () => notRun() && (sheetCur().rows || 6) < 26, run: () => sheetZones(0, 1) },
-  { id: 'sheet.delrow', qet: 'diagrameditor.remove_row', label: 'Remover linha', key: '', ctx: ['sheet'], grp: 3, status: 'parcial', en: () => notRun() && (sheetCur().rows || 6) > 2, run: () => sheetZones(0, -1) },
+  { id: 'sheet.addcol', qet: 'diagrameditor.add_column', label: 'Adicionar coluna (amplia a folha)', key: '', ctx: ['sheet'], grp: 3, en: () => notRun() && (sheetCur().cols || 12) < SHEET_MAXC, run: () => sheetZones(1, 0) },
+  { id: 'sheet.delcol', qet: 'diagrameditor.remove_column', label: 'Remover última coluna', key: '', ctx: ['sheet'], grp: 3, en: notRun, run: () => sheetZones(-1, 0) },
+  { id: 'sheet.addrow', qet: 'diagrameditor.add_row', label: 'Adicionar linha (amplia a folha)', key: '', ctx: ['sheet'], grp: 3, en: () => notRun() && (sheetCur().rows || 6) < SHEET_MAXR, run: () => sheetZones(0, 1) },
+  { id: 'sheet.delrow', qet: 'diagrameditor.remove_row', label: 'Remover última linha', key: '', ctx: ['sheet'], grp: 3, en: notRun, run: () => sheetZones(0, -1) },
   { id: 'sheet.grid', qet: 'diagrameditor.draw_grid', label: () => sheetCur() && sheetCur().noGrid ? 'Mostrar grade de desenho' : 'Ocultar grade de desenho', key: '', ctx: ['sheet'], grp: 4, en: notRun, run: () => { const s = sheetCur(); if (s.noGrid) delete s.noGrid; else s.noGrid = true; commit(); render(); } },
   { id: 'ui.insp', qet: '', label: () => ui.inspOpen ? 'Ocultar inspetor' : 'Mostrar inspetor', key: 'Ctrl+J', ctx: ['sheet'], grp: 4, run: () => wsToggleInspector() },
   // componente
@@ -13483,7 +13522,7 @@ if (matchMedia('(max-width: 1100px)').matches) ui.inspOpen = false;
 render();
 requestAnimationFrame(fit);
 window.addEventListener('resize', () => fit());
-window.__va = { discOfKey, SIM_STATUS, SIM_LABEL, simStatusOfType, simStatusOfKey, simStatusOfComp, simStatusText, simUnsupported, LibUI, qetGridAlign, sheetGeom, stampFit, sheetOverflow, sheetPagePlan, sheetPage, PDF_FITS, frameSVG, labelLayout, SHEET_MAXC, SHEET_MAXR, QLAB_EXT, sheetDims, FEATURES, LIB_PRINCIPAL, LIB_TITLE, libPrincipalOf, libHiddenSet, libHidden, libVisible, libCanon, libApplyPrincipal, setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
+window.__va = { compRect, gridLoc, crossRefs, sheetZones, sheetResizeCheck, sheetIssues, sheetCell, sheetBaseDims, sheetFmt, sheetExtInfo, sheetMMTxt, SHEET_MIN, SHEET_MAXMM, discOfKey, SIM_STATUS, SIM_LABEL, simStatusOfType, simStatusOfKey, simStatusOfComp, simStatusText, simUnsupported, LibUI, qetGridAlign, sheetGeom, stampFit, sheetOverflow, sheetPagePlan, sheetPage, PDF_FITS, frameSVG, labelLayout, SHEET_MAXC, SHEET_MAXR, QLAB_EXT, sheetDims, FEATURES, LIB_PRINCIPAL, LIB_TITLE, libPrincipalOf, libHiddenSet, libHidden, libVisible, libCanon, libApplyPrincipal, setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
 const V97_API = { labelLayout, lastLabelLayout: () => lastLabelLayout, lblFields, LBX, AutoSave, FrameCost, lastLoadReport: () => lastLoadReport, commit: () => commit(), loadRepair, safeColor, safeImageData, stripAttrChars, qetSafe, XML_MAX, problems: () => problems() };
 const V99_API = { QB, QB_FAMILY, QetBehavior, qetBehaviorOf, qbContactState, qbMap, E6_SYM, E6_FAM, e6Profile, netInfo, compState, FEATURES, qetAutoBind, qetAutoBindDoc, qetRetag, qbGenericTag, bindBehavior, unbindBehavior, solve: resolve, visPlate };
 const V98_API = { ACTIONS, ACTION_BY, ACTION_KEYS, runAction, actionEnabled, sheetEmptyAt, sheetZones, wsRunCmd, wsOpenCtx, TREE_RAIL, closeModal, varSub, sheetExtra, sanitizeVars };

@@ -1,0 +1,34 @@
+OK    [Partida direta] repouso: K1 desligado
+OK    [Partida direta] S1 pressionado liga K1
+OK    [Sinalização] H1 acende com K1 (contato NA)
+OK    [Selo] K1 mantido pelo contato de selo ao soltar S1
+OK    [Parada] S0 (NF) desliga K1 e o selo cai
+OK    [Proteção] relé térmico FT1 desarma K1
+OK    [Sinalização] H2 sinaliza falha térmica (FT NA)
+OK    [Proteção] rearme do térmico não religa sozinho (selo perdido)
+OK    [Proteção] abrir o disjuntor de comando desliga K1
+OK    [Motor] motor parado em repouso
+OK    [Motor] S1 → K1 → motor gira (horário)
+OK    [Folhas] comando atravessa folhas por cabo OUT/IN
+OK    [Proteção] térmico derruba K1 e para o motor
+OK    [Reversão] K1 com selo
+OK    [Reversão] intertravamento: S2 não liga K2 com K1 ligado
+OK    [Reversão] K2 liga depois de parar K1
+OK    [Temporizador TON] H1 apagado logo após a partida
+OK    [Temporizador TON] H1 acende após o preset (3 s)
+OK    [Temporizador TOF] saída liga com a entrada, continua após desligar e cai após o preset
+OK    [Sensor] sensor: H1 acende só com o sensor atuado
+OK    [Sensor] sensor_ind_nf: H1 apaga só com o sensor atuado
+OK    [Sensor] sensor_cap_na: H1 acende só com o sensor atuado
+OK    [Sensor] boia_na: H1 acende só com o sensor atuado
+OK    [Sensor] boia_nf: H1 apaga só com o sensor atuado
+OK    [Sensor] fim_curso_na: H1 acende só com o sensor atuado
+OK    [Sensor] fim_curso_nf: H1 apaga só com o sensor atuado
+OK    [Sensor] fotocelula_na: H1 acende só com o sensor atuado
+OK    [Sensor] fotocelula_nf: H1 apaga só com o sensor atuado
+OK    [Estrela-triângulo] troca de contatores após o preset do temporizador
+OK    [Falha] curto-circuito fase-neutro sem carga detectado e simulação parada
+OK    [Falha] falta de fase no motor detectada
+OK    [Falha] bobina com A2 desligado (circuito aberto) não energiza
+Parte B: 15/15 exemplos elétricos idênticos à baseline (63 entradas acionadas)
+Baseline elétrica: 32/32 cenários · 15/15 exemplos

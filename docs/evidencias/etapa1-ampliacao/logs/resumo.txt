@@ -1,0 +1,9 @@
+npm 0
+baseline-eletrica 0
+baseline-v8 0
+qet-library 0
+web 0
+lint 0
+e6tab 0
+qetvalidate 0
+DONE

@@ -1,0 +1,11 @@
+OK   Licença CC-BY e atribuição publicadas junto da biblioteca
+OK   Relatório: fonte 9028 = importados 9028, falhas 0
+OK   Índice e todos os 104 shards carregados sob demanda (9028 definições)
+OK   Renderização SVG válida para 9028 símbolos
+OK   Bornes: 45185 coordenadas = original × escala
+OK   Bornes: orientação n/s/e/w preservada
+OK   Geometria dentro do retângulo declarado (fora: 0)
+OK   Cache: recarga usa IndexedDB (cache 3, rede 0)
+OK   Sem erros de JavaScript
+
+9/9 verificações da biblioteca passaram · índice em 88 ms · fora do retângulo: {"n":0,"ex":[]}

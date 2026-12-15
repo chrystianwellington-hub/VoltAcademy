@@ -1,0 +1,10 @@
+Gerado: www/index.html
+Web OK · VoltAcademy v0.8.0 (2) · Web · build 66c1ea1 · 20261215T1219-66c1ea1+alterações · offline: iniciou sem rede (opcionais bloqueados: fonts.googleapis.com)
+{"version":"0.8.0","commit":"66c1ea13bbb1202a2aa08b59b0e9d0ae3c788dcd","buildId":"20261215T1219-66c1ea1+alterações","externalOptional":["fonts.googleapis.com"]}
+ok    Servido por HTTP com CSP sem unsafe-inline em scripts, nosniff, no-referrer e frame-ancestors
+ok    Aplicação inicia no navegador sem instalação local (584 ms, sem rede externa)
+ok    Biblioteca QElectroTech por HTTP: índice e 21 shard(s) sob demanda, busca e inserção
+ok    Simulação CLP/HMI, vista 3D, exportação SVG, impressão e todas as áreas funcionam sob a CSP
+ok    Nenhuma violação de CSP (0) e nenhum erro de JavaScript (0)
+ok    Recursos externos apenas opcionais (fontes): fonts.googleapis.com
+6/6 verificações de implantação Web
