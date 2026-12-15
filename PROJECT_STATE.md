@@ -1,8 +1,38 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-15 · Fase atual: **Plano em 8 etapas — Etapa 8 (editor avançado e estabilização, fim do ciclo) concluída, aguardando aprovação**. Etapas 3 a 7 aprovadas. Etapa 1: relatório em `docs/ETAPA1_AUDITORIA.md`. Antes: V9.10 fase A concluída (fases B–E sobrepostas ao plano, aguardando decisão) (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
+Atualizado em: 2026-12-15 · Fase atual: **Etapa 1 — motor de folhas expansíveis concluído na branch `feature/sheet-expansion-engine`, aguardando aprovação (sem merge em `main`)**. Plano em 8 etapas encerrado na Etapa 8 (validação do usuário pendente). Etapas 3 a 7 aprovadas. Etapa 1: relatório em `docs/ETAPA1_AUDITORIA.md`. Antes: V9.10 fase A concluída (fases B–E sobrepostas ao plano, aguardando decisão) (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
 
-## Plano em 8 etapas — Etapa 8: editor avançado e estabilização (concluída, aguardando aprovação)
+## Tarefas 3 e 4 — área de trabalho, papel, modelos e cartucho (aprovadas; fase T3-1 concluída na branch `feature/workspace-paper`, aguardando revisão; sem merge)
+- Plano: `docs/TAREFA3_PROPOSTA_AREA_E_PAPEL.md` e `docs/TAREFA4_PLANO_MODELOS_E_CARTUCHO.md`. Ordem: T3-1 → T4-A → T4-B → T4-C → T4-D → T4-E → T3-3/T3-4.
+- T3-1 (área de trabalho): `docs/TAREFA3_FASE1_AREA_DE_TRABALHO.md`. Teste: `npm run test:area` (20/20).
+- T4-A (réguas H/V, moldura, margens, cartucho posição/dimensão): branch `feature/sheet-grid-props`, `docs/TAREFA4_FASE_A_GRADE_E_CARTUCHO.md`. Teste: `npm run test:grade` (16/16).
+- T4-B (modelos de cartucho, galeria, trocar modelo): branch `feature/titleblock-models`, `docs/TAREFA4_FASE_B_MODELOS_DE_CARTUCHO.md`. Teste: `npm run test:modelos` (15/15).
+- T4-C (cliente, metadados por folha, prévia do cartucho): branch `feature/titleblock-vars`, `docs/TAREFA4_FASE_C_VARIAVEIS_E_PREVIA.md`. Teste: `npm run test:variaveis` (12/12).
+- T4-D (editor de cartucho): branch `feature/titleblock-editor`, `docs/TAREFA4_FASE_D_EDITOR_DE_CARTUCHO.md`. Teste: `npm run test:editor` (30/30).
+- T4-E (`.titleblock` e modelos no `.qet`): branch `feature/titleblock-qet`, `docs/TAREFA4_FASE_E_TITLEBLOCK_E_QET.md`. Teste: `npm run test:titleblock` (15/15).
+- T3-3/T3-4 (papel de saída do PDF e mosaico): branch `feature/pdf-paper-tiling`, `docs/TAREFA3_FASES_3_4_PAPEL_PDF_E_MOSAICO.md`. Teste: `npm run test:papel` (15/15). Encerra a ordem T3-1 → … → T3-3/T3-4.
+- Tarefa 5 (numeração automática): proposta `docs/TAREFA5_PROPOSTA_NUMERACAO_AUTOMATICA.md` aprovada (decisões 1–7 como recomendadas). Ordem T5-A → T5-B → T5-C → T5-D → T5-E → T5-F.
+- T5-A (motor e modelo de dados, sem interface): branch `feature/autonum-engine`, `docs/TAREFA5_FASE_A_MOTOR_NUMERACAO.md`. Teste: `npm run test:autonum` (12/12).
+- T5-B (painel Numeração e gerenciador de regras, sem renumerar): branch `feature/autonum-panel`, `docs/TAREFA5_FASE_B_PAINEL_E_REGRAS.md`. Teste: `npm run test:autonum` (12/12 + 14/14).
+- T5-C (condutores por potencial: regra/política nos pontos novos, congelados, Renumerar com prévia): branch `feature/autonum-wires`, `docs/TAREFA5_FASE_C_CONDUTORES.md`. Teste: `npm run test:autonum` (+ 11/11).
+- T5-D (elementos/TAGs: regra/política nos novos, congeladas, Numerar com prévia por grupo, CLP/E/S intocados): branch `feature/autonum-tags`, `docs/TAREFA5_FASE_D_ELEMENTOS.md`. Teste: `npm run test:autonum` (+ 10/10).
+- T5-E (folhas: `%autonum` pela regra, recálculo ao adicionar/remover/reordenar, Numerar folhas com prévia, referência cruzada pelo número da folha): branch `feature/autonum-folios`, `docs/TAREFA5_FASE_E_FOLHAS.md`. Teste: `npm run test:autonum` (+ 10/10).
+- T5-F (`.qet`: ler/gravar conductors/element/folio_autonums, `freezeLabel`, `auto_page_num`; extras em `voltacademy_autonum`; nº de fio até 40): branch `feature/autonum-qet`, `docs/TAREFA5_FASE_F_QET.md`. Teste: `npm run test:autonum` (+ 9/9). Acervo: 69/69, 12 projetos com regras. Tarefa 5 concluída (T5-A…F), sem merge em `main`.
+- Tarefa 5 · fechamento: aviso de pontos sem número (painel + Listas), `conductorAutonum`/`freezeNew…` por `<diagram>` no `.qet` (conferido abrindo no QElectroTech 0.9), `npm test` completo. `docs/TAREFA5_FECHAMENTO.md`. Android suspenso por decisão do proprietário (entregas só Web).
+
+## Etapa 1 — Motor de folhas expansíveis (concluída na branch `feature/sheet-expansion-engine`, aguardando aprovação; sem merge)
+- Commit de referência `66c1ea1`; a primeira versão (`c298fd8`) já está em `main` porque foi feita antes do prompt completo. A continuação está na branch. Detalhes: `docs/ETAPA1_AMPLIACAO_FOLHA.md`.
+- Geometria:
+  - `sheetModel(sh)` é a fonte única: formato-base, grade-base, célula, ampliação `xc`/`xr` (opcionais), dimensões resultantes, margens, carimbo e referências.
+  - Todos os consumidores (moldura, régua, referências, PDF, SVG, exportação .qet, enquadramento) passam por ele. A importação .qet não foi alterada (área protegida; proposta pendente de aprovação).
+- Comportamento:
+  - coluna e linha ampliam a folha para a direita e para baixo; célula constante; desenho intacto;
+  - remoção só de faixas acrescentadas e vazias, com motivo quando bloqueada;
+  - limites únicos: 2–60 colunas, 2–52 linhas, até 5000 mm; formato personalizado de 100 a 2000 mm.
+- `version: 6` inalterado; projetos antigos idênticos; simulação, CLP, Ladder e HMI inalterados.
+- Testes: `tests/etapa1-ampliacao-folha.test.mjs` (41) + regressão completa. Evidências em `docs/evidencias/etapa1-ampliacao/`.
+
+## Plano em 8 etapas — Etapa 8: editor avançado e estabilização (concluída; commit `66c1ea1`)
 - Ponto de reversão: `13bf5f7`. Detalhes, matriz QET final, limitações e plano futuro: `docs/ETAPA8_EDITOR_AVANCADO.md`. Formato inalterado; CLP inalterado.
 - Editor avançado em tela dedicada (elemento/condutor/folha): informações, textos dinâmicos (livre/informação/composto), bornes e ligações, referências cruzadas (TAG + links_uuids), atributos QET; rascunho com Aplicar = 1 passo de Desfazer, Cancelar devolve o diagrama intacto.
 - Editor de símbolos: girar/espelhar/escalar o símbolo inteiro, tabela de pontos de conexão, verificação que impede salvar símbolo inválido; pastas em "Meus componentes" (`va.qet.user.folders`).

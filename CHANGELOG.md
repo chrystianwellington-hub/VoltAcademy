@@ -1,5 +1,74 @@
 # Changelog
 
+## Não publicado — Tarefa 5 · fechamento (somente Web; branch `feature/autonum-qet`)
+- Aviso "n pontos sem número" no painel Numeração (linha Condutor) e em Listas, quando a política deixa pontos sem número (Só existentes/Desabilitado); some depois de Renumerar.
+- `.qet`: cada `<diagram>` passa a levar `conductorAutonum`, `freezeNewConductor` e `freezeNewElement` (é onde o QElectroTech lê a regra de condutor em uso por folha). Folhas importadas cujas regras não mudaram mantêm os valores originais.
+- Correção (regressão da T5-F achada pela suíte completa): `freezeLabel` no editor avançado de elemento/condutor agora congela/descongela a TAG ou o número (antes era sobrescrito na exportação).
+
+## Não publicado — Tarefa 5 · T5-F: regras de numeração no `.qet` (somente Web; branch `feature/autonum-qet`)
+- Importa do `.qet` as regras de condutor, elemento e folha (regra em uso, congelar novos), `folio="%autonum"` + `auto_page_num` e `freezeLabel`; exporta de volta: bloco idêntico se as regras não mudaram, regravado se mudaram; campos só do VoltAcademy na propriedade `voltacademy_autonum`. Projetos sem regras exportam como antes.
+- Número de fio importado do `.qet` e campo do fio: limite de 12 → 40 caracteres (rótulos de regra completos).
+
+## Não publicado — Tarefa 5 · T5-E: folhas (somente Web; branch `feature/autonum-folios`)
+- `%autonum` no número da folha = rótulo da regra de folha, recalculado ao adicionar, remover, duplicar ou reordenar (cartucho, índice do PDF, total, referências cruzadas); folhas novas recebem a regra conforme a política; sem regra, nada muda.
+- Numerar folhas (painel e menu Projeto) com regra, folhas De/Até ou projeto, prévia antes → depois, números digitados e outra regra mantidos salvo confirmação; Aplicar = um passo de desfazer. Opção do projeto: referências cruzadas pelo número da folha ("E-03.4").
+
+## Não publicado — Tarefa 5 · T5-D: elementos (TAGs) (somente Web; branch `feature/autonum-tags`)
+- Elementos novos numerados pela regra escolhida e pela política; contatos e cabo IN continuam herdando a TAG; sem regra, comportamento idêntico.
+- TAG digitada congela o elemento (`c.nf`); caixa "TAG congelada" no inspetor para o grupo. Numerar elementos (painel, menu Projeto e o antigo Renumerar TAGs) com regra, escopo (selecionados, folhas De/Até, projeto), prévia antes → depois por grupo (bobina + contatos, cabo OUT + IN juntos), mantidos com motivo e confirmação para substituir. CLP, módulos, E/S e IHM nunca renumerados. Aplicar = um passo de desfazer.
+
+## Não publicado — Tarefa 5 · T5-C: condutores por potencial (somente Web; branch `feature/autonum-wires`)
+- Pontos novos numerados pela regra escolhida e pela política (Ambos / Só novos / Só existentes / Desabilitado / Congelar novos); sem regra, comportamento idêntico (maior + 1).
+- Número digitado no fio congela o ponto inteiro (`w.nf`); Renumerar condutores com regra, escopo (selecionados, folhas De/Até, projeto), prévia antes → depois, mantidos com motivo e confirmação para substituir congelados. Aplicar = um passo de desfazer.
+
+## Não publicado — Tarefa 5 · T5-B: painel Numeração e gerenciador de regras (somente Web; branch `feature/autonum-panel`)
+- Painel encaixável (esquerda/direita/flutuante, lembrado) em Exibir → Painel de numeração: regra, atual, incremento, próximo, Restaurar e Configurar para Condutor/Elemento/Folha.
+- Gerenciador (Projeto → Regras de numeração…): criar, duplicar, renomear, excluir; editor de partes com prévia e fórmula; política, congelar novos, status. Salvar = um passo de desfazer; Cancelar não altera nada. Ainda não renumera.
+
+## Não publicado — Tarefa 5 · T5-A: motor de numeração automática (somente Web; branch `feature/autonum-engine`)
+- Motor puro de regras de numeração (texto fixo, contadores do projeto/por folha/por instalação, 2/3 dígitos, máscara de zeros, cíclico com transporte, letras, folha, instalação, localização, linha/coluna, prefixo) e conversão fórmula ⇄ partes no formato do QElectroTech.
+- Modelo opcional `doc.autonum`, `sheet.an`, `w.nf`/`c.nf`/`c.an` com sanitização; sem regras o arquivo e o comportamento ficam idênticos. Ainda sem interface.
+
+## Não publicado — Tarefa 3 · T3-3/T3-4: papel de saída do PDF e mosaico (somente Web; branch `feature/pdf-paper-tiling`)
+- Diálogo Exportar PDF com papel (automático, A5–A0, personalizado), orientação automática/retrato/paisagem, margens e escala ajustar / 1:1 / mosaico, prévia da página e aviso de legibilidade (< 1,8 mm) com sugestões clicáveis.
+- Mosaico em várias páginas com 10 mm de sobreposição, marcas de corte e rótulo "página k/n · colunas · linhas"; limite de 48 páginas por folha.
+- Imprimir usa o mesmo plano de páginas (`@page`); a escolha fica em `doc.pdfFmt` (campos opcionais) e nunca altera as folhas.
+
+## Não publicado — Tarefa 4 · T4-E: `.titleblock` e modelos no `.qet` (somente Web; branch `feature/titleblock-qet`)
+- Editor de cartucho abre e exporta arquivos `.titleblock` do QElectroTech (grade, campos, mesclas, logotipos, traduções), com sanitização de XML/SVG.
+- `.qet`: modelos embutidos são importados e desenhados nativamente; na exportação, modelos inalterados ficam byte a byte, editados são substituídos e novos são acrescentados.
+- Campos opcionais `tpl.qet`/`tpl.qh`/`cell.name`; limite de linhas do modelo 40.
+
+## Não publicado — Tarefa 4 · T4-D: editor de cartucho (somente Web; branch `feature/titleblock-editor`)
+- Editor completo de modelos de cartucho: novo/abrir/salvar/salvar como/duplicar, biblioteca do navegador, desfazer/refazer, recortar/copiar/colar, inserir/remover linhas e colunas, mesclar/dividir, formatação, dimensões, zoom/enquadrar/escala real.
+- Logotipos próprios do modelo (opcional `tpl.logos`/`cell.logo`), verificação de texto cortado e variáveis sem valor; salvar é um passo de desfazer do projeto.
+
+## Não publicado — Tarefa 4 · T4-C: cliente, metadados por folha e prévia do cartucho (somente Web; branch `feature/titleblock-vars`)
+- `%{client}` e `%{drawing}` das Propriedades do projeto; instalação/localização por folha (também no `.qet`).
+- Prévia ao vivo do cartucho e tabela de variáveis em Propriedades da folha e do projeto; aviso de variável sem valor.
+
+## Não publicado — Tarefa 4 · T4-B: modelos de cartucho e galeria (somente Web; branch `feature/titleblock-models`)
+- Cartucho desenhado a partir de modelos em grade (renderizador nativo único) com variáveis `%{…}` resolvidas na hora.
+- Galeria de 7 modelos de folha no "Novo projeto" (miniaturas reais), sem escolher papel; troca de modelo numa folha existente com bloqueio e desfazer.
+- Campos opcionais `doc.tbt`/`sheet.tb`; projetos sem eles idênticos.
+
+## Não publicado — Tarefa 4 · T4-A: propriedades de folha e grade (somente Web; branch `feature/sheet-grid-props`)
+- Réguas horizontal e vertical independentes, moldura opcional, margens da área de trabalho.
+- Cartucho com posição (canto, faixa inferior, faixa lateral) e dimensão; bloqueio quando cobriria itens.
+- Campos opcionais; folhas sem eles idênticas byte a byte; `.qet` exporta `displaycols/displayrows`.
+
+## Não publicado — Tarefa 3 · T3-1: área de trabalho independente do papel (somente Web; branch `feature/workspace-paper`)
+- Campo opcional `sheet.area` (célula em mm): a folha é medida em células e não depende mais do papel. +Coluna/+Linha nunca encolhem a célula.
+- Diálogo "Área de trabalho…" com prévia de referências que mudam, bloqueio de itens fora da área, preenchimento a partir de um papel e desfazer.
+- Projetos sem área idênticos (SVG byte a byte); a migração não move nada; os campos de compatibilidade permitem que versões anteriores abram o arquivo.
+
+## Não publicado — Etapa 1: motor de folhas expansíveis (somente Web; branch `feature/sheet-expansion-engine`)
+- Adicionar coluna/linha amplia a folha fisicamente (direita/baixo). As células mantêm o tamanho do formato-base e o desenho não muda de coordenada.
+- Remover faixa: só as acrescentadas e vazias. Quando bloqueia, informa o motivo; nada é apagado nem movido.
+- Fonte única de geometria (`sheetModel`) para moldura, régua, carimbo, referências, PDF/SVG e .qet. Limites unificados: 2–60 colunas, 2–52 linhas, até 5000 mm por lado; formato personalizado de 100–2000 mm.
+- Importação .qet inalterada (área protegida). Exportação .qet numericamente igual (69/69 projetos com ida e volta idêntica).
+- Formato `version: 6` inalterado (campos opcionais `xc`/`xr`); projetos antigos idênticos.
+
 ## Não publicado — V9.7 (validação da versão Web, somente Web)
 - Segurança: sanitização de projetos, `.qet` e `.elmt` (7 vias de injeção corrigidas); XML com DOCTYPE/ENTITY ou acima
   de 64 MB recusado; build Web com Content-Security-Policy e cabeçalhos de segurança.

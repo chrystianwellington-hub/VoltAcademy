@@ -33,7 +33,7 @@ Aplicação **offline em arquivo único**. Não há backend, API nem banco imple
 |---|---|---|
 | Biblioteca de componentes | `TYPES_BASE` (58 tipos) + `TYPES` (Proxy que gera tipos `clp~<assinatura>`) | Cada tipo: `name, cat, pre, terms{nome:[x,y]}, nums, act, pairs, src, loads, inter, draw` (SVG em código) |
 | Modelo do documento | `doc = {project, author, company, elec, app, hmi, sheets[], comps[], wires[], logo…}` | `serialize()`/`load()`; `load` rejeita tipo desconhecido |
-| Editor 2D (diagrama) | SVG, folhas com grade (cols×rows, A3/A4), inspetor, seleção múltipla, guias, alinhamento | Paleta por pastas; numeração de fios `normalizeWireNumbers` |
+| Editor 2D (diagrama) | SVG, folhas com grade (cols×rows, A5–A0/personalizado, ampliação física por colunas/linhas), inspetor, seleção múltipla, guias, alinhamento | Paleta por pastas; numeração de fios `normalizeWireNumbers`; geometria da folha só via `sheetModel` (docs/ETAPA1_AMPLIACAO_FOLHA.md) |
 | Motor elétrico | union-find de bornes + contatos fechados, iteração até estabilizar (≤40) | Electrical Voltage Engine: fasores, domínios, trafos, fontes, validação de tensão |
 | CLP / Ladder | `PLC_FAMILIES`, `LAD_OPS` (120 instruções), `plcScan`, multi-programa V8, `LAD` (UI) | Mapa de E/S a partir dos fios do diagrama |
 | Processo / HMI | `ApplicationRegistry` (23), `PROCESS`, `SCENES`, `TagBindingManager`, Exercise Lab | Cenas SVG 2D + HMI 3D |

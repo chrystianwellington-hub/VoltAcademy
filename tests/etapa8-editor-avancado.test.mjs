@@ -94,7 +94,7 @@ await p.fill('[data-advattr="freezeLabel"]', 'true');
 await p.fill('#advNewA', 'x'); await p.fill('#advNewV', '999'); await p.click('#advAddA'); const rejA = await p.evaluate(() => /calculado/.test(document.querySelector('#advMsg').textContent));
 await p.fill('#advNewA', 'is_movable'); await p.fill('#advNewV', 'false'); await p.click('#advAddA');
 await p.click('#advApply'); await p.waitForTimeout(60);
-const t4 = await p.evaluate(({ id, h0 }) => { const va = window.__va, c = va.doc().comps.find(x => x.id === id); return { h: va.hist().idx - h0, closed: document.querySelector('#modal').hidden, qinfo: c.qinfo, a: c.qx.a, dt: (c.qx.x || []).find(f => f.startsWith('<dynamic_texts')), sel: va.ui.sel && va.ui.sel.id }; }, { id: ids.c, h0 });
+const t4 = await p.evaluate(({ id, h0 }) => { const va = window.__va, c = va.doc().comps.find(x => x.id === id); return { h: va.hist().idx - h0, closed: document.querySelector('#modal').hidden, qinfo: c.qinfo, a: c.qx.a, nf: !!c.nf, dt: (c.qx.x || []).find(f => f.startsWith('<dynamic_texts')), sel: va.ui.sel && va.ui.sel.id }; }, { id: ids.c, h0 });
 ok('Etapa 8-2 informações do elemento: editar, incluir nova (nome inválido recusado), valores mantidos ao trocar de aba',
   t2.rej && t2.keep === 'ACME' && t2.keepTab && t4.qinfo.manufacturer === 'ACME' && t4.qinfo.comment === 'Partida da bomba' && t4.qinfo.plant === 'Estação 2', { t2, qinfo: t4.qinfo });
 ok('Etapa 8-3 textos dinâmicos: texto livre editado (conteúdo, X, tamanho), novo texto composto %{label}/%{plant}, texto de informação removido; pré-visualização resolve informações',
@@ -102,8 +102,8 @@ ok('Etapa 8-3 textos dinâmicos: texto livre editado (conteúdo, X, tamanho), no
 ok('Etapa 8-4 bornes e ligações: um ponto de conexão por borne, com os fios ligados', t3.terms[0] === t3.terms[1] && t3.terms[2] === t3.terms[3] && t3.terms[3] > 0, t3.terms);
 ok('Etapa 8-5 referências cruzadas: contatos do mesmo dispositivo e ligações QET (links_uuids) resolvidas; ligação para fora do projeto indicada; navegação bloqueada com alterações pendentes',
   t3.xref.same.includes('contato / escravo') && JSON.stringify(t3.xref.links) === '[true,false]' && t3.xref.goDisabled, t3.xref);
-ok('Etapa 8-6 atributos QET: editar e incluir; atributo calculado pelo editor (x) recusado; Aplicar grava tudo num único passo de Desfazer e devolve a seleção',
-  rejA && t4.a.freezeLabel === 'true' && t4.a.is_movable === 'false' && !('x' in t4.a) && t4.h === 1 && t4.closed && t4.sel === ids.c, t4);
+ok('Etapa 8-6 atributos QET: editar e incluir (freezeLabel = TAG congelada, T5); atributo calculado pelo editor (x) recusado; Aplicar grava tudo num único passo de Desfazer e devolve a seleção',
+  rejA && t4.nf && !('freezeLabel' in t4.a) && t4.a.is_movable === 'false' && !('x' in t4.a) && t4.h === 1 && t4.closed && t4.sel === ids.c, t4);
 
 const t5 = await p.evaluate(({ id, h0 }) => { const va = window.__va, g = () => JSON.stringify((va.doc().comps.find(x => x.id === id).qinfo || {}).plant || ''); const r = [g()]; va.undo(); r.push(g()); va.redo(); r.push(g()); return r; }, { id: ids.c, h0 });
 ok('Etapa 8-6 Desfazer/Refazer do editor avançado', t5.join('|') === '"Estação 2"|""|"Estação 2"', t5);

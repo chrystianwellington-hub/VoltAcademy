@@ -2504,13 +2504,13 @@ await jr.close();
   await w.evaluate(() => window.__va.redo()); const z3 = await w.evaluate(() => { const va = window.__va, s = va.doc().sheets.find(x => x.id === va.ui.sheet); return [s.cols, s.rows]; });
   await w.evaluate(() => { window.__va.runAction('sheet.delcol'); window.__va.runAction('sheet.delrow'); });
   const z4 = await w.evaluate(() => { const va = window.__va, s = va.doc().sheets.find(x => x.id === va.ui.sheet); return [s.cols, s.rows]; });
-  results.push(['V9.8 adicionar/remover coluna e linha: quadro de referência atualizado, desfazer e refazer', z1[0] === z0[0] + 1 && z1[1] === z0[1] + 1 && z1[2] === z1[0] + z1[1] && z2[0] === z0[0] && z2[1] === z0[1] && z3[0] === z0[0] + 1 && z4[0] === z0[0] && z4[1] === z0[1] - 1]);
+  results.push(['V9.8 adicionar/remover coluna e linha: quadro de referência atualizado, desfazer e refazer; remover abaixo do formato é bloqueado', z1[0] === z0[0] + 1 && z1[1] === z0[1] + 1 && z1[2] === z1[0] + z1[1] && z2[0] === z0[0] && z2[1] === z0[1] && z3[0] === z0[0] + 1 && z4[0] === z0[0] && z4[1] === z0[1]]);   // ampliação física: remover só retira faixas acrescentadas (a linha já foi desfeita → mínimo do formato, bloqueado)
   // duplo clique em área vazia abre propriedades da folha; salvar persiste por folha
   await w.evaluate(() => window.__va.redo());
   await w.mouse.dblclick(empty[0], empty[1]); await w.waitForTimeout(100);
   const dlg = await w.evaluate(() => !!document.querySelector('#dSheetSec') && !!document.querySelector('#dCols'));
   await w.fill('#dFolio', '%{area}-%id'); await w.fill('#dSRev', 'C'); await w.fill('#dSAuth', 'Eng. Teste'); await w.fill('#dSDate', '2026-03-04');
-  await w.uncheck('#dSGrid'); await w.uncheck('#dSRul'); await w.fill('#dSVars', 'area=A10\nmalvado=<b>x</b>'); await w.fill('#dPVars', 'cliente=ACME'); await w.click('#dSave'); await w.waitForTimeout(100);
+  await w.uncheck('#dSGrid'); await w.uncheck('#dSRulH'); await w.uncheck('#dSRulV'); /* T4-A: réguas H e V independentes; as duas ocultas = noRul */ await w.fill('#dSVars', 'area=A10\nmalvado=<b>x</b>'); await w.fill('#dPVars', 'cliente=ACME'); await w.click('#dSave'); await w.waitForTimeout(100);
   const sp = await w.evaluate(() => { const va = window.__va, s = va.doc().sheets.find(x => x.id === va.ui.sheet), J = JSON.parse(va.serialize()), js = J.sheets.find(x => x.id === s.id), st = document.querySelector('#cv .stamp').textContent;
     return { js, pv: J.vars, version: J.version, other: J.sheets.filter(x => x.id !== s.id).every(x => !x.rev && !x.noGrid), rul: document.querySelectorAll('#cv .rul').length, grid: !!document.querySelector('#cv rect[fill="url(#gridp)"]'), st }; });
   results.push(['V9.8 duplo clique na área vazia abre Propriedades da folha (numeração, revisão, autor, data, quadro, grade, variáveis) e salva só nesta folha', dlg && sp.js.folio === '%{area}-%id' && sp.js.rev === 'C' && sp.js.author === 'Eng. Teste' && sp.js.date === '2026-03-04' && sp.js.noGrid === true && sp.js.noRul === true && sp.js.vars.area === 'A10' && !/[<>]/.test(sp.js.vars.malvado) && sp.pv.cliente === 'ACME' && sp.version === 6 && sp.other]);
@@ -2974,8 +2974,8 @@ await jr.close();
     return o; });
   // diálogo do PDF: opções e aviso
   await b4.evaluate(() => { const va = window.__va, c = va.doc().comps.find(x => x.sheet === va.doc().sheets[0].id); c.x += 3000; va.commitNow(); });
-  await b4.click('#bFile'); await b4.click('#pPdf'); await b4.waitForSelector('#xFit', { timeout: 5000 }).catch(() => {}); const opened = await b4.$('#xFit');
-  const dlgInfo = opened ? await b4.evaluate(() => { const s = document.getElementById('xFit'), w = () => document.getElementById('xWarn').textContent; const r = { opts: [...s.options].map(o => o.value), w1: w() }; s.value = 'keep'; s.dispatchEvent(new Event('change')); r.w2 = w(); s.value = 'large'; s.dispatchEvent(new Event('change')); r.w3 = w(); return r; }) : null;
+  await b4.click('#bFile'); await b4.click('#pPdf'); await b4.waitForSelector('#xMode', { timeout: 5000 }).catch(() => {}); const opened = await b4.$('#xMode');
+  const dlgInfo = opened ? await b4.evaluate(() => { const s = document.getElementById('xMode'), pa = document.getElementById('xPaper'), w = () => document.getElementById('xWarn').textContent; pa.value = ''; pa.dispatchEvent(new Event('change')); s.value = 'fit'; s.dispatchEvent(new Event('change')); const r = { opts: [...s.options].map(o => o.value), w1: w() }; pa.value = 'A3'; pa.dispatchEvent(new Event('change')); s.value = 'one'; s.dispatchEvent(new Event('change')); r.w2 = w(); s.value = 'tile'; s.dispatchEvent(new Event('change')); r.w3 = w(); return r; }) : null;   // T3-3: o seletor da Etapa 4 virou papel + escala (ajustar / 1:1 / mosaico)
   const ex = t.ex, st = t.st, okSt = t.stamp.filter(s => !s.ok);
   results.push([`Etapa 4: TAGs dos ${ex.sheets} folhas de exemplo (${ex.tags} TAGs) sem colisão com desenho, bornes, fios ou outras TAGs; nenhuma sinalizada; todas horizontais`, ex.bad.length === 0 && ex.flagged === 0 && ex.skew === 0 && ex.tags > 100]);
   results.push([`Etapa 4: estresse (${t.stN} símbolos QET/nativos, TAGs longas, 0/90/180/270°, espelho, vizinhos próximos) sem colisão conhecida e TAGs legíveis`, st.bad.length === 0 && st.flagged === 0 && st.skew === 0 && st.n >= t.stN]);
@@ -2988,7 +2988,7 @@ await jr.close();
   const P = t.pdf;
   results.push(['Etapa 4: PDF respeita o formato e informa o estouro — ajustar (escala < 100%, mesmo formato), manter (1:1, corte sinalizado) e formato maior (página ISO maior, 1:1)',
     P.fit.s1.ovf > 0 && P.fit.s1.scale < 1 && new Set(P.fit.boxes).size === 1 && P.fit.fit === 'fit' && P.keep.s1.scale === 1 && P.keep.s1.cut > 0 && new Set(P.keep.boxes).size === 1 && P.large.s1.scale === 1 && P.large.s1.mm[0] > 420 && new Set(P.large.boxes).size === 2 && P.fit.n === P.fit.total && P.large.n === P.large.total && P.fit.e.ovf > 0]);
-  results.push(['Etapa 4: diálogo do PDF oferece ajustar/manter/formato maior e avisa a folha com estouro', !!dlgInfo && dlgInfo.opts.join() === 'fit,keep,large' && /fora da área imprimível/.test(dlgInfo.w1) && /escala/.test(dlgInfo.w1) && /cortada/.test(dlgInfo.w2) && /página/.test(dlgInfo.w3)]);
+  results.push(['Etapa 4 / T3-3: diálogo do PDF oferece ajustar/1:1/mosaico e avisa a folha com estouro', !!dlgInfo && dlgInfo.opts.join() === 'fit,one,tile' && /fora da área imprimível/.test(dlgInfo.w1) && /escala/.test(dlgInfo.w1) && /cortada/.test(dlgInfo.w2) && /página/.test(dlgInfo.w3)]);
   results.push(['Etapa 4 sem erros de página', errs.length === 0]); if (errs.length) console.log(errs);
   if (ex.bad.length || st.bad.length || okSt.length) console.log('Etapa 4 colisões:', JSON.stringify({ ex: ex.bad.slice(0, 10), st: st.bad.slice(0, 10), stamp: okSt }));
   console.log('Etapa 4 fixtures:', JSON.stringify({ ex: { sheets: ex.sheets, tags: ex.tags }, st: { n: st.n }, grid: t.grid, cr: t.cr, ovf: t.ovf, pdf: Object.fromEntries(Object.entries(P).map(([k, v]) => [k, { s1: v.s1, boxes: [...new Set(v.boxes)] }])), dlg: dlgInfo }));

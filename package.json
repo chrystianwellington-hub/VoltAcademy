@@ -5,9 +5,14 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build-standalone.mjs",
-    "test": "node scripts/build-standalone.mjs && node tests/simulacao.test.mjs && node tests/etapa6-simulacao-qet.test.mjs && node tests/etapa7-editor-qet.test.mjs && node tests/etapa8-editor-avancado.test.mjs",
+    "test": "node scripts/build-standalone.mjs && node tests/simulacao.test.mjs && node tests/etapa6-simulacao-qet.test.mjs && node tests/etapa7-editor-qet.test.mjs && node tests/etapa8-editor-avancado.test.mjs && node tests/etapa1-ampliacao-folha.test.mjs && node tests/tarefa3-area-trabalho.test.mjs && node tests/tarefa4a-grade-cartucho.test.mjs && node tests/tarefa4b-modelos-cartucho.test.mjs && node tests/tarefa4c-variaveis-cartucho.test.mjs && node tests/tarefa4d-editor-cartucho.test.mjs && node tests/tarefa4e-titleblock-qet.test.mjs && node tests/tarefa3-papel-pdf.test.mjs && node tests/tarefa5a-autonum-motor.test.mjs && node tests/tarefa5b-autonum-painel.test.mjs && node tests/tarefa5c-autonum-condutores.test.mjs && node tests/tarefa5d-autonum-elementos.test.mjs && node tests/tarefa5e-autonum-folhas.test.mjs && node tests/tarefa5f-autonum-qet.test.mjs",
+    "test:variaveis": "node scripts/build-standalone.mjs && node tests/tarefa4c-variaveis-cartucho.test.mjs",
+    "test:modelos": "node scripts/build-standalone.mjs && node tests/tarefa4b-modelos-cartucho.test.mjs",
+    "test:grade": "node scripts/build-standalone.mjs && node tests/tarefa4a-grade-cartucho.test.mjs",
+    "test:area": "node scripts/build-standalone.mjs && node tests/tarefa3-area-trabalho.test.mjs",
     "test:e6": "node scripts/build-standalone.mjs && node tests/etapa6-simulacao-qet.test.mjs",
     "test:e7": "node scripts/build-standalone.mjs && node tests/etapa7-editor-qet.test.mjs",
+    "test:ampliacao": "node scripts/build-standalone.mjs && node tests/etapa1-ampliacao-folha.test.mjs",
     "test:e8": "node scripts/build-standalone.mjs && node tests/etapa8-editor-avancado.test.mjs",
     "qet:e6": "node scripts/qet-e6-profiles.mjs",
     "test:qet": "node scripts/build-standalone.mjs && node tests/qet-library.test.mjs",
@@ -19,7 +24,11 @@
     "build:web": "node scripts/build-web.mjs",
     "android:sync": "node scripts/build-web.mjs && npx cap sync android",
     "release:all": "node scripts/release.mjs",
-    "test:web": "node scripts/build-web.mjs && node tests/web-deploy.test.mjs"
+    "test:web": "node scripts/build-web.mjs && node tests/web-deploy.test.mjs",
+    "test:editor": "node scripts/build-standalone.mjs && node tests/tarefa4d-editor-cartucho.test.mjs",
+    "test:titleblock": "node scripts/build-standalone.mjs && node tests/tarefa4e-titleblock-qet.test.mjs",
+    "test:papel": "node scripts/build-standalone.mjs && node tests/tarefa3-papel-pdf.test.mjs",
+    "test:autonum": "node scripts/build-standalone.mjs && node tests/tarefa5a-autonum-motor.test.mjs && node tests/tarefa5b-autonum-painel.test.mjs && node tests/tarefa5c-autonum-condutores.test.mjs && node tests/tarefa5d-autonum-elementos.test.mjs && node tests/tarefa5e-autonum-folhas.test.mjs && node tests/tarefa5f-autonum-qet.test.mjs"
   },
   "devDependencies": {
     "@capacitor/cli": "7.6.11",

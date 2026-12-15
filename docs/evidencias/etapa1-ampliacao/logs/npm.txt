@@ -1,0 +1,869 @@
+
+> voltacademy@0.8.0 test
+> node scripts/build-standalone.mjs && node tests/simulacao.test.mjs && node tests/etapa6-simulacao-qet.test.mjs && node tests/etapa7-editor-qet.test.mjs && node tests/etapa8-editor-avancado.test.mjs && node tests/etapa1-ampliacao-folha.test.mjs
+
+Gerado: dist/VoltAcademy-Comandos-Eletricos.html
+MATRIZ EX01-2D   | PASSOU | entrada: S1 | esperado: K1=1 (selo após soltar S1) | observado: K1=1 | cena: ok | troca 2D/3D sem reset: ok | Partida direta com selo
+MATRIZ EX01-3D   | PASSOU | entrada: S1 | esperado: K1=1 (selo após soltar S1) | observado: K1=1 | cena: ok | troca 2D/3D sem reset: ok | Partida direta com selo
+MATRIZ EX02-2D   | PASSOU | entrada: S1 | esperado: K1=1 (selo após soltar S1) | observado: K1=1 | cena: ok | troca 2D/3D sem reset: ok | Partida direta: força e comando em 2 folhas
+MATRIZ EX02-3D   | PASSOU | entrada: S1 | esperado: K1=1 (selo após soltar S1) | observado: K1=1 | cena: ok | troca 2D/3D sem reset: ok | Partida direta: força e comando em 2 folhas
+MATRIZ EX03-2D   | PASSOU | entrada: S1 | esperado: K1=1 (selo após soltar S1) | observado: K1=1 | cena: ok | troca 2D/3D sem reset: ok | Reversão com intertravamento
+MATRIZ EX03-3D   | PASSOU | entrada: S1 | esperado: K1=1 (selo após soltar S1) | observado: K1=1 | cena: ok | troca 2D/3D sem reset: ok | Reversão com intertravamento
+MATRIZ EX04-2D   | PASSOU | entrada: S1 | esperado: K1=1 (selo após soltar S1) | observado: K1=1 | cena: ok | troca 2D/3D sem reset: ok | Partida com sinalização temporizada
+MATRIZ EX04-3D   | PASSOU | entrada: S1 | esperado: K1=1 (selo após soltar S1) | observado: K1=1 | cena: ok | troca 2D/3D sem reset: ok | Partida com sinalização temporizada
+MATRIZ EX05-2D   | PASSOU | entrada: S1 | esperado: M1=0 K1=0 KA1=0 | observado: M1=0 K1=0 KA1=0 | cena: ok | troca 2D/3D sem reset: ok | Esteira com emergência e rearme
+MATRIZ EX05-3D   | PASSOU | entrada: S1 | esperado: M1=0 K1=0 KA1=0 | observado: M1=0 K1=0 KA1=0 | cena: ok | troca 2D/3D sem reset: ok | Esteira com emergência e rearme
+MATRIZ EX06-2D   | PASSOU | entrada: S1 | esperado: K1=1 | observado: K1=1 | cena: ok | troca 2D/3D sem reset: ok | Temporização na energização (TON)
+MATRIZ EX06-3D   | PASSOU | entrada: S1 | esperado: K1=1 | observado: K1=1 | cena: ok | troca 2D/3D sem reset: ok | Temporização na energização (TON)
+MATRIZ EX07-2D   | PASSOU | entrada: — | esperado:  | observado:  | cena: ok | troca 2D/3D sem reset: ok | Temporização na desenergização (TOF)
+MATRIZ EX07-3D   | PASSOU | entrada: — | esperado:  | observado:  | cena: ok | troca 2D/3D sem reset: ok | Temporização na desenergização (TOF)
+MATRIZ EX08-2D   | PASSOU | entrada: S1 | esperado: K1=1 | observado: K1=1 | cena: ok | troca 2D/3D sem reset: ok | Pulso temporizado
+MATRIZ EX08-3D   | PASSOU | entrada: S1 | esperado: K1=1 | observado: K1=1 | cena: ok | troca 2D/3D sem reset: ok | Pulso temporizado
+MATRIZ EX09-2D   | PASSOU | entrada: — | esperado:  | observado:  | cena: ok | troca 2D/3D sem reset: ok | Temporização cíclica (pisca-pisca)
+MATRIZ EX09-3D   | PASSOU | entrada: — | esperado:  | observado:  | cena: ok | troca 2D/3D sem reset: ok | Temporização cíclica (pisca-pisca)
+MATRIZ EX10-2D   | PASSOU | entrada: S2 | esperado: KA1=0 | observado: KA1=0 | cena: ok | troca 2D/3D sem reset: ok | Alarme temporizado
+MATRIZ EX10-3D   | PASSOU | entrada: S2 | esperado: KA1=0 | observado: KA1=0 | cena: ok | troca 2D/3D sem reset: ok | Alarme temporizado
+MATRIZ EX11-2D   | PASSOU | entrada: S1 | esperado: M1=1 K1=1 K2=1 K3=0 | observado: M1=1 K1=1 K2=1 K3=0 | cena: ok | troca 2D/3D sem reset: ok | Partida estrela-triângulo
+MATRIZ EX11-3D   | PASSOU | entrada: S1 | esperado: M1=1 K1=1 K2=1 K3=0 | observado: M1=1 K1=1 K2=1 K3=0 | cena: ok | troca 2D/3D sem reset: ok | Partida estrela-triângulo
+MATRIZ EX12-2D   | PASSOU | entrada: S1 | esperado: K1=1 KA1=0 KA2=0 | observado: K1=1 KA1=0 KA2=0 | cena: ok | troca 2D/3D sem reset: ok | Flip-flop com um botão
+MATRIZ EX12-3D   | PASSOU | entrada: S1 | esperado: K1=1 KA1=0 KA2=0 | observado: K1=1 KA1=0 KA2=0 | cena: ok | troca 2D/3D sem reset: ok | Flip-flop com um botão
+MATRIZ EX13-2D   | PASSOU | entrada: S1 | esperado: K1=1 | observado: K1=1 | cena: ok | troca 2D/3D sem reset: ok | Semáforo de cruzamento (2 grupos) com modo manual e emergência
+MATRIZ EX13-3D   | PASSOU | entrada: S1 | esperado: K1=1 | observado: K1=1 | cena: ok | troca 2D/3D sem reset: ok | Semáforo de cruzamento (2 grupos) com modo manual e emergência
+MATRIZ EX14-2D   | PASSOU | entrada: S1 | esperado: M1=1 K1=1 | observado: M1=1 K1=1 | cena: ok | troca 2D/3D sem reset: ok | Caixa d’água automática
+MATRIZ EX14-3D   | PASSOU | entrada: S1 | esperado: M1=1 K1=1 | observado: M1=1 K1=1 | cena: ok | troca 2D/3D sem reset: ok | Caixa d’água automática
+MATRIZ EX15-2D   | PASSOU | entrada: S1 | esperado: M1=1 K1=1 K2=0 | observado: M1=1 K1=1 K2=0 | cena: ok | troca 2D/3D sem reset: ok | Portão deslizante
+MATRIZ EX15-3D   | PASSOU | entrada: S1 | esperado: M1=1 K1=1 K2=0 | observado: M1=1 K1=1 K2=0 | cena: ok | troca 2D/3D sem reset: ok | Portão deslizante
+MATRIZ EXR01-2D  | PASSOU | entrada: S1 | esperado: sem circuito do aluno: nenhuma saída liga e nenhuma ligação da solução aparece | observado: M1=0 K1=0 KA1=0 · fios=0 | cena: ok | troca 2D/3D sem reset: ok | Esteira com emergência e rearme
+MATRIZ EXR01-3D  | PASSOU | entrada: S1 | esperado: sem circuito do aluno: nenhuma saída liga e nenhuma ligação da solução aparece | observado: M1=0 K1=0 KA1=0 · fios=0 | cena: ok | troca 2D/3D sem reset: ok | Esteira com emergência e rearme
+MATRIZ EXR02-2D  | PASSOU | entrada: S1 | esperado: sem circuito do aluno: nenhuma saída liga e nenhuma ligação da solução aparece | observado: K1=0 · fios=0 | cena: ok | troca 2D/3D sem reset: ok | Temporização na energização (TON)
+MATRIZ EXR02-3D  | PASSOU | entrada: S1 | esperado: sem circuito do aluno: nenhuma saída liga e nenhuma ligação da solução aparece | observado: K1=0 · fios=0 | cena: ok | troca 2D/3D sem reset: ok | Temporização na energização (TON)
+MATRIZ EXR03-2D  | PASSOU | entrada: — | esperado: sem circuito do aluno: nenhuma saída liga e nenhuma ligação da solução aparece | observado:  · fios=0 | cena: ok | troca 2D/3D sem reset: ok | Temporização na desenergização (TOF)
+MATRIZ EXR03-3D  | PASSOU | entrada: — | esperado: sem circuito do aluno: nenhuma saída liga e nenhuma ligação da solução aparece | observado:  · fios=0 | cena: ok | troca 2D/3D sem reset: ok | Temporização na desenergização (TOF)
+MATRIZ EXR04-2D  | PASSOU | entrada: S1 | esperado: sem circuito do aluno: nenhuma saída liga e nenhuma ligação da solução aparece | observado: K1=0 · fios=0 | cena: ok | troca 2D/3D sem reset: ok | Pulso temporizado
+MATRIZ EXR04-3D  | PASSOU | entrada: S1 | esperado: sem circuito do aluno: nenhuma saída liga e nenhuma ligação da solução aparece | observado: K1=0 · fios=0 | cena: ok | troca 2D/3D sem reset: ok | Pulso temporizado
+MATRIZ EXR05-2D  | PASSOU | entrada: — | esperado: sem circuito do aluno: nenhuma saída liga e nenhuma ligação da solução aparece | observado:  · fios=0 | cena: ok | troca 2D/3D sem reset: ok | Temporização cíclica (pisca-pisca)
+MATRIZ EXR05-3D  | PASSOU | entrada: — | esperado: sem circuito do aluno: nenhuma saída liga e nenhuma ligação da solução aparece | observado:  · fios=0 | cena: ok | troca 2D/3D sem reset: ok | Temporização cíclica (pisca-pisca)
+MATRIZ EXR06-2D  | PASSOU | entrada: S2 | esperado: sem circuito do aluno: nenhuma saída liga e nenhuma ligação da solução aparece | observado: KA1=0 · fios=0 | cena: ok | troca 2D/3D sem reset: ok | Alarme temporizado
+MATRIZ EXR06-3D  | PASSOU | entrada: S2 | esperado: sem circuito do aluno: nenhuma saída liga e nenhuma ligação da solução aparece | observado: KA1=0 · fios=0 | cena: ok | troca 2D/3D sem reset: ok | Alarme temporizado
+MATRIZ EXR07-2D  | PASSOU | entrada: S1 | esperado: sem circuito do aluno: nenhuma saída liga e nenhuma ligação da solução aparece | observado: M1=0 K1=0 K2=0 K3=0 · fios=0 | cena: ok | troca 2D/3D sem reset: ok | Partida estrela-triângulo
+MATRIZ EXR07-3D  | PASSOU | entrada: S1 | esperado: sem circuito do aluno: nenhuma saída liga e nenhuma ligação da solução aparece | observado: M1=0 K1=0 K2=0 K3=0 · fios=0 | cena: ok | troca 2D/3D sem reset: ok | Partida estrela-triângulo
+MATRIZ EXR08-2D  | PASSOU | entrada: S1 | esperado: sem circuito do aluno: nenhuma saída liga e nenhuma ligação da solução aparece | observado: K1=0 KA1=0 KA2=0 · fios=0 | cena: ok | troca 2D/3D sem reset: ok | Flip-flop com um botão
+MATRIZ EXR08-3D  | PASSOU | entrada: S1 | esperado: sem circuito do aluno: nenhuma saída liga e nenhuma ligação da solução aparece | observado: K1=0 KA1=0 KA2=0 · fios=0 | cena: ok | troca 2D/3D sem reset: ok | Flip-flop com um botão
+MATRIZ EXR09-2D  | PASSOU | entrada: S1 | esperado: sem circuito do aluno: nenhuma saída liga e nenhuma ligação da solução aparece | observado: K1=0 · fios=0 | cena: ok | troca 2D/3D sem reset: ok | Semáforo de cruzamento (2 grupos) com modo manual e emergência
+MATRIZ EXR09-3D  | PASSOU | entrada: S1 | esperado: sem circuito do aluno: nenhuma saída liga e nenhuma ligação da solução aparece | observado: K1=0 · fios=0 | cena: ok | troca 2D/3D sem reset: ok | Semáforo de cruzamento (2 grupos) com modo manual e emergência
+MATRIZ EXR10-2D  | PASSOU | entrada: S1 | esperado: sem circuito do aluno: nenhuma saída liga e nenhuma ligação da solução aparece | observado: M1=0 K1=0 · fios=0 | cena: ok | troca 2D/3D sem reset: ok | Caixa d’água automática
+MATRIZ EXR10-3D  | PASSOU | entrada: S1 | esperado: sem circuito do aluno: nenhuma saída liga e nenhuma ligação da solução aparece | observado: M1=0 K1=0 · fios=0 | cena: ok | troca 2D/3D sem reset: ok | Caixa d’água automática
+MATRIZ EXR11-2D  | PASSOU | entrada: S1 | esperado: sem circuito do aluno: nenhuma saída liga e nenhuma ligação da solução aparece | observado: M1=0 K1=0 K2=0 · fios=0 | cena: ok | troca 2D/3D sem reset: ok | Portão deslizante
+MATRIZ EXR11-3D  | PASSOU | entrada: S1 | esperado: sem circuito do aluno: nenhuma saída liga e nenhuma ligação da solução aparece | observado: M1=0 K1=0 K2=0 · fios=0 | cena: ok | troca 2D/3D sem reset: ok | Portão deslizante
+V9.6 medições de renderização (1 s): {"sim":{"n":30,"avg":1.4333333333566165,"max":2},"edu":{"n":45,"avg":1.3644444444216788,"max":1.6999999999534339},"tech":{"n":0,"avg":0,"max":0},"reduced":{"n":4,"avg":1.6000000000349246,"max":1.9000000001396984},"canvases":{"a":5,"b":5}}
+V9.7 navegação repetida: {"n0":3212,"n1":3212,"h0":25,"h1":25,"c0":8,"c1":8,"k1":1}
+V9.9 fixtures: {"t1":{"bound":true,"tags":["E1","E2"],"ends":"a,b","netA":true,"netB":true,"open":["E2: borne(s) A2 sem ligação — circuito aberto, não energiza"],"idle":[false,false,false],"on":[true,true,false],"st":["A1A2LIGADOK1","A2A1E1LIGADO"],"off":[false,false],"vk":[false,false],"diag":"E1,K1"},"t2":{"types":["bobina","temporizador","temporizador_off","contato_na","contato_nf","temp_na","temp_na"],"rest":"0100","t03":"1001","prog":0.3,"t13":"1011","cut03":"0101","cut13":"0100","stopped":"0000"},"t3":{"netOk":true,"free":true,"warn":"E10,E11,E12,E13,E14,E15,E7,E8,E9","on":"111111000000000"},"t4":{"techIdle":0,"eduIdle":0,"simIdle":0,"selected":true,"deselect":0,"runOn":1,"runOff":0,"stop":0,"export":true,"symFill":true,"reload":0,"same":true},"t5":{"sym":1,"idle":false,"hq":true,"K1":true,"M1":true,"tag":true,"q":true,"hmi":true},"t6":{"native":true,"kept":"E1,E1","generic":true,"retag":"K1,K1","undo":"E1,E1","unknown":"UNMAPPED","rep":{"V":389,"P":1112,"G":3031,"U":4496},"search":38}}
+V9.11 fixtures: {"t1":{"native":{"ladder":true,"tags":14,"plcs":1},"qet":{"conv":"cpu","cpu":true,"look":"q240a013dc5","fam":"s7-1200","assumed":true,"ladder":true,"tags":14,"saved":true,"art":true},"panel":true},"t2":{"Siemens":{"cpu":true,"n":5,"missing":[],"slots":"1,2,3,4,5","active":true,"uniq":true,"terms":true,"oneCpu":true,"issues":0,"mods":["di:mod~di~16","dq:mod~mix~16~16","ai:mod~ai~4","ao:mod~aio~4~2","temp:mod~rtd~1"],"sample":["I8.0/A2_DI0","I8.1/A2_DI1"]},"Rockwell":{"cpu":true,"n":2,"missing":["di","ai","ao"],"slots":"1,2","active":true,"uniq":true,"terms":true,"oneCpu":true,"issues":0,"mods":["dq:mod~dq~8","temp:mod~tc~4"],"sample":["Q8.0/A2_DQ0","Q8.1/A2_DQ1"]},"Delta":{"cpu":true,"n":5,"missing":[],"slots":"1,2,3,4,5","active":true,"uniq":true,"terms":true,"oneCpu":true,"issues":0,"mods":["di:mod~di~8","dq:mod~dq~8","ai:mod~ai~4","ao:mod~ao~4","temp:mod~rtd~4"],"sample":["I8.0/A2_DI0","I8.1/A2_DI1"]}},"t3":{"att":true,"valid":0,"checks":[],"idle":true,"press":{"K2":true,"di":true,"dq":true,"tagIn":true,"tagOut":true},"hmi":"A1.A3_DQ0 Q12.0CLP · E/S1 ✓R","svgLed":true,"rel":true,"ai":{"v":13824,"raw":13824,"eng":5,"unit":"bar","sig":"AI","q":"GOOD","why":"","addr":"IW160","alias":"A4_AI0","chId":"m3:a0"},"ao":{"v":13824,"raw":13824,"eng":50,"unit":"%","sig":"AO","sigv":12,"addr":"QW192","alias":"A5_AO0","chId":"m4:o0","q":"GOOD","why":""},"y1":{"s":12,"pct":50,"unit":"mA","q":"GOOD"},"tc":{"v":800,"raw":800,"eng":80,"unit":"°C","q":"GOOD","why":"","addr":"IW224","alias":"A6_TC0","chId":"m5:t0","sig":"TC"},"rtd":{"v":200,"raw":200,"eng":20,"unit":"°C","q":"GOOD","why":"","addr":"IW256","alias":"A7_RTD0","chId":"m6:r0","sig":"RTD"},"q1":false,"eng":5,"hi":{"ai":8,"q1":true,"q2":true,"y1":80},"sat":{"v":32511,"raw":32511,"eng":11.759,"unit":"bar","sig":"AI","q":"UNCERTAIN","why":"saturação: sinal fora da faixa de medição","addr":"IW160","alias":"A4_AI0","chId":"m3:a0"},"brk":{"ai":{"v":32767,"raw":32767,"eng":null,"unit":"bar","sig":"AI","q":"BAD","why":"fio rompido / sinal abaixo de 3,6 mA (0.00 mA)","addr":"IW160","alias":"A4_AI0","chId":"m3:a0"},"tc":{"v":32767,"raw":32767,"eng":null,"unit":"°C","q":"BAD","why":"sensor aberto (ruptura do elemento sensor)","addr":"IW224","alias":"A6_TC0","chId":"m5:t0","sig":"TC"},"err":"fio rompido / sinal abaixo de 3,6 mA (0.00 mA)","q":"BAD"},"tcRange":{"v":13720,"raw":13720,"eng":1372,"unit":"°C","q":"UNCERTAIN","why":"fora da faixa do termopar K (-270…1372 °C): valor limitado","addr":"IW224","alias":"A6_TC0","chId":"m5:t0","sig":"TC"},"wDI":"A1.A2_DI0 é somente leitura (entrada DI do módulo (campo))","wAO":"A1.A5_AO0 é somente leitura (saída AO: escrita pelo Ladder)","wENG":"A1.A4_AI0.ENG é somente leitura (valor de engenharia (bar) com qualidade)","stop":{"ao":0,"y1":0,"dq":false},"faults":{"pol":{"v":32767,"raw":32767,"eng":null,"unit":"bar","q":"BAD","why":"polaridade invertida no canal","addr":"IW160","alias":"A4_AI0","chId":"m3:a0","sig":"AI"},"type":{"v":800,"raw":800,"eng":80,"unit":"°C","q":"UNCERTAIN","why":"sensor J diferente do configurado (K)","addr":"IW224","alias":"A6_TC0","chId":"m5:t0","sig":"TC"},"noLoad":{"v":32511,"raw":32511,"eng":117.589,"unit":"%","sig":"AO","sigv":22.814,"addr":"QW192","alias":"A5_AO0","chId":"m4:o0","q":"BAD","why":"circuito aberto: saída de corrente sem carga"},"sensor":{"v":32767,"raw":32767,"eng":null,"unit":"°C","q":"BAD","why":"sensor incompatível: Transmissor analógico (4–20 mA / 0–10 V) em canal RTD","addr":"IW256","alias":"A7_RTD0","chId":"m6:r0","sig":"RTD"}}},"t4":{"amb":{"need":"choose","cands":[{"plc":"p903","tag":"A1","bus":"local","rack":0,"slot":1,"kind":"di"},{"plc":"c2","tag":"A9","bus":"local","rack":0,"slot":1,"kind":"di"}]},"unassigned":2,"inactive":true,"att":true,"slotTaken":"slot 1 já ocupado por A2","imp":{"moves":8,"ladder":2,"remap":1,"orphans":0,"from":"I8.0","to":"I20.0"},"reassign":{"ok":true,"n":1,"rung":"I20.0","valid":0},"undo":true,"incompat":"A4 (Siemens S7-1200) é incompatível com A1 (perfil genérico VoltAcademy)","dupAddr":true,"dupSlot":true,"noAdapter":true,"adapter":true,"remote":"I80.0","lat0":false,"lat1":true,"remove":{"ok":true,"orphans":"A3_DQ0,A3_DQ1","ladder":true,"warn":true},"reopen":true,"legacy":true,"exN":4,"ex":true,"multi":{"first":"cpu","second":"view","offer":true,"stays":true,"cpus":1},"link":true,"graphic":true},"t5":{"n":780,"by":{"C":142,"P":466,"U":39,"D":133},"presets":15,"lib":1,"inst":true,"tag":" · hardware: AI (genérico configurável)"}}
+Etapa 2 fixtures: {"legacy":{"nodes":["fav","recent","el","el.alim","el.cmd","el.rel","el.prot","el.load","el.term","el.instr","el.all","auto","auto.plc","auto.cpu","auto.dio","auto.aio","auto.exp","auto.comm","auto.hmi","auto.drive","auto.other","pneu","hid","eletronica","doc","user"],"ws":"el plc hmi 3d sim core"},"legacyNoField":true,"cmd":{"nodes":["fav","recent","el","el.alim","el.cmd","el.rel","el.prot","el.load","el.term","el.instr","el.all","user"],"ws":"el hmi 3d sim core"},"plc":{"nodes":["fav","recent","el","el.alim","el.cmd","el.rel","el.prot","el.load","el.term","el.instr","el.all","auto","auto.plc","auto.cpu","auto.dio","auto.aio","auto.exp","auto.comm","auto.hmi","auto.drive","auto.other","user"],"ws":"el plc hmi 3d sim core"},"pneu":{"nodes":["fav","recent","el","el.alim","el.cmd","el.rel","el.prot","el.load","el.term","el.instr","el.all","pneu","user"],"ws":"el hmi 3d sim core"},"hid":{"nodes":["fav","recent","el","el.alim","el.cmd","el.rel","el.prot","el.load","el.term","el.instr","el.all","hid","user"],"ws":"el hmi 3d sim core"},"elx":{"nodes":["fav","recent","el","el.alim","el.cmd","el.rel","el.prot","el.load","el.term","el.instr","el.all","eletronica","user"],"ws":"el hmi 3d sim core"},"full":{"nodes":["fav","recent","el","el.alim","el.cmd","el.rel","el.prot","el.load","el.term","el.instr","el.all","auto","auto.plc","auto.cpu","auto.dio","auto.aio","auto.exp","auto.comm","auto.hmi","auto.drive","auto.other","pneu","hid","eletronica","doc","user"],"ws":"el plc hmi 3d sim core"},"search":{"el":0,"pneu":25},"refused":"el","plcInUse":"el plc hmi 3d sim core","plcOpen":"plc","saved":"[\"el\",\"pneu\"]","same":true,"undo":true,"reopen":true,"bad":true,"examples":true,"np":{"sel":true,"opts":["Comandos elétricos","Elétrica + CLP","Elétrica + Pneumática","Elétrica + CLP + Pneumática","Elétrica + Hidráulica","Projeto completo","Personalizar disciplinas"],"boxes":6},"np2":{"disc":"[\"el\",\"plc\"]","ws":"el plc hmi 3d sim core"},"np3":"[\"el\",\"hid\"]","mo":{"disc":"[\"el\"]","sheets":2}}
+Etapa 3 fixtures: {"name":"Biblioteca VoltAcademy","origin":null,"lic":true,"top":["Favoritos","Recentes","Elétrica","Automação / CLP","Pneumática","Hidráulica","Eletrônica","Documentação","Meus componentes"],"prinShown":[],"dupShown":0,"search":0,"visDup":0,"hidden":206,"count":true,"fav":["bobina"],"preview":true,"terms":true,"natOk":true,"bound":9,"same":true,"reopen":true,"examples":true,"legacy":true,"rollback":true,"look2d":true,"hw":[true,true,true],"hwN":0,"plcNode":true,"ui":{"type":"bobina","sym":"q6e85289982","ok":true,"tag":"K2","recent":"bobina"}}
+Etapa 4 fixtures: {"ex":{"sheets":41,"tags":359},"st":{"n":48},"grid":{"ok":88,"tot":88},"cr":{"cols":60,"rows":52,"ov":0,"last":true,"max":[60,52]},"ovf":{"before":0,"n":7,"txt":"⚠ 7 item(ns) fora da área imprimível · PDF: ajustar ≈53% ou formato maior","fit":0.5333333333333333,"editable":true,"undo":true,"zoom":true,"sel":true,"redo":true},"pdf":{"fit":{"s1":{"id":"s1","scale":0.2549593495934959,"ovf":7,"cut":0,"mm":[420,297]},"boxes":["1190.55x841.89"]},"keep":{"s1":{"id":"s1","scale":1,"ovf":7,"cut":7,"mm":[420,297]},"boxes":["1190.55x841.89"]},"large":{"s1":{"id":"s1","scale":1,"ovf":7,"cut":0,"mm":[1538,841]},"boxes":["1190.55x841.89","4359.69x2383.94"]}},"dlg":{"opts":["fit","keep","large"],"w1":"⚠ Folha 1: 7 item(ns) fora da área imprimível → escala 25%. Alternativas: ajustar escala, manter 1:1 ou formato maior.","w2":"⚠ Folha 1: 7 item(ns) fora da área imprimível → pode ser cortada. Alternativas: ajustar escala, manter 1:1 ou formato maior.","w3":"⚠ Folha 1: 7 item(ns) fora da área imprimível → página 1538×841 mm. Alternativas: ajustar escala, manter 1:1 ou formato maior."}}
+Etapa 5 fixtures: {"counts":{"ok":50,"dev":24,"gfx":4},"qet":{"total":9028,"e6":101,"ok":76,"dev":1139,"gfx":7813,"qBad":0,"hwOk":0,"fluidOk":0,"devNoProf":0,"verifiedV":{"V":389,"P":1112,"G":3031,"U":4496}},"filt":{"all":725,"sim":56,"gfx":387,"allMatch":true,"simOnly":true,"gfxOnly":true,"partition":true,"hasDev":true,"persisted":true},"note":"Componentes sem simulação validada 1 somente gráfico (não participam da simulação): D1 · 1 em desenvolvimento (sem validação; resultado não garantido): H9×","clp":{"st":"ok","ev":"clp","listed":false,"plcRun":true},"okNoEvidence":[]}
+OK    Partida direta: K1 desligado em repouso
+OK    Partida direta: S1 liga K1
+OK    Partida direta: H1 acende com K1
+OK    Partida direta: selo mantém K1 ao soltar S1
+OK    Partida direta: S0 desliga K1
+OK    Partida direta: relé térmico desarma K1
+OK    Partida direta: H2 sinaliza falha
+OK    Reversão: K1 com selo
+OK    Reversão: intertravamento bloqueia K2
+OK    Reversão: K2 liga após parar K1
+OK    Curto-circuito detectado e simulação parada
+OK    Temporizador: H1 apagado no início
+OK    Temporizador: H1 acende após 3 s
+OK    Força: motor parado em repouso
+OK    Força: S1 liga K1 e o motor gira no sentido horário
+OK    Força: relé térmico derruba K1 e para o motor
+OK    Força: inverter duas fases inverte o giro
+OK    Força: falta de fase detectada no motor
+OK    Motor 6 pontas: ligação estrela reconhecida
+OK    Motor 6 pontas: ligação triângulo reconhecida
+OK    Curto entre fases L1 e L2 detectado
+OK    Relé de falta de fase: três fases presentes fecha 15-18
+OK    Relé de falta de fase: falta de L3 abre 15-18
+OK    Fonte 24 Vcc alimenta bobina em corrente contínua
+OK    Relé de segurança: aguarda rearme ao energizar
+OK    Relé de segurança: rearme fecha 13-14
+OK    Relé de segurança: emergência abre a saída
+OK    Relé de segurança: soltar a emergência exige novo rearme
+OK    Segmentos de cabo OUT/IN com a mesma tag ficam ligados
+OK    Medição: 220 V fase-neutro, 380 V fase-fase e 60 Hz
+OK    Medição: corrente do motor de 1,5 kW perto de 3,15 A em regime
+OK    Sobrecarga: relé térmico dispara sozinho e derruba K1
+OK    Curto no motor: disjuntor-motor Q1 desarma e a simulação continua
+OK    Rearmar proteções limpa as falhas
+OK    Curto na bobina: disjuntor do comando desarma
+OK    Números de fio: mesmo ponto de conexão mantém o mesmo número
+OK    Números de fio: pontos diferentes têm números diferentes
+OK    Números de fio: segmento de cabo leva o mesmo número para a outra folha
+OK    Biblioteca com 58 componentes (inclui transformadores, boias, fins de curso, fotocélulas, TOF e o CLP configurável)
+OK    Mouse: segurar S1 liga K1
+OK    Mouse: soltar S1 mantém K1 (selo)
+OK    Folhas: Nova folha cria uma folha
+OK    Folhas: Apagar remove a folha
+OK    Folhas: botão na folha 2 liga o motor da folha 1 via segmentos de cabo
+OK    Corrente animada nos fios energizados
+OK    Monitoramento: registro de eventos preenchido
+OK    Operação: botão do painel aciona K1 com selo
+OK    Início: abre na tela holográfica do VOLT CORE
+OK    Início: carrossel com 5 operações a 72°
+OK    Início: seta gira o carrossel e o núcleo reage
+OK    Início: confirmar Exemplos abre o Project Lab com a biblioteca real
+OK    Lab: projeto se materializa a partir dos dados reais
+OK    Lab: só o projeto ativo acende
+OK    Lab: modos sem dados ficam indisponíveis com o motivo
+OK    Lab: Multifilar 2D mostra a folha técnica original
+OK    Lab: ABRIR PROJETO carrega o exemplo no simulador
+OK    Modo 2D: componentes desenhados como equipamentos
+OK    Monitoramento: gráficos com dados e leituras de V, A e Hz
+OK    Monitoramento: botão de falha provoca curto e a proteção atua
+OK    Fio: arrastar de um borne a outro cria o fio numerado (ímã no borne)
+OK    Fio: rota automática desvia da bobina no caminho
+OK    Fio: segundo fio recebe o número 2
+OK    Fio: arrastar a alça reposiciona o trecho e mantém os bornes
+OK    Fio: duplo clique abre o editor com bitola
+OK    Fio: seção de 16 mm² salva no fio
+OK    Relatório: lista de fios e resumo por bitola
+OK    Som: sirene energizada toca
+OK    Som: botão Mudo silencia os alarmes
+OK    Números de fio: mudar o número altera todos os fios do mesmo ponto
+OK    Números de fio: número de outro ponto é recusado
+OK    Folha: A4 retrato com 8 colunas e 10 linhas
+OK    Folha: logo e data manual no carimbo
+OK    Arquivo: salvar gera .voltacademy com o projeto completo
+OK    Arquivo: importar adiciona as folhas ao projeto atual
+OK    Arquivo: abrir substitui pelo projeto salvo
+OK    PDF: arquivo válido com capa, índice, folhas, lista de materiais e relatório
+OK    Biblioteca: começa fechada e sem categoria ativa
+OK    Biblioteca única (V9.8): a categoria Comando abre dentro da biblioteca com os componentes VoltAcademy da categoria
+OK    Biblioteca: abrir não muda tamanho, zoom nem posição do desenho
+OK    Energia: só o acesso ativo da barra lateral acende (Biblioteca)
+OK    Biblioteca: outra categoria abre o seu nó e mantém a biblioteca aberta
+OK    Biblioteca: arrastar e soltar na folha insere o componente
+OK    Biblioteca: clicar de novo fecha e apaga a luz
+OK    Energia: ferramenta, aba da folha e navegação ativas acesas
+OK    Tensão 01: rede 127/220 V, L1 + N = 127 V
+OK    Tensão 02: rede 127/220 V, L1 + L2 = 220 V (fasorial, não 254 V)
+OK    Tensão 03: rede 220/380 V, L1 + N ≈ 220 V
+OK    Tensão 04: rede 220/380 V, L1 + L2 = 380 V
+OK    Tensão 05: rede 254/440 V, L1 + N ≈ 254 V
+OK    Tensão 06: rede 440 V, L1 + L2 = 440 V
+OK    Tensão 07: rede sem neutro, usar N gera aviso e não aciona
+OK    Tensão 08: mesma fase nos dois terminais = 0 V
+OK    Tensão 09: transformador 440/220 V com 440 V entrega 220 V
+OK    Tensão 14: transformador isolado não tem continuidade galvânica com o primário
+OK    Tensão 10: 440/220 V alimentado com 380 V → 190 V teóricos e aviso
+OK    Tensão 11: transformador desenergizado não gera tensão no secundário
+OK    Tensão 12: bobina 220 VCA em 440 VCA gera diagnóstico de sobretensão
+OK    Tensão 13: bobina 220 VCA entre L1 e N de 220/380 V é compatível
+OK    Tensão 15: fonte CA/CC de 24 V entrega corrente contínua
+OK    Tensão 16: bobina só CA não opera em CC de mesmo valor
+OK    Tensão 17: segmentos de cabo entre folhas preservam a origem e o domínio
+OK    Tensão 19: rede e transformadores preservados ao salvar e reabrir
+OK    Tensão 20: bobina com circuito aberto não aciona com fase num terminal
+OK    Tensão 21: contato aberto interrompe a propagação
+OK    Tensão 22: rede monofásica 127 V não fornece 220 V
+OK    Tensão 23: fases ligadas diretamente = curto-circuito
+OK    Tensão 24: rede 440 V com neutro dá 254 V F-N, não 220 V
+OK    Transformador trifásico Dyn11 440/380 V: X1–X0 ≈ 220 V e motor gira
+OK    Autotransformador 220/127 V: saída 127 V sem isolamento (mesmo domínio da rede)
+OK    Projetos antigos sem rede usam o padrão 220/380 V 60 Hz
+OK    Novo projeto: Criar projeto abre "Configurar novo projeto" sobre a tela inicial
+OK    Novo projeto: campos da folha e as quatro tensões disponíveis
+OK    Novo projeto: Fechar cancela e não sobrescreve o projeto atual
+OK    Tensão 18: Pular configuração usa os padrões do software
+OK    Novo projeto: prévia mostra 440 V entre fases e ≈ 254 V fase-neutro
+OK    Novo projeto: Criar projeto aplica tensão, folhas e identificação
+OK    Novo projeto: nova bobina nasce com a tensão de comando do projeto
+OK    Foco: ao entrar no Diagrama a navegação aparece com o temporizador armado
+OK    Foco: navegação recolhe sozinha após 3 s
+OK    Foco: canvas ocupa todo o espaço liberado
+OK    Foco: zoom, posição, componentes e fios preservados
+OK    Foco: barra de status continua visível com as leituras
+OK    Foco: coordenadas do mouse continuam precisas após expandir o canvas
+OK    Foco: expandir manualmente cancela o recolhimento automático
+OK    Foco: seta recolhe manualmente
+OK    Foco: fora do Diagrama a navegação volta ao normal e sem temporizador
+OK    Monitoramento: domínios de alimentação listados
+OK    Foco: voltar ao Diagrama reinicia com um único temporizador
+OK    Foco: recolhe de novo após retornar ao Diagrama
+OK    Painel: segunda barra removida e folhas dentro do Painel do projeto
+OK    Cabeçalho (V9.3): áreas de trabalho ao centro, comandos à direita e Painel na borda
+OK    Painel: começa fechado, sem espaço reservado
+OK    Painel: primeiro clique abre pela direita (300–360 px)
+OK    Painel: abrir preserva zoom, posição, componentes e fios
+OK    Painel: tabela com todas as folhas a partir do projeto real
+OK    Painel: clicar na folha troca a folha ativa, o canvas e o indicador
+OK    Painel: + Nova folha pede o nome, atualiza a tabela e seleciona a folha
+OK    Painel: Renomear altera a folha selecionada e a tabela
+OK    Painel: Apagar pede confirmação e atualiza a tabela
+OK    Painel: Apagar mostra as referências em outras folhas antes de excluir
+OK    Painel: cancelar a exclusão mantém a folha
+OK    Painel: Configurar abre a configuração da folha existente
+OK    Painel: Visualização 2D usa o modo existente
+OK    Painel: Dados elétricos do projeto vêm da configuração
+OK    Painel aberto: coordenadas do mouse continuam precisas
+OK    Painel: segundo clique fecha e a área de trabalho volta a crescer
+OK    Painel: abrir e fechar não interrompe a simulação
+OK    Painel: Escape fecha
+OK    Painel: botão X fecha
+OK    Painel e modo foco independentes: status visível, navegação recolhe
+OK    Aplicações: 11 cadastradas nas 7 famílias iniciais + 12 de CLP (família própria)
+OK    Aplicações: configuração centralizada completa (dispositivos, exemplo, requisitos, testes, demonstração, rede)
+OK    Exemplo resolvido aprovado em todos os testes: Esteira com emergência e rearme
+OK    Exemplo resolvido aprovado em todos os testes: Temporização na energização (TON)
+OK    Exemplo resolvido aprovado em todos os testes: Temporização na desenergização (TOF)
+OK    Exemplo resolvido aprovado em todos os testes: Pulso temporizado
+OK    Exemplo resolvido aprovado em todos os testes: Temporização cíclica (pisca-pisca)
+OK    Exemplo resolvido aprovado em todos os testes: Alarme temporizado
+OK    Exemplo resolvido aprovado em todos os testes: Partida estrela-triângulo
+OK    Exemplo resolvido aprovado em todos os testes: Flip-flop com um botão
+OK    Exemplo resolvido aprovado em todos os testes: Semáforo de cruzamento (2 grupos) com modo manual e emergência
+OK    Exemplo resolvido aprovado em todos os testes: Caixa d’água automática
+OK    Exemplo resolvido aprovado em todos os testes: Portão deslizante
+OK    Exemplo resolvido aprovado em todos os testes: CLP: partida direta de motor
+OK    Exemplo resolvido aprovado em todos os testes: CLP: reversão de esteira
+OK    Exemplo resolvido aprovado em todos os testes: CLP: esteira com contagem de peças
+OK    Exemplo resolvido aprovado em todos os testes: CLP: esteira com estação de aquecimento
+OK    Exemplo resolvido aprovado em todos os testes: CLP: temporização de exaustor (TON/TOF)
+OK    Exemplo resolvido aprovado em todos os testes: CLP: pulso de atuador (TP)
+OK    Exemplo resolvido aprovado em todos os testes: CLP: seleção de receitas
+OK    Exemplo resolvido aprovado em todos os testes: CLP: caixa d’água automática
+OK    Exemplo resolvido aprovado em todos os testes: CLP: portão deslizante
+OK    Exemplo resolvido aprovado em todos os testes: CLP: semáforo de cruzamento (2 grupos)
+OK    Exemplo resolvido aprovado em todos os testes: CLP: partida estrela-triângulo
+OK    Exemplo resolvido aprovado em todos os testes: CLP: esteira com sensor de presença
+OK    Exercícios em branco: nenhum teste aprovado
+OK    Feedback: caixa d’água sem B2 → "não desligou após atingir o nível máximo"
+OK    Feedback: estrela-triângulo sem intertravamento → conflito estrela/triângulo
+OK    Feedback: portão sem FC1 → comando de abertura após o fim de curso
+OK    Feedback: emergência que não bloqueia K1 → reprovado na interrupção
+OK    Feedback: flip-flop sem bloqueio → segundo pulso não desliga
+OK    Demonstração: usa a sequência de referência sem alterar o projeto nem a simulação
+OK    Ao vivo: B1 do processo aciona o circuito, a bomba real enche o reservatório
+OK    Ao vivo: B2 enviado ao motor elétrico e o circuito do aluno desliga a bomba
+OK    Ao vivo: circuito errado mostra a consequência (transbordamento), sem correção automática
+OK    TAGs: vínculo por identificador estável e validação de tipo (M1 não aceita botoeira)
+OK    TAGs: vários componentes associados ao mesmo dispositivo
+OK    Persistência: sessão do exercício, resultados e rede salvos no arquivo
+OK    Projetos livres e exemplos antigos continuam sem aplicação associada
+OK    Exercise Lab: 5ª opção do carrossel abre a lista com demonstração animada
+OK    Exercise Lab: requisitos, TAGs e critérios sem diagrama resolvido
+OK    Iniciar exercício: nova instância com folhas em branco, rede e TAGs
+OK    Validar exercício: resultados por teste e progresso salvo (sem aprovação fictícia)
+OK    Feedback: dicas progressivas por requisito
+OK    Continuar exercício: progresso disponível na biblioteca
+OK    Continuar exercício: retoma a mesma sessão
+OK    Operação / HMI: aplicação carregada automaticamente e modo identificado
+OK    Operação / HMI: botoeira S1 da IHM opera o circuito e a bomba gira ao vivo
+OK    Operação / HMI: sem aplicação preserva o painel genérico
+OK    Inspetor: associar componente a um dispositivo do exercício
+OK    Project Lab: exemplos novos com categoria, nível, template de IHM e TAGs
+OK    Seleção: clique seleciona um componente (Propriedades só com duplo clique)
+OK    Seleção: Ctrl/Shift + clique combinam categorias diferentes
+OK    Seleção: Ctrl + clique remove da seleção
+OK    Seleção: Esc limpa a seleção
+OK    Seleção: Ctrl+A seleciona todos da folha ativa
+OK    Seleção por janela (esquerda → direita): só os totalmente contidos
+OK    Seleção por janela não move a folha nem cria fios
+OK    Seleção cruzada (direita → esquerda): os que interceptam
+OK    Movimento em grupo: distâncias, conexões e demais componentes preservados
+OK    Copiar e colar grupo: novas TAGs para dispositivos e fios internos copiados
+OK    Exclusão em grupo remove só os selecionados
+OK    Exclusão de muitos componentes pede confirmação
+OK    Exclusão confirmada remove os componentes e seus fios
+OK    Desfazer restaura a exclusão em grupo
+OK    Folhas: barra externa mostra todas as folhas com número, nome e conteúdo (painel fechado)
+OK    Folhas: clicar na aba carrega o diagrama da folha
+OK    Folhas: nova folha criada no Painel aparece na barra externa
+OK    Folhas: renomear atualiza a barra externa
+OK    Folhas: excluir atualiza a navegação
+OK    Folhas: duplicar folha copia componentes e fios com novas TAGs de dispositivos
+OK    Folhas: não permite excluir a última folha
+OK    Folhas: indicador de avisos na aba
+OK    Barra superior: Diagrama com as ferramentas completas
+OK    Barra superior: Operação / HMI só Simular, Ajuda e Tema
+OK    Barra superior: Início e Listas com Projeto, Ajuda, Som e Tema
+OK    Barra superior: Monitoramento com Simular, Projeto, Ajuda, Som e Tema
+OK    Barra superior (V9.3): áreas de trabalho visíveis, sem sobreposição e cabeçalho compacto em todas as visões
+OK    IHM: entradas com representação do dispositivo (Liga, Desliga, Emergência, Seletora)
+OK    IHM → motor elétrico: S1 e SA1 pela IHM ligam K1 e o verde no circuito
+OK    Monitoramento coerente: entradas, saídas, temporizadores e histórico com tempo de simulação
+OK    Sons: comutação do semáforo só quando a cor muda de verdade
+OK    Sons: acionamento de relé/contator sem repetir enquanto permanece ligado
+OK    Sons: podem ser desativados (efeitos e botão Som)
+OK    Modo de teste: funcionamento normal sem alarmes e com tempos medidos
+OK    Modo de teste: parada por S0 apaga o semáforo
+OK    Modo de teste: contato colado gera sinalização conflitante detectada
+OK    Modo de teste: falha de sequência detectada pela análise do processo
+OK    Modo de teste: lâmpada queimada = comandada mas apagada (falha de sinalização)
+OK    Modo de teste: manual com amarelo intermitente
+OK    Semáforo 2 grupos: verdes conflitantes (contato colado) detectados como falha do circuito, sem correção
+OK    Semáforo 2 grupos: tempos medidos nas duas vias (verde 4 s, amarelo 2 s, vermelho 6 s)
+OK    Semáforo 2 grupos: veículos avançam no verde, nenhum entra no vermelho
+OK    Sensores: forçar B2 em 1 é enviado ao circuito, que decide desligar a bomba
+OK    Sensores: forçamento identificado (IHM, cena e monitoramento)
+OK    Sensores: voltar ao automático usa o estado físico
+OK    Sensores: falha de sensor envia 0 e a bomba não parte sozinha
+OK    Sensores: remover falhas devolve o controle ao processo físico
+OK    IHM não aciona saídas sem o circuito: sem diagrama, nada acende
+OK    Falhas elétricas: curto detectado pelo motor, proteção atuada e animação educacional
+OK    Falhas do portão: motor comandado sem movimento gera alarme
+OK    Jarvis: núcleo central renderizado (WebGL2 ou alternativa 2D)
+OK    Jarvis: cinco módulos em órbita na ordem da referência
+OK    Jarvis FX: módulos usam os ícones originais (imagens webp), sem cartão nem moldura
+OK    Jarvis: módulo da frente maior, laterais intermediários, fundo menores e mais escuros
+OK    Jarvis: seleção ativa amarela, demais em azul
+OK    Jarvis FX: módulo da frente executa a sua sequência (Novo)
+OK    Jarvis FX: Novo destaca CRIAR PROJETO sem criar projeto
+OK    Jarvis FX: troca encerra a anterior suavemente (fade)
+OK    Jarvis FX: nunca mais de uma sequência ativa
+OK    Jarvis FX: sem duplicação — o ícone orbital se dissolve enquanto a animação hero ocupa o lugar
+OK    Jarvis FX: animação não bloqueia a interação (camadas sem pointer-events, órbita gira)
+OK    Jarvis FX: pause e reinício
+OK    Jarvis FX: troca rápida entre módulos não deixa resíduos
+OK    Jarvis: núcleo protagonista, satélites menores e título discreto
+OK    Jarvis: rede neural de energia espalhada pela tela
+OK    Jarvis: clicar num módulo leva-o à frente e atualiza as informações
+OK    Jarvis: seta lateral gira para Exercícios com contagem
+OK    Jarvis: arrastar a órbita troca o módulo da frente
+OK    Jarvis: clicar no módulo ativo executa a função original (Continuar → Diagrama)
+OK    Jarvis: Abrir projeto abre o seletor de arquivos
+OK    Jarvis: barra superior com Projeto, Ajuda, Som e Tema com ícones sólidos; Início em destaque
+OK    Editor: clique simples seleciona sem abrir Propriedades
+OK    Editor: dois cliques espaçados no mesmo componente não abrem o painel
+OK    Editor: duplo clique verdadeiro abre Propriedades do componente clicado
+OK    Editor: com o painel aberto, clique simples só atualiza o componente
+OK    Editor: seleção múltipla com Ctrl preservada e sem abrir o painel
+OK    Editor: botão Painel continua abrindo manualmente
+OK    Inserção contínua: cinco bobinas com uma única seleção da biblioteca
+OK    Inserção contínua: não abre Propriedades e cada inserção tem desfazer
+OK    Inserção contínua: prévia semitransparente acompanha o cursor
+OK    Inserção: botão direito cancela sem inserir e volta à seleção
+OK    Inserção: Esc cancela
+OK    Inserção: clicar de novo no item ativo cancela
+OK    Inserção: fechar a categoria encerra a ferramenta (sem inserção invisível)
+OK    Guias: vertical no mesmo X e horizontal no mesmo Y, com zoom e pan
+OK    Guias: somem ao cancelar e não alteram posições nem conexões
+OK    Guias: aparecem ao mover um componente e somem ao soltar
+OK    Guias: não fazem parte da folha exportada
+OK    Catálogo: duas categorias com dez fabricantes cada e 7 referências verificadas
+OK    Catálogo: sem combinações inválidas (corrente/bobina fora da família, CA≠CC, ref de outro tipo)
+OK    Contator verificado: fabricante, modelo, bobina e corrente da ficha
+OK    Contator verificado: identificação compacta no diagrama e campos de bobina bloqueados
+OK    Contator do catálogo: energiza e desenergiza como antes
+OK    Relé: troca de tipo com contatos de força avisa antes de aplicar
+OK    Relé: cancelar mantém o contator e a topologia
+OK    Relé tipo borne verificado (Phoenix 2966171): 24 Vcc, 6 A, fios e contatos intactos
+OK    Relé genérico: sem marca nem SKU, CA e CC separados
+OK    Família pendente (ABB AF): faixa 100–250 V CA/CC e status pendente sinalizado
+OK    BOM: bobina, contatos de força e auxiliares de K1 contam um dispositivo
+OK    BOM e Listas atualizam sozinhas após editar TAG e inserir componente
+OK    BOM acompanha desfazer
+OK    Dispositivo persistido e restaurado ao salvar/reabrir (sem duplicar em importações repetidas)
+OK    Projeto antigo sem catálogo: bobina genérica não especificada
+OK    Novo projeto: campos de capa (empresa, logo, autor, descrição, data) e prévia
+OK    Logo: formato inválido é recusado
+OK    Logo: proporção preservada e prévia da capa atualizada ao digitar
+OK    Capa: identidade persistida com o projeto (salvar/reabrir)
+OK    Capa limpa: logo proporcional (contain) e nome do projeto; sem texto fixo nem metadados
+OK    Capa: sem legenda da empresa; sem logo usa VoltAcademy (empresa fica no índice)
+OK    Capa: logo grande (até 68% × 40% da área útil, contain) e título ~30% maior
+OK    Capa: imagem pequena não é ampliada em excesso
+OK    V9.10-A: PDF exportado A4/A3 retrato/paisagem: logo e título centrados (±1 mm) e dentro da área útil
+OK    V9.10-A: título longo quebra linhas medidas (sem truncar), cabe na largura e reduz a fonte só quando preciso
+OK    V9.10-A: bloco ícone + VOLTACADEMY usa largura medida, cabe em 84% da área útil e não distorce (escala única)
+OK    V9.10-A: prévia = PDF (mesmo SVG, mesma proporção/orientação do formato escolhido)
+OK    PDF: capa, índice, folhas na ordem real, lista de materiais e paginação correta
+OK    PDF sem salvar: nova folha, renomeação e nome do projeto entram na próxima exportação
+OK    PDF: excluir folha atualiza índice e páginas, sem dados antigos
+OK    PDF: lista de materiais e índice multipágina com páginas reais
+OK    BOM multipágina: cabeçalho repetido nas páginas seguintes
+OK    PDF: guias, seleção e prévias da interface não entram nas folhas
+OK    Atalhos: W fio, Shift+W barramento, Alt+W alinhamento
+OK    Barramento: arrastar destaca os cinco bornes (inclusive intermediários) com prévia ortogonal
+OK    Barramento: os cinco bornes ficam na mesma rede com pontos de conexão reais
+OK    Barramento: continuidade no modelo — potencial da fase chega a S5:14 por S1:14
+OK    Barramento: aparece integralmente no relatório e na lista de ligações
+OK    Barramento: excluir um ramo desliga só aquele borne
+OK    Barramento: desfazer/refazer restaura topologia e numeração (uma transação)
+OK    Barramento por cliques sucessivos (zoom 2): remover antes de confirmar e Enter conecta só os capturados
+OK    Barramento: botão direito cancela sem fios parciais e sai da ferramenta
+OK    Barramento: Esc durante o gesto cancela
+OK    Alinhamento: modo desligado não cria fios ao mover componentes alinhados
+OK    Alinhamento: prévia tracejada e confirmação explícita para os três polos (2→1, 4→3, 6→5)
+OK    Alinhamento: três polos geram três redes separadas, sem misturar fases
+OK    Alinhamento: sem fios duplicados e lote desfeito numa única operação
+OK    Alinhamento: curto conhecido (L1 × L2) e polos incompatíveis são bloqueados com motivo
+OK    Alinhamento: duas fases diferentes voltadas uma para a outra não são ligadas
+OK    Auto-conexão ligada: posicionar alinhado conecta os 3 polos numa só transação
+OK    Atalhos não são capturados ao digitar em campos de texto
+OK    PDF: todas as páginas no formato global (A3 paisagem 420 × 297 mm)
+OK    PDF: formato A4 retrato aplicado a capa, índice, folhas e relatórios; folhas A3 reduzidas sem recorte
+OK    Índice: projeto, autor, empresa, descrição, data, revisão, folhas e páginas; descrição da folha
+OK    Índice: campos opcionais vazios são omitidos
+OK    PDF sem salvar: reordenar folhas e editar descrição atualiza o índice
+OK    Relatório e Listas sem metragem inferida do desenho
+OK    Mover símbolos e mudar zoom não altera dispositivos, redes nem terminações
+OK    Páginas sem texto sobre o rodapé (tabelas longas quebram em novas páginas)
+OK    BOM no PDF: contator verificado e relé com fabricante/modelo/bobina/corrente; contatos não duplicam
+OK    Ajuda: sem faixa fixa de instruções sobre a prancheta (status elétrico preservado)
+OK    Ajuda: botão ? abre instruções e atalhos da ferramenta ativa e acompanha a troca de ferramenta
+OK    Vista 3D: folha, símbolos, fios e bornes em camadas com relevo, mesmos IDs do 2D
+OK    Vista 3D: estados da simulação aparecem (fios energizados) e a simulação continua
+OK    Órbita: arrastar gira nos dois eixos com limite de inclinação; meio move; roda aproxima
+OK    Órbita quaternion: direita/esquerda/cima seguem o gesto sobre a folha, sem rolagem nem inversão
+OK    Órbita quaternion: inclinação limitada a 70° sem salto nem virada da folha; diagonal contínua
+OK    Órbita quaternion: no limite, arrastar lateral desliza pela borda; vale após mover/aproximar
+OK    Órbita: Frontal reseta a câmera; câmera não altera coordenadas nem ligações
+OK    Vista 3D: edição bloqueada e PDF segue na vista técnica 2D
+OK    Vista 2D: Esc/Vista 2D retorna com zoom, pan, geometria e simulação preservados
+OK    HMI 3D: inventário — 15 exemplos e 11 exercícios (+12 de CLP), todos com cena 3D (sem pendências)
+OK    HMI 3D: cada exemplo abre a sua cena 3D em repouso, sem iniciar a simulação
+OK    HMI 3D: os 11 exercícios (+12 de CLP) usam a mesma cena (pele) sem mostrar ligações da solução
+OK    Caixa d’água 3D: S1 pela cena liga a bomba do circuito; nível e fluxo seguem o modelo; S0 para
+OK    Portão 3D: posição da folha acompanha o modelo de processo (sem conflito K1+K2)
+OK    Semáforo 3D: em repouso apagado; no automático (SA1 pela cena) acende uma cor por vez, sem conflito
+OK    Veículos: no vermelho param antes da faixa (fila), no verde atravessam
+OK    Veículos: no amarelo, quem está próximo completa a travessia; quem está longe para (sem parada instantânea irreal)
+OK    Cruzamento: verde em A e B é conflito; manual com os dois amarelos não é
+OK    Semáforo 3D 2 grupos: via B acende verde enquanto A está no vermelho; nunca as duas liberadas; veículos atravessam
+OK    Semáforo: projeto antigo de um grupo recebe aviso de migração explícita, sem alteração automática
+OK    Estrela-triângulo 3D: partida em estrela indicada pelo motor real
+OK    Esteira 3D: emergência clicada na cena retém e para a esteira pelo circuito
+OK    Painel genérico: botoeira 3D opera o circuito real; sinaleiro e carga representativa seguem K1
+OK    Reversão 3D: esteira segue K1 (avanço) e K2 (reverso) do circuito
+OK    Câmera: frontal, isométrica, reset e expandir
+OK    HMI 3D expandida: ocupa a tela; Esc e "Sair da expansão" voltam à HMI sem ir ao Início nem reiniciar
+OK    HMI 2D expandida: ocupa a tela; Esc e "Sair da expansão" voltam à HMI sem ir ao Início nem reiniciar
+OK    HMI expandida: Esc não é consumido quando um modal prioritário está aberto
+OK    HMI 3D: TAGs e estados em painel lateral fora da cena; rótulos na cena só sob demanda
+OK    Câmera: arrastar orbita e a roda aproxima, separado dos cliques nos dispositivos
+OK    Alternativa 2D: a cena SVG original continua disponível e volta ao 3D
+OK    Alternar telas preserva a simulação e a cena 3D volta ao estado real
+OK    Novo projeto: seção HMI opcional (modos e opções) mantendo Pular
+OK    Projeto novo: base 3D com painel vazio e mensagem, sem processo inventado
+OK    Painel automático: botoeiras e sinaleiro na face; motor e sensor na área externa; contator fora da face
+OK    Inventário HMI sincroniza mudança de TAG e desfazer
+OK    Configurar HMI: ocultar dispositivo e adicionar objetos (sem vínculo = inoperante)
+OK    HMI persistida e restaurada (layout, objetos, vínculos) sem duplicar dispositivos
+OK    Projeto antigo sem HMI migra para painel genérico compatível
+OK    Sem projeto ativo: VOLT CORE em espera, sem cena 3D operável
+OK    Biblioteca: os 15 exemplos + 12 de CLP têm modo 2D e modo 3D com seletor explícito
+OK    Biblioteca: os 11 exercícios + 12 de CLP usam as mesmas cenas 2D e 3D
+OK    2D ↔ 3D: botoeira do 2D opera o circuito; o estado continua igual ao trocar de modo
+OK    Reversão 2D/3D: sentido e intertravamento indicados (AVANÇO, K2 bloqueado)
+OK    TON 3D/2D: exaustor só liga depois do tempo do KT1
+OK    TOF 3D: exaustor continua após desligar S1 e para ao fim do tempo
+OK    Pulso 3D: cilindro avança no pulso e retorna sozinho
+OK    Alarme temporizado 3D: falha clicada no sensor B1 só aciona torre e buzina após o filtro
+OK    Caixa d’água 3D: água na tubulação, consumo visível, transbordamento e piso alagado (2D equivalente)
+OK    Semáforo 3D: modo manual e emergência indicados; emergência apaga tudo
+OK    Esteira 3D: rearme pendente → pronta → parada segura por emergência
+OK    Biblioteca: todos os cards com número, ícone representativo (sem quadrado genérico), categoria, nível e contagens
+OK    Exercícios: ficha com objetivo, aplicação real, entradas, saídas, critério e falhas
+OK    Exercício aberto: a ficha aparece na Operação/HMI junto com a cena
+OK    Sessão: inicia ociosa (idle, sem projeto ativo, simulação parada, sem salvo)
+OK    Sessão: cabeçalho e início mostram "Nenhum projeto ativo"
+OK    Sessão: Continuar indisponível sem projeto salvo
+OK    Sessão: confirmar Continuar sem salvo não ativa nada
+OK    Sessão: selecionar módulos no carrossel não ativa projeto
+OK    Diagrama em espera: prancheta vazia com mensagem e ferramentas bloqueadas
+OK    Diagrama em espera: atalhos e simulação não alteram nada
+OK    HMI em espera: VOLT CORE central sem módulos orbitais e Simular desabilitado
+OK    Listas sem projeto: "Nenhum material disponível"
+OK    Monitoramento sem projeto: em espera, sem dados
+OK    Camada global: cabeçalho sem fundo/borda e efeitos sem capturar o ponteiro
+OK    VOLT CORE: STANDBY sem projeto
+OK    Novo projeto: ativa a sessão e habilita o editor
+OK    VOLT CORE: INITIALIZING/SUCCESS na ativação e depois READY
+OK    Exemplo: HMI real substitui a espera
+OK    Navegação durante simulação preserva sincronismo e estado elétrico
+OK    Efeitos não interferem: o elemento sob o cursor na prancheta é o desenho
+OK    Sessão com projeto salvo: referência disponível, sem ativação automática
+OK    HMI após reinício: espera, sem aplicação antiga
+OK    Monitoramento após reinício: sem dados da sessão anterior
+OK    Continuar mostra o último salvo apenas como referência
+OK    Continuar projeto recupera integralmente o trabalho salvo
+OK    Falha no carregamento não ativa projeto nem sobrescreve o salvo
+OK    Jarvis: respeita redução de movimento
+OK    Condutores: mesma cor com seções diferentes → capacidades diferentes; mesma seção com cores diferentes → mesma capacidade
+OK    Condutores: fatores de temperatura e agrupamento aplicados; dados incompletos → "referência didática / não dimensionado"
+OK    Condutores: corrente por trecho pela conectividade (tronco soma K1 + H1; ramos só a própria carga)
+OK    Condutores: carga acima da capacidade aquece até alarme persistente (sem falha instantânea); abaixo da capacidade sem alarme
+OK    Condutores: proteção inadequada sinalizada só com dados (Q1 32 A acima da capacidade do fio)
+OK    Condutores: alerta de identificação (PE fora do verde; verde usado em fase)
+OK    Condutores: pico de partida acima da capacidade não gera falha instantânea (motor dimensionado)
+OK    Condutores: corrente nominal persistente acima da capacidade gera sobrecarga do condutor, distinta do relé térmico
+OK    Paleta de cores: painel compacto de propriedades do condutor (cor, seção, material, isolação, método, temperatura, agrupamento, capacidade)
+OK    Condutores: propriedades aplicadas ao fio selecionado, persistidas e refletidas em Listas e no PDF
+OK    Matriz 2D/3D: 52 combinações (15 exemplos + 11 exercícios × 2D/3D) registradas por ID
+OK    Matriz 2D/3D: entrada → saída esperada = observada, cena renderizada e troca de modo sem reiniciar (52/52)
+OK    CLP configurável: presets 8/6, 16/6, 24/6 e personalizado com contagem de bornes, endereços únicos e comuns
+OK    CLP configurável: bornes sem sobreposição (passo ≥ 30 px), símbolo cresce com os canais, LEDs PWR/RUN/FAULT e um LED por E/S
+OK    Biblioteca CLP: um único componente configurável; tipos gerados ficam ocultos na paleta
+OK    Migração: projeto V6 (clp_8_6, programa antigo) abre como CLP configurável com programa e nomes preservados
+OK    Reconfigurar CLP com canais em uso: alerta lista bornes e endereços; Cancelar não altera nada
+OK    Reconfigurar CLP: confirmação explícita; vínculos válidos preservados e bornes removidos desligados
+OK    Saída a relé: com comum alimentado a carga energiza; sem alimentação no comum a saída comanda, a carga não recebe tensão e há alerta
+OK    Saída a relé com bobina incompatível (24 Vcc chaveando 220 Vca): diagnóstico de tensão/CA-CC
+OK    Saídas a transistor PNP/NPN: conduzem com a alimentação de campo correta; invertida → diagnóstico de polaridade e sem condução
+OK    Ladder: série, paralelo, NF, SET/RESET por bordas e bobina negada
+OK    Ladder: TON (ET em TIME, Q no PT), TOF (mantém PT após a queda) e TP não redisparável
+OK    Ladder: CTU (uma borda conta uma vez, R zera), CTD (LD carrega PV) e CTUD (QU/QD)
+OK    Ladder numérico: MOV INT/REAL (vírgula aceita), ADD(2,5; 1,25) = 3,75, DIV inteira truncada, MOD, GE, conversões (2,5 → 2, empate para o par)
+OK    Ladder numérico: estouro de INT/DINT e divisão por zero geram diagnóstico e não escrevem
+OK    Ladder: erros de tipo e operandos (conversão implícita, constante real em INT, escrita em entrada/constante, variável não declarada, endereço fora do perfil)
+OK    Ladder: SEL, MUX, LIMIT, ABS, MIN, MAX, faixa, AND/OR/XOR/NOT, SHL/SHR/ROL/ROR, R_TRIG, SR (set prioritário) e RS (reset prioritário)
+OK    Ladder: JMP condicional pula degraus até o LBL; destino inexistente reprovado na validação; laço infinito vira FAULT
+OK    Editor Ladder: + linha acima/abaixo, inserir, ramo paralelo e aninhado, jumper, duplicar, copiar/colar, mover e excluir
+OK    Editor Ladder: desfazer/refazer, persistência (salvar/abrir) e validação de ramo aberto
+OK    Aba Programação: aberta pela faixa de folhas, biblioteca por categoria, degraus numerados em SVG, ferramentas estruturais, propriedades e tabela de variáveis
+OK    Varredura determinística: período fixo de 10 ms, mesmo resultado com passos de 10, 50 e 100 ms (independe do FPS)
+OK    Pausa congela tempos e saídas; ciclo único executa exatamente uma varredura; STOP leva as saídas ao estado seguro; RUN/Reset reiniciam
+OK    Múltiplas instâncias de CLP: programas e memórias independentes
+OK    HMI → CLP → circuito: entrada na HMI, imagem de entrada, degrau verdadeiro, Q0.0, contator e motor; LEDs RUN/E/S reais
+OK    HMI 2D/3D com CLP: alternar vistas mantém a simulação e o estado
+OK    Editar HMI: seleção múltipla, girar, altura, alinhar; desfazer/refazer; ocultar sem apagar o componente elétrico; salvar e reabrir
+OK    Editar HMI: edição geométrica bloqueada durante RUN; objetos nomeados pelo vínculo (painel, CLP, motor)
+OK    Aplicações CLP (12): todos os cenários normais e de falha passam no exemplo resolvido
+OK    Exercícios CLP: diagrama físico e TAGs prontos, editor Ladder sem solução, avaliação por comportamento
+OK    Botão + de folha: Cancelar não cria; Criar adiciona e seleciona a nova folha, que entra no índice do PDF
+OK    PDF: seções opcionais do CLP (dados, mapa de E/S com borne físico e dispositivo ligado, variáveis e listagem Ladder) com paginação real
+OK    V8 núcleo: programas executados em ordem; variável local sombreia a global; temporária reiniciada a cada execução
+OK    V8 núcleo: rótulo de mesmo nome em programas diferentes é válido; ST armazenado não é executado; nomes de degrau por programa
+OK    V8 núcleo: erro num programa secundário é apontado pelo nome do programa e bloqueia o RUN
+OK    V8 compatibilidade: projeto da versão anterior continua com o mesmo formato (sem campos novos até ser editado)
+OK    V8 tela: barra (modo Editar/Simular, situação do programa e da CPU), barra rápida com 11 ferramentas de estrutura e inserção rápida
+OK    V8 tela: organizador do projeto com controlador, programas, variáveis globais/locais, blocos, tipos, tags, mapa de E/S e documentação
+OK    V8 tela: painel direito com Propriedades, Variáveis, Instruções, Diagnóstico e Ajuda; biblioteca nas 11 categorias pedidas
+OK    V8 biblioteca: itens mínimos (contatos, bobinas, set/reset, bordas, R_TRIG/F_TRIG, TON/TOF/TP, CTU/CTD, =, <>, <, <=, >, >=, MOVE) e busca
+OK    V8 programas: menu Novo LD/ST/FBD, renomear, organizador lista os 4 programas; ST/FBD preparados e marcados como não executados
+OK    V8 programas: o segundo programa LD é executado na varredura real (selo liga Q0.0 → programa SINAIS liga Q0.3)
+OK    V8 inserção: com o degrau selecionado, condição entra antes da saída (continuidade); sugestões do próximo passo (contato → bobina)
+OK    V8 edição rápida: Enter abre o editor no degrau com foco no operando, Esc cancela, Enter confirma o novo valor
+OK    V8 atalhos: Ctrl+Enter novo degrau, C/Shift+C contatos, B bobina, T temporizador, R ramo, Ctrl+D duplica, Ctrl+↑ move, Del exclui, Ctrl+Z desfaz, Ctrl+F busca, Alt+N novo programa
+OK    V8 situação: pronto para simulação → editando → validado → com erro → simulando; Validar abre o Diagnóstico
+OK    V8 simulação: Editar/Simular separa os estados; monitor mostra entradas/saídas; botão do monitor aciona o S1 real e o selo liga Q0.0
+OK    V8 rastreio: entrada física → degraus que a usam → saídas escritas, destacados no editor e no monitor
+OK    V8 mapeamento de E/S automático: borne ↔ endereço ↔ nome ↔ dispositivo do diagrama ↔ degraus; “Ver no diagrama” seleciona o dispositivo
+OK    V8 controlador: nome, modelo, quantidade de E/S, endereçamento, tensão, comentários persistidos e módulos futuros; tags físicas e lógicas
+OK    V8 modo aluno: explicação em português por degrau e níveis iniciante/intermediário/avançado
+OK    V8 modo aluno: comparar com a solução (vazio difere, igual é equivalente, removendo um contato aponta saída e entradas) e ver a solução esperada
+OK    V8 documento do programa: capa, identificação, programas, descrição funcional, mapas de entradas e saídas, Ladder comentado, relação com o diagrama e observações (PDF real)
+OK    V8 PDF do projeto: listagem Ladder inclui todos os programas com o nome de cada um e as páginas do CLP renderizam (correção do atributo duplicado)
+OK    V8 persistência: programas, variáveis locais e temporárias sobrevivem a salvar/abrir
+OK    V8 celular: área de programação empilhada, sem rolagem horizontal
+OK    V9.8 barra lateral: só Projeto e Biblioteca; as 6 categorias V8 continuam na biblioteca única; projeto V8 salvo sem campo novo
+OK    V9.8/Etapa 3 biblioteca única: favoritos, recentes, Elétrica, Automação/CLP, Pneumática, Hidráulica, Eletrônica, Documentação e meus componentes; sem "Demais categorias"; 9028 + 58 − equivalentes/duplicados fora da navegação; CC-BY visível
+OK    V9.2 automação: CLP V8 existente, CPUs, E/S digitais e analógicas, expansão, comunicação, IHM, inversores
+OK    V9.2 CLP: fabricante › família com o perfil V8 simulável e símbolos QET vinculados; nenhum perfil novo
+OK    V9.2/V9.8 carregamento sob demanda: só o nó aberto é renderizado (40 por grupo + Mostrar mais) e carrega só os shards dos itens visíveis (25/104 no total)
+OK    V9.2 favoritos: estrela guarda o componente e a aba Favoritos o mostra
+OK    V9.2 busca: índice único (VoltAcademy + QET), sem acento e por nome traduzido
+OK    V9.2 inserir: símbolo QET entra no diagrama com TAG, vai para Recentes e o inspetor mostra origem, bornes e licença
+OK    V9.2 simulação: símbolo importado é somente gráfico (sem comportamento elétrico)
+OK    V9.2 integração: fio até símbolo QET, simulação, PDF, lista de materiais e operação funcionam sem erros
+OK    V9.2 projeto: símbolos usados gravados no arquivo; reabre idêntico sem a biblioteca (offline/sem pasta)
+OK    V9.2 arquivo sem a definição: componente marcado como ausente, ligações preservadas, sem erro
+OK    V9.2 duplicatas: detectadas (mesma geometria ou uuid), marcadas e apontando para o original
+OK    V9.2 celular: biblioteca sem rolagem horizontal
+OK    V9.3 áreas: Elétrica | CLP | HMI | 3D | Simulação | VOLT CORE, abrindo no VOLT CORE
+OK    V9.3 sem projeto: HMI abre a tela de espera V8 e nenhum projeto é ativado
+OK    V9.3 navegação: cada área abre a tela V8 correspondente (Diagrama, Ladder, Operação, Vista 3D, Monitoramento, Início) e marca a aba ativa
+OK    V9.3 persistência: projeto, folha e sessão preservados ao alternar as seis áreas
+OK    V9.3 atalhos: Alt+1…6 trocam de área
+OK    V9.3 CLP sem controlador: permanece na Elétrica e abre a pasta CLP para inserir um
+OK    V9.3 barra lateral: árvore do projeto lista todas as folhas e componentes na mesma barra da biblioteca
+OK    V9.3 árvore: clicar na folha troca a folha; clicar no componente seleciona e abre o inspetor de propriedades
+OK    V9.3 árvore: filtro por TAG
+OK    V9.3 fixar barra lateral: ocupa coluna própria ao lado da folha (sem cobrir o desenho) e a preferência é salva
+OK    V9.3 redimensionar barra lateral: arrastar a borda muda a largura e salva
+OK    V9.3 duplo clique na borda restaura a largura padrão
+OK    V9.3 inspetor redimensionável: arrastar a borda esquerda alarga o painel e salva
+OK    V9.3 Ctrl+B oculta a barra lateral e Ctrl+J o inspetor: a folha ganha a área liberada
+OK    V9.3 preferências dos painéis persistem após recarregar (oculta, fixada, largura do inspetor)
+OK    V9.3 Ctrl+B devolve a barra lateral
+OK    V9.3 menu global: Alt+M abre Projeto/Editar/Exibir/Área/Simulação/Ajuda, setas navegam e Esc fecha
+OK    V9.3 tema claro/escuro pelo menu, com a barra de áreas seguindo o tema
+OK    V9.3 navegação inferior pode ser ocultada no desktop (preferência salva) e volta ao modo V8
+OK    V9.3 atalhos do teclado documentados no menu Ajuda
+OK    V9.3 menu de contexto no componente: Propriedades, Girar, Duplicar, Copiar e Excluir
+OK    V9.3 contexto: Girar usa a mesma ação do editor e Ctrl+Z desfaz
+OK    V9.3 contexto na área vazia: Colar (desativado sem cópia), Selecionar tudo, Enquadrar, Nova folha; Esc fecha
+OK    V9.3 botão direito com ferramenta ativa continua cancelando a inserção (sem abrir o menu)
+OK    V9.3 barra de status: área ativa, estado da simulação, diagnósticos e zoom
+OK    V9.3 layouts de desktop 1024–2560 px: sem rolagem horizontal, cabeçalho sem sobreposição e folha com a maior área
+OK    V9.4 folhas: reordenar para frente/trás, sem sair dos limites
+OK    V9.4 formatos: A5 e tamanho personalizado (mm) salvos e exibidos no carimbo
+OK    V9.4 metadados do projeto (instalação, local, cliente, desenho) sanitizados e salvos
+OK    V9.4 revisões: lista validada, última revisão no carimbo; numeração de folhas por padrão (%id/%total)
+OK    V9.4 diálogo Propriedades e revisões (menu Projeto)
+OK    V9.4 duplicar projeto: mesmo conteúdo, novo nome, desvinculado do exemplo
+OK    V9.4 espelhar: flag no componente, desenho e bornes espelhados; segundo comando desfaz
+OK    V9.4 alinhar (topo) e distribuir (horizontal) a seleção
+OK    V9.4 agrupar e desagrupar (selecionar um membro seleciona o grupo)
+OK    V9.4 recortar remove a seleção (com cópia) e Ctrl+Z restaura
+OK    V9.4 anotações (texto, retângulo, elipse, linha): inserir, inspetor próprio, fora da BOM e das listas
+OK    V9.4 renumerar TAGs por folha/coluna mantendo bobina e contatos com a mesma TAG
+OK    V9.4 ELMT: lê linhas, retângulos, círculos, elipses, arcos, polígonos, textos, textos dinâmicos e bornes
+OK    V9.4 ELMT: exportar e reler preserva a definição (ida e volta) e o id por conteúdo é estável
+OK    V9.4 ELMT inválido é recusado com mensagem clara
+OK    V9.4 editor de símbolos: desenha retângulo, linha, elipse, arco, polígono, borne e rótulo, com pré-visualização
+OK    V9.4 editor de símbolos: Delete remove a seleção; atalhos de ferramenta pelo teclado
+OK    V9.4 símbolo salvo em Meus símbolos, inserido com o prefixo de TAG e gravado no arquivo do projeto
+OK    V9.4 biblioteca do usuário persistente no navegador (Meus símbolos)
+OK    V9.4 .qet: folhas (tamanho pela grade cols×colsize), elementos com posição/rotação/espelho, TAG e informações
+OK    V9.4 .qet: condutores do formato antigo (id de borne) e novo (uuid de elemento/borne), número, cor, seção e trajeto
+OK    V9.4 .qet: textos livres (rich text → texto), formas (retângulo tracejado, linha) e metadados/revisão
+OK    V9.4 .qet: relatório conta o que não foi importado (elemento sem definição, condutor sem borne) e o preservado sem edição (polígono, imagem — Etapa 7)
+OK    V9.4 .qet exportado é XML válido com coleção embutida e reimporta igual (folhas, elementos, condutores, textos, formas)
+OK    V9.4 .qet com componentes VoltAcademy: símbolo convertido para ELMT e, ao reimportar, volta nativo e simulável
+OK    V9.4 .qet inválido é recusado sem alterar o projeto
+OK    V9.4 listas: componentes, bornes, condutores e referências cruzadas (bobina → contatos com localização)
+OK    V9.4 CSV com separador ; e aspas escapadas
+OK    V9.4 diálogo Listas e relatórios: 5 abas, tabela, CSV, SVG, impressão e PDF
+OK    V9.4 SVG da folha válido e impressão com uma página por folha
+OK    V9.4 menu global: .qet importar/exportar, SVG, imprimir, relatórios, editor de símbolos e .elmt
+OK    V9.5 aceitação: projeto integrado com CLP, S1, S0, emergência, contator, motor, Ladder e sinalização, sem erros de integração
+OK    V9.5 aceitação: S1 → entrada do CLP → Ladder → Q0.0 → K1 → motor e H1 (TAG do campo e do CLP iguais)
+OK    V9.5 aceitação: emergência desliga, impede nova partida enquanto travada e acende H2; S0 desliga; sobrecarga desliga
+OK    V9.5 HMI: permissões — saída e entrada física somente leitura; memória livre RW aplicada no início da varredura bloqueia a partida
+OK    V9.5 persistência: salvar/reabrir preserva projectId e conteúdo e o projeto continua funcionando; painel de TAGs na operação
+OK    V9.5 modelo canônico: projectId, componentId, deviceId (K1 bobina+contatos), terminalId, signalId, tagId, plcId e ioAddress únicos e derivados do mesmo doc
+OK    V9.5 vários CLPs: endereços qualificados (A1.I0.0, A2.I0.0) únicos, sem conflito, cada CPU executa o próprio Ladder
+OK    V9.5 validação: TAG de CLP duplicada, duas saídas no mesmo sinal, CPU 24 Vcc na rede CA e endereço fora do hardware
+OK    V9.5 perfis: sugestão por nome/grupo (botão, bobina, emergência, TON/TOF, disjuntor, motor) e inversor/pneumático relatados sem comportamento
+OK    V9.5 símbolo QET passivo ligado ao circuito: avisado e não conduz
+OK    V9.5 inspector: atribuir comportamento converte o símbolo (tipo nativo + c.sym + mapa de bornes) e reescreve os fios
+OK    V9.5 símbolo QET executável: desenho e bornes do símbolo, estado no desenho, S1 do QET liga K1 e o motor
+OK    V9.5 símbolo executável: salvar/reabrir (version 6, definição embutida) e .qet exportar/importar preservam comportamento e ligações
+OK    V9.5 voltar a somente gráfico restaura bornes t0/t1; perfil incompatível e CLP como perfil recusados
+OK    V9.5 regressão: 50 exemplos V8 carregam sem erro de integração
+OK    V9.5 menu Projeto: abrir projeto de aceitação e verificar integração (resumo do modelo, ciclo de varredura e aviso de segurança)
+OK    V9.6 modos: Técnico, Didático e Simulação produzem o mesmo traço de simulação (bobinas, lâmpadas, motor, falhas) e o mesmo arquivo
+OK    V9.6 geometria: coordenadas dos bornes, traçado dos condutores e termPos idênticos nos três modos (todas as folhas)
+OK    V9.6 perfis: emergência vermelho/amarelo, partida verde, rearme azul, parada, proteção e dispositivos neutros, motor azul, fonte, sinalização; anotação sem perfil
+OK    V9.6 perfis: CLP com aparência por fabricante (Siemens, Schneider, Rockwell) e override por componente (c.vis) salvo no arquivo sem tocar nos demais
+OK    V9.6 QET: símbolos importados recebem perfil automaticamente (emergência, motor, disjuntor) sem restilização manual
+OK    V9.6 estado redundante à cor: crachás de texto (LIGADO/ACESO/GIRANDO, TRAVADO, EMERGÊNCIA) sincronizados com TagRegistry e bobinas
+OK    V9.6 Técnico: geometria normativa sem placas, crachás nem brilho, condutores acromáticos; Didático 2D com placas e rótulos; Simulação com símbolos
+OK    V9.6 legibilidade: crachás ≥ 4,5:1 nos temas claro (8.5) e escuro (8.5); símbolo sobre placa ≥ 3:1 (4.4), emergência 5.1:1
+OK    V9.6 exportação: SVG da folha idêntico em qualquer modo (sem placas/crachás de tela); impressão técnica monocromática só com cinzas e mesma geometria
+OK    V9.6 UI: seletor de modo no painel (mantém Símbolos/2D), menu Exibir, atalhos Alt+Shift+1/2/3, modo na barra de status e escolha persistida após recarregar
+OK    V9.6 inspector: campo Aparência define e remove o override do componente (Automática mostra o perfil herdado)
+OK    V9.6 desempenho: Técnico em simulação sem re-render do diagrama (0/s vs Simulação 30/s, 1.4 ms); movimento reduzido ≤ 5/s (4); nenhum canvas/WebGL novo
+OK    V9.7 injeção: 522 valores hostis (texto, número, cor, logotipo, anotações, símbolo embutido, .qet, .elmt) em todas as telas, relatórios, impressão e exportações sem executar script
+OK    V9.7 XML inválido: malformado, raiz errada, atributo inválido, DOCTYPE/ENTITY (bomba de expansão, XXE) e .qet quebrado recusados com mensagem; projeto aberto intacto
+OK    V9.7 projeto corrompido: truncado, de outro tipo ou de versão futura e componente desconhecido recusados com mensagem e sem perder o projeto aberto
+OK    V9.7 reparo: condutores sem borne válido, entradas nulas, IDs duplicados e coordenadas absurdas corrigidos, relatados e simuláveis
+OK    V9.7 TAG duplicada: bobina repetida (aviso novo da V9.7) e CLP com a mesma TAG (erro) detectados; nenhum falso positivo nos exemplos
+OK    V9.7 salvamento interrompido: armazenamento recusado não corrompe o último projeto salvo, avisa o usuário e retoma sozinho
+OK    V9.7 recuperação: projeto salvo danificado é restaurado da cópia anterior, a cópia danificada é preservada e o salvamento volta a ser válido
+OK    V9.7 navegação repetida: 40 ciclos por todas as áreas e telas com a simulação rodando sem erro, sem acumular DOM (3212→3212 nós) nem canvas (8→8); heap 25→25 MB
+OK    V9.8 Evidência 02 (fixture): TAGs E4–E8 fora das setas (alinhamento QET: E6→end E4→end E7→start E5→end E8→start) e números 1/2 ao lado dos condutores
+OK    V9.8 correção global: 41 folhas de exemplo, 359 TAGs sem cruzar fio, 730 números fora do próprio fio e de outros fios; 17 sem espaço sinalizados para ajuste
+OK    V9.8 mover TAG: arrastar o texto do componente selecionado grava o deslocamento, não move o componente nem a ligação, persiste ao salvar/reabrir e "Restaurar posição padrão" remove o campo
+OK    V9.8 número do condutor: arrastar grava o deslocamento, ocultar/mostrar e restaurar posição padrão
+OK    V9.8 rotação/espelhamento/zoom: TAGs continuam legíveis (horizontais), fora dos fios, e o posicionamento não depende do zoom
+OK    V9.8 exportação SVG: TAGs e números nas mesmas posições do editor, sem marcações de edição
+OK    V9.8 formato: deslocamentos/visibilidade opcionais validados ao abrir (inválidos descartados) e projetos sem ajuste salvam sem campo novo
+OK    V9.8 B sem erros de JavaScript
+OK    V9.8 registro único de ações: ids únicos, todo item com handler e rótulo, ids originais do QET válidos, ações para folha/componente/condutor/árvore
+OK    V9.8 menu de contexto da folha: selecionar tudo, enquadrar, nova folha, propriedades, colunas/linhas, grade e colar (desabilitado sem área de transferência)
+OK    V9.8 adicionar/remover coluna e linha: quadro de referência atualizado, desfazer e refazer; remover abaixo do formato é bloqueado
+OK    V9.8 duplo clique na área vazia abre Propriedades da folha (numeração, revisão, autor, data, quadro, grade, variáveis) e salva só nesta folha
+OK    V9.8 legenda usa variáveis, revisão, autor e data da folha; quadro de referência e grade ocultos conforme a folha
+OK    V9.8 propriedades da folha persistem ao salvar/reabrir, projetos antigos não ganham campos e valores inválidos são descartados
+OK    V9.8 menu de contexto do componente: propriedades, TAG/textos, girar, espelhar, copiar, recortar, duplicar, excluir, referências cruzadas; "Editar TAG" foca o campo
+OK    V9.8 menu de contexto do condutor: propriedades, número/estilo, trajetória (desabilitada se já automática), excluir; abre o editor do condutor
+OK    V9.8 referência cruzada: a ação salta da bobina para um contato com a mesma TAG
+OK    V9.8 menu de contexto da árvore do projeto: nova folha, duplicar, renomear, mover, propriedades, excluir; "Mover para cima" reordena
+OK    V9.8 teclado: setas navegam o menu de contexto, Esc fecha, F2 edita a TAG; menu global executa ações do registro
+OK    V9.8-C sem erros de página
+OK    V9.9-1 bobina importada (A1/A2 do perfil) ligada no mesmo nó que a nativa: endpoints da netlist iguais e TAG do projeto preservada
+OK    V9.9-1 nativa K1 e importada E1 energizam e desenergizam juntas; E2 (só A1 ligado) fica desligada
+OK    V9.9-1 bobina importada sem ligação completa gera aviso de circuito aberto
+OK    V9.9-1 tensão incompatível (bobina 24 VCC em rede CA): mesmo diagnóstico e mesmo estado para nativa e importada
+OK    V9.9-1 estado na tela: nativa e importada mostram o mesmo status textual (LIGADO) durante a simulação
+OK    V9.9-2 perfis aplicados por metadado QET: bobina, TON, TOF, contatos NA/NF e temporizados
+OK    V9.9-2 contatos importados em outra folha seguem a bobina pela TAG: repouso NA aberto / NF fechado; energizada inverte
+OK    V9.9-2 TON importado: contato só fecha após o tempo real (0,3 s aberto; 1,3 s fechado; tempo decorrido medido)
+OK    V9.9-2 TOF importado: fecha ao energizar e mantém por 1 s após a interrupção da alimentação
+OK    V9.9-2 interrupção da alimentação (Q1 aberto): bobina cai, NA abre, NF fecha; parar a simulação apaga os indicadores
+OK    V9.9-3 capturas reproduzidas: E1–E6 com A1 no mesmo nó de S1:14 e A2 no N (endpoints conferidos na netlist)
+OK    V9.9-3 E1–E6 energizam; E7–E15 sem ligação permanecem inativos e cada um gera aviso
+OK    V9.9-4 símbolo importado sem placa cinza nos modos Técnico, Didático e Simulação (ligado ou não), após desselecionar, parar e recarregar
+OK    V9.9-4 realce semântico só quando ativo (bobina energizada) e seleção continua visível
+OK    V9.9-4 exportação SVG sem placas de estado e com o desenho do símbolo preservado
+OK    V9.9-5 CLP: entrada → Ladder → saída → K1 → motor → HMI com estado compartilhado; sinaleiro importado em paralelo com K1 acende junto
+OK    V9.9-6 projeto nativo abre e salva idêntico (sem símbolos ligados por engano)
+OK    V9.9-6 TAGs do usuário preservadas na migração; troca de TAG genérica só por ação explícita, atômica e com desfazer
+OK    V9.9-6 sem inferência por semelhança gráfica: símbolo sem metadado/nome reconhecido fica sem comportamento
+OK    V9.9-7 inventário publicado com contagens reais (V/P/G/U somam o total da coleção) e busca da biblioteca intacta
+OK    V9.9 sem erros de página
+OK    V9.11-1 CPU nativa genérica aparece automaticamente na programação Ladder e no seletor de TAGs (14 pontos de E/S da CPU)
+OK    V9.11-1 CPU da coleção QET (Siemens CPU 1214C) vira CPU mestre única: Ladder, TAGs, painel da HMI, símbolo QET preservado e salvo no projeto
+OK    V9.11-2 Siemens: CPU + módulos DI/DQ/AI/AO/temperatura do catálogo QET em slots 1…n, endereços e TAGs únicos, bornes reais, uma única CPU
+OK    V9.11-2 Rockwell: CPU + módulos disponíveis no catálogo (ausências relatadas, não inventadas)
+OK    V9.11-2 Delta: CPU + DI/DQ/AI/AO/temperatura completos, endereços sem conflito
+OK    V9.11-3 botão S2 → DI do módulo → Ladder → DQ do módulo → K2; mesma leitura no TagRegistry, na HMI e no LED do símbolo
+OK    V9.11-3 AI 4–20 mA: 50 % → 12 mA → bruto 13824 → 5 bar (escala 0–10); 80 % → 8 bar acima do limiar; MOV para AO → atuador 50 %
+OK    V9.11-3 temperatura: termopar K 80 °C → 800 (0,1 °C); 150 °C aciona o limiar; Pt100 20 °C → 200
+OK    V9.11-3 qualidade: saturação (UNCERTAIN), fio rompido < 3,6 mA e sensor aberto (BAD, 32767, LED ERR), faixa do termopar excedida (UNCERTAIN)
+OK    V9.11-3 HMI só escreve TAGs autorizadas: entrada DI, saída AO e valor de engenharia recusados
+OK    V9.11-3 STOP zera DQ e AO (atuador em 0 %); polaridade invertida, tipo de termopar diferente, AO de corrente sem carga e sensor incompatível diagnosticados
+OK    V9.11-4 duas CPUs compatíveis: associação ambígua não é automática; módulo sem CPU fica visível, diagnosticado e sem E/S ativa
+OK    V9.11-4 bloqueios: slot ocupado, família incompatível, endereço duplicado (base manual) e slot duplicado deixam o módulo inativo com diagnóstico
+OK    V9.11-4 reatribuição com prévia: endereço I8.0 → I20.0, Ladder atualizado na mesma CPU, válido e reversível com desfazer
+OK    V9.11-4 E/S remota: sem adaptador = erro; adaptador COM no slot 0 do nó 2 ativa o nó; entrada remota chega com latência ≥ 20 ms
+OK    V9.11-4 remoção: Ladder intacto e TAGs órfãs (A3_DQ1 e Q12.0) relatadas na validação
+OK    V9.11-4 salvar/reabrir preserva topologia; projeto legado (clp_8_6) e exemplos CLP abrem e salvam idênticos sem avisos de hardware
+OK    V9.11-4 multiparte: 1ª parte vira CPU, 2ª parte fica vista gráfica com oferta de vínculo (sem inferir identidade); vínculo explícito; itens sem suporte/documentação ficam só gráficos
+OK    V9.11-5 inventário de automação QET classificado (VALIDATED/GENERIC_CONFIGURABLE/PARTIAL/UNSUPPORTED/DOCUMENTATION_ONLY), 0 validado sem ficha do fabricante; presets nativos e instrumentos na biblioteca
+OK    V9.11 sem erros de página
+OK    Etapa 2: projeto antigo (sem modalidade) abre com todas as disciplinas e salva sem campo novo
+OK    Etapa 2: Comandos elétricos mostra só Elétrica (sem CLP, fluidos, lógica) e esconde a área CLP
+OK    Etapa 2: Elétrica + CLP mostra Automação/CLP e a área CLP; + Pneumática só pneumática; + Hidráulica só hidráulica
+OK    Etapa 2: Eletrônica mostra a coleção lógica; Projeto completo mostra todas as disciplinas
+OK    Etapa 2: conteúdo em uso fica visível (projeto com CLP em modalidade sem CLP mantém a área CLP)
+OK    Etapa 2: trocar modalidade não altera folhas/símbolos/ligações; desfazer, refazer, salvar/reabrir e valor inválido ignorado
+OK    Etapa 2: Novo projeto oferece as 7 modalidades; Elétrica + CLP e personalização (Elétrica + Hidráulica) são gravadas
+OK    Etapa 2: menu Projeto › Modalidade do projeto troca a modalidade sem perder folhas
+OK    Etapa 2 sem erros de página
+OK    Etapa 3: uma biblioteca "Biblioteca VoltAcademy" com Elétrica, Automação, Pneumática, Hidráulica, Eletrônica, Documentação e Meus componentes; nenhum rótulo de origem na navegação; créditos CC-BY mantidos
+OK    Etapa 3: sem equivalentes duplicados — 22 símbolos principais só aparecem pelo componente simulável (navegação e busca), duplicatas de geometria fora, contagem coerente (206 fora da navegação), favorito antigo vira uma entrada
+OK    Etapa 3: prévia mostra o desenho que será inserido; todos os símbolos principais preservam bornes (mapa nativo ↔ símbolo completo, sem borne a mais ou a menos)
+OK    Etapa 3: mesmo comportamento elétrico — partida direta com 9 componentes no desenho principal simula igual ao nativo e reabre igual
+OK    Etapa 3: projetos antigos intactos (exemplos e símbolo principal passivo não são convertidos ao abrir/salvar); chave de rollback e visual didático 2D mantêm o desenho nativo
+OK    Etapa 3: CPU, E/S e expansão QET inseridas ficam só desenho (sem CLP/módulo nativo criado); CLP nativo e módulos seguem na Automação
+OK    Etapa 3: inserir pela biblioteca (clique) cria o componente simulável com o desenho principal, TAG própria e entra em Recentes
+OK    Etapa 3 sem erros de página
+OK    Etapa 4: TAGs dos 41 folhas de exemplo (359 TAGs) sem colisão com desenho, bornes, fios ou outras TAGs; nenhuma sinalizada; todas horizontais
+OK    Etapa 4: estresse (48 símbolos QET/nativos, TAGs longas, 0/90/180/270°, espelho, vizinhos próximos) sem colisão conhecida e TAGs legíveis
+OK    Etapa 4: girado/espelhado — textos QET (bornes, informações) e referências cruzadas na vertical correta; TAG QET levada para fora do corpo
+OK    Etapa 4: posicionamento das TAGs não move bornes nem altera o projeto; deslocamento manual da TAG persiste ao salvar/abrir
+OK    Etapa 4: escala QET igual em A5/A4/A3/A1 e 1º borne na grade de 5 mm após inserir/girar (88/88)
+OK    Etapa 4: carimbo e logotipo centrados/contidos em 28 combinações (A5–A0 × orientação + personalizado, com e sem logo)
+OK    Etapa 4: colunas/linhas livres (60 × 52) com rótulos sem sobreposição
+OK    Etapa 4: conteúdo fora da área imprimível gera aviso visual sem bloquear a edição; desfazer, zoom e seleção preservados
+OK    Etapa 4: PDF respeita o formato e informa o estouro — ajustar (escala < 100%, mesmo formato), manter (1:1, corte sinalizado) e formato maior (página ISO maior, 1:1)
+OK    Etapa 4: diálogo do PDF oferece ajustar/manter/formato maior e avisa a folha com estouro
+OK    Etapa 4 sem erros de página
+OK    Etapa 5: metadado explícito para os 78 tipos nativos ({"ok":50,"dev":24,"gfx":4}); "validada" só com evidência reproduzível (baseline elétrica ou suíte de CLP existente)
+OK    Etapa 5: status não é inferido por categoria, nome ou animação (sinaleiro≠sirene, buzina≠buzzer, emergência NF≠NA; tipo desconhecido = somente gráfico)
+OK    Etapa 5: símbolos QET (9028): validada só para o desenho principal ou família revisada da Etapa 6 (76); perfil automático (bornes conferidos) = em desenvolvimento; CPU/E/S/módulos e fluidos nunca validados; demais em desenvolvimento (1139) ou somente gráfico (7813)
+OK    Etapa 5: filtros Todos/Simuláveis/Somente gráficos correspondem ao metadado (725/56/387 itens)
+OK    Etapa 5: dica do indicador e painel do componente explicam o comportamento suportado, limitações e evidência
+OK    Etapa 5: indicadores não entram no desenho, na impressão (SVG) nem nas páginas do PDF
+OK    Etapa 5: ao iniciar a simulação, avisa componentes somente gráficos e em desenvolvimento sem afirmar que simulam; nada no exemplo validado; aviso some ao parar; projeto intacto
+OK    Etapa 5: CLP nativo mantém o funcionamento existente (não acusado no aviso, CLP executa); CPU/E/S QET seguem só gráfico
+OK    Etapa 5 sem erros de página
+OK    Android: ponte nativa detectada, versão e build exibidos em Ajuda/Sobre
+OK    Android: Voltar fecha a HMI expandida e o modal antes de navegar; volta ao início e só então sai
+OK    Android: salvar/exportar grava o arquivo no aparelho e abre o compartilhamento (formato idêntico)
+OK    Toque 3D: pinça aproxima a câmera e um dedo continua orbitando
+OK    Perda do contexto WebGL: HMI passa para 2D sem interromper a simulação
+OK    Celular retrato e paisagem: Diagrama, HMI e Ladder sem rolagem horizontal
+OK    Celular: sem rolagem horizontal
+OK    Sem erros de JavaScript
+
+709/709 testes passaram
+OK    Etapa 6-1 perfis por família: mapa de bornes de cada símbolo recalculado igual à tabela (número/simetria/colunas, nunca por posição)
+OK    Etapa 6-1 só símbolos elétricos revisados: nada de eletrônica, pneumática, hidráulica, fabricantes ou CPU/E-S; transformadores e fontes ficam fora (sem modelo)
+OK    Etapa 6-2 circuitos de referência: 101 símbolos × referências (249 execuções, 52 circuitos) reproduzem exatamente o estado do componente nativo
+OK    Etapa 6-2 cada referência mínima muda de estado com o acionamento (equivalência não é trivial) e todos os polos do tipo são exercitados
+OK    Etapa 6-2 condutores: potencial e corrente de cada condutor iguais ao circuito nativo em todos os passos (estado calculado, não decorativo)
+OK    Etapa 6-3 projeto só com símbolos da biblioteca: todos ligados ao motor elétrico ao abrir (tipo nativo + símbolo), nenhum ficou só desenho
+OK    Etapa 6-3 contator: botão liga a bobina, contatos de força e de selo comutam; motor gira só alimentado e comandado; lâmpada acende com a bobina
+OK    Etapa 6-3 proteção: relé térmico desarma (contato NF abre a bobina, motor para, não religa sozinho); disjuntor aberto impede o motor
+OK    Etapa 6-3 sensor e temporizador: fim de curso alimenta o TON; contato temporizado fecha só após o tempo e abre ao desatuar
+OK    Etapa 6-4 condutores do motor: com corrente só com o motor girando; sem potencial com o disjuntor aberto
+OK    Etapa 6-4 desenho pelo estado calculado: bobina, lâmpada, temporizador e motor realçados só quando energizados; animação de corrente só nos condutores com corrente; nada após parar
+OK    Etapa 6-5 inserir símbolo de família revisada (fim de curso) liga ao motor com o tipo da função real e TAG do tipo
+OK    Etapa 6-5 símbolo com perfil V9.9 fora das famílias (capacitor como "sensor") fica só desenho ao inserir e ao abrir; aviso de simulação o lista
+OK    Etapa 6-6 indicadores: família revisada com tipo validado = "Simulação validada" com evidência da Etapa 6; tipo nativo em desenvolvimento continua em desenvolvimento; nenhum outro símbolo QET validado
+OK    Etapa 6-7 reversão: chave qetE6=false restaura a ligação V9.9 na inserção
+OK    Etapa 6-7 dados preservados: componente legado já ligado (fora das famílias) abre, simula e salva idêntico; marcado "em desenvolvimento"
+Etapa 6 fixtures: {"t1":{"n":101,"fam":{"protecao":33,"timer":9,"conexao":12,"sensor":18,"contator":11,"sinal":10,"comando":7,"motor":1}},"t2":{"symbols":101,"runs":249,"refs":52,"types":38,"ex":15,"fam":{"protecao":33,"timer":9,"conexao":12,"sensor":18,"contator":11,"sinal":10,"comando":7,"motor":1}},"okQet":[76,76,20],"devTypes":["borne","buzzer","disjuntor_bi","disjuntor_tm3","fusiveis_3","pulsador_na_nf","sensor_cap_nf","sirene"]}
+OK    Etapa 6 sem erros de página
+Etapa 6: 17/17 testes passaram
+OK    Etapa 7-1 importação guarda atributos/blocos QET sem edição (elemento, condutor, folha, projeto) e o relatório os lista como "preservado sem edição" (imagem, tabela, forma Polygon — antes "não suportado")
+OK    Etapa 7-1 salvar (autosave) → reabrir → desfazer/refazer → exportar: tudo volta no .qet (uuid, links, cartucho, imagem, tabela, Polygon, propriedades, função/protocolo/fórmula/bicolor do condutor)
+OK    Etapa 7-1 TAG alterada no VoltAcademy acompanha o texto do usuário que repetia a TAG antiga (e a informação "label")
+OK    Etapa 7-1 fragmento inválido ou injetado é descartado e contado no relatório; nome de atributo inválido é filtrado; valores escapados; XML exportado sempre válido
+OK    Etapa 7-1 cópia de elemento com uuid preservado recebe uuid novo e não leva links (sem uuid duplicado no .qet)
+OK    Etapa 7-1 projeto sem dados QET salva idêntico (formato version 6 sem campo novo)
+OK    Etapa 7-2 componente: painel mostra "Propriedades QElectroTech preservadas" (só leitura) e edita informações do elemento; o grupo aberto continua aberto após cada edição
+OK    Etapa 7-2 componente: rotação e espelho pelo painel; cada edição é um passo de Desfazer/Refazer
+OK    Etapa 7-2 condutor: função e protocolo de tensão QET editáveis (Desfazer/Refazer); texto QET do condutor informado
+OK    Etapa 7-2 folha atual (nada selecionado): nome e numeração editáveis no painel; botão abre a janela da folha/cartucho; cartucho QET preservado listado
+OK    Etapa 7-2 edições salvas (autosave), reabertas e exportadas no .qet (informações, orientação, espelho, função/protocolo, nome e folio)
+OK    Etapa 7-3 filtro de seleção: Ctrl+A e janela respeitam Tudo / Componentes / Condutores / Textos e formas; escolha lembrada
+OK    Etapa 7-3 vários condutores selecionados: painel informa a quantidade; Del exclui todos (componentes intactos) e Desfazer restaura
+OK    Etapa 7-4 abrir e fechar (Esc) janelas de folha/cartucho, projeto, condutor, listas e editor de símbolos e alternar o painel lateral devolvem o mesmo diagrama: seleção, zoom, rolagem, folha e histórico
+OK    Etapa 7-5 atalhos testados tecla a tecla: R, M, Del, Ctrl+Z/Y, Ctrl+C/V, Ctrl+X, Ctrl+D, Ctrl+A (com filtro), F2, Shift+F2, Ctrl+J; Desfazer/Refazer mantêm a seleção; toda ação com tecla no registro tem prova
+OK    Etapa 7-5 menu de contexto da folha: "Filtro de seleção" troca o filtro (Tudo → Componentes)
+OK    Etapa 7 sem erros de página
+Etapa 7: 17/17 testes passaram
+OK    Etapa 8-1 editor avançado em tela dedicada (elemento, condutor, folha) pelo menu de contexto/painel; Cancelar e ✕ descartam e devolvem o mesmo diagrama (seleção, zoom, rolagem, folha, histórico)
+OK    Etapa 8-2 informações do elemento: editar, incluir nova (nome inválido recusado), valores mantidos ao trocar de aba
+OK    Etapa 8-3 textos dinâmicos: texto livre editado (conteúdo, X, tamanho), novo texto composto %{label}/%{plant}, texto de informação removido; pré-visualização resolve informações
+OK    Etapa 8-4 bornes e ligações: um ponto de conexão por borne, com os fios ligados
+OK    Etapa 8-5 referências cruzadas: contatos do mesmo dispositivo e ligações QET (links_uuids) resolvidas; ligação para fora do projeto indicada; navegação bloqueada com alterações pendentes
+OK    Etapa 8-6 atributos QET: editar e incluir; atributo calculado pelo editor (x) recusado; Aplicar grava tudo num único passo de Desfazer e devolve a seleção
+OK    Etapa 8-6 Desfazer/Refazer do editor avançado
+OK    Etapa 8-7 importar → editar no editor avançado → salvar → recarregar a página → reabrir → exportar → reimportar: informações, textos dinâmicos, atributos, links, dados do condutor e cartucho sem perda
+OK    Etapa 8-8 símbolo inteiro: girar 4× e espelhar 2× voltam ao original; arcos conferidos ponto a ponto; bornes giram/espelham com a orientação; escalar mantém bornes na grade
+OK    Etapa 8-8 verificação do símbolo: bornes na mesma posição (erro), nome repetido, sem nome e fora da grade (avisos)
+OK    Etapa 8-9 editor de símbolos: verificação impede salvar símbolo inválido; tabela de pontos de conexão corrige o borne; salvo na pasta escolhida de "Meus componentes", que aparece na biblioteca e persiste após recarregar
+OK    Etapa 8-10 projetos legados (exemplos): abrir e cancelar o editor avançado não altera o projeto nem o histórico
+OK    Etapa 8 sem erros de página
+Etapa 8: 13/13 testes passaram
+OK    A1 adicionar coluna aumenta a largura física em exatamente uma célula (altura inalterada)
+OK    A2 adicionar linha aumenta a altura física em exatamente uma célula (largura mantida)
+OK    A3/A4 largura e altura das células existentes permanecem constantes
+OK    A5 adições sucessivas não comprimem nem distorcem a grade (régua: todas as colunas/linhas com o mesmo passo da célula original)
+OK    A6 margens, moldura e carimbo coerentes (margens 40/20 px, carimbo no canto inferior direito, mesmo tamanho; formato indicado como ampliado)
+OK    A7 limites unificados (60 colunas, 52 linhas, 5000 mm por lado, mínimo = formato-base), sempre com motivo
+OK    B1 coordenadas dos componentes não mudam
+OK    B2 dimensões dos símbolos não mudam
+OK    B3 TAGs permanecem corretas
+OK    B4 bornes permanecem nas posições originais
+OK    B5 condutores permanecem conectados (mesmas extremidades, pontos e traçado)
+OK    B6 referências (folha.coluna+linha) e referências cruzadas permanecem corretas
+OK    B7 a expansão não cria novas colisões (itens fora da moldura ou sob o carimbo)
+OK    C1 projetos antigos (todos os exemplos) abrem sem intervenção e com a geometria original; nenhum campo novo é gravado
+OK    C2 projeto expandido salva e reabre com a mesma geometria e o mesmo desenho (inclusive após recarregar a página)
+OK    C3/C4 desfazer restaura o estado anterior; refazer restaura a expansão
+OK    C5 duplicar folha preserva a geometria ampliada
+OK    C6 sem alteração incompatível do formato: version 6, só campos opcionais xc/xr, saneados ao abrir
+OK    D1 remover coluna/linha vazia reduz a folha exatamente uma célula
+OK    D2 remover coluna ocupada (componente ou condutor na faixa) é bloqueado
+OK    D3 nenhum componente ou fio é apagado ou movido silenciosamente (projeto e histórico intactos no bloqueio)
+OK    D4 dimensão mínima (formato-base) respeitada
+OK    D5 o motivo do bloqueio é informado (mensagem com o item que impede)
+OK    E1 SVG exportado representa as dimensões resultantes (largura/altura/viewBox = folha ampliada) e o carimbo indica a ampliação
+OK    E2/E3 PDF considera a folha expandida; Ajustar preserva proporção (escala uniforme) e não corta (folha inteira no viewBox, escala < 100%)
+OK    E4 Modo 1:1 preserva a escala e informa o risco de corte
+OK    E5 Modo Formato maior preserva a escala 1:1 e inclui todo o conteúdo (página ≥ folha ampliada)
+OK    E6 nenhum símbolo é esticado (escala uniforme: preserveAspectRatio meet; páginas com a proporção da folha no Formato maior)
+OK    E7 margens e carimbo corretos na exportação (carimbo no canto da folha ampliada)
+OK    E8 .qet: a folha ampliada exporta cols×colsize e reimporta sem cortar (tamanho ≥ original, diferença < 3% pelo arredondamento inteiro de colsize/rowsize e cartucho QET) e com as mesmas coordenadas
+OK    F1 adicionar 10 colunas em A5…A0 (paisagem e retrato) e personalizados: cada passo soma uma célula; largura individual constante
+OK    F2 adicionar 10 linhas em todos os formatos/orientações: cada passo soma uma célula; altura individual constante
+OK    F3 régua renderizada com o mesmo passo físico em todas as faixas (A5…A0, retrato, paisagem, personalizado)
+OK    F4 adições alternadas e simultâneas (coluna+linha no mesmo comando) mantêm célula e dimensões exatas
+OK    F5 remover todas as faixas acrescentadas volta exatamente ao formato-base (sem campos residuais)
+OK    F6 fonte única de geometria: sheetGeom, sheetDims, sheetCell e carimbo idênticos ao sheetModel em todos os formatos
+OK    F7 importação .qet inalterada nesta etapa (área protegida): folha QET > 2000 mm continua limitada ao formato personalizado máximo, sem ampliação automática; componentes não se movem
+OK    G1 enquadrar (zoom) usa a folha ampliada: folha inteira visível e centralizada, zoom menor que antes
+OK    G2 hit-testing na faixa nova: ponto vazio é área da folha e o arraste com o mouse leva o componente para a coluna acrescentada (não fica preso na borda antiga)
+OK    G3 impressão usa a geometria ampliada (viewBox = folha ampliada) e preserva a proporção (largura/altura automáticas)
+OK    Etapa 1 (ampliação) sem erros de página
+Ampliação da folha: 41/41 testes passaram

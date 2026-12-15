@@ -13,7 +13,7 @@ Os atalhos que já existiam (Ctrl+Z/Y/C/V/X/D/A, R, M, Del, Ctrl+J) continuam no
 mesmas funções que o registro; a coluna `shortcut` os documenta. **Não foram migrados para `ACTION_KEYS` nesta versão (PARTIAL).**
 
 Estados: cada ação tem `en(hit)`. Desabilitada, o item aparece em cinza (`disabled`) e não executa: por exemplo, durante a simulação,
-Colar sem área de transferência, Remover coluna no mínimo (2), Mover folha nos extremos ou Refazer trajetória com rota já automática.
+Colar sem área de transferência, Adicionar coluna/linha no limite (60/52), Mover folha nos extremos ou Refazer trajetória com rota já automática.
 
 Atalhos reservados do navegador evitados: Ctrl+N, Ctrl+T, Ctrl+W, Ctrl+Tab, Ctrl+L, F5, F11, F12, Ctrl+Shift+I/J.
 
@@ -24,10 +24,10 @@ Atalhos reservados do navegador evitados: Ctrl+N, Ctrl+T, Ctrl+W, Ctrl+Tab, Ctrl
 | `sheet.fit` | `diagrameditor.zoom_fit` | Enquadrar folha | — | Folha (área vazia) | `run`  | IMPLEMENTED |
 | `sheet.new` | `diagrameditor.project_add_diagram` | Nova folha… | — | Folha (área vazia), Árvore do projeto | `run` + `en` | IMPLEMENTED |
 | `sheet.props` | `diagrameditor.edit_diagram_properties` | Propriedades da folha… | — | Folha (área vazia), Árvore do projeto | `run` + `en` | IMPLEMENTED |
-| `sheet.addcol` | `diagrameditor.add_column` | Adicionar coluna | — | Folha (área vazia) | `run` + `en` | PARTIAL |
-| `sheet.delcol` | `diagrameditor.remove_column` | Remover coluna | — | Folha (área vazia) | `run` + `en` | PARTIAL |
-| `sheet.addrow` | `diagrameditor.add_row` | Adicionar linha | — | Folha (área vazia) | `run` + `en` | PARTIAL |
-| `sheet.delrow` | `diagrameditor.remove_row` | Remover linha | — | Folha (área vazia) | `run` + `en` | PARTIAL |
+| `sheet.addcol` | `diagrameditor.add_column` | Adicionar coluna (amplia a folha) | — | Folha (área vazia) | `run` + `en` | IMPLEMENTED |
+| `sheet.delcol` | `diagrameditor.remove_column` | Remover última coluna | — | Folha (área vazia) | `run` + `en` | IMPLEMENTED |
+| `sheet.addrow` | `diagrameditor.add_row` | Adicionar linha (amplia a folha) | — | Folha (área vazia) | `run` + `en` | IMPLEMENTED |
+| `sheet.delrow` | `diagrameditor.remove_row` | Remover última linha | — | Folha (área vazia) | `run` + `en` | IMPLEMENTED |
 | `sheet.grid` | `diagrameditor.draw_grid` | Ocultar grade de desenho | — | Folha (área vazia) | `run` + `en` | IMPLEMENTED |
 | `ui.insp` | — (sem equivalente direto) | Mostrar inspetor | Ctrl+J | Folha (área vazia) | `run`  | IMPLEMENTED |
 | `comp.props` | `diagrameditor.edit_selection` | Propriedades | duplo clique | Componente | `run`  | IMPLEMENTED |
@@ -54,9 +54,15 @@ Atalhos reservados do navegador evitados: Ctrl+N, Ctrl+T, Ctrl+W, Ctrl+Tab, Ctrl
 
 ## Observações de comportamento
 
-- `sheet.addcol` / `sheet.delcol` / `sheet.addrow` / `sheet.delrow` (**PARTIAL**): no QET a coluna tem largura fixa e a folha cresce;
-  aqui o formato da folha é fixo (A5–A0 ou personalizado) e as colunas/linhas dividem o quadro de referência (2–40 × 2–26).
-  As coordenadas das referências cruzadas acompanham a mudança. Desfazer/refazer funcionam.
+- `sheet.addcol` / `sheet.delcol` / `sheet.addrow` / `sheet.delrow` (**IMPLEMENTED**, Etapa 1 — motor de folhas expansíveis, branch
+  `feature/sheet-expansion-engine`): como no QET, a célula tem tamanho fixo e a folha cresce para a direita ou para baixo.
+  - O formato escolhido (A5–A0 ou personalizado) é a base e o tamanho mínimo.
+  - A geometria vem só de `sheetModel` (campos opcionais `xc`/`xr`).
+  - Limites: 2–60 colunas, 2–52 linhas, até 5000 mm por lado.
+  - Remover só retira a última faixa acrescentada se estiver vazia; caso contrário, informa o motivo.
+  - Coordenadas, bornes e referências cruzadas não mudam. Desfazer/refazer funcionam.
+  - As ações de remover ficam habilitadas fora da simulação para poderem explicar o bloqueio.
+  - Teste: `tests/etapa1-ampliacao-folha.test.mjs`. Detalhes: `docs/ETAPA1_AMPLIACAO_FOLHA.md`.
 - `sheet.grid`: oculta/mostra a grade de desenho **desta folha** (campo `noGrid`); o quadro de referência é independente (`noRul`).
 - `comp.xref`: salta para o próximo componente com a mesma TAG que tem ligação lógica (bobina ↔ contatos, renvois, temporizador).
 - `wire.label`: equivalente ao "Reset symbol texts" para o número do condutor (remove `noOfs`).
