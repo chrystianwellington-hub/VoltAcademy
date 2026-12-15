@@ -52,7 +52,7 @@ Política, status do projeto, referência cruzada pelo número da folha, "contar
 | regras após exportar → reimportar | 69/69 idênticas |
 
 ## 7. Testes
-`tests/tarefa5f-autonum-qet.test.mjs` (incluído em `npm run test:autonum` e `npm test`): **9/9**.
+`tests/tarefa5f-autonum-qet.test.mjs` (incluído em `npm run test:autonum` e `npm test`): **10/10** (F10 acrescentado no fechamento).
 
 | # | Verifica |
 |---|---|
@@ -64,6 +64,7 @@ Política, status do projeto, referência cruzada pelo número da folha, "contar
 | F6 | projeto sem regras: `.qet` igual ao de antes |
 | F7 | projeto novo com regras: `<newdiagrams>` com os 3 blocos; folhas com `%autonum` + `auto_page_num`; reabrir → E1, E2 |
 | F8 | conteúdo hostil ou fora do limite: sanitizado, 40 regras no máximo, XML exportado válido |
+| F10 | `<diagram conductorAutonum freezeNewConductor freezeNewElement>` na exportação; regra por folha do `.qet` não vira regra em uso; folha importada sem mudança mantém o valor |
 | — | nenhum erro de página |
 
 ### Regressão desta fase
@@ -76,8 +77,7 @@ Política, status do projeto, referência cruzada pelo número da folha, "contar
 | `simulacao.test.mjs` (suíte principal) | 709/709 |
 
 ### Não executado
-- **Abrir no QElectroTech:** os `.qet` exportados não foram abertos no programa QElectroTech (não está instalado neste ambiente). A compatibilidade foi verificada pelo formato e pela ida e volta.
-- **Regressão completa:** a cadeia `npm test` inteira não foi rodada de uma vez.
+- **Abrir no QElectroTech** e **regressão completa:** feitos depois, no fechamento da tarefa — ver `docs/TAREFA5_FECHAMENTO.md`.
 - **Outros ambientes:** Firefox, Safari, leitor de tela e aparelho real não foram testados.
 
 ## 8. Tarefa 5 concluída

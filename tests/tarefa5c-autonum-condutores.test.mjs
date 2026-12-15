@@ -128,6 +128,19 @@ await p.screenshot({ path: join(here, '../docs/evidencias/tarefa5c-condutores/t5
 await p.click('#rnCancel');
 ok('C10 todos os campos do diálogo têm rótulo', !C10.length, C10);
 
+// C11 — aviso de pontos sem número (política "Só existentes"): painel e Listas mostram a contagem; Renumerar zera o aviso
+await synth();
+const C11 = await p.evaluate(() => { const va = window.__va, d = va.doc(), r = {};
+  r.none0 = va.anUnnumbered(); va.anTogglePanel(true); r.panel0 = !!document.querySelector('#anDock [data-anv="unnum"]');
+  d.autonum = { cond: { policy: 'existing', schemes: {} } };
+  d.comps.push({ id: 'c9', type: 'borne', sheet: 's2', x: 600, y: 500, rot: 0, tag: 'X9' }, { id: 'c10', type: 'borne', sheet: 's2', x: 700, y: 600, rot: 0, tag: 'X10' });
+  d.wires.push({ id: 'w7', a: { c: 'c9', t: 'a' }, b: { c: 'c9', t: 'b' }, color: '#C0392B', pts: [] }, { id: 'w8', a: { c: 'c10', t: 'a' }, b: { c: 'c10', t: 'b' }, color: '#C0392B', pts: [] }); va.commitNow(); va.render();
+  r.n = va.anUnnumbered(); const el = document.querySelector('#anDock [data-anv="unnum"]'); r.panel = el ? el.textContent : '';
+  va.setView('tags'); const L = document.getElementById('tUnnum'); r.list = L ? L.textContent : '';
+  va.setView('diagram'); va.anWireApply(va.anWirePlan({ scope: 'project' })); va.render(); r.after = va.anUnnumbered(); r.panelAfter = !!document.querySelector('#anDock [data-anv="unnum"]');
+  va.setView('tags'); r.listAfter = !!document.getElementById('tUnnum'); va.setView('diagram'); return r; });
+ok('C11 "Só existentes": 2 pontos novos ficam sem número e o aviso aparece no painel e em Listas; após Renumerar o aviso some', C11.none0 === 0 && !C11.panel0 && C11.n === 2 && /2 pontos sem número/.test(C11.panel) && /2 pontos sem número/.test(C11.list) && C11.after === 0 && !C11.panelAfter && !C11.listAfter, C11);
+
 ok('T5-C sem erros de página', errors.length === 0, errors.slice(0, 5));
 await browser.close();
 const nOk = results.filter(r => r[1]).length;

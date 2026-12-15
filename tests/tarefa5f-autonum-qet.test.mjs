@@ -99,6 +99,20 @@ const F8 = await p.evaluate(() => { const va = window.__va; window.__base();
 ok('F8 regras hostis/fora do limite: título sem marcação, parte desconhecida descartada, valores limitados, no máximo 40 regras, regra vazia ignorada, freeze inválido = falso; regra em uso achada pelo título já limpo; .qet exportado válido',
   F8.n === 40 && !F8.html && !/[<>"]/.test(F8.t0) && F8.p0 === '[{"t":"unit","v":1,"inc":1},{"t":"string","v":"b"}]' && !F8.fz && F8.cur === 'q1' && !F8.el && F8.valid, F8);
 
+// F10 — o QElectroTech lê a regra de condutor em uso por folha (<diagram conductorAutonum freezeNewConductor freezeNewElement>)
+const F10 = await p.evaluate(() => { const va = window.__va, r = {};
+  window.__base(); const d = va.doc(); d.autonum = { cond: { cur: 'w', freezeNew: true, schemes: { w: { title: 'Fio W', parts: [{ t: 'string', v: 'W' }, { t: 'unit', v: 1, inc: 1 }] } } }, elem: { schemes: {} } }; va.commitNow();
+  const dg = va.qetExportDoc().xml.match(/<diagram\b[^>]*>/g) || []; r.n = dg.length;
+  r.allCond = dg.every(x => /conductorAutonum="Fio W"/.test(x) && /freezeNewConductor="true"/.test(x) && /freezeNewElement="false"/.test(x));
+  // .qet com regra diferente em cada folha e nenhuma em uso no projeto (o VoltAcademy tem uma regra em uso só): não inventa regra em uso
+  window.__base(); const t1 = window.__qet().replace('current_autonum="Fio da folha"', 'current_autonum=""').replace(/(<diagram\b)/, '$1 conductorAutonum="Simples"');
+  let o = va.qetImportDoc(t1, 'a.qet'); va.qetImportApply(o.d, 'open'); r.cur = va.doc().autonum.cond.cur || '';
+  // regra igual à importada: valores por folha do .qet voltam como estavam (folha com regra diferente da do projeto)
+  window.__base(); const t2 = window.__qet().replace(/(<diagram\b)/, '$1 conductorAutonum="Simples"'); o = va.qetImportDoc(t2, 'b.qet'); va.qetImportApply(o.d, 'open');
+  r.kept = /<diagram\b[^>]*conductorAutonum="Simples"/.test(va.qetExportDoc().xml);
+  return r; });
+ok('F10 exportação escreve conductorAutonum/freezeNew… em cada <diagram>; regra por folha do .qet não vira regra em uso do projeto; folha importada sem mudança mantém o valor original', F10.n >= 2 && F10.allCond && F10.cur === '' && F10.kept, F10);
+
 ok('T5-F sem erros de página', errors.length === 0, errors.slice(0, 5));
 await browser.close();
 const nOk = results.filter(r => r[1]).length;

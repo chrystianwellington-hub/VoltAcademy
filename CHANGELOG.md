@@ -1,5 +1,10 @@
 # Changelog
 
+## Não publicado — Tarefa 5 · fechamento (somente Web; branch `feature/autonum-qet`)
+- Aviso "n pontos sem número" no painel Numeração (linha Condutor) e em Listas, quando a política deixa pontos sem número (Só existentes/Desabilitado); some depois de Renumerar.
+- `.qet`: cada `<diagram>` passa a levar `conductorAutonum`, `freezeNewConductor` e `freezeNewElement` (é onde o QElectroTech lê a regra de condutor em uso por folha). Folhas importadas cujas regras não mudaram mantêm os valores originais.
+- Correção (regressão da T5-F achada pela suíte completa): `freezeLabel` no editor avançado de elemento/condutor agora congela/descongela a TAG ou o número (antes era sobrescrito na exportação).
+
 ## Não publicado — Tarefa 5 · T5-F: regras de numeração no `.qet` (somente Web; branch `feature/autonum-qet`)
 - Importa do `.qet` as regras de condutor, elemento e folha (regra em uso, congelar novos), `folio="%autonum"` + `auto_page_num` e `freezeLabel`; exporta de volta: bloco idêntico se as regras não mudaram, regravado se mudaram; campos só do VoltAcademy na propriedade `voltacademy_autonum`. Projetos sem regras exportam como antes.
 - Número de fio importado do `.qet` e campo do fio: limite de 12 → 40 caracteres (rótulos de regra completos).

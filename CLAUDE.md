@@ -1,6 +1,7 @@
 # VoltAcademy — instruções para o Claude
 
 ## Regra permanente de entrega (Web + Android)
+- **Android suspenso** (decisão do proprietário, 2026-12-15): até o proprietário validar a Web e pedir de volta, as entregas são só Web; não gerar APK nem listar o APK como pendência ou bloqueio. As regras de APK abaixo voltam a valer quando o Android for retomado. Não alterar nem apagar `android/`.
 - Toda atualização funcional concluída gera Web e APK do mesmo commit e versão: `npm run release:all -- --bump`
   (detalhes em docs/RELEASE.md). Entrega só é completa com os dois artefatos validados; se algo bloquear, declarar entrega parcial e o motivo.
 - applicationId `com.voltacademy.app` fixo; versionName = versão Web; versionCode sempre crescente.
