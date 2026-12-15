@@ -1,5 +1,9 @@
 # Changelog
 
+## Não publicado — Tarefa 5 · T5-D: elementos (TAGs) (somente Web; branch `feature/autonum-tags`)
+- Elementos novos numerados pela regra escolhida e pela política; contatos e cabo IN continuam herdando a TAG; sem regra, comportamento idêntico.
+- TAG digitada congela o elemento (`c.nf`); caixa "TAG congelada" no inspetor para o grupo. Numerar elementos (painel, menu Projeto e o antigo Renumerar TAGs) com regra, escopo (selecionados, folhas De/Até, projeto), prévia antes → depois por grupo (bobina + contatos, cabo OUT + IN juntos), mantidos com motivo e confirmação para substituir. CLP, módulos, E/S e IHM nunca renumerados. Aplicar = um passo de desfazer.
+
 ## Não publicado — Tarefa 5 · T5-C: condutores por potencial (somente Web; branch `feature/autonum-wires`)
 - Pontos novos numerados pela regra escolhida e pela política (Ambos / Só novos / Só existentes / Desabilitado / Congelar novos); sem regra, comportamento idêntico (maior + 1).
 - Número digitado no fio congela o ponto inteiro (`w.nf`); Renumerar condutores com regra, escopo (selecionados, folhas De/Até, projeto), prévia antes → depois, mantidos com motivo e confirmação para substituir congelados. Aplicar = um passo de desfazer.
