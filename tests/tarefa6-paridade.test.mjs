@@ -12,6 +12,7 @@ const rd = f => fs.readFileSync(join(root, f), 'utf8');
 const M = JSON.parse(rd('docs/paridade/matriz.json'));
 const Q = JSON.parse(rd('docs/paridade/inventario-qet-b4ee2fb.json'));
 const V = JSON.parse(rd('docs/paridade/inventario-voltacademy.json'));
+const B = JSON.parse(rd('docs/paridade/backlog.json'));
 const results = [];
 const ok = (name, pass, obs) => { results.push([name, !!pass]); console.log(`${pass ? 'OK   ' : 'FALHA'} ${name}${pass || obs === undefined ? '' : '  · ' + JSON.stringify(obs).slice(0, 900)}`); };
 const ESTADOS = ['IMPLEMENTADO E TESTADO', 'PARCIAL', 'AUSENTE', 'NÃO APLICÁVEL'];
@@ -108,10 +109,41 @@ const live = await p.evaluate(() => ({ acoes: window.__va.ACTIONS.map(a => ({ id
   const keysOk = Object.values(live.keys).every(id => live.acoes.some(a => a.id === id));
   ok(`P8 ids QET citados pelo registro existem em b4ee2fb; ACTION_KEYS aponta para ações do registro`, bad.length === 0 && keysOk, { bad, keys: live.keys });
 }
+// P11 — backlog cobre todas as lacunas; referências válidas
+{
+  const byId = new Map(itens.map(i => [i.id, i])), ids = B.entradas.map(e => e.id), bad = [];
+  if (new Set(ids).size !== ids.length) bad.push('ids repetidos');
+  const uso = new Map();
+  for (const e of B.entradas) {
+    if (!/^B\d{2}$/.test(e.id)) bad.push(e.id + ': id');
+    for (const k of ['titulo', 'entrega', 'aceite', 'formato']) if (!(typeof e[k] === 'string' && e[k].trim())) bad.push(e.id + ': ' + k);
+    if (!['alto', 'médio', 'baixo'].includes(e.valor) || !['alto', 'médio', 'baixo'].includes(e.risco) || !['P', 'M', 'G'].includes(e.esforco)) bad.push(e.id + ': escalas');
+    if (!(e.lote === null || String(e.lote) in B.lotes)) bad.push(e.id + ': lote');
+    if (!e.itens.length) bad.push(e.id + ': sem itens');
+    for (const x of e.itens) { const i = byId.get(x); if (!i) bad.push(`${e.id}: ${x} não existe`); else if (i.estado === IT || i.estado === NA) bad.push(`${e.id}: ${x} não é lacuna`); (uso.get(x) || uso.set(x, []).get(x)).push(e); }
+  }
+  for (const [x, es] of uso) if (es.length > 1 && es.filter(e => e.fecha).length > 1) bad.push(`${x} fechado por mais de uma entrada`);
+  const lac = itens.filter(i => i.estado === 'PARCIAL' || i.estado === 'AUSENTE'), fora = lac.filter(i => !uso.has(i.id)).map(i => i.id);
+  ok(`P11 backlog: ${B.entradas.length} entradas cobrem as ${lac.length} lacunas (PARCIAL/AUSENTE) da matriz, só lacunas, sem fechar um item duas vezes`, !bad.length && !fora.length, { bad, fora });
+}
+// P12 — dependências e ordem dos lotes
+{
+  const byE = new Map(B.entradas.map(e => [e.id, e])), bad = [];
+  const ord = l => l === null ? 99 : l;
+  for (const e of B.entradas) for (const d of e.dependencias) { const x = byE.get(d); if (!x) bad.push(`${e.id}→${d} inexistente`); else if (ord(x.lote) > ord(e.lote)) bad.push(`${e.id} (lote ${e.lote}) depende de ${d} (lote ${x.lote})`); }
+  const visit = (id, path) => { if (path.includes(id)) { bad.push('ciclo ' + [...path, id].join('→')); return; } for (const d of byE.get(id)?.dependencias || []) visit(d, [...path, id]); };
+  for (const e of B.entradas) visit(e.id, []);
+  const byId = new Map(itens.map(i => [i.id, i]));
+  const p1 = itens.filter(i => i.prioridade === 'P1' && (i.estado === 'PARCIAL' || i.estado === 'AUSENTE'));
+  const p1tarde = p1.filter(i => !B.entradas.some(e => e.itens.includes(i.id) && e.lote !== null && e.lote <= 2)).map(i => i.id);
+  const p3cedo = B.entradas.filter(e => e.lote !== null && e.itens.every(x => byId.get(x)?.prioridade === 'P3')).map(e => e.id);
+  const l1 = B.entradas.filter(e => e.lote === 1 && e.risco !== 'baixo').map(e => e.id);
+  ok(`P12 dependências existem, sem ciclo, nunca num lote posterior; as ${p1.length} lacunas P1 estão nos lotes 1–2; lote 1 só risco baixo`, !bad.length && !p1tarde.length && !p3cedo.length && !l1.length, { bad, p1tarde, p3cedo, l1 });
+}
 // P9 — arquivos gerados em dia
 {
   const out = gerar(), bad = Object.entries(out).filter(([f, txt]) => !fs.existsSync(join(root, f)) || rd(f) !== txt).map(([f]) => f);
-  ok('P9 PARIDADE_QET.md e QET_ACTION_REGISTRY.md iguais ao gerado pela matriz', bad.length === 0, bad);
+  ok('P9 PARIDADE_QET.md, QET_ACTION_REGISTRY.md e BACKLOG.md iguais ao gerado', bad.length === 0, bad);
 }
 // P10 — nenhuma declaração de paridade total
 {
@@ -120,8 +152,8 @@ const live = await p.evaluate(() => ({ acoes: window.__va.ACTIONS.map(a => ({ id
   ok('P10 documentação não declara paridade total e o resumo do V9_FEATURE_PARITY.md bate com a matriz', !afirma && rd('V9_FEATURE_PARITY.md').includes(`| **Total** | **${itens.length}** |`), { afirma });
 }
 
-ok('T6-B sem erros de página', errors.length === 0, errors.slice(0, 5));
+ok('Tarefa 6 (paridade) sem erros de página', errors.length === 0, errors.slice(0, 5));
 await browser.close();
 const nOk = results.filter(r => r[1]).length;
-console.log(`Paridade QET (T6-B): ${nOk}/${results.length} testes passaram`);
+console.log(`Paridade QET (T6-B/T6-C): ${nOk}/${results.length} testes passaram`);
 process.exit(nOk === results.length ? 0 : 1);

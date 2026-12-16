@@ -5,6 +5,7 @@
 A matriz **canônica** agora é `docs/paridade/matriz.json`. Dela são gerados:
 - `docs/paridade/PARIDADE_QET.md`: a matriz legível, com estado, evidência, limitações, código, risco e prioridade de cada item;
 - `QET_ACTION_REGISTRY.md`: as 237 ações do QElectroTech e as 39 do VoltAcademy, cada uma ligada a um item.
+- `docs/paridade/BACKLOG.md` (T6-C): as 69 lacunas em 29 entradas e 5 lotes, a partir de `docs/paridade/backlog.json`.
 
 Comando de geração: `npm run paridade:gerar`. O teste `tests/tarefa6-paridade.test.mjs` (`npm run test:paridade`, também na cadeia `npm test`) confere a matriz contra o código, os testes, os inventários e o registro carregado no navegador.
 

@@ -1,0 +1,536 @@
+{
+ "versao": 1,
+ "data": "2026-12-16",
+ "matriz": "docs/paridade/matriz.json",
+ "commitReferencia": "6fa6c23",
+ "criterios": {
+  "ordem": "Lotes 1–2: lacunas P1 (prioridades do proprietário) por risco crescente; lotes 3–5: P2 por dependência, risco e valor; sem lote: P3, reavaliados depois.",
+  "valor": "alto/médio/baixo para documentação elétrica e para o proprietário",
+  "risco": "baixo = sem mudança de formato nem do motor; médio = toca geometria, numeração ou atalhos; alto = estruturas novas no projeto ou na simulação",
+  "esforco": "P ≤ 1 fase; M = 1–2 fases; G = proposta própria"
+ },
+ "lotes": {
+  "1": "Prioridades do proprietário, risco baixo",
+  "2": "Prioridades do proprietário, risco médio",
+  "3": "Documentação (DXF e P2)",
+  "4": "Registro, atalhos, busca e editor de símbolos",
+  "5": "Alto risco: cada entrada com proposta própria"
+ },
+ "entradas": [
+  {
+   "id": "B01",
+   "titulo": "Atualizar a coleção oficial para qelectrotech-elements@f8489ab",
+   "itens": [
+    "A06.02"
+   ],
+   "valor": "médio",
+   "risco": "baixo",
+   "esforco": "P",
+   "dependencias": [],
+   "lote": 1,
+   "fecha": true,
+   "formato": "sem mudança no formato do projeto",
+   "entrega": "Rodar scripts/qet-import.mjs em f8489ab, regenerar os relatórios de comportamento e de hardware, atualizar NOTICE/atribuição com o commit novo.",
+   "aceite": "Só thruleft.elmt e thruright.elmt mudam no índice/shards; 9 028 importados, 0 falhas; qet-verify sem divergências; test:qet e a suíte passam; projetos com a definição embutida não mudam."
+  },
+  {
+   "id": "B02",
+   "titulo": "Exportar a folha em PNG e JPEG",
+   "itens": [
+    "A17.02"
+   ],
+   "valor": "alto",
+   "risco": "baixo",
+   "esforco": "P",
+   "dependencias": [],
+   "lote": 1,
+   "fecha": false,
+   "formato": "sem mudança no formato do projeto",
+   "entrega": "Exportar imagem da folha atual (PNG e JPEG) a partir do mesmo SVG da exportação, com resolução escolhida; DXF fica no B10.",
+   "aceite": "Arquivo com o tamanho em pixels pedido, sem guias/seleção/indicadores, igual ao SVG; teste automático lê o arquivo baixado."
+  },
+  {
+   "id": "B03",
+   "titulo": "Inserir de novo o último símbolo e seletor de símbolos no cursor",
+   "itens": [
+    "A06.06",
+    "A03.04"
+   ],
+   "valor": "alto",
+   "risco": "baixo",
+   "esforco": "P",
+   "dependencias": [],
+   "lote": 1,
+   "fecha": true,
+   "formato": "sem mudança no formato do projeto",
+   "entrega": "Tecla A insere o último símbolo; Insert abre um seletor com busca na posição do cursor; Enter depois de sair da inserção repete a última inserção.",
+   "aceite": "Inserção com TAG automática e um passo de desfazer; teclas ignoradas durante a simulação e com campo de texto em foco; atalhos documentados e no registro."
+  },
+  {
+   "id": "B04",
+   "titulo": "Pastas do usuário: criar, renomear, excluir e mover símbolos",
+   "itens": [
+    "A06.04"
+   ],
+   "valor": "alto",
+   "risco": "baixo",
+   "esforco": "M",
+   "dependencias": [],
+   "lote": 1,
+   "fecha": true,
+   "formato": "chave local va.qet.user.folders mantida (lida como hoje; campos novos opcionais)",
+   "entrega": "Gerenciar pastas na aba Meus da biblioteca; mover símbolo entre pastas por menu e por arrastar; excluir pasta não apaga símbolos (voltam para a raiz).",
+   "aceite": "Persistência após recarregar; id do símbolo não muda; pastas antigas continuam abrindo; nada é perdido ao excluir pasta."
+  },
+  {
+   "id": "B05",
+   "titulo": "Cabeçalhos de colunas e linhas fixos ao rolar e limites das células",
+   "itens": [
+    "A11.05"
+   ],
+   "valor": "médio",
+   "risco": "baixo",
+   "esforco": "M",
+   "dependencias": [],
+   "lote": 1,
+   "fecha": true,
+   "formato": "preferência de exibição local, não gravada no projeto",
+   "entrega": "Opções em Exibir: manter os números das colunas e as letras das linhas visíveis na borda da área de desenho; desenhar os limites das células.",
+   "aceite": "Só na tela: não entram no SVG, no PDF nem na impressão; referências iguais; desligado por padrão."
+  },
+  {
+   "id": "B06",
+   "titulo": "Atualizar os símbolos do projeto a partir da coleção",
+   "itens": [
+    "A06.07"
+   ],
+   "valor": "alto",
+   "risco": "médio",
+   "esforco": "M",
+   "dependencias": [
+    "B01"
+   ],
+   "lote": 2,
+   "fecha": true,
+   "formato": "sem mudança no formato do projeto",
+   "entrega": "Comparar a definição embutida de cada símbolo com a da coleção; prévia das diferenças; atualizar só os escolhidos.",
+   "aceite": "Bornes com o mesmo nome continuam ligados; símbolo cujo borne some é bloqueado com motivo; um passo de desfazer; simulação dos símbolos ligados não muda."
+  },
+  {
+   "id": "B07",
+   "titulo": "Passo da grade e encaixe opcional",
+   "itens": [
+    "A11.03",
+    "A11.04"
+   ],
+   "valor": "médio",
+   "risco": "médio",
+   "esforco": "M",
+   "dependencias": [],
+   "lote": 2,
+   "fecha": true,
+   "formato": "campo opcional por folha (passo); ausente = 20 como hoje",
+   "entrega": "Passos fino/médio/grosso para a grade exibida e para mover anotações e textos; encaixe liga/desliga; \"alinhar à grade\". Bornes continuam na grade de 20 para não romper ligações.",
+   "aceite": "Projetos antigos idênticos; bornes sempre alinhados; condutores continuam ligados; exportação igual."
+  },
+  {
+   "id": "B08",
+   "titulo": "Novo projeto a partir de um projeto-modelo",
+   "itens": [
+    "A12.05"
+   ],
+   "valor": "médio",
+   "risco": "baixo",
+   "esforco": "M",
+   "dependencias": [],
+   "lote": 2,
+   "fecha": true,
+   "formato": "sem mudança no formato do projeto",
+   "entrega": "Escolher um projeto (exemplo ou arquivo) como modelo: copia folhas, cartuchos, variáveis e regras de numeração, sem componentes ou com eles, à escolha.",
+   "aceite": "Projeto novo desvinculado do modelo; regras e cartuchos iguais; numeração reinicia."
+  },
+  {
+   "id": "B09",
+   "titulo": "Numeração automática de bornes",
+   "itens": [
+    "A13.05"
+   ],
+   "valor": "alto",
+   "risco": "médio",
+   "esforco": "M",
+   "dependencias": [],
+   "lote": 2,
+   "fecha": true,
+   "formato": "regra de borne no doc.autonum (campo opcional, como as regras da T5)",
+   "entrega": "Regra de borne (motor da T5) e comando \"Numerar bornes\" por régua (TAG X1, X2…), com prévia antes → depois e congelados mantidos.",
+   "aceite": "Mesma prévia/política/congelamento da T5; .qet com a numeração no texto do borne; nada muda sem aplicar."
+  },
+  {
+   "id": "B10",
+   "titulo": "Exportar a folha em DXF",
+   "itens": [
+    "A17.02"
+   ],
+   "valor": "médio",
+   "risco": "médio",
+   "esforco": "G",
+   "dependencias": [
+    "B02"
+   ],
+   "lote": 3,
+   "fecha": true,
+   "formato": "sem mudança no formato do projeto",
+   "entrega": "Gerador DXF próprio (linhas, arcos, círculos, textos, camadas por tipo) a partir da geometria da folha.",
+   "aceite": "DXF aberto por um leitor DXF independente no teste; unidades em mm; textos legíveis."
+  },
+  {
+   "id": "B11",
+   "titulo": "Textos dinâmicos e variáveis desenhados no diagrama",
+   "itens": [
+    "A10.02",
+    "A10.08"
+   ],
+   "valor": "alto",
+   "risco": "médio",
+   "esforco": "M",
+   "dependencias": [],
+   "lote": 3,
+   "fecha": true,
+   "formato": "sem mudança no formato do projeto",
+   "entrega": "Desenhar os textos dinâmicos visíveis do elemento (informações, compostos, variáveis %{…}) com a mesma regra de colisão das TAGs.",
+   "aceite": "SVG/PDF iguais ao editor; textos fora dos fios; modos Técnico/Didático/Simulação sem mudança no traçado."
+  },
+  {
+   "id": "B12",
+   "titulo": "Condutores: desenhar bicolor e estilo de traço do QET",
+   "itens": [
+    "A08.02"
+   ],
+   "valor": "médio",
+   "risco": "baixo",
+   "esforco": "P",
+   "dependencias": [],
+   "lote": 3,
+   "fecha": true,
+   "formato": "sem mudança no formato do projeto",
+   "entrega": "Desenhar bicolor (cor 2, tamanho do traço) e estilos tracejado/pontilhado lidos do .qet ou definidos no editor.",
+   "aceite": "Desenho, SVG e PDF iguais; ida e volta .qet sem perda; cores semânticas da simulação continuam por cima."
+  },
+  {
+   "id": "B13",
+   "titulo": "Painel de verificação do projeto",
+   "itens": [
+    "A05.08"
+   ],
+   "valor": "alto",
+   "risco": "médio",
+   "esforco": "M",
+   "dependencias": [],
+   "lote": 3,
+   "fecha": true,
+   "formato": "sem mudança no formato do projeto",
+   "entrega": "Painel único com TAGs duplicadas, fios abertos/renvois sem par, bornes sem condutor, pontos sem número e problemas elétricos; clicar leva ao item.",
+   "aceite": "Cada categoria com caso de teste; nada alterado automaticamente."
+  },
+  {
+   "id": "B14",
+   "titulo": "Nomenclatura, sumário e lista de materiais editável",
+   "itens": [
+    "A15.03",
+    "A15.02"
+   ],
+   "valor": "médio",
+   "risco": "médio",
+   "esforco": "M",
+   "dependencias": [],
+   "lote": 3,
+   "fecha": true,
+   "formato": "tabelas na folha como anotação nova (campo opcional)",
+   "entrega": "Inserir tabela de nomenclatura e sumário numa folha (multipágina); campos manuais na lista de materiais.",
+   "aceite": "Tabela acompanha as edições; PDF e SVG iguais; desfazer."
+  },
+  {
+   "id": "B15",
+   "titulo": "Renvois de folio do QET com ligação lógica",
+   "itens": [
+    "A09.03"
+   ],
+   "valor": "médio",
+   "risco": "médio",
+   "esforco": "M",
+   "dependencias": [],
+   "lote": 3,
+   "fecha": true,
+   "formato": "sem mudança no formato do projeto",
+   "entrega": "Colocar renvoi entrante/saínte; pares ligados pela etiqueta, com referência folha.coluna; renvois importados ligados em todas as famílias.",
+   "aceite": "Mesmo número de fio nos dois lados; simulação conduz; .qet ida e volta."
+  },
+  {
+   "id": "B16",
+   "titulo": "Registro único completo: todos os comandos e atalhos pelo registro",
+   "itens": [
+    "A02.01",
+    "A03.01",
+    "A11.06"
+   ],
+   "valor": "médio",
+   "risco": "médio",
+   "esforco": "M",
+   "dependencias": [],
+   "lote": 4,
+   "fecha": true,
+   "formato": "sem mudança no formato do projeto",
+   "entrega": "Migrar os comandos do menu global e os atalhos antigos para ACTIONS/ACTION_KEYS; atalhos de zoom (conteúdo, ajustar, 100%) e centrar no cursor.",
+   "aceite": "Etapa 7-5 e V9.8 continuam passando; cada atalho em um só lugar; nenhuma tecla do navegador sequestrada sem necessidade."
+  },
+  {
+   "id": "B17",
+   "titulo": "Buscar/substituir e busca de comandos",
+   "itens": [
+    "A18.08",
+    "A03.03"
+   ],
+   "valor": "médio",
+   "risco": "baixo",
+   "esforco": "M",
+   "dependencias": [
+    "B16"
+   ],
+   "lote": 4,
+   "fecha": true,
+   "formato": "sem mudança no formato do projeto",
+   "entrega": "Buscar texto/TAG em todas as folhas com navegação e substituir com prévia; caixa de busca de comandos sobre o registro.",
+   "aceite": "Substituir é um passo de desfazer; TAGs de CLP/IHM nunca trocadas sem confirmação."
+  },
+  {
+   "id": "B18",
+   "titulo": "Editor de símbolos: desfazer/refazer completo",
+   "itens": [
+    "A07.04"
+   ],
+   "valor": "médio",
+   "risco": "médio",
+   "esforco": "M",
+   "dependencias": [],
+   "lote": 4,
+   "fecha": true,
+   "formato": "sem mudança no formato do projeto",
+   "entrega": "Pilha de histórico no editor de símbolos (Ctrl+Z/Ctrl+Y) para todas as edições.",
+   "aceite": "Cada edição é um passo; atalhos não vazam para o diagrama; teste automático."
+  },
+  {
+   "id": "B19",
+   "titulo": "Cabos, pontes e réguas de bornes",
+   "itens": [
+    "A08.05",
+    "A08.06",
+    "A15.04"
+   ],
+   "valor": "alto",
+   "risco": "alto",
+   "esforco": "G",
+   "dependencias": [
+    "B09"
+   ],
+   "lote": 5,
+   "fecha": true,
+   "formato": "estruturas novas no projeto (exige proposta e migração versionada)",
+   "entrega": "Cabo com núcleos, ponte entre bornes que une potenciais, gerenciador e plano de régua de bornes; ida e volta com os blocos do QET 0.200.",
+   "aceite": "Proposta aprovada antes; simulação: ponte une redes; listas e CSV; acervo qet-validate sem regressão."
+  },
+  {
+   "id": "B20",
+   "titulo": "Substituir símbolos e selecionar símbolos iguais",
+   "itens": [
+    "A06.08"
+   ],
+   "valor": "médio",
+   "risco": "alto",
+   "esforco": "M",
+   "dependencias": [
+    "B06"
+   ],
+   "lote": 5,
+   "fecha": true,
+   "formato": "sem mudança no formato do projeto",
+   "entrega": "Trocar símbolos selecionados por outro da coleção mantendo TAG, informações e ligações por nome de borne; selecionar todos do mesmo tipo.",
+   "aceite": "Bloqueio quando os bornes não casam; um passo de desfazer; simulação revalidada."
+  },
+  {
+   "id": "B21",
+   "titulo": "Editor de símbolos: ferramentas complementares",
+   "itens": [
+    "A07.02",
+    "A07.03",
+    "A07.05",
+    "A07.07",
+    "A07.08"
+   ],
+   "valor": "baixo",
+   "risco": "baixo",
+   "esforco": "M",
+   "dependencias": [],
+   "lote": null,
+   "fecha": true,
+   "formato": "sem mudança no formato do projeto",
+   "entrega": "Giro fino, copiar/colar e seleção múltipla, nomes multilíngues e autor, zoom, moldura, ponto de inserção e trena.",
+   "aceite": "Por item, com teste."
+  },
+  {
+   "id": "B22",
+   "titulo": "Edição no diagrama: colar especial, seleção, girar e modos",
+   "itens": [
+    "A18.03",
+    "A18.04",
+    "A18.05",
+    "A18.09"
+   ],
+   "valor": "baixo",
+   "risco": "baixo",
+   "esforco": "M",
+   "dependencias": [],
+   "lote": null,
+   "fecha": true,
+   "formato": "sem mudança no formato do projeto",
+   "entrega": "Colar na posição original e com eixo travado, configurar duplicação, inverter seleção, girar em grupo, espelho vertical, modo somente visualização.",
+   "aceite": "Por item, com teste."
+  },
+  {
+   "id": "B23",
+   "titulo": "Folhas e projeto: complementos",
+   "itens": [
+    "A05.02",
+    "A05.05",
+    "A05.09",
+    "A05.10",
+    "A05.11",
+    "A05.12"
+   ],
+   "valor": "baixo",
+   "risco": "baixo",
+   "esforco": "M",
+   "dependencias": [],
+   "lote": null,
+   "fecha": true,
+   "formato": "sem mudança no formato do projeto",
+   "entrega": "Reordenar ×10/início, fechar projeto, limpar projeto, histórico de salvamentos, trocar idioma exibido, lista de instalações/localizações.",
+   "aceite": "Por item, com teste."
+  },
+  {
+   "id": "B24",
+   "titulo": "Textos: grupos, formato, orientação e destino",
+   "itens": [
+    "A10.03",
+    "A10.04",
+    "A10.06",
+    "A10.07"
+   ],
+   "valor": "baixo",
+   "risco": "baixo",
+   "esforco": "M",
+   "dependencias": [],
+   "lote": null,
+   "fecha": true,
+   "formato": "sem mudança no formato do projeto",
+   "entrega": "Grupos de textos editáveis, copiar/aplicar formato, orientação e seleção de textos, texto com link para folha.",
+   "aceite": "Por item, com teste."
+  },
+  {
+   "id": "B25",
+   "titulo": "Desenho livre: formas, imagens, cotas, camadas, guias e mira",
+   "itens": [
+    "A14.02",
+    "A14.03",
+    "A14.04",
+    "A11.07",
+    "A11.08",
+    "A11.09",
+    "A09.06"
+   ],
+   "valor": "baixo",
+   "risco": "médio",
+   "esforco": "G",
+   "dependencias": [],
+   "lote": null,
+   "fecha": true,
+   "formato": "sem mudança no formato do projeto",
+   "entrega": "Polígono/curva/arco, imagens na folha, caixa de estrutura, guias fixas, cotas, camadas e mira.",
+   "aceite": "Por item, com teste; imagens com a mesma sanitização da V9.7."
+  },
+  {
+   "id": "B26",
+   "titulo": "Interface: menus, personalização, painéis, preferências e ajuda",
+   "itens": [
+    "A01.01",
+    "A03.02",
+    "A04.02",
+    "A04.03",
+    "A18.12",
+    "A18.13",
+    "A18.14"
+   ],
+   "valor": "baixo",
+   "risco": "médio",
+   "esforco": "G",
+   "dependencias": [],
+   "lote": null,
+   "fecha": true,
+   "formato": "sem mudança no formato do projeto",
+   "entrega": "Submenus e menus próprios, personalizar atalhos/barras, painéis do QET, janela de preferências, tela cheia do editor, \"O que é isto?\".",
+   "aceite": "Por item, com teste."
+  },
+  {
+   "id": "B27",
+   "titulo": "Referências e símbolos de ligação",
+   "itens": [
+    "A09.02",
+    "A09.04",
+    "A09.05"
+   ],
+   "valor": "baixo",
+   "risco": "médio",
+   "esforco": "M",
+   "dependencias": [],
+   "lote": null,
+   "fecha": true,
+   "formato": "sem mudança no formato do projeto",
+   "entrega": "Opções de exibição de contatos, símbolos de junção/canto/interrupção, canal de CLP QET.",
+   "aceite": "Por item, com teste; CLP do VoltAcademy não muda."
+  },
+  {
+   "id": "B28",
+   "titulo": "Tipos de dispositivo e de peça",
+   "itens": [
+    "A06.09"
+   ],
+   "valor": "baixo",
+   "risco": "médio",
+   "esforco": "M",
+   "dependencias": [],
+   "lote": null,
+   "fecha": true,
+   "formato": "sem mudança no formato do projeto",
+   "entrega": "Tipos de dispositivo do QET ao lado dos perfis de comportamento.",
+   "aceite": "Perfis de simulação inalterados."
+  },
+  {
+   "id": "B29",
+   "titulo": "Outros complementos",
+   "itens": [
+    "A08.03",
+    "A07.10",
+    "A15.05",
+    "A16.03"
+   ],
+   "valor": "baixo",
+   "risco": "baixo",
+   "esforco": "M",
+   "dependencias": [],
+   "lote": null,
+   "fecha": true,
+   "formato": "sem mudança no formato do projeto",
+   "entrega": "Quebra automática de condutores, colar informações do elemento, lista de fiação e etiquetas, escolha da versão do .qet exportado.",
+   "aceite": "Por item, com teste."
+  }
+ ]
+}

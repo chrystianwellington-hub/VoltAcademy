@@ -13,7 +13,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const P = (...a) => path.join(ROOT, ...a);
 const rd = f => JSON.parse(fs.readFileSync(P(f), 'utf8'));
 
-export const SAIDAS = { matriz: 'docs/paridade/PARIDADE_QET.md', registro: 'QET_ACTION_REGISTRY.md' };
+export const SAIDAS = { matriz: 'docs/paridade/PARIDADE_QET.md', registro: 'QET_ACTION_REGISTRY.md', backlog: 'docs/paridade/BACKLOG.md' };
 const ESTADOS = ['IMPLEMENTADO E TESTADO', 'PARCIAL', 'AUSENTE', 'NÃO APLICÁVEL'];
 const cel = s => String(s ?? '—').replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const code = s => '`' + s + '`';
@@ -24,6 +24,7 @@ export function carregar() {
     M: rd('docs/paridade/matriz.json'),
     Q: rd('docs/paridade/inventario-qet-b4ee2fb.json'),
     V: rd('docs/paridade/inventario-voltacademy.json'),
+    B: rd('docs/paridade/backlog.json'),
   };
 }
 
@@ -127,9 +128,34 @@ export function gerarRegistro({ M, Q, V }) {
   return L.join('\n');
 }
 
+export function gerarBacklog({ M, B }) {
+  const it = new Map(M.itens.map(i => [i.id, i])), L = [];
+  const pri = e => e.itens.map(x => it.get(x)?.prioridade).filter(p => /^P\d$/.test(p)).sort()[0] || '—';
+  L.push('# Backlog de paridade QElectroTech × VoltAcademy', '',
+    '> Arquivo **gerado** por `node scripts/paridade-matriz.mjs` a partir de `docs/paridade/backlog.json` e da matriz. Não editar à mão.', '',
+    `Data: **${B.data}** · matriz no commit \`${B.commitReferencia}\`. Cada entrada cobre itens PARCIAL/AUSENTE da matriz (todos estão em alguma entrada).`, '',
+    `- **Ordem:** ${B.criterios.ordem}`, `- **Valor:** ${B.criterios.valor}`, `- **Risco:** ${B.criterios.risco}`, `- **Esforço:** ${B.criterios.esforco}`, '',
+    'Nenhum lote é implementado sem aprovação do proprietário.', '',
+    '## Visão geral', '', '| Entrada | Lote | Prior. | Valor | Risco | Esforço | Depende de | Itens da matriz |', '|---|---|---|---|---|---|---|---|');
+  for (const e of B.entradas) L.push(`| ${e.id} · ${cel(e.titulo)} | ${e.lote ?? '—'} | ${pri(e)} | ${e.valor} | ${e.risco} | ${e.esforco} | ${e.dependencias.join(', ') || '—'} | ${e.itens.join(', ')}${e.fecha ? '' : ' (parcial)'} |`);
+  const grupos = [...Object.keys(B.lotes).map(Number), null];
+  for (const g of grupos) {
+    const x = B.entradas.filter(e => e.lote === g);
+    L.push('', g === null ? '## Sem lote (P3, reavaliar depois dos lotes numerados)' : `## Lote ${g} — ${B.lotes[g]}`, '');
+    for (const e of x) {
+      L.push(`### ${e.id} · ${e.titulo}`, '',
+        `- **Itens:** ${e.itens.map(i => `${i} (${it.get(i)?.estado}) ${it.get(i)?.nome}`).join('; ')}${e.fecha ? '' : ' — esta entrada não fecha o item inteiro'}`,
+        `- **Prioridade / valor / risco / esforço:** ${pri(e)} / ${e.valor} / ${e.risco} / ${e.esforco}`,
+        `- **Depende de:** ${e.dependencias.join(', ') || '—'}`,
+        `- **Entrega:** ${e.entrega}`, `- **Aceite:** ${e.aceite}`, `- **Formato do projeto:** ${e.formato}`, '');
+    }
+  }
+  return L.join('\n');
+}
+
 export function gerar() {
   const d = carregar();
-  return { [SAIDAS.matriz]: gerarMatriz(d) + '\n', [SAIDAS.registro]: gerarRegistro(d) + '\n' };
+  return { [SAIDAS.matriz]: gerarMatriz(d) + '\n', [SAIDAS.registro]: gerarRegistro(d) + '\n', [SAIDAS.backlog]: gerarBacklog(d) + '\n' };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

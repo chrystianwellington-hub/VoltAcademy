@@ -1,5 +1,9 @@
 # Changelog
 
+## Não publicado — Tarefa 6 · T6-C: backlog de paridade e proposta do Lote 1 (somente documentação e teste; branch `feature/parity-audit`)
+- `docs/paridade/backlog.json`: 29 entradas cobrindo as 69 lacunas da matriz, classificadas por dependência, risco, valor e esforço. Lotes 1–2 = prioridades do proprietário; 3–5 = P2; P3 sem lote.
+- `docs/paridade/BACKLOG.md` gerado pela matriz; o teste de paridade ganhou P11/P12 (13/13). Proposta do Lote 1 em `docs/TAREFA6_FASE_C_BACKLOG.md`. Sem mudança de comportamento.
+
 ## Não publicado — Tarefa 6 · T6-B: matriz canônica de paridade (somente documentação e teste; branch `feature/parity-audit`)
 - `docs/paridade/matriz.json`: 117 itens nas 18 áreas; 42 implementados e testados, 48 parciais, 21 ausentes, 6 não aplicáveis. As 237 ações QET de `b4ee2fb` e as 39 do registro estão mapeadas.
 - `scripts/paridade-matriz.mjs` gera `docs/paridade/PARIDADE_QET.md` e `QET_ACTION_REGISTRY.md` (`npm run paridade:gerar`).
