@@ -1,5 +1,14 @@
 # Changelog
 
+## Não publicado — Tarefa 6 · Lote 1 · L1-C: inserir o último símbolo, seletor no cursor e repetir (somente Web; branch `feature/parity-audit`)
+- **A** arma de novo a inserção do último símbolo inserido, com o fantasma no cursor (clique insere, Esc sai). Numa página nova, usa o último dos recentes.
+- **Insert** abre um seletor de símbolos junto do cursor: recentes e favoritos, busca em toda a biblioteca (nativos e coleção QElectroTech), setas e Enter. O símbolo entra no ponto do cursor com TAG automática e um passo de desfazer.
+- **Enter** repete o último comando: a última inserção ou a ferramenta fio/barramento.
+- As três estão no registro de ações (ids QET `insert_last_element`, `show_element_picker`, `repeat_last_command`), no menu de contexto da folha e na tabela de atalhos. Ignoradas durante a simulação, com campo de texto em foco, com diálogo aberto e com Enter num botão.
+- `tests/tarefa6-l1c-inserir.test.mjs` (`npm run test:inserir`, também em `npm test`). Inventário `docs/paridade/` regenerado. Matriz: A06.06 e A03.04 implementados e testados; backlog: B03 concluída.
+- Correção em `package.json`: nas fases L1-A e L1-B, `test:paridade` passou por engano a encadear os testes das fases e os scripts `test:colecao`/`test:imagem` não foram criados. Agora `test:paridade` volta a rodar só a paridade, e `test:colecao`, `test:imagem` e `test:inserir` existem. A cadeia `npm test` sempre esteve correta.
+- Teste da Etapa 7 (7-5): prova tecla a tecla de Insert, A e Enter, exigida para toda ação com tecla no registro.
+
 ## Não publicado — Tarefa 6 · Lote 1 · L1-B: exportar a folha em PNG e JPEG (somente Web; branch `feature/parity-audit`)
 - Novo diálogo **Exportar imagem da folha** (Ctrl+Shift+X, como no QElectroTech; também no menu Projeto e em Listas e relatórios): PNG, JPEG ou SVG da folha atual, resolução 1×–4× ou personalizada (0,25×–8×), preto e branco opcional. O tamanho em pixels aparece antes de exportar; acima do limite do navegador a escala é reduzida com aviso.
 - A imagem sai do mesmo SVG da exportação SVG: sem seleção, guias ou indicadores; fundo branco. Ctrl+X sem Shift continua recortando.

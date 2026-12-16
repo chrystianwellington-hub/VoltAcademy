@@ -1222,6 +1222,8 @@ body.ws-resizing .pm, body.ws-resizing .drawer { transition: none !important; }
 .gmi[aria-checked="true"]::before { content: '✓'; width: 12px; color: var(--accent-ink); } .gmi[aria-checked="false"]::before { content: ''; width: 12px; }
 .ctxmenu .msep { height: 1px; background: var(--line); margin: 4px 6px; } .ctxmenu .mh { font: 600 11.5px var(--font-mono); color: var(--muted); padding: 4px 10px 6px; }
 .gmi.danger { color: var(--stop); }
+/* L1-C: seletor de símbolos no cursor */
+.pkpop { width: 320px; } .pkpop input { width: 100%; margin: 0 0 4px; } .pkpop .gmi small { margin-left: auto; color: var(--muted); font-size: 11px; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pkpop .gmi[aria-selected="true"] { background: var(--surface-2); outline: 1px solid var(--line); }
 @media (max-width: 760px) { .gmenu { grid-template-columns: 1fr; } }
 .app.nav-off .bottom { display: none; } .app.nav-off #navToggle { display: none; }
 .kbtab { width: 100%; border-collapse: collapse; font-size: 13px; } .kbtab td { padding: 5px 8px; border-bottom: 1px solid var(--line); } .kbtab td:first-child { font-family: var(--font-mono); white-space: nowrap; width: 38%; }
@@ -1387,6 +1389,7 @@ body.ws-resizing .pm, body.ws-resizing .drawer { transition: none !important; }
 
   <div class="gmenu" id="gMenu" role="menu" aria-label="Menu global" hidden></div>
   <div class="ctxmenu" id="ctxMenu" role="menu" aria-label="Menu de contexto" hidden></div>
+  <div class="ctxmenu pkpop" id="pkPop" role="dialog" aria-label="Inserir símbolo no cursor" hidden></div>
   <nav class="bottom" id="bnav" aria-label="Seções">
     <button class="nav act" data-nav="diagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 9l2 2-2 2M11 13h5"/></svg>Diagrama</button>
     <button class="nav" data-nav="operate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="9" r="2.5"/><circle cx="15.5" cy="9" r="2.5"/><path d="M7 16h10"/></svg>Operação / HMI</button>
@@ -5800,7 +5803,7 @@ svg.addEventListener('pointerdown', ev => {
   if (ui.placing) {   // continuous insertion: every valid left click adds a new instance; the tool stays armed
     if (ev.button !== 0) return;
     const [W, H] = curDims(); if (p[0] < 20 || p[1] < 20 || p[0] > W - 20 || p[1] > H - 20) return;
-    const c = addComp(ui.placing, p[0], p[1]); hwOnInsert(c); qetAutoBind(c, { retag: true }); libApplyPrincipal(c); qetGridAlign(c); QetPrefs.touch(c.type.startsWith('clp~') ? 'clp' : c.type); ui.sel = { kind: 'comp', id: c.id }; ui.multi.clear(); ui.lastPlaceT = performance.now(); lastTap = null; ui.cursor = p;
+    const c = addComp(ui.placing, p[0], p[1]); hwOnInsert(c); qetAutoBind(c, { retag: true }); libApplyPrincipal(c); qetGridAlign(c); QetPrefs.touch(c.type.startsWith('clp~') ? 'clp' : c.type); pkNoteInsert(ui.placing); ui.sel = { kind: 'comp', id: c.id }; ui.multi.clear(); ui.lastPlaceT = performance.now(); lastTap = null; ui.cursor = p;
     if (c._plcNew) { ui.placing = null; ui.mode = 'select'; commit(); render(); openPlcConfig(c.id, { first: true }); return; }
     const nw = autoWireAfter([c.id]); commit(); render(); if (nw) flashInfo(`Auto-conexão: ${nw} ligação${nw > 1 ? 'ões' : ''} criada${nw > 1 ? 's' : ''}`); return;
   }
@@ -6009,7 +6012,7 @@ $('#bInsp').addEventListener('click', () => { ui.inspOpen = !ui.inspOpen; if (ui
 $('#pmClose').addEventListener('click', () => { ui.inspOpen = false; render(); });
 $$('[data-pmtab]').forEach(b => b.addEventListener('click', () => { ui.pmTab = b.dataset.pmtab; if (ui.pmTab === 'proj') ui.pmLastSel = ui.sel ? ui.sel.kind + ':' + ui.sel.id : ''; render(); }));
 $('#sheetNav').addEventListener('click', ev => { if (ev.target.closest('[data-addsheet]')) { addSheetDialog(); return; } const lb = ev.target.closest('[data-ladder]'); if (lb) { openLadder(lb.dataset.ladder); return; } const b = ev.target.closest('[data-sheet]'); if (!b) return; ui.sheet = b.dataset.sheet; ui.sel = null; ui.multi.clear(); ui.wireStart = null; saveLocal(); render(); });
-$$('[data-mode]').forEach(b => b.addEventListener('click', () => { if (sim.running) return flash('Pare a simulação para editar o circuito.'); ui.mode = b.dataset.mode; ui.placing = null; ui.wireStart = null; ui.bus = null; if (ui.mode !== 'align') ui.align = null; render(); renderAlignBar(); }));
+$$('[data-mode]').forEach(b => b.addEventListener('click', () => { if (sim.running) return flash('Pare a simulação para editar o circuito.'); ui.mode = b.dataset.mode; pkNoteMode(ui.mode); ui.placing = null; ui.wireStart = null; ui.bus = null; if (ui.mode !== 'align') ui.align = null; render(); renderAlignBar(); }));
 try { ui.autoWire = localStorage.getItem('voltacademy.autowire') === '1'; } catch (e) { ui.autoWire = false; }
 $('#tAuto').addEventListener('click', () => { ui.autoWire = !ui.autoWire; try { localStorage.setItem('voltacademy.autowire', ui.autoWire ? '1' : '0'); } catch (e) {} render(); flashInfo(ui.autoWire ? 'Auto-conexão ligada: bornes alinhados e voltados um para o outro serão ligados ao posicionar ou mover.' : 'Auto-conexão desligada'); });
 $$('[data-nav]').forEach(b => b.addEventListener('click', () => { ui.view = b.dataset.nav; closeDrawers(); render(); if (ui.view === 'diagram') requestAnimationFrame(fit); }));
@@ -6045,7 +6048,7 @@ window.addEventListener('pointerup', ev => {
   if (paletteDrag.moving) {
     const over = document.elementFromPoint(ev.clientX, ev.clientY);
     if (over && over.closest('#cv') && !over.closest('.drawer')) {
-      const p = toWorld(ev), c = addComp(paletteDrag.type, p[0], p[1]); hwOnInsert(c); qetAutoBind(c, { retag: true }); libApplyPrincipal(c); qetGridAlign(c); QetPrefs.touch(c.type.startsWith('clp~') ? 'clp' : c.type); ui.sel = { kind: 'comp', id: c.id }; ui.placing = null; commit(); if (c._plcNew) setTimeout(() => openPlcConfig(c.id, { first: true }));
+      const p = toWorld(ev), c = addComp(paletteDrag.type, p[0], p[1]); hwOnInsert(c); qetAutoBind(c, { retag: true }); libApplyPrincipal(c); qetGridAlign(c); QetPrefs.touch(c.type.startsWith('clp~') ? 'clp' : c.type); pkNoteInsert(paletteDrag.type); ui.sel = { kind: 'comp', id: c.id }; ui.placing = null; commit(); if (c._plcNew) setTimeout(() => openPlcConfig(c.id, { first: true }));
     }
     paletteDrag.dropped = true; ui.placing = null; ui.cursor = null; buildFolders(); render();
     setTimeout(() => { paletteDrag = null; }, 0);
@@ -6280,7 +6283,7 @@ document.addEventListener('keydown', ev => {
   else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); ev.shiftKey ? redo() : undo(); }
   else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'y') { ev.preventDefault(); redo(); }
   else if (ev.key === ' ' && !ev.repeat) { ev.preventDefault(); sim.running ? stopSim() : startSim(); }
-  else if ((ev.code === 'KeyW' || /^w$/i.test(ev.key)) && !sim.running) { ev.preventDefault(); ui.mode = ev.altKey ? 'align' : ev.shiftKey ? 'bus' : 'wire'; ui.placing = null; ui.bus = null; ui.wireStart = null; if (ui.mode !== 'align') ui.align = null; render(); renderAlignBar(); }
+  else if ((ev.code === 'KeyW' || /^w$/i.test(ev.key)) && !sim.running) { ev.preventDefault(); ui.mode = ev.altKey ? 'align' : ev.shiftKey ? 'bus' : 'wire'; pkNoteMode(ui.mode); ui.placing = null; ui.bus = null; ui.wireStart = null; if (ui.mode !== 'align') ui.align = null; render(); renderAlignBar(); }
   else if (ev.key === 'Enter' && ui.bus && ui.bus.terms.length) { ev.preventDefault(); confirmBus(); }
   else if (ev.key === 'Enter' && ui.align && ui.align.res && ui.align.res.ok.length) { ev.preventDefault(); applyAlign(false); }
   else if ((ev.key === 'v' || ev.key === 'V') && !sim.running) { ui.mode = 'select'; ui.placing = null; ui.wireStart = null; render(); }
@@ -12332,7 +12335,7 @@ function wsRunCmd(k) {
 }
 const WS_KEYS = [['Alt+1 … Alt+6', 'Áreas: Elétrica, CLP, HMI, 3D, Simulação, VOLT CORE'], ['Alt+M', 'Menu global'], ['Ctrl+B', 'Mostrar/ocultar a barra lateral'], ['Ctrl+J', 'Mostrar/ocultar o inspetor'],
   ['Espaço', 'Simular / parar'], ['Ctrl+S · Ctrl+O · Ctrl+P', 'Salvar · abrir · PDF'], ['Ctrl+Shift+X', 'Exportar imagem da folha (PNG, JPEG, SVG)'], ['Ctrl+Z · Ctrl+Y', 'Desfazer · refazer'], ['V · W · Shift+W · Alt+W', 'Selecionar · fio · barramento · alinhamento'],
-  ['R · Del', 'Girar · excluir'], ['Ctrl+C · Ctrl+V · Ctrl+D · Ctrl+A', 'Copiar · colar · duplicar · selecionar tudo'], ['Botão direito', 'Menu de contexto na folha'], ['Esc', 'Cancela ferramenta, fecha menus e a vista 3D']];
+  ['R · Del', 'Girar · excluir'], ['A · Insert · Enter', 'Inserir o último símbolo · seletor de símbolos no cursor · repetir o último comando'], ['Ctrl+C · Ctrl+V · Ctrl+D · Ctrl+A', 'Copiar · colar · duplicar · selecionar tudo'], ['Botão direito', 'Menu de contexto na folha'], ['Esc', 'Cancela ferramenta, fecha menus e a vista 3D']];
 function wsShortcuts() { openModal(`<div class="row" style="justify-content:space-between;align-items:center"><p class="title-lg">Atalhos do teclado</p><button class="btn" data-close>Fechar</button></div><table class="kbtab">${WS_KEYS.map(([k, d]) => `<tr><td>${k}</td><td>${d}</td></tr>`).join('')}</table>`); }
 $('#bMenu').addEventListener('click', ev => { ev.stopPropagation(); $('#gMenu').hidden ? wsOpenMenu() : wsCloseMenus(); });
 $('#gMenu').addEventListener('click', ev => { const b = ev.target.closest('[data-gm]'); if (b && !b.disabled) wsRunCmd(b.dataset.gm); });
@@ -12661,8 +12664,79 @@ const isHit = k => h => !!h && h.kind === k;
 const notRun = () => !sim.running;
 // Registro único: menu de contexto, menu global (wsRunCmd) e ⌨ (via ACTION_KEYS) chamam runAction(id).
 // status: 'ok' = implementado com handler; 'parcial' = comportamento diferente do QET (ver QET_ACTION_REGISTRY.md).
+// ---------- Tarefa 6 · L1-C: inserir o último símbolo (A), seletor no cursor (Insert), repetir o último comando (Enter) ----------
+const PK = { last: null, tool: null, items: [], act: 0, at: null };   // last/tool valem para a sessão; sem eles, A usa o último recente gravado
+const pkValid = k => typeof k === 'string' && (k.startsWith('qet~') ? (QetLib.idx ? !!QetLib.row(k.slice(4)) : QetLib.defs.has(k.slice(4)) || /^qet~q[0-9a-f]{10}$/.test(k)) : k !== 'clp' && !!TYPES_BASE[k] && !TYPES_BASE[k].hidden);   // sem o índice ainda: o id é conferido ao carregar
+function pkLast() { return PK.last || QetPrefs.get('recent').find(pkValid) || null; }
+function pkName(k) { if (!k) return ''; if (k.startsWith('qet~')) { const r = QetLib.row(k.slice(4)); return r ? r[2] : QetLib.defs.has(k.slice(4)) && TYPES[k] ? TYPES[k].name : 'símbolo da coleção'; } return TYPES[k] ? TYPES[k].name : k; }
+function pkToolName(T) { return T.kind === 'place' ? 'inserir ' + pkName(T.type) : T.mode === 'bus' ? 'ferramenta barramento' : 'ferramenta fio'; }
+function pkNoteInsert(type) { if (!type || !pkValid(type)) return; PK.last = type; PK.tool = { kind: 'place', type }; }
+function pkNoteMode(mode) { if (mode === 'wire' || mode === 'bus') PK.tool = { kind: 'mode', mode }; }
+function pkArm(type) {   // arma a inserção contínua (mesmo caminho do clique na biblioteca): cada clique insere, Esc sai
+  if (!type || sim.running || !Session.active) return false;
+  if (ui.view !== 'diagram') { ui.view = 'diagram'; }
+  ui.placing = type; ui.mode = 'select'; ui.wireStart = null; ui.wirePts = []; ui.bus = null; ui.align = null; renderAlignBar();
+  ui.cursor = ui.ptr ? [...ui.ptr] : null; ui.guides = ghostGuides(); buildFolders(); render();
+  flashInfo(`Inserir: ${pkName(type)} · clique na folha para inserir, Esc para sair`); return true;
+}
+function insertLast() { const k = pkLast(); if (!k) { flashInfo('Nenhum símbolo inserido ainda.'); return false; }
+  if (k.startsWith('qet~') && !QetLib.defs.has(k.slice(4))) { QetLib.ensure([k.slice(4)]).then(() => QetLib.defs.has(k.slice(4)) ? pkArm(k) : flashInfo('O último símbolo não está mais na coleção.'), () => flashInfo('Não foi possível carregar a coleção de símbolos.')); return true; }
+  return pkArm(k); }
+function repeatLast() { const T = PK.tool; if (!T || sim.running) return false;
+  if (T.kind === 'place') return pkArm(T.type);
+  ui.mode = T.mode; ui.placing = null; ui.wireStart = null; ui.bus = null; ui.align = null; render(); renderAlignBar(); flashInfo('Repetir: ' + pkToolName(T)); return true; }
+function pkScreen(p) { const m = svg.getScreenCTM(), pt = svg.createSVGPoint(); pt.x = p[0] * ui.zoom + ui.px; pt.y = p[1] * ui.zoom + ui.py; const r = pt.matrixTransform(m); return [r.x, r.y]; }
+function pkList(q) {
+  const qs = (q || '').trim();
+  if (!qs) { const seen = new Set(), out = []; for (const k of [...QetPrefs.get('recent'), ...QetPrefs.get('fav')]) if (pkValid(k) && !seen.has(k)) { seen.add(k); out.push(k); } return out.slice(0, 12); }
+  return QetLib.idx ? qetSearch(qs).filter(pkValid).slice(0, 30) : Object.keys(TYPES_BASE).filter(k => pkValid(k) && qfold(TYPES_BASE[k].name + ' ' + TYPES_BASE[k].cat).includes(qfold(qs))).slice(0, 30);
+}
+function pickerRender() {
+  const P = $('#pkPop'), q = $('#pkQ') ? $('#pkQ').value : '';
+  PK.items = pkList(q); PK.act = Math.min(PK.act, Math.max(0, PK.items.length - 1));
+  $('#pkL').innerHTML = PK.items.length ? PK.items.map((k, i) => `<button class="gmi" role="option" data-pk="${esc(k)}" aria-selected="${i === PK.act}" tabindex="-1">${esc(pkName(k))}<small>${esc(k.startsWith('qet~') ? 'QElectroTech' : TYPES_BASE[k].cat || '')}</small></button>`).join('')
+    : `<p class="mh">${q.trim() ? 'Nada encontrado.' : 'Digite para buscar (sem recentes ainda).'}</p>`;
+  $('#pkQ').setAttribute('aria-activedescendant', ''); P.setAttribute('data-n', PK.items.length);
+}
+function pickerOpen(at) {
+  if (!Session.active || sim.running) return false;
+  if (ui.view !== 'diagram') { ui.view = 'diagram'; render(); }
+  const r = $('#stage').getBoundingClientRect(), [W, H] = curDims();
+  let p = at || ui.ptr || [(r.width / 2 - ui.px) / ui.zoom, (r.height / 2 - ui.py) / ui.zoom];
+  p = [Math.min(W - 40, Math.max(40, p[0])), Math.min(H - 40, Math.max(40, p[1]))]; PK.at = p; PK.act = 0;
+  wsCloseMenus(); const P = $('#pkPop');
+  P.innerHTML = `<p class="mh">Inserir símbolo no cursor</p><input id="pkQ" type="search" placeholder="Buscar símbolo (nome, categoria)…" aria-label="Buscar símbolo" autocomplete="off"><div id="pkL" role="listbox" aria-label="Símbolos"></div>`;
+  P.hidden = false; pickerRender();
+  if (!QetLib.idx && QetLib.state !== 'missing') QetLib.loadIndex().then(() => { if (!P.hidden) pickerRender(); }, () => {});   // índice da coleção sob demanda
+  const [sx, sy] = pkScreen(p), b = P.getBoundingClientRect();
+  P.style.left = Math.max(6, Math.min(sx, innerWidth - b.width - 6)) + 'px'; P.style.top = Math.max(6, Math.min(sy, innerHeight - b.height - 6)) + 'px';
+  const Q = $('#pkQ'); Q.focus({ preventScroll: true });
+  Q.oninput = () => { PK.act = 0; pickerRender(); };
+  Q.onkeydown = ev => {
+    if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); pickerClose(); }
+    else if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); const n = PK.items.length; if (n) { PK.act = (PK.act + (ev.key === 'ArrowDown' ? 1 : n - 1)) % n; pickerRender(); } }
+    else if (ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); if (PK.items[PK.act]) pickerChoose(PK.items[PK.act]); }
+  };
+  $('#pkL').onclick = ev => { const x = ev.target.closest('[data-pk]'); if (x) pickerChoose(x.dataset.pk); };
+  return true;
+}
+function pickerClose() { const P = $('#pkPop'); if (P && !P.hidden) { P.hidden = true; P.innerHTML = ''; } }
+async function pickerChoose(type) {   // insere no ponto do cursor: TAG automática, mesmo pipeline do clique, um passo de desfazer
+  const p = PK.at; pickerClose(); if (!p || !Session.active || sim.running || !pkValid(type)) return null;
+  if (type.startsWith('qet~') && !QetLib.defs.has(type.slice(4))) await QetLib.ensure([type.slice(4)]);
+  const c = addComp(type, p[0], p[1]); hwOnInsert(c); qetAutoBind(c, { retag: true }); libApplyPrincipal(c); qetGridAlign(c);
+  QetPrefs.touch(c.type.startsWith('clp~') ? 'clp' : c.type); pkNoteInsert(type); ui.sel = { kind: 'comp', id: c.id }; ui.multi.clear();
+  if (c._plcNew) { commit(); render(); openPlcConfig(c.id, { first: true }); return c; }
+  const nw = autoWireAfter([c.id]); commit(); render(); flashInfo(`${c.tag || pkName(type)} inserido${nw ? ` · auto-conexão: ${nw}` : ''}`); return c;
+}
+svg.addEventListener('pointermove', ev => { ui.ptr = toWorld(ev); });
+svg.addEventListener('contextmenu', ev => { ui.ptr = toWorld(ev); }, true);
+document.addEventListener('pointerdown', ev => { if (!ev.target.closest('#pkPop')) pickerClose(); }, true);
 const ACTIONS = [
   // folha vazia
+  { id: 'sheet.insertlast', qet: 'diagrameditor.insert_last_element', label: () => pkLast() ? `Inserir de novo: ${pkName(pkLast())}` : 'Inserir o último símbolo', key: 'A', ctx: ['sheet'], grp: 1, en: () => notRun() && !!pkLast(), run: () => insertLast() },   // L1-C
+  { id: 'sheet.picker', qet: 'diagrameditor.show_element_picker', label: 'Inserir símbolo aqui…', key: 'Insert', ctx: ['sheet'], grp: 1, en: notRun, run: () => pickerOpen() },   // L1-C
+  { id: 'sheet.repeat', qet: 'diagrameditor.repeat_last_command', label: () => PK.tool ? `Repetir: ${pkToolName(PK.tool)}` : 'Repetir o último comando', key: 'Enter', ctx: ['sheet'], grp: 1, en: () => notRun() && !!PK.tool, run: () => repeatLast() },   // L1-C
   { id: 'sheet.paste', qet: 'diagrameditor.paste', label: 'Colar', key: 'Ctrl+V', ctx: ['sheet'], grp: 1, en: () => notRun() && !!ui.clip, run: () => { pasteClip(); commit(); render(); } },
   { id: 'sheet.adv', qet: 'diagrameditor.edit_diagram_properties', label: 'Editor avançado da folha…', key: '', ctx: ['sheet'], grp: 2, en: notRun, run: () => advOpen('sheet', ui.sheet) },   // Etapa 8
   { id: 'sheet.selfilter', qet: '', label: () => `Filtro de seleção: ${selFilterName()} (trocar)`, key: '', ctx: ['sheet'], grp: 1, run: () => { const i = SEL_FILTERS.findIndex(f => f[0] === ui.selFilter); setSelFilter(SEL_FILTERS[(i + 1) % SEL_FILTERS.length][0]); flashInfo('Filtro de seleção: ' + selFilterName()); } },   // Etapa 7
@@ -12715,10 +12789,11 @@ function runAction(id, hit = ui.sel && { ...ui.sel }) {
 }
 // Atalhos que o registro trata diretamente (os demais já existiam e continuam nos manipuladores da V9.3/V9.4).
 // Sem atalhos reservados do navegador (Ctrl+N/T/W/Tab, F5, Ctrl+Shift+I…).
-const ACTION_KEYS = { F2: 'comp.tag', 'Shift+F2': 'sheet.props' };
+const ACTION_KEYS = { F2: 'comp.tag', 'Shift+F2': 'sheet.props', a: 'sheet.insertlast', A: 'sheet.insertlast', Insert: 'sheet.picker', Enter: 'sheet.repeat' };   // L1-C: A, Insert, Enter
 document.addEventListener('keydown', ev => {
   if (ui.view !== 'diagram' || !Session.active || ui.v3on || ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.closest('input,textarea,select') || !$('#modal').hidden) return;
-  const k = (ev.shiftKey ? 'Shift+' : '') + ev.key, id = ACTION_KEYS[k]; if (!id) return;
+  const k = (ev.shiftKey ? 'Shift+' : '') + ev.key, id = ACTION_KEYS[k]; if (!id || ev.defaultPrevented) return;   // L1-C: Enter já usado (barramento/alinhamento) não repete
+  if (ev.key === 'Enter' && (ev.target.closest('button,a,summary') || ui.placing || ui.wireStart)) return;   // Enter num botão focado continua sendo clique
   const hit = id.startsWith('comp.') ? (ui.sel && ui.sel.kind === 'comp' ? { ...ui.sel } : null) : null;
   if (id.startsWith('comp.') && !hit) return;
   ev.preventDefault(); runAction(id, hit);
@@ -13066,7 +13141,7 @@ function seInsert(id) {
   if (!Session.active || sim.running) return null;
   closeModal(); if (ui.view !== 'diagram') { ui.view = 'diagram'; render(); }
   const r = $('#stage').getBoundingClientRect(), c = addComp('qet~' + id, (r.width / 2 - ui.px) / ui.zoom, (r.height / 2 - ui.py) / ui.zoom);
-  QetPrefs.touch('qet~' + id); openProps({ kind: 'comp', id: c.id }); commit(); render(); return c;
+  QetPrefs.touch('qet~' + id); pkNoteInsert('qet~' + id); openProps({ kind: 'comp', id: c.id }); commit(); render(); return c;
 }
 function seWire() {
   const sh = $('#sheet');
@@ -15173,7 +15248,7 @@ function anQetFixND(d) {   // <newdiagrams> preservado: cada bloco de regras vol
 window.__va = { anUnnumbered, anQetDiagramAttrs, anQetRead, anQetSig, anQetImport, anQetXml, anQetFixND, anQetSame, AN_QET, anFolioLabels, anFolioRule, anFolioIdx, anSheetNew, anFolioPlan, anFolioApply, anRenumberFolios, fnState: () => FN, folioLabel, refOf, anElemNew, anTagGroups, anTagPlan, anTagApply, anRenumberTags, anElemCtx, tgState: () => TG, openWireDialog, anWireAuto, anNetOrder, anNumberFresh, anWirePlan, anWireApply, anRenumberWires, anSelWireIds, rnState: () => RN, renumberWiresLegacy, histIdx: () => hist.idx, anPanelPrefs, anPanelSync, anTogglePanel, anPanelHTML, anRowInfo, anSetCur, anResetCounters, anResetParts, anApplyCfg, anManager, anMgrSave, anMgrState: () => ANM, AN_ALLOWED, anLocked, AN_KINDS, AN_POLICY, AN_STATUS, AN_PART, AN_LIM, anPartSan, anSchemeSan, anSan, anDefault, anCfg, anScheme, anAlphaInc, anPad, anStep, anLabel, anRun, anPreview, anFormula, anParts, anCtx, pdfFmtSan, pdfCfg, pdfFmtOf, sheetOutPlan, sheetOutPages, sheetMinText, pdfLegib, PDF_OUT, PDF_MODES, openPdfDialog, tbHash, tbFromTitleblock, tbParseTitleblock, tbToTitleblock, tbTitleblockFile, tbQetPlan, tbSvgClean, TB_MAXR, tbNormalize, tbCellAt, tbCellsIn, tbExpand, tbInsRow, tbDelRow, tbInsCol, tbDelCol, tbMerge, tbSplit, tbCopy, tbPaste, tbClear, tbCheck, tbBlank, tbLib, tbLibSave, tbLogoOf, tbeOpen, tbeState: () => TBE, TB_VAR_HELP, tbUsedVars, tbPreviewHTML, projectPropsDialog, metaLoc, TB_BUILTIN, sanitizeTbt, sanitizeTpl, tbTplOf, tbVars, tbResolve, tbLayout, tbRenderSVG, SHEET_MODELS, sheetModelApply, sheetModelOf, sheetModelThumb, sheetModelDialog, sheetModelCheck, sheetMarginsPx, sheetTbOf, sheetRulH, sheetRulV, TB_POS, TB_LIM, AREA_MARGIN, stampSideSVG, areaDialog, areaCheck, areaPaperCell, sheetAreaOf, sheetAreaSync, sheetAreaMigrate, AREA_CELL, printSheetsHTML, sheetModel, sheetRowName, SHEET_M, SHEET_STAMP, SHEET_CUSTOM, compRect, gridLoc, crossRefs, sheetZones, sheetResizeCheck, sheetIssues, sheetCell, sheetBaseDims, sheetFmt, sheetExtInfo, sheetMMTxt, SHEET_MIN, SHEET_MAXMM, discOfKey, SIM_STATUS, SIM_LABEL, simStatusOfType, simStatusOfKey, simStatusOfComp, simStatusText, simUnsupported, LibUI, qetGridAlign, sheetGeom, stampFit, sheetOverflow, sheetPagePlan, sheetPage, PDF_FITS, frameSVG, labelLayout, SHEET_MAXC, SHEET_MAXR, QLAB_EXT, sheetDims, FEATURES, LIB_PRINCIPAL, LIB_TITLE, libPrincipalOf, libHiddenSet, libHidden, libVisible, libCanon, libApplyPrincipal, setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
 const V97_API = { labelLayout, lastLabelLayout: () => lastLabelLayout, lblFields, LBX, AutoSave, FrameCost, lastLoadReport: () => lastLoadReport, commit: () => commit(), loadRepair, safeColor, safeImageData, stripAttrChars, qetSafe, XML_MAX, problems: () => problems() };
 const V99_API = { QB, QB_FAMILY, QetBehavior, qetBehaviorOf, qbContactState, qbMap, E6_SYM, E6_FAM, e6Profile, netInfo, compState, FEATURES, qetAutoBind, qetAutoBindDoc, qetRetag, qbGenericTag, bindBehavior, unbindBehavior, solve: resolve, visPlate };
-const V98_API = { ACTIONS, ACTION_BY, ACTION_KEYS, runAction, actionEnabled, sheetEmptyAt, sheetZones, wsRunCmd, wsOpenCtx, TREE_RAIL, closeModal, varSub, sheetExtra, sanitizeVars };
+const V98_API = { PK, pkLast, pkName, insertLast, repeatLast, pickerOpen, pickerClose, pickerChoose, pkList, ACTIONS, ACTION_BY, ACTION_KEYS, runAction, actionEnabled, sheetEmptyAt, sheetZones, wsRunCmd, wsOpenCtx, TREE_RAIL, closeModal, varSub, sheetExtra, sanitizeVars };
 const V911_API = { MOD_KINDS, modIO, modSig, modCfgFromSig, isModType, INST_SIG, HW_TC, HW_RTD, HW_RAW, HW_LAT, HW_ADDR, HW_SCAN_ORDER, hwState, hwChannels, hwChannelById, hwCandidates, hwCheckTarget, hwAttach, hwAutoAttach, hwImpact, hwReassign, hwRemove, hwReplace, hwLinkView, hwViewsOf, hwSetProcess, hwLinks, hwIO, hwTagRows, hwIssues, hwOrphanTags, hwFromQet, hwOnInsert, hwFamilyOf, hwModulesOf, QetHW, hwLibTag, plcSymbols, plcProgram, plcIO, plcSig, plcCfgDefault, addComp, ld: { NA: ldNA, NF: ldNF, OUT: ldOUT, X: ldX, PAR: ldPAR, rung: ldRung, prog: ldProg, io: ldIO } };
 const E8_API = { advOpen, advApply, advTexts, advXref, ADV, seRotate, seMirror, seScale, seCheck, seFinal, SE, UserLib, libUserRows, symbolEditor, seSave };   // Etapa 8
 const E7_API = { setSelFilter, selectAll, marqueeSelect, selectedWires, sheetWires, clearSelection, deleteSel, qnOut, qxSummary, qxSan, qxFrag, qxLabelFix, SEL_FILTERS, E7_INFO, ACTIONS, ACTION_KEYS, runAction, renderInspector, openWireDialog, reportsDialog, symbolEditor, openModal, closeModal, saveLocal, qetReportHTML, SAVE_KEY, hist: () => ({ idx: hist.idx, n: hist.stack.length }) };   // Etapa 7

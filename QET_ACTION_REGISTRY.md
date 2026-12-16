@@ -8,12 +8,15 @@ Data: **2026-12-16** · VoltAcademy `f389ec8` (build 0.8.0) · QElectroTech `b4e
 Fonte da verdade do VoltAcademy: constante `ACTIONS` em `simulador/comandos-eletricos.html` (exposta em `window.__va.ACTIONS`, lida no navegador pela T6-A).
 Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como texto (sala limpa, nenhum código copiado).
 
-## 1. Registro do VoltAcademy (39 ações)
+## 1. Registro do VoltAcademy (42 ações)
 
-28 ações citam um id QET. Teclas do registro (`ACTION_KEYS`): F2 → `comp.tag`, Shift+F2 → `sheet.props`.
+31 ações citam um id QET. Teclas do registro (`ACTION_KEYS`): F2 → `comp.tag`, Shift+F2 → `sheet.props`, a → `sheet.insertlast`, A → `sheet.insertlast`, Insert → `sheet.picker`, Enter → `sheet.repeat`.
 
 | actionId | id QET de referência | Rótulo | Atalho | Contextos | Item da matriz | Estado |
 |---|---|---|---|---|---|---|
+| `sheet.insertlast` | `diagrameditor.insert_last_element` | — | A | sheet | A06.06 | IMPLEMENTADO E TESTADO |
+| `sheet.picker` | `diagrameditor.show_element_picker` | Inserir símbolo aqui… | Insert | sheet | A06.06 | IMPLEMENTADO E TESTADO |
+| `sheet.repeat` | `diagrameditor.repeat_last_command` | — | Enter | sheet | A03.04 | IMPLEMENTADO E TESTADO |
 | `sheet.paste` | `diagrameditor.paste` | Colar | Ctrl+V | sheet | A18.02 | IMPLEMENTADO E TESTADO |
 | `sheet.adv` | `diagrameditor.edit_diagram_properties` | Editor avançado da folha… | — | sheet | A05.03 | IMPLEMENTADO E TESTADO |
 | `sheet.selfilter` | — | — | — | sheet | A08.04 | IMPLEMENTADO E TESTADO |
@@ -139,7 +142,7 @@ Cada id aponta para o item da matriz que o cobre. Ids dinâmicos (colunas/linhas
 | `diagrameditor.grid_step_medium` | Medium (10) | `Ctrl+Alt+2` | 11 | A11.03 | PARCIAL | — |
 | `diagrameditor.group_selected_texts` | Group selected texts | — | 10 | A10.03 | PARCIAL | — |
 | `diagrameditor.group_selection` | Group | — | 10 | A18.06 | IMPLEMENTADO E TESTADO | — |
-| `diagrameditor.insert_last_element` | Insert the last element | `A` | 7 | A06.06 | PARCIAL | — |
+| `diagrameditor.insert_last_element` | Insert the last element | `A` | 7 | A06.06 | IMPLEMENTADO E TESTADO | `sheet.insertlast` |
 | `diagrameditor.jump_to_element` | Navigate to an element | `Ctrl+G` | 9 | A09.01 | IMPLEMENTADO E TESTADO | `comp.xref` |
 | `diagrameditor.layers` | Layers... | — | 11 | A11.09 | AUSENTE | — |
 | `diagrameditor.manage_material_list` | Manage material list... | — | 15 | A15.02 | PARCIAL | — |
@@ -184,7 +187,7 @@ Cada id aponta para o item da matriz que o cobre. Ids dinâmicos (colunas/linhas
 | `diagrameditor.remove_column` | Remove a column | — | 11 | A11.01 | IMPLEMENTADO E TESTADO | `sheet.delcol` |
 | `diagrameditor.remove_diagram_from_project` | Delete this sheet | — | 5 | A05.01 | IMPLEMENTADO E TESTADO | `tree.del` |
 | `diagrameditor.remove_row` | Remove a row | — | 11 | A11.01 | IMPLEMENTADO E TESTADO | `sheet.delrow` |
-| `diagrameditor.repeat_last_command` | Repeat the last command | — | 18 | A03.04 | PARCIAL | — |
+| `diagrameditor.repeat_last_command` | Repeat the last command | — | 18 | A03.04 | IMPLEMENTADO E TESTADO | `sheet.repeat` |
 | `diagrameditor.replace_symbols` | Replace the symbols... | — | 7 | A06.08 | AUSENTE | — |
 | `diagrameditor.reports` | Reports... | — | 9 | A09.03 | PARCIAL | — |
 | `diagrameditor.reset_symbol_texts` | Lay out the symbol texts as in the symbol | — | 10 | A10.01 | IMPLEMENTADO E TESTADO | `wire.label` |
@@ -203,7 +206,7 @@ Cada id aponta para o item da matriz que o cobre. Ids dinâmicos (colunas/linhas
 | `diagrameditor.select_nothing` | Select none | `padrão:Deselect` | 18 | A18.04 | PARCIAL | — |
 | `diagrameditor.select_same_symbols` | Select the same symbols | — | 7 | A06.08 | AUSENTE | — |
 | `diagrameditor.show_as_dot` | Show as a dot | — | 4 | A09.04 | PARCIAL | — |
-| `diagrameditor.show_element_picker` | Insert an element… | `Insert` | 7 | A06.06 | PARCIAL | — |
+| `diagrameditor.show_element_picker` | Insert an element… | `Insert` | 7 | A06.06 | IMPLEMENTADO E TESTADO | `sheet.picker` |
 | `diagrameditor.show_shortcut_bar` | Shortcut bar | `S` | 4 | A18.10 | IMPLEMENTADO E TESTADO | — |
 | `diagrameditor.snap_selection_to_grid` | Align to grid | — | 11 | A11.04 | PARCIAL | — |
 | `diagrameditor.tabbed_view_mode` | using tabs | — | 5 | A04.04 | NÃO APLICÁVEL | — |

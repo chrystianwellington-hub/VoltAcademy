@@ -17,7 +17,7 @@ Nenhum lote é implementado sem aprovação do proprietário.
 |---|---|---|---|---|---|---|---|
 | B01 · Atualizar a coleção oficial para qelectrotech-elements@f8489ab ✔ concluída (L1-A) | 1 | — | médio | baixo | P | — | A06.02 |
 | B02 · Exportar a folha em PNG e JPEG ✔ concluída (L1-B) | 1 | — | alto | baixo | P | — | A17.02 (parcial) |
-| B03 · Inserir de novo o último símbolo e seletor de símbolos no cursor | 1 | P1 | alto | baixo | P | — | A06.06, A03.04 |
+| B03 · Inserir de novo o último símbolo e seletor de símbolos no cursor ✔ concluída (L1-C) | 1 | — | alto | baixo | P | — | A06.06, A03.04 |
 | B04 · Pastas do usuário: criar, renomear, excluir e mover símbolos | 1 | P1 | alto | baixo | M | — | A06.04 |
 | B05 · Cabeçalhos de colunas e linhas fixos ao rolar e limites das células | 1 | P1 | médio | baixo | M | — | A11.05 |
 | B06 · Atualizar os símbolos do projeto a partir da coleção | 2 | P1 | alto | médio | M | B01 | A06.07 |
@@ -67,10 +67,11 @@ Nenhum lote é implementado sem aprovação do proprietário.
 - **Aceite:** Arquivo com o tamanho em pixels pedido, sem guias/seleção/indicadores, igual ao SVG; teste automático lê o arquivo baixado.
 - **Formato do projeto:** sem mudança no formato do projeto
 
-### B03 · Inserir de novo o último símbolo e seletor de símbolos no cursor
+### B03 · Inserir de novo o último símbolo e seletor de símbolos no cursor — ✔ concluída
 
-- **Itens:** A06.06 (PARCIAL) Inserir símbolo: arrastar, inserção contínua, inserir o último, seletor no cursor; A03.04 (PARCIAL) Repetir o último comando / inserção contínua
-- **Prioridade / valor / risco / esforço:** P1 / alto / baixo / P
+- **Concluída:** fase L1-C em 2026-12-16; teste `tests/tarefa6-l1c-inserir.test.mjs` no `npm test`
+- **Itens:** A06.06 (IMPLEMENTADO E TESTADO) Inserir símbolo: arrastar, inserção contínua, inserir o último, seletor no cursor; A03.04 (IMPLEMENTADO E TESTADO) Repetir o último comando / inserção contínua
+- **Prioridade / valor / risco / esforço:** — / alto / baixo / P
 - **Depende de:** —
 - **Entrega:** Tecla A insere o último símbolo; Insert abre um seletor com busca na posição do cursor; Enter depois de sair da inserção repete a última inserção.
 - **Aceite:** Inserção com TAG automática e um passo de desfazer; teclas ignoradas durante a simulação e com campo de texto em foco; atalhos documentados e no registro.

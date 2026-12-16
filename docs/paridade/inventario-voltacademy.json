@@ -1,15 +1,15 @@
 {
  "build": {
   "versao": "0.8.0",
-  "commit": "281c847"
+  "commit": "c0ecb61"
  },
  "contagem": {
   "menuGrupos": 6,
-  "menuItens": 54,
-  "acoesRegistro": 39,
-  "acoesComQet": 28,
-  "atalhos": 12,
-  "funcoesIO": 43,
+  "menuItens": 55,
+  "acoesRegistro": 42,
+  "acoesComQet": 31,
+  "atalhos": 14,
+  "funcoesIO": 45,
   "paineis": 11
  },
  "versao": "0.8.0",
@@ -81,6 +81,11 @@
      "cmd": "svg",
      "rotulo": "Exportar SVG da folha",
      "atalho": ""
+    },
+    {
+     "cmd": "img",
+     "rotulo": "Exportar imagem da folha (PNG, JPEG)…",
+     "atalho": "Ctrl+Shift+X"
     },
     {
      "cmd": "print",
@@ -316,6 +321,31 @@
   }
  ],
  "acoes": [
+  {
+   "id": "sheet.insertlast",
+   "qet": "diagrameditor.insert_last_element",
+   "atalho": "A",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.picker",
+   "qet": "diagrameditor.show_element_picker",
+   "rotulo": "Inserir símbolo aqui…",
+   "atalho": "Insert",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.repeat",
+   "qet": "diagrameditor.repeat_last_command",
+   "atalho": "Enter",
+   "contextos": [
+    "sheet"
+   ]
+  },
   {
    "id": "sheet.paste",
    "qet": "diagrameditor.paste",
@@ -693,6 +723,10 @@
    "acao": "Salvar · abrir · PDF"
   },
   {
+   "teclas": "Ctrl+Shift+X",
+   "acao": "Exportar imagem da folha (PNG, JPEG, SVG)"
+  },
+  {
    "teclas": "Ctrl+Z · Ctrl+Y",
    "acao": "Desfazer · refazer"
   },
@@ -703,6 +737,10 @@
   {
    "teclas": "R · Del",
    "acao": "Girar · excluir"
+  },
+  {
+   "teclas": "A · Insert · Enter",
+   "acao": "Inserir o último símbolo · seletor de símbolos no cursor · repetir o último comando"
   },
   {
    "teclas": "Ctrl+C · Ctrl+V · Ctrl+D · Ctrl+A",
@@ -719,7 +757,11 @@
  ],
  "teclasRegistro": {
   "F2": "comp.tag",
-  "Shift+F2": "sheet.props"
+  "Shift+F2": "sheet.props",
+  "a": "sheet.insertlast",
+  "A": "sheet.insertlast",
+  "Insert": "sheet.picker",
+  "Enter": "sheet.repeat"
  },
  "comandosMenuProjeto": [
   "props",
@@ -736,6 +778,7 @@
   "qetimp",
   "qetexp",
   "svg",
+  "img",
   "print",
   "symed",
   "reports",
@@ -746,8 +789,10 @@
  "io": [
   "csvOf",
   "elmtFile",
+  "exportImageDialog",
   "exportPDF",
   "exportProgramPDF",
+  "exportSheetImageFile",
   "exportSheetSVG",
   "exportSheetSVGFile",
   "openLadder",

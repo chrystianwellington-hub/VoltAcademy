@@ -153,24 +153,31 @@
    "qet": "Enter relança a última ferramenta de desenho ou inserção de elemento.",
    "entradas": "—",
    "esperado": "Repetir a última inserção sem voltar à biblioteca",
-   "atalhosVA": "—",
-   "estado": "PARCIAL",
+   "atalhosVA": "Enter",
+   "estado": "IMPLEMENTADO E TESTADO",
    "evidencia": [
     {
      "arquivo": "tests/simulacao.test.mjs",
      "teste": "Inserção contínua: cinco bobinas com uma única seleção da biblioteca"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1c-inserir.test.mjs",
+     "teste": "C4 Enter depois de sair repete a última inserção"
     }
    ],
-   "limitacoes": "A ferramenta de inserção continua ativa até Esc (inserção contínua), mas não há \"repetir último comando\" depois de sair dela.",
+   "limitacoes": "Repete a última inserção ou a ferramenta fio/barramento; outros comandos (alinhar, anotações) não entram.",
    "codigo": [
-    "addComp"
+    "addComp",
+    "repeatLast"
    ],
    "risco": "baixo",
-   "prioridade": "P3",
+   "prioridade": "—",
    "qetAcoes": [
     "diagrameditor.repeat_last_command"
    ],
-   "vaAcoes": []
+   "vaAcoes": [
+    "sheet.repeat"
+   ]
   },
   {
    "id": "A04.01",
@@ -798,8 +805,8 @@
    "qet": "Arrastar do painel; A insere o último elemento; Insert abre o seletor no cursor.",
    "entradas": "—",
    "esperado": "Inserção rápida com TAG automática e desfazer",
-   "atalhosVA": "—",
-   "estado": "PARCIAL",
+   "atalhosVA": "A, Insert, clique contínuo, Esc",
+   "estado": "IMPLEMENTADO E TESTADO",
    "evidencia": [
     {
      "arquivo": "tests/simulacao.test.mjs",
@@ -808,19 +815,37 @@
     {
      "arquivo": "tests/simulacao.test.mjs",
      "teste": "Inserção contínua: não abre Propriedades"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1c-inserir.test.mjs",
+     "teste": "C2 Insert abre o seletor junto do cursor"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1c-inserir.test.mjs",
+     "teste": "C3 A arma \"inserir bobina\""
+    },
+    {
+     "arquivo": "tests/tarefa6-l1c-inserir.test.mjs",
+     "teste": "C5 o seletor acha e insere um símbolo da coleção"
     }
    ],
-   "limitacoes": "Sem \"inserir o último\" (A) e sem seletor no cursor (Insert).",
+   "limitacoes": "O último símbolo vale para a sessão; numa página nova, A usa o último recente gravado. O seletor lista recentes e favoritos sem busca, e até 30 resultados com busca.",
    "codigo": [
-    "addComp"
+    "addComp",
+    "insertLast",
+    "pickerOpen",
+    "pickerChoose"
    ],
    "risco": "baixo",
-   "prioridade": "P1",
+   "prioridade": "—",
    "qetAcoes": [
     "diagrameditor.insert_last_element",
     "diagrameditor.show_element_picker"
    ],
-   "vaAcoes": []
+   "vaAcoes": [
+    "sheet.insertlast",
+    "sheet.picker"
+   ]
   },
   {
    "id": "A06.07",

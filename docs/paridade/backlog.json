@@ -74,7 +74,12 @@
    "fecha": true,
    "formato": "sem mudança no formato do projeto",
    "entrega": "Tecla A insere o último símbolo; Insert abre um seletor com busca na posição do cursor; Enter depois de sair da inserção repete a última inserção.",
-   "aceite": "Inserção com TAG automática e um passo de desfazer; teclas ignoradas durante a simulação e com campo de texto em foco; atalhos documentados e no registro."
+   "aceite": "Inserção com TAG automática e um passo de desfazer; teclas ignoradas durante a simulação e com campo de texto em foco; atalhos documentados e no registro.",
+   "concluida": {
+    "fase": "L1-C",
+    "data": "2026-12-16",
+    "teste": "tests/tarefa6-l1c-inserir.test.mjs"
+   }
   },
   {
    "id": "B04",

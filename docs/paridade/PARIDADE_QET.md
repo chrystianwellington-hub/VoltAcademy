@@ -13,8 +13,8 @@
 
 | Estado | Itens | Ações QET mapeadas |
 |---|---|---|
-| IMPLEMENTADO E TESTADO | 43 | 70 |
-| PARCIAL | 47 | 101 |
+| IMPLEMENTADO E TESTADO | 45 | 73 |
+| PARCIAL | 45 | 98 |
 | AUSENTE | 21 | 46 |
 | NÃO APLICÁVEL | 6 | 20 |
 | **Total** | **117** | **237** |
@@ -27,10 +27,10 @@
 |---|---|---|---|---|---|---|
 | 1 | Menus principais e submenus | 1 | 0 | 1 | 0 | 0 |
 | 2 | Ações do editor de diagramas | 1 | 0 | 1 | 0 | 0 |
-| 3 | Atalhos e comandos | 4 | 0 | 2 | 2 | 0 |
+| 3 | Atalhos e comandos | 4 | 1 | 1 | 2 | 0 |
 | 4 | Barras e painéis encaixáveis | 4 | 1 | 1 | 1 | 1 |
 | 5 | Árvore de projeto e múltiplas folhas | 12 | 5 | 6 | 1 | 0 |
-| 6 | Biblioteca oficial e pessoal | 10 | 5 | 2 | 3 | 0 |
+| 6 | Biblioteca oficial e pessoal | 10 | 6 | 1 | 3 | 0 |
 | 7 | Criação/edição de símbolos e bornes | 10 | 3 | 5 | 2 | 0 |
 | 8 | Condutores, roteamento, alças, estilo, cor, função, potencial e cabos | 6 | 2 | 3 | 1 | 0 |
 | 9 | Referências cruzadas e renvois | 6 | 1 | 4 | 1 | 0 |
@@ -49,7 +49,6 @@
 | id | Recurso | Estado | Risco |
 |---|---|---|---|
 | A06.04 | Coleção do usuário (Meus símbolos) com pastas | PARCIAL | baixo |
-| A06.06 | Inserir símbolo: arrastar, inserção contínua, inserir o último, seletor no cursor | PARCIAL | baixo |
 | A06.07 | Atualizar e recarregar elementos a partir da coleção | AUSENTE | médio |
 | A11.03 | Grade de desenho e passo da grade | PARCIAL | baixo |
 | A11.05 | Réguas e quadro de referência | PARCIAL | baixo |
@@ -102,7 +101,7 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 | A03.01 | Atalhos de teclado do editor | PARCIAL | P2 | médio | — |
 | A03.02 | Personalizar atalhos, barras e gestos | AUSENTE | P3 | médio | `mainwindow.customize` |
 | A03.03 | Busca de comandos | AUSENTE | P2 | baixo | `d.command_search` |
-| A03.04 | Repetir o último comando / inserção contínua | PARCIAL | P3 | baixo | `d.repeat_last_command` |
+| A03.04 | Repetir o último comando / inserção contínua | IMPLEMENTADO E TESTADO | — | baixo | `d.repeat_last_command` |
 
 ### A03.01 · Atalhos de teclado do editor
 
@@ -142,15 +141,15 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 
 ### A03.04 · Repetir o último comando / inserção contínua
 
-- **Estado:** PARCIAL
+- **Estado:** IMPLEMENTADO E TESTADO
 - **QET observado:** Enter relança a última ferramenta de desenho ou inserção de elemento.
 - **Entradas/pré-condições:** —
 - **Resultado esperado:** Repetir a última inserção sem voltar à biblioteca
-- **Atalhos:** QET — · VoltAcademy —
-- **Evidência:** `tests/simulacao.test.mjs` › “Inserção contínua: cinco bobinas com uma única seleção da biblioteca”
-- **Limitações:** A ferramenta de inserção continua ativa até Esc (inserção contínua), mas não há "repetir último comando" depois de sair dela.
-- **Código:** `addComp`
-- **Risco / prioridade:** baixo / P3
+- **Atalhos:** QET — · VoltAcademy Enter
+- **Evidência:** `tests/simulacao.test.mjs` › “Inserção contínua: cinco bobinas com uma única seleção da biblioteca”; `tests/tarefa6-l1c-inserir.test.mjs` › “C4 Enter depois de sair repete a última inserção”
+- **Limitações:** Repete a última inserção ou a ferramenta fio/barramento; outros comandos (alinhar, anotações) não entram.
+- **Código:** `addComp`, `repeatLast` · ações `sheet.repeat`
+- **Risco / prioridade:** baixo / —
 
 ## 4. Barras e painéis encaixáveis
 
@@ -379,7 +378,7 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 | A06.03 | Busca, favoritos e recentes | IMPLEMENTADO E TESTADO | — | baixo | `d.find_element` |
 | A06.04 | Coleção do usuário (Meus símbolos) com pastas | PARCIAL | P1 | baixo | — |
 | A06.05 | Coleção embutida no projeto | IMPLEMENTADO E TESTADO | — | baixo | — |
-| A06.06 | Inserir símbolo: arrastar, inserção contínua, inserir o último, seletor no cursor | PARCIAL | P1 | baixo | `d.insert_last_element` `d.show_element_picker` |
+| A06.06 | Inserir símbolo: arrastar, inserção contínua, inserir o último, seletor no cursor | IMPLEMENTADO E TESTADO | — | baixo | `d.insert_last_element` `d.show_element_picker` |
 | A06.07 | Atualizar e recarregar elementos a partir da coleção | AUSENTE | P1 | médio | `d.update_elements_from_collections` `d.reload_element_drawings` |
 | A06.08 | Substituir símbolos e selecionar símbolos iguais | AUSENTE | P2 | alto | `d.replace_symbols` `d.select_same_symbols` |
 | A06.09 | Tipos de dispositivo e de peça; dispositivo genérico | AUSENTE | P3 | médio | `d.device_types` `d.part_types` `d.add_generic_device` |
@@ -447,15 +446,15 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 
 ### A06.06 · Inserir símbolo: arrastar, inserção contínua, inserir o último, seletor no cursor
 
-- **Estado:** PARCIAL
+- **Estado:** IMPLEMENTADO E TESTADO
 - **QET observado:** Arrastar do painel; A insere o último elemento; Insert abre o seletor no cursor.
 - **Entradas/pré-condições:** —
 - **Resultado esperado:** Inserção rápida com TAG automática e desfazer
-- **Atalhos:** QET `A`, `Insert` · VoltAcademy —
-- **Evidência:** `tests/simulacao.test.mjs` › “Biblioteca: arrastar e soltar na folha insere”; `tests/simulacao.test.mjs` › “Inserção contínua: não abre Propriedades”
-- **Limitações:** Sem "inserir o último" (A) e sem seletor no cursor (Insert).
-- **Código:** `addComp`
-- **Risco / prioridade:** baixo / P1
+- **Atalhos:** QET `A`, `Insert` · VoltAcademy A, Insert, clique contínuo, Esc
+- **Evidência:** `tests/simulacao.test.mjs` › “Biblioteca: arrastar e soltar na folha insere”; `tests/simulacao.test.mjs` › “Inserção contínua: não abre Propriedades”; `tests/tarefa6-l1c-inserir.test.mjs` › “C2 Insert abre o seletor junto do cursor”; `tests/tarefa6-l1c-inserir.test.mjs` › “C3 A arma "inserir bobina"”; `tests/tarefa6-l1c-inserir.test.mjs` › “C5 o seletor acha e insere um símbolo da coleção”
+- **Limitações:** O último símbolo vale para a sessão; numa página nova, A usa o último recente gravado. O seletor lista recentes e favoritos sem busca, e até 30 resultados com busca.
+- **Código:** `addComp`, `insertLast`, `pickerOpen`, `pickerChoose` · ações `sheet.insertlast`, `sheet.picker`
+- **Risco / prioridade:** baixo / —
 
 ### A06.07 · Atualizar e recarregar elementos a partir da coleção
 
