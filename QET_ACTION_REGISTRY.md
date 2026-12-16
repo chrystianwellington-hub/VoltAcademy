@@ -54,9 +54,9 @@ Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como te
 | `comp.cut` | `diagrameditor.cut` | Recortar | Ctrl+X | comp | A18.02 | IMPLEMENTADO E TESTADO |
 | `comp.dup` | `diagrameditor.duplicate` | Duplicar | Ctrl+D | comp | A18.02 | IMPLEMENTADO E TESTADO |
 | `comp.del` | `diagrameditor.delete_selection` | Excluir | Del | comp | A18.02 | IMPLEMENTADO E TESTADO |
-| `wire.props` | `diagrameditor.edit_selection` | Propriedades do condutor | — | wire | A08.02 | PARCIAL |
-| `wire.no` | `diagrameditor.edit_selection` | Editar número, bitola e estilo… | duplo clique | wire | A08.02 | PARCIAL |
-| `wire.adv` | `diagrameditor.edit_selection` | Editor avançado do condutor… | — | wire | A08.02 | PARCIAL |
+| `wire.props` | `diagrameditor.edit_selection` | Propriedades do condutor | — | wire | A08.02 | IMPLEMENTADO E TESTADO |
+| `wire.no` | `diagrameditor.edit_selection` | Editar número, bitola e estilo… | duplo clique | wire | A08.02 | IMPLEMENTADO E TESTADO |
+| `wire.adv` | `diagrameditor.edit_selection` | Editor avançado do condutor… | — | wire | A08.02 | IMPLEMENTADO E TESTADO |
 | `wire.route` | `diagrameditor.conductor_reset` | Refazer trajetória automática | — | wire | A08.01 | IMPLEMENTADO E TESTADO |
 | `wire.label` | `diagrameditor.reset_symbol_texts` | Restaurar posição do número | — | wire | A10.01 | IMPLEMENTADO E TESTADO |
 | `wire.del` | `diagrameditor.delete_selection` | Excluir condutor | Del | wire | A08.01 | IMPLEMENTADO E TESTADO |

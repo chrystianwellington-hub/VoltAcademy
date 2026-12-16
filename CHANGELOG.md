@@ -1,5 +1,12 @@
 # Changelog
 
+## Não publicado — Tarefa 6 · Lote 3 · L3-A: condutores bicolores e estilo de traço (somente Web; branch `feature/parity-audit`)
+- O diagrama agora desenha o condutor **bicolor** do QElectroTech: a segunda cor (`color2`) vai por cima da cor do fio, em traços de `dash-size` × espessura com intervalo do dobro, como no QET.
+- Também desenha o **estilo do traço** (`style`: `line-style: dashed` → tracejado 4:2; `dashdotted` → traço-ponto 4:2:1:2, proporcionais à espessura).
+- Vale para a tela, o SVG exportado, a imagem PNG/JPEG e o PDF (mesma folha). O brilho de tensão e a animação de corrente da simulação continuam por cima; o circuito não muda.
+- Os atributos vêm do `.qet` importado ou do editor avançado do condutor (aba Atributos QElectroTech) e voltam ao `.qet` sem perda. Cor que não é `#rrggbb` ou estilo desconhecido são ignorados; `dash-size` limitado a 1–50.
+- Condutores sem esses atributos ficam idênticos. `tests/tarefa6-l3a-condutores.test.mjs` (`npm run test:condutores`, também em `npm test`). Matriz: A08.02 implementado e testado; backlog: B12 concluída.
+
 ## Não publicado — Tarefa 6 · Lote 3 · L3-0: teste de enquadramento estável (somente Web; branch `feature/parity-audit`)
 - Causa da falha intermitente do teste G1 (`tests/etapa1-ampliacao-folha.test.mjs`, ~1 em 3 execuções): o Modo Foco recolhe a navegação inferior 3 s depois de abrir o diagrama (transição de 400 ms) e a área de desenho cresce ~71 px; quando o enquadramento do teste caía nesse instante, a medição usava uma área maior que a do cálculo.
 - Correção só no teste: antes de enquadrar, a navegação é aberta pelo botão (o que cancela o temporizador) e o teste espera a altura da área estabilizar. O app não muda.

@@ -1339,7 +1339,7 @@
    "entradas": "—",
    "esperado": "Editar e desenhar todas as propriedades",
    "atalhosVA": "—",
-   "estado": "PARCIAL",
+   "estado": "IMPLEMENTADO E TESTADO",
    "evidencia": [
     {
      "arquivo": "tests/simulacao.test.mjs",
@@ -1348,12 +1348,21 @@
     {
      "arquivo": "tests/etapa7-editor-qet.test.mjs",
      "teste": "Etapa 7-2 condutor: função e protocolo"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3a-condutores.test.mjs",
+     "teste": "C2 bicolor desenha a segunda cor"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3a-condutores.test.mjs",
+     "teste": "C6 ida e volta .qet sem perda"
     }
    ],
-   "limitacoes": "Bicolor e estilo QET são editados e exportados, mas não desenhados.",
+   "limitacoes": "Bicolor e estilo do traço (tracejado, traço-ponto) são editados nos atributos QET do editor avançado (sem controle visual dedicado) e desenhados na tela, SVG, imagem e PDF. O QET só tem esses dois estilos de linha para condutores.",
    "codigo": [
     "openWireDialog",
-    "wireProps"
+    "wireProps",
+    "wireStyleOf"
    ],
    "risco": "baixo",
    "prioridade": "P2",

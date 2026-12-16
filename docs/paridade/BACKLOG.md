@@ -26,7 +26,7 @@ Nenhum lote é implementado sem aprovação do proprietário.
 | B09 · Numeração automática de bornes ✔ concluída (L2-C) | 2 | — | alto | médio | M | — | A13.05 |
 | B10 · Exportar a folha em DXF | 3 | P1 | médio | médio | G | B02 | A17.02 |
 | B11 · Textos dinâmicos e variáveis desenhados no diagrama | 3 | P2 | alto | médio | M | — | A10.02, A10.08 |
-| B12 · Condutores: desenhar bicolor e estilo de traço do QET | 3 | P2 | médio | baixo | P | — | A08.02 |
+| B12 · Condutores: desenhar bicolor e estilo de traço do QET ✔ concluída (L3-A) | 3 | — | médio | baixo | P | — | A08.02 |
 | B13 · Painel de verificação do projeto | 3 | P2 | alto | médio | M | — | A05.08 |
 | B14 · Nomenclatura, sumário e lista de materiais editável | 3 | P2 | médio | médio | M | — | A15.03, A15.02 |
 | B15 · Renvois de folio do QET com ligação lógica | 3 | P2 | médio | médio | M | — | A09.03 |
@@ -161,10 +161,11 @@ Nenhum lote é implementado sem aprovação do proprietário.
 - **Aceite:** SVG/PDF iguais ao editor; textos fora dos fios; modos Técnico/Didático/Simulação sem mudança no traçado.
 - **Formato do projeto:** sem mudança no formato do projeto
 
-### B12 · Condutores: desenhar bicolor e estilo de traço do QET
+### B12 · Condutores: desenhar bicolor e estilo de traço do QET — ✔ concluída
 
-- **Itens:** A08.02 (PARCIAL) Propriedades do condutor: número, cor, seção, estilo
-- **Prioridade / valor / risco / esforço:** P2 / médio / baixo / P
+- **Concluída:** fase L3-A em 2026-12-16; teste `tests/tarefa6-l3a-condutores.test.mjs` no `npm test`
+- **Itens:** A08.02 (IMPLEMENTADO E TESTADO) Propriedades do condutor: número, cor, seção, estilo
+- **Prioridade / valor / risco / esforço:** — / médio / baixo / P
 - **Depende de:** —
 - **Entrega:** Desenhar bicolor (cor 2, tamanho do traço) e estilos tracejado/pontilhado lidos do .qet ou definidos no editor.
 - **Aceite:** Desenho, SVG e PDF iguais; ida e volta .qet sem perda; cores semânticas da simulação continuam por cima.

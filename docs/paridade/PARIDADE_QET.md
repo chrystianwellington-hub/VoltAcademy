@@ -13,8 +13,8 @@
 
 | Estado | Itens | Ações QET mapeadas |
 |---|---|---|
-| IMPLEMENTADO E TESTADO | 52 | 85 |
-| PARCIAL | 40 | 89 |
+| IMPLEMENTADO E TESTADO | 53 | 85 |
+| PARCIAL | 39 | 89 |
 | AUSENTE | 19 | 43 |
 | NÃO APLICÁVEL | 6 | 20 |
 | **Total** | **117** | **237** |
@@ -32,7 +32,7 @@
 | 5 | Árvore de projeto e múltiplas folhas | 12 | 5 | 6 | 1 | 0 |
 | 6 | Biblioteca oficial e pessoal | 10 | 8 | 0 | 2 | 0 |
 | 7 | Criação/edição de símbolos e bornes | 10 | 3 | 5 | 2 | 0 |
-| 8 | Condutores, roteamento, alças, estilo, cor, função, potencial e cabos | 6 | 2 | 3 | 1 | 0 |
+| 8 | Condutores, roteamento, alças, estilo, cor, função, potencial e cabos | 6 | 3 | 2 | 1 | 0 |
 | 9 | Referências cruzadas e renvois | 6 | 1 | 4 | 1 | 0 |
 | 10 | Textos estáticos/dinâmicos, variáveis e grupos | 8 | 2 | 3 | 3 | 0 |
 | 11 | Grade, linhas/colunas, régua, dimensões e molduras | 9 | 5 | 2 | 2 | 0 |
@@ -638,7 +638,7 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 | id | Recurso no VoltAcademy | Estado | Prior. | Risco | Ações QET |
 |---|---|---|---|---|---|
 | A08.01 | Condutor entre bornes: traçado, alças, refazer trajetória | IMPLEMENTADO E TESTADO | — | baixo | `d.conductor_reset` |
-| A08.02 | Propriedades do condutor: número, cor, seção, estilo | PARCIAL | P2 | baixo | — |
+| A08.02 | Propriedades do condutor: número, cor, seção, estilo | IMPLEMENTADO E TESTADO | P2 | baixo | — |
 | A08.03 | Ligar bornes alinhados / barramento | PARCIAL | P3 | baixo | `d.connect_aligned` `d.auto_conductor` `d.auto_break_conductor` |
 | A08.04 | Selecionar todos os condutores | IMPLEMENTADO E TESTADO | — | baixo | `d.select_all_conductors` |
 | A08.05 | Cabos (agrupamento de condutores) | PARCIAL | P2 | alto | `d.add_cable` |
@@ -658,14 +658,14 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 
 ### A08.02 · Propriedades do condutor: número, cor, seção, estilo
 
-- **Estado:** PARCIAL
+- **Estado:** IMPLEMENTADO E TESTADO
 - **QET observado:** Cor, bicolor, seção, estilo do traço, tamanho do texto, função, protocolo de tensão.
 - **Entradas/pré-condições:** —
 - **Resultado esperado:** Editar e desenhar todas as propriedades
 - **Atalhos:** QET — · VoltAcademy —
-- **Evidência:** `tests/simulacao.test.mjs` › “Fio: duplo clique abre o editor com bitola”; `tests/etapa7-editor-qet.test.mjs` › “Etapa 7-2 condutor: função e protocolo”
-- **Limitações:** Bicolor e estilo QET são editados e exportados, mas não desenhados.
-- **Código:** `openWireDialog`, `wireProps` · ações `wire.props`, `wire.no`, `wire.adv`
+- **Evidência:** `tests/simulacao.test.mjs` › “Fio: duplo clique abre o editor com bitola”; `tests/etapa7-editor-qet.test.mjs` › “Etapa 7-2 condutor: função e protocolo”; `tests/tarefa6-l3a-condutores.test.mjs` › “C2 bicolor desenha a segunda cor”; `tests/tarefa6-l3a-condutores.test.mjs` › “C6 ida e volta .qet sem perda”
+- **Limitações:** Bicolor e estilo do traço (tracejado, traço-ponto) são editados nos atributos QET do editor avançado (sem controle visual dedicado) e desenhados na tela, SVG, imagem e PDF. O QET só tem esses dois estilos de linha para condutores.
+- **Código:** `openWireDialog`, `wireProps`, `wireStyleOf` · ações `wire.props`, `wire.no`, `wire.adv`
 - **Risco / prioridade:** baixo / P2
 
 ### A08.03 · Ligar bornes alinhados / barramento

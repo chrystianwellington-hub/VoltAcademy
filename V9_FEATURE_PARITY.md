@@ -17,8 +17,8 @@ Comando de geração: `npm run paridade:gerar`. O teste `tests/tarefa6-paridade.
 
 | Estado | Itens |
 |---|---|
-| IMPLEMENTADO E TESTADO | 52 |
-| PARCIAL | 40 |
+| IMPLEMENTADO E TESTADO | 53 |
+| PARCIAL | 39 |
 | AUSENTE | 19 |
 | NÃO APLICÁVEL | 6 |
 | **Total** | **117** |

@@ -259,7 +259,12 @@
    "fecha": true,
    "formato": "sem mudança no formato do projeto",
    "entrega": "Desenhar bicolor (cor 2, tamanho do traço) e estilos tracejado/pontilhado lidos do .qet ou definidos no editor.",
-   "aceite": "Desenho, SVG e PDF iguais; ida e volta .qet sem perda; cores semânticas da simulação continuam por cima."
+   "aceite": "Desenho, SVG e PDF iguais; ida e volta .qet sem perda; cores semânticas da simulação continuam por cima.",
+   "concluida": {
+    "fase": "L3-A",
+    "data": "2026-12-16",
+    "teste": "tests/tarefa6-l3a-condutores.test.mjs"
+   }
   },
   {
    "id": "B13",
