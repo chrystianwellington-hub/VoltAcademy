@@ -1,5 +1,18 @@
 # Changelog
 
+## Não publicado — Aceite 07 (governança e testes, somente Web; branch `feature/parity-audit`)
+- Checklist do documento 07 avaliado item a item no commit `3d631ae`. O resultado está em `docs/ACEITE_07_GOVERNANCA_E_TESTES.md` e as capturas em `docs/evidencias/aceite07/`.
+- Regressão completa aprovada:
+  - `npm test`: 35 arquivos, 1172/1172;
+  - baseline-v8: 141/141;
+  - baseline elétrica: 32/32 e 15/15;
+  - biblioteca QET: 9/9;
+  - Web: 6/6;
+  - lint: OK;
+  - `qet-validate`: 69/69.
+- A Tarefa 2 (biblioteca por ícones e créditos), que tinha ficado de fora da branch, foi integrada.
+- Pendente de decisão: o nome QElectroTech ainda aparece em telas de importação e exportação `.qet`. Também ficam pendentes as validações em outros navegadores e no celular.
+
 ## Não publicado — Tarefa 2 integrada à branch `feature/parity-audit` no aceite (biblioteca por ícones, somente Web)
 - Barra vertical de ícones na biblioteca: Biblioteca, Favoritos, Recentes e Meus componentes, cada um com tela própria.
 - Meus componentes: novo símbolo, importar `.elmt`, editar, mover para pasta, renomear pasta, exportar `.elmt` e excluir com confirmação.
