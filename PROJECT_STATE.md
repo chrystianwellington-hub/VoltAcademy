@@ -1,10 +1,10 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QElectroTech × VoltAcademy, fases T6-A (inventário), T6-B (matriz canônica) e T6-C (backlog) L1-A (coleção `f8489ab`), L1-B (imagem PNG/JPEG), L1-C (inserir o último/seletor/repetir), L1-D (pastas de Meus símbolos) e L1-E (cabeçalhos fixos/limites das células) concluídas na branch `feature/parity-audit` — **Lote 1 completo (B01–B05)**, Lote 2 (proposta em `docs/TAREFA6_LOTE2_PROPOSTA.md`): Lote 2 concluído: L2-A (projeto-modelo), L2-B (passo da grade e encaixe), L2-C (numeração de bornes) e L2-D (atualizar símbolos a partir da coleção); Lote 3 aprovado (`docs/TAREFA6_LOTE3_PROPOSTA.md`): L3-0 (teste de enquadramento estável), L3-A (condutores bicolores e estilo de traço), L3-B (painel de verificação), L3-C (textos dinâmicos no diagrama), L3-D (nomenclatura, sumário e lista de materiais editável), L3-E (renvois de folha com ligação lógica) e L3-F (exportar DXF) concluídas — **Lote 3 completo (B10–B15)**; o proprietário autorizou seguir até o fim do Lote 3**. Em `main` (`a139440`, PR #1): Etapa 1, Tarefas 3, 4 e 5 mescladas. Android suspenso por decisão do proprietário (entregas só Web).
+Atualizado em: 2026-12-16 · Fase atual: **V5 incorporada à `main`** (PR #2, merge `43082d1`): Tarefa 2, Tarefa 6 (Lotes 1–3), Aceite 07 e V5 (ajuste automático da folha, auditoria IHM/TAG, cartucho Compacto). Somente Web; Android suspenso. Próximo: validação manual do proprietário (navegadores e celular).
 
-**Aceite 07 (2026-12-16):** checklist de governança e testes avaliado no commit `3d631ae`. Toda a regressão foi aprovada, e a Tarefa 2 foi integrada. Detalhes em `docs/ACEITE_07_GOVERNANCA_E_TESTES.md`. Aguarda a aprovação do proprietário; merge em `main` só com autorização.
+**Aceite 07 (2026-12-16):** checklist de governança e testes avaliado no commit `3d631ae`. Toda a regressão foi aprovada, e a Tarefa 2 foi integrada. Detalhes em `docs/ACEITE_07_GOVERNANCA_E_TESTES.md`. Aprovado pelo proprietário e incorporado à `main` com a V5 (PR #2, 2026-12-16).
 
-## V5 — ajuste automático da folha e auditoria IHM/TAG (branch `feature/v5-autofit-ihm`, somente Web, aguardando aprovação)
+## V5 — ajuste automático da folha e auditoria IHM/TAG (somente Web; aprovada e incorporada à `main` pelo PR #2, merge `43082d1`)
 - V5-2 ajuste automático da folha: `docs/V5_AJUSTE_AUTOMATICO_FOLHA.md`. Ao confirmar qualquer alteração (inserir, colar, mover, abrir projeto), se algum item do diagrama sair da moldura ou entrar no carimbo, a folha ganha colunas/linhas até caber (nunca encolhe nem move componentes sozinha). Ação explícita "Ajustar folha ao diagrama…" (margem configurável, pode reduzir e transladar). Opção por folha `noFit` para desligar.
   - Inventário: 27 exemplos + 23 aplicações + 23 exercícios (113 folhas). Só o semáforo de cruzamento transbordava (21 itens fora da A3): passa de 420 mm para 521 mm (+3 colunas), mesmas coordenadas.
   - Decisão de linha de base: `tests/baseline/v8-baseline.json` — só o hash de formato do exemplo #12 (semáforo) muda (`b3338b461834df24` → `9c248929a07d7421`), porque a folha agora grava `xc: 3`. Teste C1 da Etapa 1 aceita a ampliação somente para quem transbordava e sem mover componentes.
@@ -15,6 +15,8 @@ Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QE
   - Teste: `npm run test:auditoria` (12/12, também na cadeia `npm test`).
 - V5 T4 galeria: modelo de cartucho "Compacto" (`va-compacto`, 1 linha), galeria com 8 modelos: `docs/V5_GALERIA_CARTUCHO_COMPACTO.md`.
 - Paridade: inventário regenerado (68 ações, `sheet.fitdiagram` no item A11.01). Consolidado e regressão: `docs/V5_RELATORIO_CONSOLIDADO_E_REGRESSAO.md` (npm test 1201/1201 em 37 arquivos).
+- CI: o job de validação do PR passa a baixar o histórico completo (T3-1 A1 compara com o dist de um commit anterior); o teste V9.8 do menu de contexto da folha reabre o menu se o clique direito chegar cedo demais. CI do PR #2 verde.
+- Pendente: validação manual em Firefox/Safari/Edge e no celular; sincronização da pasta local do proprietário (nenhum computador conectado à sessão).
 
 ## Tarefa 6 — auditoria e evolução da paridade funcional (em andamento, somente Web)
 - Proposta `docs/TAREFA6_PROPOSTA_PARIDADE.md` aprovada (matriz em `docs/paridade/matriz.json` + MD gerado; IMPLEMENTADO E TESTADO só com teste automatizado; elementos `f8489ab` só medidos; T6-A → T6-B → T6-C, lotes depois).
