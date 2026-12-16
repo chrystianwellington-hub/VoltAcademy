@@ -1,5 +1,11 @@
 # Changelog
 
+## Não publicado — Tarefa 6 · T6-B: matriz canônica de paridade (somente documentação e teste; branch `feature/parity-audit`)
+- `docs/paridade/matriz.json`: 117 itens nas 18 áreas; 42 implementados e testados, 48 parciais, 21 ausentes, 6 não aplicáveis. As 237 ações QET de `b4ee2fb` e as 39 do registro estão mapeadas.
+- `scripts/paridade-matriz.mjs` gera `docs/paridade/PARIDADE_QET.md` e `QET_ACTION_REGISTRY.md` (`npm run paridade:gerar`).
+- `tests/tarefa6-paridade.test.mjs` (`npm run test:paridade`, também em `npm test`) confere a matriz contra o código, os testes e os inventários.
+- `V9_FEATURE_PARITY.md`: resumo novo no topo; a matriz V9.8/V9.9 ficou como histórico. Sem mudança de comportamento.
+
 ## Não publicado — Tarefa 6 · T6-A: inventário de paridade QElectroTech × VoltAcademy (somente leitura; branch `feature/parity-audit`)
 - `scripts/qet-inventory.mjs` gera `docs/paridade/` (inventário QET `b4ee2fb`, elementos `f8489ab` × `661f5e9`, VoltAcademy). Editor de diagramas do QET: 158 ações (não 131); coleção: 9 028 `.elmt`, só 2 alterados. Sem mudança de comportamento (só exposição de leitura em `window.__va`).
 

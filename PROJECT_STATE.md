@@ -1,10 +1,14 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QElectroTech × VoltAcademy, fase T6-A (inventário) concluída na branch `feature/parity-audit`, aguardando aprovação para a T6-B**. Em `main` (`a139440`, PR #1): Etapa 1, Tarefas 3, 4 e 5 mescladas. Android suspenso por decisão do proprietário (entregas só Web).
+Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QElectroTech × VoltAcademy, fases T6-A (inventário) e T6-B (matriz canônica) concluídas na branch `feature/parity-audit`, aguardando aprovação para a T6-C (backlog)**. Em `main` (`a139440`, PR #1): Etapa 1, Tarefas 3, 4 e 5 mescladas. Android suspenso por decisão do proprietário (entregas só Web).
 
 ## Tarefa 6 — auditoria e evolução da paridade funcional (em andamento, somente Web)
 - Proposta `docs/TAREFA6_PROPOSTA_PARIDADE.md` aprovada (matriz em `docs/paridade/matriz.json` + MD gerado; IMPLEMENTADO E TESTADO só com teste automatizado; elementos `f8489ab` só medidos; T6-A → T6-B → T6-C, lotes depois).
 - T6-A (inventário): `scripts/qet-inventory.mjs`, `docs/paridade/`, `docs/TAREFA6_FASE_A_INVENTARIO.md`. QET `b4ee2fb`: 237 ids em 8 arquivos, editor de diagramas 158; VoltAcademy: 39 ações, 21 ids QET cobertos; elementos: 9 028 nos dois commits, 2 alterados.
+- T6-B (matriz): `docs/paridade/matriz.json` (fonte única) → `docs/paridade/PARIDADE_QET.md` e `QET_ACTION_REGISTRY.md` gerados por `scripts/paridade-matriz.mjs`; `docs/TAREFA6_FASE_B_MATRIZ.md`.
+  - Resultado: 117 itens (42 implementados e testados, 48 parciais, 21 ausentes, 6 não aplicáveis); as 237 ações QET estão mapeadas.
+  - Teste: `npm run test:paridade` (11/11, também na cadeia `npm test`).
+  - Lacunas P1: biblioteca (f8489ab, pastas, inserir último, atualizar da coleção), passo da grade, cabeçalhos fixos, projeto a partir de modelo, numeração de bornes, PNG/DXF.
 
 ## Tarefas 3 e 4 — área de trabalho, papel, modelos e cartucho (concluídas; mescladas em `main` pelo PR #1)
 - Plano: `docs/TAREFA3_PROPOSTA_AREA_E_PAPEL.md` e `docs/TAREFA4_PLANO_MODELOS_E_CARTUCHO.md`. Ordem: T3-1 → T4-A → T4-B → T4-C → T4-D → T4-E → T3-3/T3-4.
