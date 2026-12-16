@@ -13,8 +13,8 @@
 
 | Estado | Itens | Ações QET mapeadas |
 |---|---|---|
-| IMPLEMENTADO E TESTADO | 58 | 93 |
-| PARCIAL | 34 | 81 |
+| IMPLEMENTADO E TESTADO | 59 | 96 |
+| PARCIAL | 33 | 78 |
 | AUSENTE | 19 | 43 |
 | NÃO APLICÁVEL | 6 | 20 |
 | **Total** | **117** | **237** |
@@ -33,7 +33,7 @@
 | 6 | Biblioteca oficial e pessoal | 10 | 8 | 0 | 2 | 0 |
 | 7 | Criação/edição de símbolos e bornes | 10 | 3 | 5 | 2 | 0 |
 | 8 | Condutores, roteamento, alças, estilo, cor, função, potencial e cabos | 6 | 3 | 2 | 1 | 0 |
-| 9 | Referências cruzadas e renvois | 6 | 1 | 4 | 1 | 0 |
+| 9 | Referências cruzadas e renvois | 6 | 2 | 3 | 1 | 0 |
 | 10 | Textos estáticos/dinâmicos, variáveis e grupos | 8 | 4 | 1 | 3 | 0 |
 | 11 | Grade, linhas/colunas, régua, dimensões e molduras | 9 | 5 | 2 | 2 | 0 |
 | 12 | Cartuchos e editor de modelos | 5 | 5 | 0 | 0 | 0 |
@@ -722,7 +722,7 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 |---|---|---|---|---|---|
 | A09.01 | Referência cruzada bobina ↔ contatos | IMPLEMENTADO E TESTADO | — | baixo | `d.jump_to_element` |
 | A09.02 | Exibição dos contatos do relé | PARCIAL | P3 | baixo | `d.contact_display` |
-| A09.03 | Renvois de folio (entrada/saída) | PARCIAL | P2 | baixo | `d.place_report_incoming` `d.place_report_outgoing` `d.reports` |
+| A09.03 | Renvois de folio (entrada/saída) | IMPLEMENTADO E TESTADO | P2 | baixo | `d.place_report_incoming` `d.place_report_outgoing` `d.reports` |
 | A09.04 | Símbolos de ligação: junção T, canto, interrupção, ponto | PARCIAL | P3 | baixo | `d.place_tee` `d.place_tee_mirrored` `d.place_tee_branch_left` `d.place_tee_branch_right` `d.place_corner` `d.place_interruption` `d.show_as_dot` |
 | A09.05 | Canal de CLP posicionado | PARCIAL | P3 | baixo | `d.place_plc_channel` |
 | A09.06 | Mira de folha inteira | AUSENTE | P3 | baixo | `d.crosshair` |
@@ -753,14 +753,14 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 
 ### A09.03 · Renvois de folio (entrada/saída)
 
-- **Estado:** PARCIAL
+- **Estado:** IMPLEMENTADO E TESTADO
 - **QET observado:** Renvoi de folio entrante/saínte com ligação lógica e referência.
 - **Entradas/pré-condições:** —
 - **Resultado esperado:** Condutor continua na outra folha com referência
 - **Atalhos:** QET — · VoltAcademy —
-- **Evidência:** `tests/simulacao.test.mjs` › “Folhas: botão na folha 2 liga o motor da folha 1”; `tests/etapa6-simulacao-qet.test.mjs` › “Etapa 6-3 projeto só com símbolos”
-- **Limitações:** Segmentos de cabo OUT/IN nativos; renvois QET importados conduzem só nas famílias revisadas; não há ação "colocar renvoi".
-- **Código:** —
+- **Evidência:** `tests/tarefa6-l3e-renvois.test.mjs` › “E1 Colocar renvoi de saída”; `tests/tarefa6-l3e-renvois.test.mjs` › “E3 renvois QET com rótulos diferentes”; `tests/tarefa6-l3e-renvois.test.mjs` › “E4 mesmo número de fio”; `tests/tarefa6-l3e-renvois.test.mjs` › “E6 .qet: cabos OUT/IN saem como renvois”; `tests/simulacao.test.mjs` › “Folhas: botão na folha 2 liga o motor da folha 1”
+- **Limitações:** Colocar renvoi de saída/entrada (Editar); renvois QET ligados por <links_uuids> conduzem e numeram juntos em todas as famílias; cabos nativos ligam pela TAG e saem no .qet com vínculo mútuo. Renvois livres (sem vínculo no arquivo) pareiam pela TAG; renvoi nativo não se liga a renvoi QET; o comando QET "reports" (lista de renvois) não tem equivalente.
+- **Código:** `insertReport`, `linkGroups`, `repLinksOf` · ações `edit.repin`, `edit.repout`
 - **Risco / prioridade:** baixo / P2
 
 ### A09.04 · Símbolos de ligação: junção T, canto, interrupção, ponto

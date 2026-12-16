@@ -1560,19 +1560,35 @@
    "entradas": "—",
    "esperado": "Condutor continua na outra folha com referência",
    "atalhosVA": "—",
-   "estado": "PARCIAL",
+   "estado": "IMPLEMENTADO E TESTADO",
    "evidencia": [
+    {
+     "arquivo": "tests/tarefa6-l3e-renvois.test.mjs",
+     "teste": "E1 Colocar renvoi de saída"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3e-renvois.test.mjs",
+     "teste": "E3 renvois QET com rótulos diferentes"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3e-renvois.test.mjs",
+     "teste": "E4 mesmo número de fio"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3e-renvois.test.mjs",
+     "teste": "E6 .qet: cabos OUT/IN saem como renvois"
+    },
     {
      "arquivo": "tests/simulacao.test.mjs",
      "teste": "Folhas: botão na folha 2 liga o motor da folha 1"
-    },
-    {
-     "arquivo": "tests/etapa6-simulacao-qet.test.mjs",
-     "teste": "Etapa 6-3 projeto só com símbolos"
     }
    ],
-   "limitacoes": "Segmentos de cabo OUT/IN nativos; renvois QET importados conduzem só nas famílias revisadas; não há ação \"colocar renvoi\".",
-   "codigo": [],
+   "limitacoes": "Colocar renvoi de saída/entrada (Editar); renvois QET ligados por <links_uuids> conduzem e numeram juntos em todas as famílias; cabos nativos ligam pela TAG e saem no .qet com vínculo mútuo. Renvois livres (sem vínculo no arquivo) pareiam pela TAG; renvoi nativo não se liga a renvoi QET; o comando QET \"reports\" (lista de renvois) não tem equivalente.",
+   "codigo": [
+    "insertReport",
+    "linkGroups",
+    "repLinksOf"
+   ],
    "risco": "baixo",
    "prioridade": "P2",
    "qetAcoes": [
@@ -1580,7 +1596,10 @@
     "diagrameditor.place_report_outgoing",
     "diagrameditor.reports"
    ],
-   "vaAcoes": []
+   "vaAcoes": [
+    "edit.repin",
+    "edit.repout"
+   ]
   },
   {
    "id": "A09.04",

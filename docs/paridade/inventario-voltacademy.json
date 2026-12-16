@@ -1,13 +1,13 @@
 {
  "build": {
   "versao": "0.8.0",
-  "commit": "00398ac"
+  "commit": "ba13d93"
  },
  "contagem": {
   "menuGrupos": 6,
-  "menuItens": 69,
-  "acoesRegistro": 64,
-  "acoesComQet": 47,
+  "menuItens": 71,
+  "acoesRegistro": 66,
+  "acoesComQet": 49,
   "atalhos": 15,
   "funcoesIO": 45,
   "paineis": 11
@@ -220,6 +220,16 @@
     {
      "cmd": "annline",
      "rotulo": "Inserir linha",
+     "atalho": ""
+    },
+    {
+     "cmd": "edit.repout",
+     "rotulo": "Colocar renvoi de saída",
+     "atalho": ""
+    },
+    {
+     "cmd": "edit.repin",
+     "rotulo": "Colocar renvoi de entrada",
      "atalho": ""
     },
     {
@@ -745,6 +755,24 @@
    "atalho": "",
    "contextos": [
     "tree"
+   ]
+  },
+  {
+   "id": "edit.repout",
+   "qet": "diagrameditor.place_report_outgoing",
+   "rotulo": "Colocar renvoi de saída",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "edit.repin",
+   "qet": "diagrameditor.place_report_incoming",
+   "rotulo": "Colocar renvoi de entrada",
+   "atalho": "",
+   "contextos": [
+    "sheet"
    ]
   },
   {

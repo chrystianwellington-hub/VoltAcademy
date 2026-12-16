@@ -29,7 +29,7 @@ Nenhum lote é implementado sem aprovação do proprietário.
 | B12 · Condutores: desenhar bicolor e estilo de traço do QET ✔ concluída (L3-A) | 3 | — | médio | baixo | P | — | A08.02 |
 | B13 · Painel de verificação do projeto ✔ concluída (L3-B) | 3 | — | alto | médio | M | — | A05.08 |
 | B14 · Nomenclatura, sumário e lista de materiais editável ✔ concluída (L3-D) | 3 | — | médio | médio | M | — | A15.03, A15.02 |
-| B15 · Renvois de folio do QET com ligação lógica | 3 | P2 | médio | médio | M | — | A09.03 |
+| B15 · Renvois de folio do QET com ligação lógica ✔ concluída (L3-E) | 3 | — | médio | médio | M | — | A09.03 |
 | B16 · Registro único completo: todos os comandos e atalhos pelo registro | 4 | P2 | médio | médio | M | — | A02.01, A03.01, A11.06 |
 | B17 · Buscar/substituir e busca de comandos | 4 | P2 | médio | baixo | M | B16 | A18.08, A03.03 |
 | B18 · Editor de símbolos: desfazer/refazer completo | 4 | P2 | médio | médio | M | — | A07.04 |
@@ -192,10 +192,11 @@ Nenhum lote é implementado sem aprovação do proprietário.
 - **Aceite:** Tabela acompanha as edições; PDF e SVG iguais; desfazer.
 - **Formato do projeto:** tabelas na folha como anotação nova (campo opcional)
 
-### B15 · Renvois de folio do QET com ligação lógica
+### B15 · Renvois de folio do QET com ligação lógica — ✔ concluída
 
-- **Itens:** A09.03 (PARCIAL) Renvois de folio (entrada/saída)
-- **Prioridade / valor / risco / esforço:** P2 / médio / médio / M
+- **Concluída:** fase L3-E em 2026-12-16; teste `tests/tarefa6-l3e-renvois.test.mjs` no `npm test`
+- **Itens:** A09.03 (IMPLEMENTADO E TESTADO) Renvois de folio (entrada/saída)
+- **Prioridade / valor / risco / esforço:** — / médio / médio / M
 - **Depende de:** —
 - **Entrega:** Colocar renvoi entrante/saínte; pares ligados pela etiqueta, com referência folha.coluna; renvois importados ligados em todas as famílias.
 - **Aceite:** Mesmo número de fio nos dois lados; simulação conduz; .qet ida e volta.

@@ -328,7 +328,12 @@
    "fecha": true,
    "formato": "sem mudança no formato do projeto",
    "entrega": "Colocar renvoi entrante/saínte; pares ligados pela etiqueta, com referência folha.coluna; renvois importados ligados em todas as famílias.",
-   "aceite": "Mesmo número de fio nos dois lados; simulação conduz; .qet ida e volta."
+   "aceite": "Mesmo número de fio nos dois lados; simulação conduz; .qet ida e volta.",
+   "concluida": {
+    "fase": "L3-E",
+    "data": "2026-12-16",
+    "teste": "tests/tarefa6-l3e-renvois.test.mjs"
+   }
   },
   {
    "id": "B16",

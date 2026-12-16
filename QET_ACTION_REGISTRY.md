@@ -8,9 +8,9 @@ Data: **2026-12-16** · VoltAcademy `f389ec8` (build 0.8.0) · QElectroTech `b4e
 Fonte da verdade do VoltAcademy: constante `ACTIONS` em `simulador/comandos-eletricos.html` (exposta em `window.__va.ACTIONS`, lida no navegador pela T6-A).
 Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como texto (sala limpa, nenhum código copiado).
 
-## 1. Registro do VoltAcademy (64 ações)
+## 1. Registro do VoltAcademy (66 ações)
 
-47 ações citam um id QET. Teclas do registro (`ACTION_KEYS`): F2 → `comp.tag`, Shift+F2 → `sheet.props`, a → `sheet.insertlast`, A → `sheet.insertlast`, Insert → `sheet.picker`, Enter → `sheet.repeat`.
+49 ações citam um id QET. Teclas do registro (`ACTION_KEYS`): F2 → `comp.tag`, Shift+F2 → `sheet.props`, a → `sheet.insertlast`, A → `sheet.insertlast`, Insert → `sheet.picker`, Enter → `sheet.repeat`.
 
 | actionId | id QET de referência | Rótulo | Atalho | Contextos | Item da matriz | Estado |
 |---|---|---|---|---|---|---|
@@ -54,6 +54,8 @@ Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como te
 | `proj.nomtable` | `diagrameditor.add_nomenclature` | Inserir tabela de nomenclatura | — | sheet, tree | A15.03 | IMPLEMENTADO E TESTADO |
 | `proj.sumtable` | `diagrameditor.add_summary` | Inserir sumário das folhas | — | sheet, tree | A15.03 | IMPLEMENTADO E TESTADO |
 | `proj.bomedit` | `diagrameditor.manage_material_list` | Lista de materiais: dados manuais… | — | tree | A15.02 | IMPLEMENTADO E TESTADO |
+| `edit.repout` | `diagrameditor.place_report_outgoing` | Colocar renvoi de saída | — | sheet | A09.03 | IMPLEMENTADO E TESTADO |
+| `edit.repin` | `diagrameditor.place_report_incoming` | Colocar renvoi de entrada | — | sheet | A09.03 | IMPLEMENTADO E TESTADO |
 | `proj.symupdate` | `diagrameditor.update_elements_from_collections` | Atualizar símbolos a partir da coleção… | — | sheet | A06.07 | IMPLEMENTADO E TESTADO |
 | `sheet.termnum` | `diagrameditor.terminal_numbering` | Numerar bornes… | — | sheet | A13.05 | IMPLEMENTADO E TESTADO |
 | `comp.snapgrid` | `diagrameditor.snap_selection_to_grid` | Alinhar seleção à grade | — | comp | A11.04 | IMPLEMENTADO E TESTADO |
@@ -188,8 +190,8 @@ Cada id aponta para o item da matriz que o cobre. Ids dinâmicos (colunas/linhas
 | `diagrameditor.place_corner` | Corner | — | 9 | A09.04 | PARCIAL | — |
 | `diagrameditor.place_interruption` | Interruption point | — | 9 | A09.04 | PARCIAL | — |
 | `diagrameditor.place_plc_channel` | Place a PLC channel... | — | 9 | A09.05 | PARCIAL | — |
-| `diagrameditor.place_report_incoming` | Incoming cross-reference | — | 9 | A09.03 | PARCIAL | — |
-| `diagrameditor.place_report_outgoing` | Outgoing cross-reference | — | 9 | A09.03 | PARCIAL | — |
+| `diagrameditor.place_report_incoming` | Incoming cross-reference | — | 9 | A09.03 | IMPLEMENTADO E TESTADO | `edit.repin` |
+| `diagrameditor.place_report_outgoing` | Outgoing cross-reference | — | 9 | A09.03 | IMPLEMENTADO E TESTADO | `edit.repout` |
 | `diagrameditor.place_symbol_texts` | Place symbol texts | — | 10 | A10.01 | IMPLEMENTADO E TESTADO | — |
 | `diagrameditor.place_tee` | T-junction | — | 9 | A09.04 | PARCIAL | — |
 | `diagrameditor.place_tee_branch_left` | T-junction, double wire at the branch, from the left | — | 9 | A09.04 | PARCIAL | — |
@@ -211,7 +213,7 @@ Cada id aponta para o item da matriz que o cobre. Ids dinâmicos (colunas/linhas
 | `diagrameditor.remove_row` | Remove a row | — | 11 | A11.01 | IMPLEMENTADO E TESTADO | `sheet.delrow` |
 | `diagrameditor.repeat_last_command` | Repeat the last command | — | 18 | A03.04 | IMPLEMENTADO E TESTADO | `sheet.repeat` |
 | `diagrameditor.replace_symbols` | Replace the symbols... | — | 7 | A06.08 | AUSENTE | — |
-| `diagrameditor.reports` | Reports... | — | 9 | A09.03 | PARCIAL | — |
+| `diagrameditor.reports` | Reports... | — | 9 | A09.03 | IMPLEMENTADO E TESTADO | — |
 | `diagrameditor.reset_symbol_texts` | Lay out the symbol texts as in the symbol | — | 10 | A10.01 | IMPLEMENTADO E TESTADO | `wire.label` |
 | `diagrameditor.revision_changes` | Mark the changes of the open revision | — | 5 | A05.10 | AUSENTE | — |
 | `diagrameditor.rotate_group_selection` | Rotate the group | `Shift+Space` | 10 | A18.05 | PARCIAL | — |

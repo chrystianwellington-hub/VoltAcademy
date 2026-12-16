@@ -1,5 +1,15 @@
 # Changelog
 
+## Não publicado — Tarefa 6 · Lote 3 · L3-E: renvois de folha com ligação lógica (somente Web; branch `feature/parity-audit`)
+- **Editar › Colocar renvoi de saída / de entrada**: a entrada pega a TAG de uma saída sem par, ou ganha uma TAG nova. Cada lado mostra a referência folha.coluna do outro.
+- Renvois do QElectroTech ligados por vínculo (`<links_uuids>`) agora conduzem, numeram e são verificados juntos em todas as famílias, mesmo com rótulos diferentes. Renvoi de 2 bornes liga borne a borne.
+  - industrial.qet: renvois sem par caem de 223 para 5;
+  - affuteuse: de 34 para 0.
+- `.qet`: cabos OUT/IN saem com vínculo mútuo; renvois importados mantêm o vínculo.
+- O painel de verificação acusa um renvoi vinculado a outro que não está no projeto.
+- Limitações: renvois sem vínculo pareiam pela TAG; um cabo nativo não se liga a um renvoi QET.
+- `tests/tarefa6-l3e-renvois.test.mjs` (`npm run test:renvois`, também em `npm test`). Matriz: A09.03 implementado e testado; backlog: B15 concluída.
+
 ## Não publicado — Tarefa 6 · Lote 3 · L3-D: nomenclatura, sumário e lista de materiais editável (somente Web; branch `feature/parity-audit`)
 - **Projeto › Inserir tabela de nomenclatura** e **Inserir sumário das folhas**: tabela na folha, atualizada sozinha (TAG, descrição e local; ou folha, nome e descrição).
   - Entra num espaço livre da folha atual ou numa folha nova no fim.
