@@ -13,6 +13,7 @@ Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QE
   - Corrigido (Média): semáforo com H2/H5 desenhados duas vezes → uma lâmpada cada, dois ramos em paralelo. Corrigido (Média): referência do flip-flop não acionava KA1/KA2.
   - Decisão de linha de base: `v8-baseline.json` exemplo #12 formato `9c248929a07d7421` → `075a1721485c335b`, 66 → 67 componentes, 80 → 81 condutores; `eletrica-baseline.json` regravada — só entram 2 entradas novas (contatos extras de SA1/KT4), estados de bobinas e lâmpadas iguais aos anteriores em todas as entradas.
   - Teste: `npm run test:auditoria` (12/12, também na cadeia `npm test`).
+- V5 T4 galeria: modelo de cartucho "Compacto" (`va-compacto`, 1 linha), galeria com 8 modelos: `docs/V5_GALERIA_CARTUCHO_COMPACTO.md`.
 
 ## Tarefa 6 — auditoria e evolução da paridade funcional (em andamento, somente Web)
 - Proposta `docs/TAREFA6_PROPOSTA_PARIDADE.md` aprovada (matriz em `docs/paridade/matriz.json` + MD gerado; IMPLEMENTADO E TESTADO só com teste automatizado; elementos `f8489ab` só medidos; T6-A → T6-B → T6-C, lotes depois).

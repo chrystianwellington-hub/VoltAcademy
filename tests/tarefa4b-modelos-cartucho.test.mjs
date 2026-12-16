@@ -19,7 +19,7 @@ const loadEx = () => p.evaluate(i => { const va = window.__va; va.load(va.EXAMPL
 // ---------- galeria no novo projeto ----------
 await p.evaluate(() => window.__va.sheetDialog('new')); await p.waitForSelector('[data-smodel]');
 const g = await p.evaluate(() => [...document.querySelectorAll('[data-smodel]')].map(b => ({ id: b.dataset.smodel, on: b.getAttribute('aria-checked'), svg: !!b.querySelector('svg.smthumb'), stamp: b.querySelectorAll('svg .stamp').length, rul: b.querySelectorAll('svg .rul').length })));
-ok('G1 galeria com 7 modelos reais (miniaturas do mesmo renderizador): padrão marcado; simples sem régua/cartucho; réguas sem cartucho; os demais com cartucho', g.length === 7 && g[0].on === 'true' && g.every(x => x.svg) && g.find(x => x.id === 'simples').stamp === 0 && g.find(x => x.id === 'simples').rul === 0 && g.find(x => x.id === 'regua').stamp === 0 && g.find(x => x.id === 'regua').rul === 1 && ['padrao', 'inferior', 'lateral', 'logo', 'personalizado'].every(id => g.find(x => x.id === id).stamp === 1), g);
+ok('G1 galeria com 8 modelos reais (V5: + Compacto) (miniaturas do mesmo renderizador): padrão marcado; simples sem régua/cartucho; réguas sem cartucho; os demais com cartucho', g.length === 8 && g[0].on === 'true' && g.every(x => x.svg) && g.find(x => x.id === 'simples').stamp === 0 && g.find(x => x.id === 'simples').rul === 0 && g.find(x => x.id === 'regua').stamp === 0 && g.find(x => x.id === 'regua').rul === 1 && ['padrao', 'inferior', 'lateral', 'logo', 'personalizado'].every(id => g.find(x => x.id === id).stamp === 1), g);
 await p.click('[data-smodel="lateral"]'); await p.click('#dSave'); await p.waitForTimeout(300);
 const np = await p.evaluate(() => { const va = window.__va, d = va.doc(); return { tb: d.sheets.map(s => s.tb), box: d.sheets.map(s => s.tbBox && s.tbBox.pos), tbt: Object.keys(d.tbt || {}), tpl: va.frameSVG(d, d.sheets[0]).includes('class="stamp tpl"'), size: d.sheets[0].size, pdf: d.pdfFmt }; });
 ok('G2 criar projeto com "Cartucho lateral": todas as folhas usam o modelo, cópia do modelo no projeto, papel não escolhido', np.tb.every(t => t === 'va-lateral') && np.box.every(b => b === 'right') && np.tbt.join() === 'va-lateral' && np.tpl && np.size === 'A3' && !np.pdf, np);
@@ -33,7 +33,7 @@ const lay = await p.evaluate(() => { const va = window.__va, out = [];
     const L = va.tbLayout(T, box), sx = L.xs[L.xs.length - 1], sy = L.ys[L.ys.length - 1], mono = L.xs.every((v, i) => !i || v >= L.xs[i - 1] - 1e-9) && L.ys.every((v, i) => !i || v >= L.ys[i - 1] - 1e-9);
     out.push({ id, box, ok: Math.abs(sx - box[2]) < .01 && Math.abs(sy - box[3]) < .01 && mono }); }
   return out; });
-ok('R1 layout dos 4 modelos embutidos em 4 caixas (normal, faixa, coluna alta, minúscula): colunas e linhas preenchem a caixa exatamente, sem sobrepor', lay.every(x => x.ok), lay.filter(x => !x.ok));
+ok('R1 layout dos 5 modelos embutidos (V5: + compacto) em 4 caixas (normal, faixa, coluna alta, minúscula): colunas e linhas preenchem a caixa exatamente, sem sobrepor', lay.every(x => x.ok), lay.filter(x => !x.ok));
 const fit = await p.evaluate(() => { const va = window.__va, d = va.blankProject(), bad = [];
   d.project = 'Projeto com um nome extremamente longo para forçar o ajuste do texto dentro da célula'; d.company = 'Empresa Muito Grande de Engenharia Elétrica Ltda.';
   for (const id of Object.keys(va.TB_BUILTIN)) for (const box of [[0, 0, 680, 84], [0, 0, 300, 60], [0, 0, 240, 1100]]) {

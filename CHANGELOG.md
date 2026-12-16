@@ -7,6 +7,7 @@
 - Exemplo e aplicação "Semáforo de cruzamento" deixam de ter 21 itens fora da folha A3 (folha 521 mm).
 - Semáforo: H2 e H5 aparecem uma vez só no diagrama (antes duplicados para o modo manual).
 - Flip-flop: a demonstração passa a acionar KA1/KA2 como o circuito.
+- Modelos de folha: novo cartucho "Compacto" (uma linha: título, folha/total, revisão).
 - Auditoria de todos os exemplos, aplicações e exercícios (biblioteca, TAG, condutores, vínculos, IHM, demonstração): `docs/V5_MATRIZ_REGISTROS.md`.
 
 ## Não publicado — Aceite 07 (governança e testes, somente Web; branch `feature/parity-audit`)

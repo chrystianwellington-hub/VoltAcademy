@@ -3752,6 +3752,9 @@ const TB_BUILTIN = {
     cols: [{ w: 100, u: 't%' }], rows: [0, 28, 11, 11, 11, 11, 11, 11, 11],
     cells: [{ r: 0, c: 0, rs: 1, cs: 1, kind: 'empty', label: '', showLabel: false, value: '', ha: 'l', va: 't', fs: 12, bold: false }, TB_LOGO(1, 0), TB_CELL(2, 0, 'PROJETO', '%{projecttitle}'), TB_CELL(3, 0, 'EMPRESA', '%{company}'),
       TB_CELL(4, 0, 'TÍTULO DA FOLHA', '%{title}', { fs: 16, bold: true }), TB_CELL(5, 0, 'AUTOR', '%{author}'), TB_CELL(6, 0, 'DATA', '%{date}'), TB_CELL(7, 0, 'REVISÃO', '%{indexrev}'), TB_CELL(8, 0, 'FOLHA', '%{folio-id} / %{folio-total}', { bold: true })] },
+  'va-compacto': { name: 'Compacto', info: 'Uma linha só: título da folha, folha/total e revisão (V5).',
+    cols: [{ w: 58, u: 't%' }, { w: 24, u: 't%' }, { w: 100, u: 'r%' }], rows: [12],
+    cells: [TB_CELL(0, 0, 'TÍTULO DA FOLHA', '%{title}', { bold: true }), TB_CELL(0, 1, 'FOLHA', '%{folio-id} / %{folio-total}'), TB_CELL(0, 2, 'REV', '%{indexrev}')] },
   'va-logo': { name: 'Com logotipo', info: 'Logotipo em destaque à esquerda.',
     cols: [{ w: 32, u: 't%' }, { w: 40, u: 't%' }, { w: 100, u: 'r%' }], rows: [10, 10, 10],
     cells: [TB_LOGO(0, 0, 3), TB_CELL(0, 1, 'PROJETO', '%{projecttitle}'), TB_CELL(1, 1, 'TÍTULO DA FOLHA', '%{title}', { fs: 16, bold: true }), TB_CELL(2, 1, 'EMPRESA', '%{company}'),
@@ -3844,6 +3847,7 @@ const SHEET_MODELS = [
   { id: 'inferior', name: 'Cartucho inferior', desc: 'Faixa na largura toda, com empresa e descrição.', p: { tb: 'va-inferior', tbBox: { pos: 'bottom', w: 170, h: 25 } } },
   { id: 'lateral', name: 'Cartucho lateral', desc: 'Coluna à direita, campos empilhados.', p: { tb: 'va-lateral', tbBox: { pos: 'right', w: 60, h: 21 }, noRulV: true } },
   { id: 'logo', name: 'Com logotipo', desc: 'Logotipo em destaque no cartucho.', p: { tb: 'va-logo', tbBox: { pos: 'br', w: 200, h: 30 } } },
+  { id: 'compacto', name: 'Compacto', desc: 'Cartucho pequeno de uma linha (título, folha e revisão); mais área para o desenho.', p: { tb: 'va-compacto', tbBox: { pos: 'br', w: 120, h: 12 } } },   // V5
   { id: 'personalizado', name: 'Personalizado', desc: 'Cópia editável do padrão em grade (ajuste no Editor de cartucho).', p: { tb: 'custom', tbBox: { pos: 'br', w: 170, h: 21 } } }
 ];
 const SHEET_MODEL_KEYS = ['noRul', 'noRulH', 'noRulV', 'noStamp', 'noFrame', 'tb', 'tbBox'];

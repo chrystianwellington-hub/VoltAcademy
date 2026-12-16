@@ -49,9 +49,9 @@ ok('R4 recusa arquivo que não é modelo, XML com DOCTYPE/ENTITY, grade inválid
 // ---------- escrita e ida-e-volta ----------
 const rt = await p.evaluate(PNG => { const va = window.__va, d = { ...va.doc(), logo: 'data:image/png;base64,' + PNG }, out = {};
   const key = (t, ref) => JSON.stringify({ cols: t.cols, rows: t.rows.map((v, i) => ref.rows[i] === 0 ? 0 : v), cells: t.cells.map(c => c.kind === 'empty' || (c.kind === 'text' && !c.value.trim() && !c.label.trim()) ? [c.r, c.c, c.rs, c.cs] : c.kind === 'logo' ? [c.r, c.c, c.rs, c.cs, 'logo'] : [c.r, c.c, c.rs, c.cs, c.label, c.showLabel, c.value, c.ha, c.va, Math.round(c.fs / 2)]) });
-  for (const [id, T0] of Object.entries(va.TB_BUILTIN)) { const T = va.sanitizeTpl(va.tbNormalize(JSON.parse(JSON.stringify(T0)))), x = va.tbTitleblockFile(d, T), U = va.tbParseTitleblock(x).T; out[id] = key(T, T) === key(U, T) && /^<\?xml/.test(x) && !!U.logos; }
+  for (const [id, T0] of Object.entries(va.TB_BUILTIN)) { const T = va.sanitizeTpl(va.tbNormalize(JSON.parse(JSON.stringify(T0)))), x = va.tbTitleblockFile(d, T), U = va.tbParseTitleblock(x).T; out[id] = key(T, T) === key(U, T) && /^<\?xml/.test(x) && (!!U.logos || !T.cells.some(c => c.kind === 'logo')); }   // V5: Compacto não tem célula de logotipo
   return out; }, PNG);
-ok('W1 os 4 modelos VoltAcademy saem em .titleblock (com o logotipo do projeto embutido) e voltam com a mesma grade, textos, variáveis, alinhamento e fonte (pt inteiro); altura flexível vira fixa', Object.values(rt).every(Boolean) && Object.keys(rt).length === 4, rt);
+ok('W1 os 5 modelos VoltAcademy (V5: + Compacto, sem logotipo) saem em .titleblock (com o logotipo do projeto embutido) e voltam com a mesma grade, textos, variáveis, alinhamento e fonte (pt inteiro); altura flexível vira fixa', Object.values(rt).every(Boolean) && Object.keys(rt).length === 5, rt);
 
 // ---------- editor: abrir e exportar .titleblock ----------
 await load('personalizado');
