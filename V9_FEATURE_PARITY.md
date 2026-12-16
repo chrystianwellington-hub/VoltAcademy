@@ -17,17 +17,17 @@ Comando de geração: `npm run paridade:gerar`. O teste `tests/tarefa6-paridade.
 
 | Estado | Itens |
 |---|---|
-| IMPLEMENTADO E TESTADO | 46 |
-| PARCIAL | 44 |
+| IMPLEMENTADO E TESTADO | 47 |
+| PARCIAL | 43 |
 | AUSENTE | 21 |
 | NÃO APLICÁVEL | 6 |
 | **Total** | **117** |
 
-As 237 ações QET distintas se distribuem assim: 73 em itens implementados e testados, 98 em parciais, 46 em ausentes e 20 em não aplicáveis.
+As 237 ações QET distintas se distribuem assim: 75 em itens implementados e testados, 96 em parciais, 46 em ausentes e 20 em não aplicáveis.
 
-Lacunas de prioridade P1 (prioridades do proprietário). A atualização da coleção para `f8489ab` (L1-A), inserir o último símbolo/seletor no cursor (L1-C) e as pastas de Meus símbolos (L1-D) foram concluídas:
+Lacunas de prioridade P1 (prioridades do proprietário). A atualização da coleção para `f8489ab` (L1-A), inserir o último símbolo/seletor no cursor (L1-C) as pastas de Meus símbolos (L1-D) e os cabeçalhos fixos/limites das células (L1-E) foram concluídas:
 - **Biblioteca:** atualizar/recarregar elementos a partir da coleção.
-- **Área/grade:** passo da grade; cabeçalhos fixos e limites das células.
+- **Área/grade:** passo da grade.
 - **Cartuchos:** novo projeto a partir de um projeto-modelo.
 - **Numeração:** numeração automática de bornes.
 - **Exportação:** DXF (PNG e JPEG concluídos na fase L1-B; A17.02 segue parcial).
@@ -102,7 +102,7 @@ Novos itens V9.8 sem linha própria acima: variáveis de projeto/folha (**PARTIA
 | Explorador do projeto (árvore folhas → elementos) | **IMPLEMENTED** (V9.3) | — | Entrada "Projeto" da barra lateral, com filtro por TAG; programas CLP e HMI · **V9.8**: menu de contexto na árvore (nova, duplicar, renomear, mover, propriedades, excluir) |
 | Menu de contexto na área de desenho | **IMPLEMENTED** (V9.3) | — | Componente, fio e área vazia · **V9.8**: itens vindos do registro único `ACTIONS` (31 ações na V9.8; 32 com `comp.retag` da V9.9 — ver QET_ACTION_REGISTRY.md); menus de folha, componente, condutor e árvore do projeto |
 | Barra de status com zoom | **IMPLEMENTED** (V9.3) | — | Área ativa, simulação, diagnósticos e zoom |
-| Mira (crosshair), cabeçalhos fixos | **MISSING** | fora | |
+| Mira (crosshair), cabeçalhos fixos | **PARTIAL** (L1-E) | fora | Cabeçalhos fixos ao rolar e limites das células implementados (só na tela); mira continua ausente |
 
 ### Condutores
 | Recurso QET | Status (V9.8) | Fase | Observação |

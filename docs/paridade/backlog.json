@@ -116,7 +116,12 @@
    "fecha": true,
    "formato": "preferência de exibição local, não gravada no projeto",
    "entrega": "Opções em Exibir: manter os números das colunas e as letras das linhas visíveis na borda da área de desenho; desenhar os limites das células.",
-   "aceite": "Só na tela: não entram no SVG, no PDF nem na impressão; referências iguais; desligado por padrão."
+   "aceite": "Só na tela: não entram no SVG, no PDF nem na impressão; referências iguais; desligado por padrão.",
+   "concluida": {
+    "fase": "L1-E",
+    "data": "2026-12-16",
+    "teste": "tests/tarefa6-l1e-cabecalhos.test.mjs"
+   }
   },
   {
    "id": "B06",

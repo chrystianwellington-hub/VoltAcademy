@@ -19,7 +19,7 @@ Nenhum lote é implementado sem aprovação do proprietário.
 | B02 · Exportar a folha em PNG e JPEG ✔ concluída (L1-B) | 1 | — | alto | baixo | P | — | A17.02 (parcial) |
 | B03 · Inserir de novo o último símbolo e seletor de símbolos no cursor ✔ concluída (L1-C) | 1 | — | alto | baixo | P | — | A06.06, A03.04 |
 | B04 · Pastas do usuário: criar, renomear, excluir e mover símbolos ✔ concluída (L1-D) | 1 | — | alto | baixo | M | — | A06.04 |
-| B05 · Cabeçalhos de colunas e linhas fixos ao rolar e limites das células | 1 | P1 | médio | baixo | M | — | A11.05 |
+| B05 · Cabeçalhos de colunas e linhas fixos ao rolar e limites das células ✔ concluída (L1-E) | 1 | — | médio | baixo | M | — | A11.05 |
 | B06 · Atualizar os símbolos do projeto a partir da coleção | 2 | P1 | alto | médio | M | B01 | A06.07 |
 | B07 · Passo da grade e encaixe opcional | 2 | P1 | médio | médio | M | — | A11.03, A11.04 |
 | B08 · Novo projeto a partir de um projeto-modelo | 2 | P1 | médio | baixo | M | — | A12.05 |
@@ -87,10 +87,11 @@ Nenhum lote é implementado sem aprovação do proprietário.
 - **Aceite:** Persistência após recarregar; id do símbolo não muda; pastas antigas continuam abrindo; nada é perdido ao excluir pasta.
 - **Formato do projeto:** chave local va.qet.user.folders mantida e lida como antes; nova chave opcional va.qet.user.folderList (lista de pastas, permite pasta vazia)
 
-### B05 · Cabeçalhos de colunas e linhas fixos ao rolar e limites das células
+### B05 · Cabeçalhos de colunas e linhas fixos ao rolar e limites das células — ✔ concluída
 
-- **Itens:** A11.05 (PARCIAL) Réguas e quadro de referência
-- **Prioridade / valor / risco / esforço:** P1 / médio / baixo / M
+- **Concluída:** fase L1-E em 2026-12-16; teste `tests/tarefa6-l1e-cabecalhos.test.mjs` no `npm test`
+- **Itens:** A11.05 (IMPLEMENTADO E TESTADO) Réguas e quadro de referência
+- **Prioridade / valor / risco / esforço:** — / médio / baixo / M
 - **Depende de:** —
 - **Entrega:** Opções em Exibir: manter os números das colunas e as letras das linhas visíveis na borda da área de desenho; desenhar os limites das células.
 - **Aceite:** Só na tela: não entram no SVG, no PDF nem na impressão; referências iguais; desligado por padrão.

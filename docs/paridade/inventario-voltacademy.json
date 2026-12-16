@@ -1,13 +1,13 @@
 {
  "build": {
   "versao": "0.8.0",
-  "commit": "aa588ce"
+  "commit": "1e30fd9"
  },
  "contagem": {
   "menuGrupos": 6,
-  "menuItens": 55,
-  "acoesRegistro": 47,
-  "acoesComQet": 31,
+  "menuItens": 57,
+  "acoesRegistro": 49,
+  "acoesComQet": 33,
   "atalhos": 14,
   "funcoesIO": 45,
   "paineis": 11
@@ -225,6 +225,16 @@
     {
      "cmd": "nav",
      "rotulo": "Navegação inferior",
+     "atalho": ""
+    },
+    {
+     "cmd": "view.cellrul",
+     "rotulo": "Manter cabeçalhos visíveis",
+     "atalho": ""
+    },
+    {
+     "cmd": "view.celllines",
+     "rotulo": "Mostrar limites das células",
      "atalho": ""
     },
     {
@@ -468,6 +478,22 @@
    "id": "sheet.area",
    "qet": "",
    "rotulo": "Área de trabalho…",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "view.cellrul",
+   "qet": "diagrameditor.cell_rulers",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "view.celllines",
+   "qet": "diagrameditor.cell_lines",
    "atalho": "",
    "contextos": [
     "sheet"

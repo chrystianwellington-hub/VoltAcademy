@@ -8,9 +8,9 @@ Data: **2026-12-16** · VoltAcademy `f389ec8` (build 0.8.0) · QElectroTech `b4e
 Fonte da verdade do VoltAcademy: constante `ACTIONS` em `simulador/comandos-eletricos.html` (exposta em `window.__va.ACTIONS`, lida no navegador pela T6-A).
 Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como texto (sala limpa, nenhum código copiado).
 
-## 1. Registro do VoltAcademy (47 ações)
+## 1. Registro do VoltAcademy (49 ações)
 
-31 ações citam um id QET. Teclas do registro (`ACTION_KEYS`): F2 → `comp.tag`, Shift+F2 → `sheet.props`, a → `sheet.insertlast`, A → `sheet.insertlast`, Insert → `sheet.picker`, Enter → `sheet.repeat`.
+33 ações citam um id QET. Teclas do registro (`ACTION_KEYS`): F2 → `comp.tag`, Shift+F2 → `sheet.props`, a → `sheet.insertlast`, A → `sheet.insertlast`, Insert → `sheet.picker`, Enter → `sheet.repeat`.
 
 | actionId | id QET de referência | Rótulo | Atalho | Contextos | Item da matriz | Estado |
 |---|---|---|---|---|---|---|
@@ -31,6 +31,8 @@ Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como te
 | `sheet.model` | — | Modelo da folha… | — | sheet | A12.01 | IMPLEMENTADO E TESTADO |
 | `sheet.tbedit` | — | Editor de cartucho… | — | sheet | A12.03 | IMPLEMENTADO E TESTADO |
 | `sheet.area` | — | Área de trabalho… | — | sheet | A11.02 | IMPLEMENTADO E TESTADO |
+| `view.cellrul` | `diagrameditor.cell_rulers` | — | — | sheet | A11.05 | IMPLEMENTADO E TESTADO |
+| `view.celllines` | `diagrameditor.cell_lines` | — | — | sheet | A11.05 | IMPLEMENTADO E TESTADO |
 | `sheet.grid` | `diagrameditor.draw_grid` | — | — | sheet | A11.03 | PARCIAL |
 | `ui.insp` | — | — | Ctrl+J | sheet | A04.01 | IMPLEMENTADO E TESTADO |
 | `comp.props` | `diagrameditor.edit_selection` | Propriedades | duplo clique | comp | A18.07 | IMPLEMENTADO E TESTADO |
@@ -102,8 +104,8 @@ Cada id aponta para o item da matriz que o cobre. Ids dinâmicos (colunas/linhas
 | `diagrameditor.auto_conductor` | Automatic creation conductor (s) | — | 8 | A08.03 | PARCIAL | — |
 | `diagrameditor.bridges_join_potential` | Bridges join the circuit | — | 8 | A08.06 | AUSENTE | — |
 | `diagrameditor.cascade_windows` | Cascade | — | 4 | A04.04 | NÃO APLICÁVEL | — |
-| `diagrameditor.cell_lines` | Show cell boundaries | — | 14 | A11.05 | PARCIAL | — |
-| `diagrameditor.cell_rulers` | Keep headers visible | — | 11 | A11.05 | PARCIAL | — |
+| `diagrameditor.cell_lines` | Show cell boundaries | — | 14 | A11.05 | IMPLEMENTADO E TESTADO | `view.celllines` |
+| `diagrameditor.cell_rulers` | Keep headers visible | — | 11 | A11.05 | IMPLEMENTADO E TESTADO | `view.cellrul` |
 | `diagrameditor.center_on_cursor` | Centre on the cursor | — | 11 | A11.06 | PARCIAL | — |
 | `diagrameditor.check_device_types` | Check device types... | — | 7 | A05.08 | PARCIAL | — |
 | `diagrameditor.check_open_wire_ends` | Check open wire ends... | — | 16 | A05.08 | PARCIAL | — |

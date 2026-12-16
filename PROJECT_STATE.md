@@ -1,6 +1,6 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QElectroTech × VoltAcademy, fases T6-A (inventário), T6-B (matriz canônica) e T6-C (backlog) L1-A (coleção `f8489ab`), L1-B (imagem PNG/JPEG), L1-C (inserir o último/seletor/repetir) e L1-D (pastas de Meus símbolos) concluídas na branch `feature/parity-audit`, aguardando aprovação da fase L1-E**. Em `main` (`a139440`, PR #1): Etapa 1, Tarefas 3, 4 e 5 mescladas. Android suspenso por decisão do proprietário (entregas só Web).
+Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QElectroTech × VoltAcademy, fases T6-A (inventário), T6-B (matriz canônica) e T6-C (backlog) L1-A (coleção `f8489ab`), L1-B (imagem PNG/JPEG), L1-C (inserir o último/seletor/repetir), L1-D (pastas de Meus símbolos) e L1-E (cabeçalhos fixos/limites das células) concluídas na branch `feature/parity-audit` — **Lote 1 completo (B01–B05)**, aguardando aprovação para o Lote 2 (B06–B09)**. Em `main` (`a139440`, PR #1): Etapa 1, Tarefas 3, 4 e 5 mescladas. Android suspenso por decisão do proprietário (entregas só Web).
 
 ## Tarefa 6 — auditoria e evolução da paridade funcional (em andamento, somente Web)
 - Proposta `docs/TAREFA6_PROPOSTA_PARIDADE.md` aprovada (matriz em `docs/paridade/matriz.json` + MD gerado; IMPLEMENTADO E TESTADO só com teste automatizado; elementos `f8489ab` só medidos; T6-A → T6-B → T6-C, lotes depois).
@@ -35,6 +35,13 @@ Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QE
   - Cinco ações novas no registro (`usym.*`, `ufolder.*`). Inventário regenerado (47 ações).
   - Matriz: A06.04 → IMPLEMENTADO E TESTADO (46/44/21/6); B04 concluída.
   - Teste: `npm run test:pastas` (9/9, também na cadeia `npm test`).
+- Lote 1 · L1-E (B05, cabeçalhos fixos e limites das células): `docs/TAREFA6_LOTE1_E_CABECALHOS.md`.
+  - Exibir › "Manter cabeçalhos visíveis": faixas fixas com os números das colunas e as letras das linhas quando a régua sai da tela.
+  - Exibir › "Mostrar limites das células": linhas tracejadas nas divisões.
+  - Só na tela, como preferência local (`va.ws.prefs`); nada muda no projeto, SVG, PDF, imagem ou impressão.
+  - Ações `view.cellrul`/`view.celllines` (ids QET `cell_rulers`/`cell_lines`). Inventário regenerado (49 ações).
+  - Matriz: A11.05 → IMPLEMENTADO E TESTADO (47/43/21/6); B05 concluída.
+  - Teste: `npm run test:cabecalhos` (8/8, também na cadeia `npm test`).
 
 ## Tarefas 3 e 4 — área de trabalho, papel, modelos e cartucho (concluídas; mescladas em `main` pelo PR #1)
 - Plano: `docs/TAREFA3_PROPOSTA_AREA_E_PAPEL.md` e `docs/TAREFA4_PLANO_MODELOS_E_CARTUCHO.md`. Ordem: T3-1 → T4-A → T4-B → T4-C → T4-D → T4-E → T3-3/T3-4.

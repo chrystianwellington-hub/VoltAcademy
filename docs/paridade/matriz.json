@@ -1904,8 +1904,8 @@
    "qet": "Cabeçalhos de colunas/linhas; manter cabeçalhos visíveis; mostrar limites das células.",
    "entradas": "—",
    "esperado": "Réguas ocultáveis por eixo; moldura",
-   "atalhosVA": "—",
-   "estado": "PARCIAL",
+   "atalhosVA": "Exibir › Manter cabeçalhos visíveis · Exibir › Mostrar limites das células (também no menu de contexto da folha)",
+   "estado": "IMPLEMENTADO E TESTADO",
    "evidencia": [
     {
      "arquivo": "tests/tarefa4a-grade-cartucho.test.mjs",
@@ -1914,19 +1914,45 @@
     {
      "arquivo": "tests/tarefa4a-grade-cartucho.test.mjs",
      "teste": "R4 moldura oculta"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1e-cabecalhos.test.mjs",
+     "teste": "E2 \"Mostrar limites das células\" desenha"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1e-cabecalhos.test.mjs",
+     "teste": "E3 \"Manter cabeçalhos visíveis\""
+    },
+    {
+     "arquivo": "tests/tarefa6-l1e-cabecalhos.test.mjs",
+     "teste": "E4 ao rolar a folha as faixas continuam"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1e-cabecalhos.test.mjs",
+     "teste": "E5 só na tela"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1e-cabecalhos.test.mjs",
+     "teste": "E6 ações view.cellrul/view.celllines"
     }
    ],
-   "limitacoes": "Sem cabeçalhos fixos ao rolar e sem linhas de limite das células.",
+   "limitacoes": "Preferência de exibição deste navegador (vale para todas as folhas), não gravada no projeto; as faixas fixas usam a numeração da moldura (colunas 1…n, linhas A…), aparecem só quando a régua da folha sai da área de desenho e respeitam a régua oculta por eixo.",
    "codigo": [
-    "sheetZones"
+    "sheetZones",
+    "cellLinesSVG",
+    "stickyRulSVG",
+    "viewPref"
    ],
    "risco": "baixo",
-   "prioridade": "P1",
+   "prioridade": "—",
    "qetAcoes": [
     "diagrameditor.cell_rulers",
     "diagrameditor.cell_lines"
    ],
-   "vaAcoes": []
+   "vaAcoes": [
+    "view.cellrul",
+    "view.celllines"
+   ]
   },
   {
    "id": "A11.06",

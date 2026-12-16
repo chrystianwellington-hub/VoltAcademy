@@ -13,8 +13,8 @@
 
 | Estado | Itens | Ações QET mapeadas |
 |---|---|---|
-| IMPLEMENTADO E TESTADO | 46 | 73 |
-| PARCIAL | 44 | 98 |
+| IMPLEMENTADO E TESTADO | 47 | 75 |
+| PARCIAL | 43 | 96 |
 | AUSENTE | 21 | 46 |
 | NÃO APLICÁVEL | 6 | 20 |
 | **Total** | **117** | **237** |
@@ -35,7 +35,7 @@
 | 8 | Condutores, roteamento, alças, estilo, cor, função, potencial e cabos | 6 | 2 | 3 | 1 | 0 |
 | 9 | Referências cruzadas e renvois | 6 | 1 | 4 | 1 | 0 |
 | 10 | Textos estáticos/dinâmicos, variáveis e grupos | 8 | 2 | 3 | 3 | 0 |
-| 11 | Grade, linhas/colunas, régua, dimensões e molduras | 9 | 2 | 5 | 2 | 0 |
+| 11 | Grade, linhas/colunas, régua, dimensões e molduras | 9 | 3 | 4 | 2 | 0 |
 | 12 | Cartuchos e editor de modelos | 5 | 4 | 1 | 0 | 0 |
 | 13 | Numeração automática e regras | 5 | 4 | 0 | 1 | 0 |
 | 14 | Formas, imagens, tabelas e anotações | 4 | 1 | 1 | 2 | 0 |
@@ -50,7 +50,6 @@
 |---|---|---|---|
 | A06.07 | Atualizar e recarregar elementos a partir da coleção | AUSENTE | médio |
 | A11.03 | Grade de desenho e passo da grade | PARCIAL | baixo |
-| A11.05 | Réguas e quadro de referência | PARCIAL | baixo |
 | A12.05 | Novo projeto a partir de modelo | PARCIAL | baixo |
 | A13.05 | Numeração automática de bornes | AUSENTE | médio |
 | A17.02 | Exportar imagem (SVG, PNG, JPEG, DXF) | PARCIAL | baixo |
@@ -921,7 +920,7 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 | A11.02 | Área de trabalho (célula e grade sem papel) | IMPLEMENTADO E TESTADO | — | baixo | — |
 | A11.03 | Grade de desenho e passo da grade | PARCIAL | P1 | baixo | `d.draw_grid` `d.grid_step_fine` `d.grid_step_medium` `d.grid_step_coarse` |
 | A11.04 | Encaixe na grade | PARCIAL | P2 | baixo | `d.grid_snap` `d.snap_selection_to_grid` |
-| A11.05 | Réguas e quadro de referência | PARCIAL | P1 | baixo | `d.cell_rulers` `d.cell_lines` |
+| A11.05 | Réguas e quadro de referência | IMPLEMENTADO E TESTADO | — | baixo | `d.cell_rulers` `d.cell_lines` |
 | A11.06 | Zoom e enquadramento | PARCIAL | P2 | baixo | `d.zoom_in` `d.zoom_out` `d.zoom_fit` `d.zoom_content` `d.zoom_reset` `d.center_on_cursor` |
 | A11.07 | Guias | PARCIAL | P3 | baixo | `d.draw_guides` |
 | A11.08 | Cotas (linear e em cadeia) | AUSENTE | P3 | baixo | `d.add_dimension_linear` `d.add_dimension_chain` |
@@ -977,15 +976,15 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 
 ### A11.05 · Réguas e quadro de referência
 
-- **Estado:** PARCIAL
+- **Estado:** IMPLEMENTADO E TESTADO
 - **QET observado:** Cabeçalhos de colunas/linhas; manter cabeçalhos visíveis; mostrar limites das células.
 - **Entradas/pré-condições:** —
 - **Resultado esperado:** Réguas ocultáveis por eixo; moldura
-- **Atalhos:** QET — · VoltAcademy —
-- **Evidência:** `tests/tarefa4a-grade-cartucho.test.mjs` › “R1 ocultar só a régua horizontal”; `tests/tarefa4a-grade-cartucho.test.mjs` › “R4 moldura oculta”
-- **Limitações:** Sem cabeçalhos fixos ao rolar e sem linhas de limite das células.
-- **Código:** `sheetZones`
-- **Risco / prioridade:** baixo / P1
+- **Atalhos:** QET — · VoltAcademy Exibir › Manter cabeçalhos visíveis · Exibir › Mostrar limites das células (também no menu de contexto da folha)
+- **Evidência:** `tests/tarefa4a-grade-cartucho.test.mjs` › “R1 ocultar só a régua horizontal”; `tests/tarefa4a-grade-cartucho.test.mjs` › “R4 moldura oculta”; `tests/tarefa6-l1e-cabecalhos.test.mjs` › “E2 "Mostrar limites das células" desenha”; `tests/tarefa6-l1e-cabecalhos.test.mjs` › “E3 "Manter cabeçalhos visíveis"”; `tests/tarefa6-l1e-cabecalhos.test.mjs` › “E4 ao rolar a folha as faixas continuam”; `tests/tarefa6-l1e-cabecalhos.test.mjs` › “E5 só na tela”; `tests/tarefa6-l1e-cabecalhos.test.mjs` › “E6 ações view.cellrul/view.celllines”
+- **Limitações:** Preferência de exibição deste navegador (vale para todas as folhas), não gravada no projeto; as faixas fixas usam a numeração da moldura (colunas 1…n, linhas A…), aparecem só quando a régua da folha sai da área de desenho e respeitam a régua oculta por eixo.
+- **Código:** `sheetZones`, `cellLinesSVG`, `stickyRulSVG`, `viewPref` · ações `view.cellrul`, `view.celllines`
+- **Risco / prioridade:** baixo / —
 
 ### A11.06 · Zoom e enquadramento
 

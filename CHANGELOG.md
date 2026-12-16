@@ -1,5 +1,13 @@
 # Changelog
 
+## Não publicado — Tarefa 6 · Lote 1 · L1-E: cabeçalhos fixos e limites das células (somente Web; branch `feature/parity-audit`)
+- Menu **Exibir** (e menu de contexto da folha) ganhou duas opções, desligadas por padrão:
+  - **Manter cabeçalhos visíveis:** quando a régua da folha sai da área de desenho, faixas na borda repetem os números das colunas e as letras das linhas, alinhados e acompanhando zoom e rolagem;
+  - **Mostrar limites das células:** linhas tracejadas em cada divisão de coluna e de linha.
+- Só na tela: não entram no projeto, no SVG, no PDF, na imagem nem na impressão; as referências não mudam. É uma preferência deste navegador (`va.ws.prefs`).
+- Duas ações novas no registro (ids QET `cell_rulers`, `cell_lines`). Inventário `docs/paridade/` regenerado (49 ações).
+- `tests/tarefa6-l1e-cabecalhos.test.mjs` (`npm run test:cabecalhos`, também em `npm test`). Matriz: A11.05 implementado e testado; backlog: B05 concluída.
+
 ## Não publicado — Tarefa 6 · Lote 1 · L1-D: pastas de Meus símbolos (somente Web; branch `feature/parity-audit`)
 - Na aba **Meus símbolos** da Biblioteca:
   - criar pasta (botão "+ Nova pasta"; a pasta pode ficar vazia);
