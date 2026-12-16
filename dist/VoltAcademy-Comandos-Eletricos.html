@@ -10740,7 +10740,10 @@ ApplicationRegistry.register({
     { id: 'KA2', tag: 'KA2', kind: 'relay', name: 'Relé auxiliar de desligar (opcional)' }, { id: 'H1', tag: 'H1', kind: 'lamp', name: 'Sinalizador da carga', color: LAMP.amarelo }],
   needs: ['S1', 'K1'], physicalParameters: {}, initialConditions: {}, controls: [],
   demonstrationSequence: { len: 14, script: [{ at: 1, do: 'press', dev: 'S1', say: '1º pulso: a carga liga.' }, { at: 3.5, do: 'press', dev: 'S1', say: '2º pulso: a carga desliga.' }, { at: 6, do: 'press', dev: 'S1', say: '3º pulso: liga de novo.' }, { at: 8.5, do: 'press', dev: 'S1', dur: 3, say: 'Segurando S1, a carga não fica alternando.' }] },
-  reference(inp, sens, mem) { if (inp.press.S1 && !mem.was) mem.k = !mem.k; mem.was = !!inp.press.S1; return { S1: !!inp.press.S1, K1: !!mem.k, KA1: false, KA2: false, H1: !!mem.k }; },
+  reference(inp, sens, mem) {   // V5: mesma lógica de relés do gabarito (KA1/KA2 energizam enquanto S1 está pressionado), não só a carga
+    const s = !!inp.press.S1; let k = !!mem.k, a = !!mem.a, b = !!mem.b;
+    for (let i = 0; i < 4; i++) { const a2 = s && ((!k && !b) || a), b2 = s && ((k && !a) || b), k2 = a2 || (k && !b2); if (a2 === a && b2 === b && k2 === k) break; a = a2; b = b2; k = k2; }
+    mem.k = k; mem.a = a; mem.b = b; return { S1: s, K1: k, KA1: a, KA2: b, H1: k }; },
   exampleProjectReference() { const B = appBuilder('Flip-flop com um botão', ['Comando']);
     B.ladder([[['botao_na', 'S1'], { par: [[['contato_nf', 'K1'], ['contato_nf', 'KA2']], [['contato_na', 'KA1']]] }, ['bobina', 'KA1']],
       [['botao_na', 'S1'], { par: [[['contato_na', 'K1'], ['contato_nf', 'KA1']], [['contato_na', 'KA2']]] }, ['bobina', 'KA2']],
@@ -10789,10 +10792,9 @@ ApplicationRegistry.register({
   exampleProjectReference() { const B = appBuilder('Semáforo de cruzamento (2 grupos)', ['Comando']);
     B.ladder([[['emergencia', 'SE1'], ['botao_nf', 'S0'], { par: [[['botao_na', 'S1']], [['contato_na', 'K1']]] }, ['bobina', 'K1']],
       [['contato_na', 'K1'], { name: 'E' }, ['seletora', 'SA1'], { name: 'AU' }, ['temp_nf', 'KT6'], ['temporizador', 'KT1', { preset: 4 }]], [['temp_na', 'KT1'], ['temporizador', 'KT2', { preset: 2 }]], [['temp_na', 'KT2'], ['temporizador', 'KT3', { preset: 4 }]], [['temp_na', 'KT3'], ['temporizador', 'KT6', { preset: 2 }]],
-      { from: 'AU', items: [['temp_nf', 'KT1'], ['temp_nf', 'KT2'], ['sinaleiro', 'H3', { color: 'verde' }]] }, [['temp_na', 'KT1'], ['temp_nf', 'KT2'], ['sinaleiro', 'H2', { color: 'amarelo' }]], [['temp_na', 'KT2'], ['sinaleiro', 'H1', { color: 'vermelho' }]],
-      { from: 'AU', items: [['temp_nf', 'KT2'], ['sinaleiro', 'H4', { color: 'vermelho' }]] }, [['temp_nf', 'KT3'], ['temp_na', 'KT2'], ['sinaleiro', 'H6', { color: 'verde' }]], [['temp_na', 'KT3'], ['temp_nf', 'KT6'], ['sinaleiro', 'H5', { color: 'amarelo' }]],
-      { from: 'E', items: [['seletora_nf', 'SA1'], { name: 'MA' }, ['temp_nf', 'KT5'], ['temporizador', 'KT4', { preset: .5 }]] }, [['temp_na', 'KT4'], ['temporizador', 'KT5', { preset: .5 }]],
-      { from: 'MA', items: [['temp_nf', 'KT4'], { name: 'FL' }, ['sinaleiro', 'H2', { color: 'amarelo' }]] }, { from: 'FL', items: [['sinaleiro', 'H5', { color: 'amarelo' }]] }], { dx: 96, gap: 22 });
+      { from: 'AU', items: [['temp_nf', 'KT1'], ['temp_nf', 'KT2'], ['sinaleiro', 'H3', { color: 'verde' }]] }, [{ par: [[['temp_na', 'KT1'], ['temp_nf', 'KT2']], [['contato_na', 'K1'], ['seletora_nf', 'SA1'], ['temp_nf', 'KT4']]] }, ['sinaleiro', 'H2', { color: 'amarelo' }]], [['temp_na', 'KT2'], ['sinaleiro', 'H1', { color: 'vermelho' }]],
+      { from: 'AU', items: [['temp_nf', 'KT2'], ['sinaleiro', 'H4', { color: 'vermelho' }]] }, [['temp_nf', 'KT3'], ['temp_na', 'KT2'], ['sinaleiro', 'H6', { color: 'verde' }]], [{ par: [[['temp_na', 'KT3'], ['temp_nf', 'KT6']], [['contato_na', 'K1'], ['seletora_nf', 'SA1'], ['temp_nf', 'KT4']]] }, ['sinaleiro', 'H5', { color: 'amarelo' }]],
+      { from: 'E', items: [['seletora_nf', 'SA1'], ['temp_nf', 'KT5'], ['temporizador', 'KT4', { preset: .5 }]] }, [['temp_na', 'KT4'], ['temporizador', 'KT5', { preset: .5 }]]], { dx: 96, gap: 22 });   // V5: H2 e H5 desenhados uma vez só (OU automático/manual em paralelo), sem lâmpada duplicada
     return finishExample(this, B.d); },
   exerciseRequirements: [
     { id: 'R1', text: 'S1 liga o semáforo (K1 com selo) e S0 desliga; desligado, todas as cores das duas vias apagam.', tests: ['TR5'], hints: ['K1 é a memória de "semáforo ligado": S1 em paralelo com o contato NA de K1, S0 NF em série.', 'Alimente todo o resto a partir de um contato NA de K1.'] },

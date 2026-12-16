@@ -36,6 +36,7 @@ A imagem do escopo mostrava o semáforo de cruzamento com o aviso "21 item(ns) f
 ## 4. Resultado nos registros
 
 - **Semáforo de cruzamento** (exemplo, aplicação e exercício): A3 paisagem 420 mm → **521,3 × 297 mm** (+3 colunas, `xc: 3`). Mesmas células, mesma escala, mesmas coordenadas; viewBox do SVG/PDF acompanha. Nenhum item fora da moldura nem sob o carimbo.
+- Depois da correção V5-3 (H2/H5 uma vez só, ramos em paralelo) o desenho ficou mais largo e a folha do semáforo passa a **555 × 297 mm** (+4 colunas, `xc: 4`), ainda sem mover nenhum componente. As capturas abaixo são da versão final.
 - Os outros 72 registros não mudam (teste F8: projeto que já cabe fica byte a byte igual).
 
 | Antes (sem ajuste) | Depois |

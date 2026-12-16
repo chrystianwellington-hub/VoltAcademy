@@ -9,6 +9,10 @@ Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QE
   - Inventário: 27 exemplos + 23 aplicações + 23 exercícios (113 folhas). Só o semáforo de cruzamento transbordava (21 itens fora da A3): passa de 420 mm para 521 mm (+3 colunas), mesmas coordenadas.
   - Decisão de linha de base: `tests/baseline/v8-baseline.json` — só o hash de formato do exemplo #12 (semáforo) muda (`b3338b461834df24` → `9c248929a07d7421`), porque a folha agora grava `xc: 3`. Teste C1 da Etapa 1 aceita a ampliação somente para quem transbordava e sem mover componentes.
   - Teste: `npm run test:ajuste` (17/17, também na cadeia `npm test`).
+- V5-3 auditoria IHM/TAG/animação em todos os registros: `docs/V5_AUDITORIA_IHM_TAG_ANIMACAO.md`, matriz `docs/V5_MATRIZ_REGISTROS.md`.
+  - Corrigido (Média): semáforo com H2/H5 desenhados duas vezes → uma lâmpada cada, dois ramos em paralelo. Corrigido (Média): referência do flip-flop não acionava KA1/KA2.
+  - Decisão de linha de base: `v8-baseline.json` exemplo #12 formato `9c248929a07d7421` → `075a1721485c335b`, 66 → 67 componentes, 80 → 81 condutores; `eletrica-baseline.json` regravada — só entram 2 entradas novas (contatos extras de SA1/KT4), estados de bobinas e lâmpadas iguais aos anteriores em todas as entradas.
+  - Teste: `npm run test:auditoria` (12/12, também na cadeia `npm test`).
 
 ## Tarefa 6 — auditoria e evolução da paridade funcional (em andamento, somente Web)
 - Proposta `docs/TAREFA6_PROPOSTA_PARIDADE.md` aprovada (matriz em `docs/paridade/matriz.json` + MD gerado; IMPLEMENTADO E TESTADO só com teste automatizado; elementos `f8489ab` só medidos; T6-A → T6-B → T6-C, lotes depois).

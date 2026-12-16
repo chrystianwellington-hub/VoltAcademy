@@ -344,9 +344,9 @@
    "lamps": []
   },
   "Semáforo de cruzamento (2 grupos) com modo manual e emergência#12": {
-   "format": "9c248929a07d7421",
-   "comps": 66,
-   "wires": 80,
+   "format": "075a1721485c335b",
+   "comps": 67,
+   "wires": 81,
    "coils": [],
    "lamps": []
   },

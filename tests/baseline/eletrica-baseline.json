@@ -1424,6 +1424,52 @@
      }
     },
     {
+     "tag": "SA1",
+     "type": "seletora_nf",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
+     "tag": "SA1",
+     "type": "seletora_nf",
+     "kind": "toggle",
+     "on": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     },
+     "off": {
+      "coils": [],
+      "lamps": [],
+      "timers": [],
+      "motors": [],
+      "faults": [],
+      "short": false,
+      "running": true
+     }
+    },
+    {
      "tag": "SE1",
      "type": "emergencia",
      "kind": "toggle",
