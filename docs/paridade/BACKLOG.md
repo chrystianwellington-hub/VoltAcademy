@@ -27,7 +27,7 @@ Nenhum lote é implementado sem aprovação do proprietário.
 | B10 · Exportar a folha em DXF | 3 | P1 | médio | médio | G | B02 | A17.02 |
 | B11 · Textos dinâmicos e variáveis desenhados no diagrama | 3 | P2 | alto | médio | M | — | A10.02, A10.08 |
 | B12 · Condutores: desenhar bicolor e estilo de traço do QET ✔ concluída (L3-A) | 3 | — | médio | baixo | P | — | A08.02 |
-| B13 · Painel de verificação do projeto | 3 | P2 | alto | médio | M | — | A05.08 |
+| B13 · Painel de verificação do projeto ✔ concluída (L3-B) | 3 | — | alto | médio | M | — | A05.08 |
 | B14 · Nomenclatura, sumário e lista de materiais editável | 3 | P2 | médio | médio | M | — | A15.03, A15.02 |
 | B15 · Renvois de folio do QET com ligação lógica | 3 | P2 | médio | médio | M | — | A09.03 |
 | B16 · Registro único completo: todos os comandos e atalhos pelo registro | 4 | P2 | médio | médio | M | — | A02.01, A03.01, A11.06 |
@@ -171,10 +171,11 @@ Nenhum lote é implementado sem aprovação do proprietário.
 - **Aceite:** Desenho, SVG e PDF iguais; ida e volta .qet sem perda; cores semânticas da simulação continuam por cima.
 - **Formato do projeto:** sem mudança no formato do projeto
 
-### B13 · Painel de verificação do projeto
+### B13 · Painel de verificação do projeto — ✔ concluída
 
-- **Itens:** A05.08 (PARCIAL) Verificação do projeto
-- **Prioridade / valor / risco / esforço:** P2 / alto / médio / M
+- **Concluída:** fase L3-B em 2026-12-16; teste `tests/tarefa6-l3b-verificar.test.mjs` no `npm test`
+- **Itens:** A05.08 (IMPLEMENTADO E TESTADO) Verificação do projeto
+- **Prioridade / valor / risco / esforço:** — / alto / médio / M
 - **Depende de:** —
 - **Entrega:** Painel único com TAGs duplicadas, fios abertos/renvois sem par, bornes sem condutor, pontos sem número e problemas elétricos; clicar leva ao item.
 - **Aceite:** Cada categoria com caso de teste; nada alterado automaticamente.

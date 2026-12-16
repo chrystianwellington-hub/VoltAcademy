@@ -8,9 +8,9 @@ Data: **2026-12-16** · VoltAcademy `f389ec8` (build 0.8.0) · QElectroTech `b4e
 Fonte da verdade do VoltAcademy: constante `ACTIONS` em `simulador/comandos-eletricos.html` (exposta em `window.__va.ACTIONS`, lida no navegador pela T6-A).
 Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como texto (sala limpa, nenhum código copiado).
 
-## 1. Registro do VoltAcademy (56 ações)
+## 1. Registro do VoltAcademy (60 ações)
 
-40 ações citam um id QET. Teclas do registro (`ACTION_KEYS`): F2 → `comp.tag`, Shift+F2 → `sheet.props`, a → `sheet.insertlast`, A → `sheet.insertlast`, Insert → `sheet.picker`, Enter → `sheet.repeat`.
+44 ações citam um id QET. Teclas do registro (`ACTION_KEYS`): F2 → `comp.tag`, Shift+F2 → `sheet.props`, a → `sheet.insertlast`, A → `sheet.insertlast`, Insert → `sheet.picker`, Enter → `sheet.repeat`.
 
 | actionId | id QET de referência | Rótulo | Atalho | Contextos | Item da matriz | Estado |
 |---|---|---|---|---|---|---|
@@ -46,6 +46,10 @@ Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como te
 | `comp.xref` | `diagrameditor.jump_to_element` | Ir para referência cruzada | — | comp | A09.01 | IMPLEMENTADO E TESTADO |
 | `comp.retag` | — | Trocar TAG genérica pelo prefixo da função | — | comp | A10.01 | IMPLEMENTADO E TESTADO |
 | `comp.rotate` | `diagrameditor.rotate_selection` | Girar 90° | R | comp | A18.05 | PARCIAL |
+| `proj.check` | `diagrameditor.check_project` | Verificar projeto… | — | sheet, tree | A05.08 | IMPLEMENTADO E TESTADO |
+| `proj.checkopen` | `diagrameditor.check_open_wire_ends` | Verificar pontas de condutor abertas… | — | tree | A05.08 | IMPLEMENTADO E TESTADO |
+| `proj.checkdup` | `diagrameditor.find_duplicate_labels` | Procurar TAGs duplicadas… | — | tree | A05.08 | IMPLEMENTADO E TESTADO |
+| `proj.checkpot` | `diagrameditor.check_potential_types` | Verificar cores de potencial… | — | tree | A05.08 | IMPLEMENTADO E TESTADO |
 | `proj.symupdate` | `diagrameditor.update_elements_from_collections` | Atualizar símbolos a partir da coleção… | — | sheet | A06.07 | IMPLEMENTADO E TESTADO |
 | `sheet.termnum` | `diagrameditor.terminal_numbering` | Numerar bornes… | — | sheet | A13.05 | IMPLEMENTADO E TESTADO |
 | `comp.snapgrid` | `diagrameditor.snap_selection_to_grid` | Alinhar seleção à grade | — | comp | A11.04 | IMPLEMENTADO E TESTADO |
@@ -114,10 +118,10 @@ Cada id aponta para o item da matriz que o cobre. Ids dinâmicos (colunas/linhas
 | `diagrameditor.cell_lines` | Show cell boundaries | — | 14 | A11.05 | IMPLEMENTADO E TESTADO | `view.celllines` |
 | `diagrameditor.cell_rulers` | Keep headers visible | — | 11 | A11.05 | IMPLEMENTADO E TESTADO | `view.cellrul` |
 | `diagrameditor.center_on_cursor` | Centre on the cursor | — | 11 | A11.06 | PARCIAL | — |
-| `diagrameditor.check_device_types` | Check device types... | — | 7 | A05.08 | PARCIAL | — |
-| `diagrameditor.check_open_wire_ends` | Check open wire ends... | — | 16 | A05.08 | PARCIAL | — |
-| `diagrameditor.check_potential_types` | Check potential types... | — | 8 | A05.08 | PARCIAL | — |
-| `diagrameditor.check_project` | Check project | — | 5 | A05.08 | PARCIAL | — |
+| `diagrameditor.check_device_types` | Check device types... | — | 7 | A05.08 | IMPLEMENTADO E TESTADO | — |
+| `diagrameditor.check_open_wire_ends` | Check open wire ends... | — | 16 | A05.08 | IMPLEMENTADO E TESTADO | `proj.checkopen` |
+| `diagrameditor.check_potential_types` | Check potential types... | — | 8 | A05.08 | IMPLEMENTADO E TESTADO | `proj.checkpot` |
+| `diagrameditor.check_project` | Check project | — | 5 | A05.08 | IMPLEMENTADO E TESTADO | `proj.check` |
 | `diagrameditor.clean_project` | Clean project | — | 5 | A05.09 | PARCIAL | — |
 | `diagrameditor.close_file` | Close | `padrão:Close` | 5 | A05.05 | PARCIAL | — |
 | `diagrameditor.command_search` | Search for a command… | `Ctrl+Shift+M` | 18 | A03.03 | AUSENTE | — |
@@ -146,7 +150,7 @@ Cada id aponta para o item da matriz que o cobre. Ids dinâmicos (colunas/linhas
 | `diagrameditor.export_to_pdf` | Export in pdf | — | 17 | A17.01 | IMPLEMENTADO E TESTADO | — |
 | `diagrameditor.export_wiring_list` | Export the wiring diagram | — | 16 | A15.01 | IMPLEMENTADO E TESTADO | — |
 | `diagrameditor.find` | Search / Replace | `padrão:Find` | 18 | A18.08 | PARCIAL | — |
-| `diagrameditor.find_duplicate_labels` | Find duplicate signals and components... | — | 10 | A05.08 | PARCIAL | — |
+| `diagrameditor.find_duplicate_labels` | Find duplicate signals and components... | — | 10 | A05.08 | IMPLEMENTADO E TESTADO | `proj.checkdup` |
 | `diagrameditor.find_element` | Find in the panel | — | 7 | A06.03 | IMPLEMENTADO E TESTADO | — |
 | `diagrameditor.fold_left_docks` | (sem rótulo na fonte) | `Ctrl+Shift+F5` | 4 | A04.01 | IMPLEMENTADO E TESTADO | — |
 | `diagrameditor.fold_right_docks` | (sem rótulo na fonte) | `Ctrl+F5` | 4 | A04.01 | IMPLEMENTADO E TESTADO | — |

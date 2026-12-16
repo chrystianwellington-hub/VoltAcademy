@@ -524,8 +524,8 @@
    "qet": "Verificar projeto (todas as verificações num painel), TAGs/sinais duplicados, fios abertos, tipos de potencial, tipos de dispositivo.",
    "entradas": "—",
    "esperado": "Lista navegável de achados por categoria",
-   "atalhosVA": "—",
-   "estado": "PARCIAL",
+   "atalhosVA": "Projeto › Verificar projeto…",
+   "estado": "IMPLEMENTADO E TESTADO",
    "evidencia": [
     {
      "arquivo": "tests/simulacao.test.mjs",
@@ -534,10 +534,20 @@
     {
      "arquivo": "tests/simulacao.test.mjs",
      "teste": "V9.4 .qet: relatório conta o que não foi importado"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3b-verificar.test.mjs",
+     "teste": "V2 cada categoria encontra o seu caso"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3b-verificar.test.mjs",
+     "teste": "V6 clicar no achado"
     }
    ],
-   "limitacoes": "Verificações próprias (elétrica, CLP, TAG duplicada, borne sem condutor) no monitor e no diálogo de integração; sem painel único de verificação, sem tipos de potencial/dispositivo e sem lista de fios abertos no estilo QET.",
+   "limitacoes": "Painel único (Projeto › Verificar projeto…) com 8 categorias, posição folha.coluna+linha e navegação até o item; fios abertos, TAGs duplicadas e cores de potencial também abrem filtrados. Sem a verificação de \"tipos de dispositivo\" do QET (o VoltAcademy não tem esse cadastro); \"tipos de potencial\" corresponde às cores normalizadas (PE verde, neutro azul).",
    "codigo": [
+    "vpCheck",
+    "vpDialog",
     "v95CheckDialog",
     "sheetIssues"
    ],
@@ -550,7 +560,12 @@
     "diagrameditor.check_potential_types",
     "diagrameditor.check_device_types"
    ],
-   "vaAcoes": []
+   "vaAcoes": [
+    "proj.check",
+    "proj.checkopen",
+    "proj.checkdup",
+    "proj.checkpot"
+   ]
   },
   {
    "id": "A05.09",

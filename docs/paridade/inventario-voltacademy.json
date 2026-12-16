@@ -1,13 +1,13 @@
 {
  "build": {
   "versao": "0.8.0",
-  "commit": "0bc9cf4"
+  "commit": "29fb482"
  },
  "contagem": {
   "menuGrupos": 6,
-  "menuItens": 64,
-  "acoesRegistro": 56,
-  "acoesComQet": 40,
+  "menuItens": 65,
+  "acoesRegistro": 60,
+  "acoesComQet": 44,
   "atalhos": 15,
   "funcoesIO": 45,
   "paineis": 11
@@ -75,6 +75,11 @@
     {
      "cmd": "proj.symupdate",
      "rotulo": "Atualizar símbolos a partir da coleção…",
+     "atalho": ""
+    },
+    {
+     "cmd": "proj.check",
+     "rotulo": "Verificar projeto…",
      "atalho": ""
     },
     {
@@ -646,6 +651,43 @@
    "atalho": "R",
    "contextos": [
     "comp"
+   ]
+  },
+  {
+   "id": "proj.check",
+   "qet": "diagrameditor.check_project",
+   "rotulo": "Verificar projeto…",
+   "atalho": "",
+   "contextos": [
+    "sheet",
+    "tree"
+   ]
+  },
+  {
+   "id": "proj.checkopen",
+   "qet": "diagrameditor.check_open_wire_ends",
+   "rotulo": "Verificar pontas de condutor abertas…",
+   "atalho": "",
+   "contextos": [
+    "tree"
+   ]
+  },
+  {
+   "id": "proj.checkdup",
+   "qet": "diagrameditor.find_duplicate_labels",
+   "rotulo": "Procurar TAGs duplicadas…",
+   "atalho": "",
+   "contextos": [
+    "tree"
+   ]
+  },
+  {
+   "id": "proj.checkpot",
+   "qet": "diagrameditor.check_potential_types",
+   "rotulo": "Verificar cores de potencial…",
+   "atalho": "",
+   "contextos": [
+    "tree"
    ]
   },
   {

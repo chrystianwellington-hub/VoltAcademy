@@ -280,7 +280,12 @@
    "fecha": true,
    "formato": "sem mudança no formato do projeto",
    "entrega": "Painel único com TAGs duplicadas, fios abertos/renvois sem par, bornes sem condutor, pontos sem número e problemas elétricos; clicar leva ao item.",
-   "aceite": "Cada categoria com caso de teste; nada alterado automaticamente."
+   "aceite": "Cada categoria com caso de teste; nada alterado automaticamente.",
+   "concluida": {
+    "fase": "L3-B",
+    "data": "2026-12-16",
+    "teste": "tests/tarefa6-l3b-verificar.test.mjs"
+   }
   },
   {
    "id": "B14",

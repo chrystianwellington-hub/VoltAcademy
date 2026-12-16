@@ -1,5 +1,20 @@
 # Changelog
 
+## Não publicado — Tarefa 6 · Lote 3 · L3-B: painel de verificação do projeto (somente Web; branch `feature/parity-audit`)
+- **Projeto › Verificar projeto…** (também no menu de contexto da folha e da árvore): um painel único com 8 categorias e a contagem de cada uma.
+  - TAGs duplicadas ou sem dispositivo;
+  - pontas de condutor abertas: junção com um fio ou nenhum, ligação que chega a um único borne, componente sem ligação;
+  - renvois e cabos OUT/IN sem par;
+  - bornes de régua sem condutor;
+  - condutores e bornes sem número;
+  - itens fora da área útil ou sob o carimbo;
+  - cores de potencial (PE verde, neutro azul);
+  - problemas elétricos e de integração: diagnóstico estático do motor, verificações de CLP/mapeamento, falta de alimentação e alertas da simulação em curso.
+- Cada achado mostra a posição folha.coluna+linha. Clicar leva à folha, seleciona o item e o centraliza. "Atualizar" refaz a verificação. Projeto sem problemas mostra "Nenhum problema encontrado.".
+- Só leitura: nada é alterado e o histórico de desfazer não muda.
+- As verificações do QET "fios abertos", "TAGs duplicadas" e "tipos de potencial" abrem o painel filtrado na categoria correspondente.
+- `tests/tarefa6-l3b-verificar.test.mjs` (`npm run test:verificar`, também em `npm test`). Matriz: A05.08 implementado e testado; backlog: B13 concluída.
+
 ## Não publicado — Tarefa 6 · Lote 3 · L3-A: condutores bicolores e estilo de traço (somente Web; branch `feature/parity-audit`)
 - O diagrama agora desenha o condutor **bicolor** do QElectroTech: a segunda cor (`color2`) vai por cima da cor do fio, em traços de `dash-size` × espessura com intervalo do dobro, como no QET.
 - Também desenha o **estilo do traço** (`style`: `line-style: dashed` → tracejado 4:2; `dashdotted` → traço-ponto 4:2:1:2, proporcionais à espessura).

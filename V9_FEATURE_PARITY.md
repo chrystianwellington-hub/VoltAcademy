@@ -17,13 +17,13 @@ Comando de geração: `npm run paridade:gerar`. O teste `tests/tarefa6-paridade.
 
 | Estado | Itens |
 |---|---|
-| IMPLEMENTADO E TESTADO | 53 |
-| PARCIAL | 39 |
+| IMPLEMENTADO E TESTADO | 54 |
+| PARCIAL | 38 |
 | AUSENTE | 19 |
 | NÃO APLICÁVEL | 6 |
 | **Total** | **117** |
 
-As 237 ações QET distintas se distribuem assim: 85 em itens implementados e testados, 89 em parciais, 43 em ausentes e 20 em não aplicáveis.
+As 237 ações QET distintas se distribuem assim: 90 em itens implementados e testados, 84 em parciais, 43 em ausentes e 20 em não aplicáveis.
 
 Lacunas de prioridade P1 (prioridades do proprietário). A atualização da coleção para `f8489ab` (L1-A), inserir o último símbolo/seletor no cursor (L1-C), as pastas de Meus símbolos (L1-D), os cabeçalhos fixos/limites das células (L1-E), o novo projeto a partir de um projeto-modelo (L2-A), o passo da grade com encaixe (L2-B), a numeração automática de bornes (L2-C) e a atualização dos símbolos a partir da coleção (L2-D) foram concluídos:
 - **Exportação:** DXF (PNG e JPEG concluídos na fase L1-B; A17.02 segue parcial).

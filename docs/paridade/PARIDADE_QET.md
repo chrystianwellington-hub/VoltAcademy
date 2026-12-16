@@ -13,8 +13,8 @@
 
 | Estado | Itens | Ações QET mapeadas |
 |---|---|---|
-| IMPLEMENTADO E TESTADO | 53 | 85 |
-| PARCIAL | 39 | 89 |
+| IMPLEMENTADO E TESTADO | 54 | 90 |
+| PARCIAL | 38 | 84 |
 | AUSENTE | 19 | 43 |
 | NÃO APLICÁVEL | 6 | 20 |
 | **Total** | **117** | **237** |
@@ -29,7 +29,7 @@
 | 2 | Ações do editor de diagramas | 1 | 0 | 1 | 0 | 0 |
 | 3 | Atalhos e comandos | 4 | 1 | 1 | 2 | 0 |
 | 4 | Barras e painéis encaixáveis | 4 | 1 | 1 | 1 | 1 |
-| 5 | Árvore de projeto e múltiplas folhas | 12 | 5 | 6 | 1 | 0 |
+| 5 | Árvore de projeto e múltiplas folhas | 12 | 6 | 5 | 1 | 0 |
 | 6 | Biblioteca oficial e pessoal | 10 | 8 | 0 | 2 | 0 |
 | 7 | Criação/edição de símbolos e bornes | 10 | 3 | 5 | 2 | 0 |
 | 8 | Condutores, roteamento, alças, estilo, cor, função, potencial e cabos | 6 | 3 | 2 | 1 | 0 |
@@ -213,7 +213,7 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 | A05.05 | Novo projeto e fechar projeto | PARCIAL | P3 | baixo | `d.new_file` `d.close_file` `d.new_auto_connect_file` |
 | A05.06 | Duplicar projeto | IMPLEMENTADO E TESTADO | — | baixo | — |
 | A05.07 | Árvore do projeto e barra de folhas | IMPLEMENTADO E TESTADO | — | baixo | — |
-| A05.08 | Verificação do projeto | PARCIAL | P2 | médio | `d.check_project` `d.find_duplicate_labels` `d.check_open_wire_ends` `d.check_potential_types` `d.check_device_types` |
+| A05.08 | Verificação do projeto | IMPLEMENTADO E TESTADO | P2 | médio | `d.check_project` `d.find_duplicate_labels` `d.check_open_wire_ends` `d.check_potential_types` `d.check_device_types` |
 | A05.09 | Limpar projeto | PARCIAL | P3 | baixo | `d.clean_project` |
 | A05.10 | Histórico de salvamentos e marcação das alterações da revisão | AUSENTE | P3 | médio | `d.project_history` `d.revision_changes` |
 | A05.11 | Idiomas do projeto | PARCIAL | P3 | baixo | `d.project_languages` |
@@ -305,14 +305,14 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 
 ### A05.08 · Verificação do projeto
 
-- **Estado:** PARCIAL
+- **Estado:** IMPLEMENTADO E TESTADO
 - **QET observado:** Verificar projeto (todas as verificações num painel), TAGs/sinais duplicados, fios abertos, tipos de potencial, tipos de dispositivo.
 - **Entradas/pré-condições:** —
 - **Resultado esperado:** Lista navegável de achados por categoria
-- **Atalhos:** QET — · VoltAcademy —
-- **Evidência:** `tests/simulacao.test.mjs` › “V9.7 TAG duplicada: bobina repetida”; `tests/simulacao.test.mjs` › “V9.4 .qet: relatório conta o que não foi importado”
-- **Limitações:** Verificações próprias (elétrica, CLP, TAG duplicada, borne sem condutor) no monitor e no diálogo de integração; sem painel único de verificação, sem tipos de potencial/dispositivo e sem lista de fios abertos no estilo QET.
-- **Código:** `v95CheckDialog`, `sheetIssues`
+- **Atalhos:** QET — · VoltAcademy Projeto › Verificar projeto…
+- **Evidência:** `tests/simulacao.test.mjs` › “V9.7 TAG duplicada: bobina repetida”; `tests/simulacao.test.mjs` › “V9.4 .qet: relatório conta o que não foi importado”; `tests/tarefa6-l3b-verificar.test.mjs` › “V2 cada categoria encontra o seu caso”; `tests/tarefa6-l3b-verificar.test.mjs` › “V6 clicar no achado”
+- **Limitações:** Painel único (Projeto › Verificar projeto…) com 8 categorias, posição folha.coluna+linha e navegação até o item; fios abertos, TAGs duplicadas e cores de potencial também abrem filtrados. Sem a verificação de "tipos de dispositivo" do QET (o VoltAcademy não tem esse cadastro); "tipos de potencial" corresponde às cores normalizadas (PE verde, neutro azul).
+- **Código:** `vpCheck`, `vpDialog`, `v95CheckDialog`, `sheetIssues` · ações `proj.check`, `proj.checkopen`, `proj.checkdup`, `proj.checkpot`
 - **Risco / prioridade:** médio / P2
 
 ### A05.09 · Limpar projeto
