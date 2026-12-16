@@ -2964,18 +2964,18 @@ await jr.close();
       const sh = va.doc().sheets[0], R = [...document.querySelectorAll('#cv .rul text')].map(e => e.getBoundingClientRect()); let ov = 0; for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) { const a = R[i], b = R[j]; if (a.left < b.right - .5 && a.right > b.left + .5 && a.top < b.bottom - .5 && a.bottom > b.top + .5) ov++; }
       o.cr = { cols: sh.cols, rows: sh.rows, ov, last: [...document.querySelectorAll('#cv .rul text')].some(e => e.textContent === 'AY') || [...document.querySelectorAll('#cv .rul text')].some(e => e.textContent === 'AZ'), max: [va.SHEET_MAXC, va.SHEET_MAXR] }; }
     // 7) área imprimível: aviso visual não bloqueia; desfazer restaura; zoom e seleção preservados
-    { va.load(va.EXAMPLES[1].build()); va.ui.sheet = va.doc().sheets[0].id; va.render(); const d = va.doc(), sh = d.sheets[0], c = d.comps.find(x => x.sheet === sh.id); va.ui.zoom = 0.73; va.ui.sel = { kind: 'comp', id: c.id };
+    { va.load(va.EXAMPLES[1].build()); va.ui.sheet = va.doc().sheets[0].id; va.render(); const d = va.doc(), sh = d.sheets[0], c = d.comps.find(x => x.sheet === sh.id); sh.noFit = true; /* V5: folha sem ajuste automático (opção da folha) mantém o aviso de estouro */ va.ui.zoom = 0.73; va.ui.sel = { kind: 'comp', id: c.id };
       const before = va.sheetOverflow(d, sh).n, x0 = c.x; c.x += 3000; va.commitNow(); va.render(); const ov = va.sheetOverflow(d, sh), txt = (document.querySelector('#cv .ovfl text') || {}).textContent || '', selKept = !!va.ui.sel && va.ui.sel.id === c.id && !!document.querySelector(`#cv g.comp.sel[data-comp="${c.id}"]`);
       c.y += 20; va.commitNow(); const edited = c.y; va.undo(); va.undo(); va.render(); const c2 = va.doc().comps.find(x => x.id === c.id);
       o.ovf = { before, n: ov.n, txt, fit: ov.fit, editable: edited > 0, undo: c2.x === x0 && !document.querySelector('#cv .ovfl'), zoom: va.ui.zoom === 0.73, sel: selKept, redo: (va.redo(), va.doc().comps.find(x => x.id === c.id).x === x0 + 3000) }; }
     // 8) PDF: ajustar / manter / formato maior, com estouro informado nos metadados
-    { const d = va.doc(), c = d.comps.find(x => x.sheet === d.sheets[0].id); c.x += 3000; va.commitNow(); o.pdf = {};
+    { const d = va.doc(), c = d.comps.find(x => x.sheet === d.sheets[0].id); d.sheets[0].noFit = true; c.x += 3000; va.commitNow(); o.pdf = {};
       for (const fit of ['fit', 'keep', 'large']) { const bl = await va.exportPDF({ dpi: 20, fit }), t = new TextDecoder('latin1').decode(await bl.arrayBuffer());
         o.pdf[fit] = { boxes: [...t.matchAll(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/g)].map(m => m[1] + 'x' + m[2]), s1: bl.meta.sheets[0], fit: bl.meta.fit, total: bl.meta.total, n: (t.match(/\/Type \/Page\b/g) || []).length, e: bl.meta.entries.find(e => e.k === 'sheet') }; }
       c.x -= 3000; va.commitNow(); }
     return o; });
   // diálogo do PDF: opções e aviso
-  await b4.evaluate(() => { const va = window.__va, c = va.doc().comps.find(x => x.sheet === va.doc().sheets[0].id); c.x += 3000; va.commitNow(); });
+  await b4.evaluate(() => { const va = window.__va, c = va.doc().comps.find(x => x.sheet === va.doc().sheets[0].id); va.doc().sheets[0].noFit = true; c.x += 3000; va.commitNow(); });
   await b4.click('#bFile'); await b4.click('#pPdf'); await b4.waitForSelector('#xMode', { timeout: 5000 }).catch(() => {}); const opened = await b4.$('#xMode');
   const dlgInfo = opened ? await b4.evaluate(() => { const s = document.getElementById('xMode'), pa = document.getElementById('xPaper'), w = () => document.getElementById('xWarn').textContent; pa.value = ''; pa.dispatchEvent(new Event('change')); s.value = 'fit'; s.dispatchEvent(new Event('change')); const r = { opts: [...s.options].map(o => o.value), w1: w() }; pa.value = 'A3'; pa.dispatchEvent(new Event('change')); s.value = 'one'; s.dispatchEvent(new Event('change')); r.w2 = w(); s.value = 'tile'; s.dispatchEvent(new Event('change')); r.w3 = w(); return r; }) : null;   // T3-3: o seletor da Etapa 4 virou papel + escala (ajustar / 1:1 / mosaico)
   const ex = t.ex, st = t.st, okSt = t.stamp.filter(s => !s.ok);
@@ -2992,6 +2992,7 @@ await jr.close();
     P.fit.s1.ovf > 0 && P.fit.s1.scale < 1 && new Set(P.fit.boxes).size === 1 && P.fit.fit === 'fit' && P.keep.s1.scale === 1 && P.keep.s1.cut > 0 && new Set(P.keep.boxes).size === 1 && P.large.s1.scale === 1 && P.large.s1.mm[0] > 420 && new Set(P.large.boxes).size === 2 && P.fit.n === P.fit.total && P.large.n === P.large.total && P.fit.e.ovf > 0]);
   results.push(['Etapa 4 / T3-3: diálogo do PDF oferece ajustar/1:1/mosaico e avisa a folha com estouro', !!dlgInfo && dlgInfo.opts.join() === 'fit,one,tile' && /fora da área imprimível/.test(dlgInfo.w1) && /escala/.test(dlgInfo.w1) && /cortada/.test(dlgInfo.w2) && /página/.test(dlgInfo.w3)]);
   results.push(['Etapa 4 sem erros de página', errs.length === 0]); if (errs.length) console.log(errs);
+  if (!(t.ovf.before === 0 && t.ovf.n > 0 && t.ovf.undo && t.ovf.sel && t.ovf.redo)) console.log('Etapa 4 estouro:', JSON.stringify(t.ovf));
   if (ex.bad.length || st.bad.length || okSt.length) console.log('Etapa 4 colisões:', JSON.stringify({ ex: ex.bad.slice(0, 10), st: st.bad.slice(0, 10), stamp: okSt }));
   console.log('Etapa 4 fixtures:', JSON.stringify({ ex: { sheets: ex.sheets, tags: ex.tags }, st: { n: st.n }, grid: t.grid, cr: t.cr, ovf: t.ovf, pdf: Object.fromEntries(Object.entries(P).map(([k, v]) => [k, { s1: v.s1, boxes: [...new Set(v.boxes)] }])), dlg: dlgInfo }));
   await ctx.close();

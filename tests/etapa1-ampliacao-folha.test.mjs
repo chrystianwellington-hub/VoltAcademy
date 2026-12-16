@@ -85,10 +85,15 @@ ok('B7 a expansão não cria novas colisões (itens fora da moldura ou sob o car
 
 // ---------- C. persistência e histórico ----------
 const legacy = await p.evaluate(() => { const va = window.__va, out = [];
-  for (const e of va.EXAMPLES) { const raw = e.build(); va.load(raw); const s = va.serialize(), J = JSON.parse(s);
+  // V5: um exemplo cujo diagrama já saía da folha (semáforo) é ampliado pelo ajuste automático — só ele pode ganhar xc/xr,
+  // e nunca com deslocamento dos componentes; os demais continuam idênticos.
+  const fitted = [];
+  for (const e of va.EXAMPLES) { const raw = e.build(), need = raw.sheets.some(sh => va.sheetFitPlan(raw, sh).changed), c0 = JSON.stringify(raw.comps.map(c => [c.x, c.y]));
+    va.load(raw); const s = va.serialize(), J = JSON.parse(s);
+    if (need) { fitted.push(e.title); out.push(J.version === 6 && JSON.stringify(va.doc().comps.map(c => [c.x, c.y])) === c0); continue; }
     out.push(J.version === 6 && J.sheets.every(sh => !('xc' in sh) && !('xr' in sh)) && va.doc().sheets.every(sh => { const [W, H] = va.sheetDims(sh), [w0, h0] = va.sheetBaseDims(sh); return W === w0 && H === h0; })); }
-  return { n: out.length, ok: out.every(Boolean) }; });
-ok('C1 projetos antigos (todos os exemplos) abrem sem intervenção e com a geometria original; nenhum campo novo é gravado', legacy.ok && legacy.n > 10, legacy);
+  return { n: out.length, ok: out.every(Boolean) && fitted.length <= 1, fitted }; });
+ok('C1 projetos antigos (todos os exemplos) abrem sem intervenção e com a geometria original; nenhum campo novo é gravado (exceto a ampliação V5 de quem transbordava, sem mover componentes)', legacy.ok && legacy.n > 10, legacy);
 await loadEx(); await p.evaluate(() => { for (let i = 0; i < 3; i++) window.__va.runAction('sheet.addcol'); for (let i = 0; i < 2; i++) window.__va.runAction('sheet.addrow'); });
 const gS = await geo(), dS = await drawing();
 const reopen = await p.evaluate(() => { const va = window.__va, s = va.serialize(); va.load(JSON.parse(s)); va.setView('diagram'); va.render(); return s; });

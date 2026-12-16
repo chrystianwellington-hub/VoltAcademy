@@ -4,6 +4,12 @@ Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QE
 
 **Aceite 07 (2026-12-16):** checklist de governança e testes avaliado no commit `3d631ae`. Toda a regressão foi aprovada, e a Tarefa 2 foi integrada. Detalhes em `docs/ACEITE_07_GOVERNANCA_E_TESTES.md`. Aguarda a aprovação do proprietário; merge em `main` só com autorização.
 
+## V5 — ajuste automático da folha e auditoria IHM/TAG (branch `feature/v5-autofit-ihm`, somente Web, aguardando aprovação)
+- V5-2 ajuste automático da folha: `docs/V5_AJUSTE_AUTOMATICO_FOLHA.md`. Ao confirmar qualquer alteração (inserir, colar, mover, abrir projeto), se algum item do diagrama sair da moldura ou entrar no carimbo, a folha ganha colunas/linhas até caber (nunca encolhe nem move componentes sozinha). Ação explícita "Ajustar folha ao diagrama…" (margem configurável, pode reduzir e transladar). Opção por folha `noFit` para desligar.
+  - Inventário: 27 exemplos + 23 aplicações + 23 exercícios (113 folhas). Só o semáforo de cruzamento transbordava (21 itens fora da A3): passa de 420 mm para 521 mm (+3 colunas), mesmas coordenadas.
+  - Decisão de linha de base: `tests/baseline/v8-baseline.json` — só o hash de formato do exemplo #12 (semáforo) muda (`b3338b461834df24` → `9c248929a07d7421`), porque a folha agora grava `xc: 3`. Teste C1 da Etapa 1 aceita a ampliação somente para quem transbordava e sem mover componentes.
+  - Teste: `npm run test:ajuste` (17/17, também na cadeia `npm test`).
+
 ## Tarefa 6 — auditoria e evolução da paridade funcional (em andamento, somente Web)
 - Proposta `docs/TAREFA6_PROPOSTA_PARIDADE.md` aprovada (matriz em `docs/paridade/matriz.json` + MD gerado; IMPLEMENTADO E TESTADO só com teste automatizado; elementos `f8489ab` só medidos; T6-A → T6-B → T6-C, lotes depois).
 - T6-A (inventário): `scripts/qet-inventory.mjs`, `docs/paridade/`, `docs/TAREFA6_FASE_A_INVENTARIO.md`. QET `b4ee2fb`: 237 ids em 8 arquivos, editor de diagramas 158; VoltAcademy: 39 ações, 21 ids QET cobertos; elementos: 9 028 nos dois commits, 2 alterados.

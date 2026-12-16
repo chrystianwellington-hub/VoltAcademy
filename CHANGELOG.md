@@ -1,5 +1,11 @@
 # Changelog
 
+## Não publicado — V5 ajuste automático da folha (somente Web; branch `feature/v5-autofit-ihm`)
+- A folha passa a crescer automaticamente (colunas/linhas, mesmas células) quando o diagrama sai da moldura ou invade o carimbo; nada é transladado nem encolhido sem pedido.
+- Nova ação "Ajustar folha ao diagrama…" (Folha) com margem configurável e prévia; pode reduzir e centralizar o conteúdo, num único passo de desfazer.
+- Propriedades da folha: "Ampliar a folha automaticamente para caber o diagrama" (padrão ligado).
+- Exemplo e aplicação "Semáforo de cruzamento" deixam de ter 21 itens fora da folha A3 (folha 521 mm).
+
 ## Não publicado — Aceite 07 (governança e testes, somente Web; branch `feature/parity-audit`)
 - Checklist do documento 07 avaliado item a item no commit `3d631ae`. O resultado está em `docs/ACEITE_07_GOVERNANCA_E_TESTES.md` e as capturas em `docs/evidencias/aceite07/`.
 - Regressão completa aprovada:
