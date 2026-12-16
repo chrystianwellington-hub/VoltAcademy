@@ -1,6 +1,6 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QElectroTech × VoltAcademy, fases T6-A (inventário), T6-B (matriz canônica) e T6-C (backlog) e L1-A (coleção `f8489ab`) concluídas na branch `feature/parity-audit`, aguardando aprovação da fase L1-B**. Em `main` (`a139440`, PR #1): Etapa 1, Tarefas 3, 4 e 5 mescladas. Android suspenso por decisão do proprietário (entregas só Web).
+Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QElectroTech × VoltAcademy, fases T6-A (inventário), T6-B (matriz canônica) e T6-C (backlog) L1-A (coleção `f8489ab`) e L1-B (imagem PNG/JPEG) concluídas na branch `feature/parity-audit`, aguardando aprovação da fase L1-C**. Em `main` (`a139440`, PR #1): Etapa 1, Tarefas 3, 4 e 5 mescladas. Android suspenso por decisão do proprietário (entregas só Web).
 
 ## Tarefa 6 — auditoria e evolução da paridade funcional (em andamento, somente Web)
 - Proposta `docs/TAREFA6_PROPOSTA_PARIDADE.md` aprovada (matriz em `docs/paridade/matriz.json` + MD gerado; IMPLEMENTADO E TESTADO só com teste automatizado; elementos `f8489ab` só medidos; T6-A → T6-B → T6-C, lotes depois).
@@ -18,6 +18,11 @@ Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QE
   - Comportamento: os 2 passam de PARCIAL para sem perfil (o app ainda não interpreta `junction`). Hardware: sem mudança.
   - Matriz: A06.02 → IMPLEMENTADO E TESTADO (43/47/21/6); B01 marcada como concluída no backlog.
   - Teste: `npm run test:colecao` (8/8, também na cadeia `npm test`).
+- Lote 1 · L1-B (B02, exportar imagem da folha): `docs/TAREFA6_LOTE1_B_IMAGEM.md`.
+  - Diálogo "Exportar imagem da folha" (Ctrl+Shift+X, menu Projeto, Listas e relatórios): PNG, JPEG ou SVG da folha atual; escala 1×–4× ou personalizada (0,25×–8×, limitada a 16 384 px por lado e 40 milhões de pixels); preto e branco opcional.
+  - A imagem é rasterizada do mesmo SVG da exportação SVG (sem seleção, guias ou indicadores). Formato do projeto inalterado.
+  - Matriz: A17.02 continua PARCIAL (falta DXF/B10, BMP, fundo transparente, várias folhas); B02 concluída.
+  - Teste: `npm run test:imagem` (10/10, também na cadeia `npm test`).
 
 ## Tarefas 3 e 4 — área de trabalho, papel, modelos e cartucho (concluídas; mescladas em `main` pelo PR #1)
 - Plano: `docs/TAREFA3_PROPOSTA_AREA_E_PAPEL.md` e `docs/TAREFA4_PLANO_MODELOS_E_CARTUCHO.md`. Ordem: T3-1 → T4-A → T4-B → T4-C → T4-D → T4-E → T3-3/T3-4.

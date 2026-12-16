@@ -1413,10 +1413,10 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 - **QET observado:** Exportar a folha em PNG, JPEG, BMP, SVG ou DXF (Ctrl+Shift+X).
 - **Entradas/pré-condições:** —
 - **Resultado esperado:** Arquivo de imagem da folha
-- **Atalhos:** QET `Ctrl+Shift+X` · VoltAcademy —
-- **Evidência:** `tests/simulacao.test.mjs` › “V9.4 SVG da folha válido”
-- **Limitações:** Só SVG da folha atual; sem PNG/JPEG/BMP/DXF.
-- **Código:** `exportSheetSVGFile`
+- **Atalhos:** QET `Ctrl+Shift+X` · VoltAcademy Ctrl+Shift+X
+- **Evidência:** `tests/simulacao.test.mjs` › “V9.4 SVG da folha válido”; `tests/tarefa6-l1b-imagem.test.mjs` › “M2 PNG 2× baixado”; `tests/tarefa6-l1b-imagem.test.mjs` › “M3 JPEG 1× baixado”; `tests/tarefa6-l1b-imagem.test.mjs` › “M1 Ctrl+Shift+X abre”
+- **Limitações:** SVG, PNG e JPEG da folha atual (escala 0,25×–8×, preto e branco opcional; Ctrl+Shift+X). Falta: DXF (B10), BMP, fundo transparente e várias folhas de uma vez.
+- **Código:** `exportSheetSVGFile`, `exportImageDialog`, `sheetImage`, `sheetImagePlan`
 - **Risco / prioridade:** baixo / P1
 
 ### A17.03 · Imprimir

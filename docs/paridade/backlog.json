@@ -52,7 +52,12 @@
    "fecha": false,
    "formato": "sem mudança no formato do projeto",
    "entrega": "Exportar imagem da folha atual (PNG e JPEG) a partir do mesmo SVG da exportação, com resolução escolhida; DXF fica no B10.",
-   "aceite": "Arquivo com o tamanho em pixels pedido, sem guias/seleção/indicadores, igual ao SVG; teste automático lê o arquivo baixado."
+   "aceite": "Arquivo com o tamanho em pixels pedido, sem guias/seleção/indicadores, igual ao SVG; teste automático lê o arquivo baixado.",
+   "concluida": {
+    "fase": "L1-B",
+    "data": "2026-12-16",
+    "teste": "tests/tarefa6-l1b-imagem.test.mjs"
+   }
   },
   {
    "id": "B03",

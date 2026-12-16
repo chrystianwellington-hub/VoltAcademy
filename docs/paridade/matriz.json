@@ -2715,17 +2715,32 @@
    "qet": "Exportar a folha em PNG, JPEG, BMP, SVG ou DXF (Ctrl+Shift+X).",
    "entradas": "—",
    "esperado": "Arquivo de imagem da folha",
-   "atalhosVA": "—",
+   "atalhosVA": "Ctrl+Shift+X",
    "estado": "PARCIAL",
    "evidencia": [
     {
      "arquivo": "tests/simulacao.test.mjs",
      "teste": "V9.4 SVG da folha válido"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1b-imagem.test.mjs",
+     "teste": "M2 PNG 2× baixado"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1b-imagem.test.mjs",
+     "teste": "M3 JPEG 1× baixado"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1b-imagem.test.mjs",
+     "teste": "M1 Ctrl+Shift+X abre"
     }
    ],
-   "limitacoes": "Só SVG da folha atual; sem PNG/JPEG/BMP/DXF.",
+   "limitacoes": "SVG, PNG e JPEG da folha atual (escala 0,25×–8×, preto e branco opcional; Ctrl+Shift+X). Falta: DXF (B10), BMP, fundo transparente e várias folhas de uma vez.",
    "codigo": [
-    "exportSheetSVGFile"
+    "exportSheetSVGFile",
+    "exportImageDialog",
+    "sheetImage",
+    "sheetImagePlan"
    ],
    "risco": "baixo",
    "prioridade": "P1",

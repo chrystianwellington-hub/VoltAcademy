@@ -144,7 +144,7 @@ export function gerarBacklog({ M, B }) {
     L.push('', g === null ? '## Sem lote (P3, reavaliar depois dos lotes numerados)' : `## Lote ${g} — ${B.lotes[g]}`, '');
     for (const e of x) {
       L.push(`### ${e.id} · ${e.titulo}${e.concluida ? ' — ✔ concluída' : ''}`, '',
-        ...(e.concluida ? [`- **Concluída:** fase ${e.concluida.fase} em ${e.concluida.data}; teste \`${e.concluida.teste}\` no \`npm test\``] : []),
+        ...(e.concluida ? [`- **Concluída:** fase ${e.concluida.fase} em ${e.concluida.data}; teste \`${e.concluida.teste}\` no \`npm test\`${e.fecha ? '' : '. O item continua PARCIAL: o resto da lacuna fica nas outras entradas ou na limitação da matriz'}`] : []),
         `- **Itens:** ${e.itens.map(i => `${i} (${it.get(i)?.estado}) ${it.get(i)?.nome}`).join('; ')}${e.fecha ? '' : ' — esta entrada não fecha o item inteiro'}`,
         `- **Prioridade / valor / risco / esforço:** ${pri(e)} / ${e.valor} / ${e.risco} / ${e.esforco}`,
         `- **Depende de:** ${e.dependencias.join(', ') || '—'}`,

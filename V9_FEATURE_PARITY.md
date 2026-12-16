@@ -33,7 +33,7 @@ Lacunas de prioridade P1 (prioridades do proprietário). A atualização da cole
 - **Área/grade:** passo da grade; cabeçalhos fixos e limites das células.
 - **Cartuchos:** novo projeto a partir de um projeto-modelo.
 - **Numeração:** numeração automática de bornes.
-- **Exportação:** PNG/JPEG/DXF.
+- **Exportação:** DXF (PNG e JPEG concluídos na fase L1-B; A17.02 segue parcial).
 
 ### Contradições da documentação anterior (resolvidas na matriz)
 
@@ -46,7 +46,7 @@ Lacunas de prioridade P1 (prioridades do proprietário). A atualização da cole
 | Filtro de seleção por tipo: NÃO (V9.8) | Implementado na Etapa 7 (A08.04, A18.04) |
 | Editor de elementos sem rotação nem verificação (V9.8) | Girar/espelhar o símbolo inteiro e a verificação foram testados na Etapa 8; giro fino, área de transferência e desfazer completo continuam parciais (A07.02–A07.04) |
 | Atalhos de teclado: IMPLEMENTADO (Etapa 8) | PARCIAL (A03.01): o mapa é fixo, só 2 teclas passam pelo registro e não há personalização |
-| "Exportar SVG / imprimir / PDF: IMPLEMENTADO" numa linha só (Etapa 8) | Separado: PDF e impressão estão implementados e testados; exportar imagem é PARCIAL (só SVG, A17.02) |
+| "Exportar SVG / imprimir / PDF: IMPLEMENTADO" numa linha só (Etapa 8) | Separado: PDF e impressão estão implementados e testados; exportar imagem é PARCIAL (SVG, PNG e JPEG desde a L1-B; sem DXF, A17.02) |
 | Elementos `661f5e9` | Referência atual: `f8489ab`, com 2 elementos alterados (A06.02) |
 | Estados IMPLEMENTED/PARTIAL/MISSING/NOT_APPLICABLE | Substituídos por IMPLEMENTADO E TESTADO/PARCIAL/AUSENTE/NÃO APLICÁVEL |
 

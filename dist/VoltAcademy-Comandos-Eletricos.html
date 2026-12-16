@@ -7666,7 +7666,7 @@ async function saveBlob(blob, name, types) {
   if (window.claude && window.claude.use) {
     const ns = dlNS || await Promise.race([dlReady, new Promise(r => setTimeout(() => r(null), 2500))]);
     if (ns) {
-      const fname = /\.(json|pdf|csv|qet|elmt|svg|titleblock)$/i.test(name) ? name : name + '.json';
+      const fname = /\.(json|pdf|csv|qet|elmt|svg|png|jpg|titleblock)$/i.test(name) ? name : name + '.json';
       try { await ns.save({ filename: fname, data: blob }); return 'saved'; }
       catch (e) { if (e && e.code === 'declined') return 'cancel'; flashInfo(e && e.code === 'rate_limited' ? 'Já existe um pedido de download aberto. Tente de novo em instantes.' : 'Não foi possível salvar o arquivo nesta página.'); return 'cancel'; }
     }
@@ -12301,7 +12301,7 @@ const isDark = () => { const r = document.documentElement; return r.dataset.them
 function wsMenuItems() {
   const a = Session.active, P = WsPrefs.get();
   return [
-    ['Projeto', [['file', 'Novo, abrir ou salvar…', 'Ctrl+O', true], ['save', 'Salvar arquivo do projeto', 'Ctrl+S', a], ['props', 'Propriedades e revisões…', '', a], ['anmgr', 'Regras de numeração…', '', a], ['anrenw', 'Renumerar condutores…', '', a && !sim.running], ['anrent', 'Numerar elementos (TAGs)…', '', a && !sim.running], ['anrenf', 'Numerar folhas…', '', a && !sim.running], ['modality', 'Modalidade do projeto…', '', a], ['dupproj', 'Duplicar projeto…', '', a], ['qetimp', 'Importar projeto .qet…', '', true], ['qetexp', 'Exportar projeto .qet', '', a], ['pdf', 'Exportar PDF…', 'Ctrl+P', a], ['svg', 'Exportar SVG da folha', '', a], ['print', 'Imprimir…', '', a], ['tags', 'Área Listas', '', a], ['reports', 'Listas e relatórios…', '', a], ['v95chk', 'Integração: verificar projeto…', '', a], ['v95acc', 'Projeto de aceitação V9.5 (CLP + HMI)', '', true], ['home', 'Exemplos e exercícios', '', true]]],
+    ['Projeto', [['file', 'Novo, abrir ou salvar…', 'Ctrl+O', true], ['save', 'Salvar arquivo do projeto', 'Ctrl+S', a], ['props', 'Propriedades e revisões…', '', a], ['anmgr', 'Regras de numeração…', '', a], ['anrenw', 'Renumerar condutores…', '', a && !sim.running], ['anrent', 'Numerar elementos (TAGs)…', '', a && !sim.running], ['anrenf', 'Numerar folhas…', '', a && !sim.running], ['modality', 'Modalidade do projeto…', '', a], ['dupproj', 'Duplicar projeto…', '', a], ['qetimp', 'Importar projeto .qet…', '', true], ['qetexp', 'Exportar projeto .qet', '', a], ['pdf', 'Exportar PDF…', 'Ctrl+P', a], ['svg', 'Exportar SVG da folha', '', a], ['img', 'Exportar imagem da folha (PNG, JPEG)…', 'Ctrl+Shift+X', a], ['print', 'Imprimir…', '', a], ['tags', 'Área Listas', '', a], ['reports', 'Listas e relatórios…', '', a], ['v95chk', 'Integração: verificar projeto…', '', a], ['v95acc', 'Projeto de aceitação V9.5 (CLP + HMI)', '', true], ['home', 'Exemplos e exercícios', '', true]]],
     ['Editar', [['undo', 'Desfazer', 'Ctrl+Z', !$('#bUndo').disabled], ['redo', 'Refazer', 'Ctrl+Y', !$('#bRedo').disabled], ['cut', 'Recortar', 'Ctrl+X', a && !sim.running && selIds().length > 0], ['selall', 'Selecionar tudo', 'Ctrl+A', a && ui.view === 'diagram' && !sim.running], ['mirror', 'Espelhar', 'M', a && !sim.running && selIds().length > 0], ['group', 'Agrupar', 'Ctrl+G', a && selIds().length > 1], ['ungroup', 'Desagrupar', 'Ctrl+Shift+G', a && selIds().length > 0], ['renum', 'Renumerar TAGs', '', a && !sim.running && !doc.app], ['newsheet', 'Nova folha…', '', a && !sim.running], ['anntext', 'Inserir texto', '', a && !sim.running], ['annrect', 'Inserir retângulo', '', a && !sim.running], ['annell', 'Inserir elipse', '', a && !sim.running], ['annline', 'Inserir linha', '', a && !sim.running], ['symed', 'Editor de símbolos…', '', true], ['elmtimp', 'Importar símbolo .elmt…', '', true]]],
     ['Exibir', [['side', 'Barra lateral', 'Ctrl+B', true, !P.sideOff], ['dock', 'Fixar barra lateral', '', true, !!P.docked], ['insp', 'Inspetor de propriedades', 'Ctrl+J', a, !!ui.inspOpen], ['anpanel', 'Painel de numeração', '', true, anPanelPrefs().open], ['nav', 'Navegação inferior', '', true, P.nav !== 'off'], ['fit', 'Enquadrar folha', '', a && ui.view === 'diagram'], ['vm:tech', 'Modo Técnico', 'Alt+Shift+1', true, ui.vmode === 'tech'], ['vm:edu', 'Modo Didático', 'Alt+Shift+2', true, ui.vmode === 'edu'], ['vm:sim', 'Modo Simulação', 'Alt+Shift+3', true, ui.vmode === 'sim'], ['theme', isDark() ? 'Tema claro' : 'Tema escuro', '', true]]],
     ['Área de trabalho', WS.filter(w => wsAllowed(w.k)).map(w => ['ws:' + w.k, w.n, 'Alt+' + (WS.indexOf(w) + 1), true, currentWorkspace() === w.k])],
@@ -12331,7 +12331,7 @@ function wsRunCmd(k) {
   }[k] || (() => {}))();
 }
 const WS_KEYS = [['Alt+1 … Alt+6', 'Áreas: Elétrica, CLP, HMI, 3D, Simulação, VOLT CORE'], ['Alt+M', 'Menu global'], ['Ctrl+B', 'Mostrar/ocultar a barra lateral'], ['Ctrl+J', 'Mostrar/ocultar o inspetor'],
-  ['Espaço', 'Simular / parar'], ['Ctrl+S · Ctrl+O · Ctrl+P', 'Salvar · abrir · PDF'], ['Ctrl+Z · Ctrl+Y', 'Desfazer · refazer'], ['V · W · Shift+W · Alt+W', 'Selecionar · fio · barramento · alinhamento'],
+  ['Espaço', 'Simular / parar'], ['Ctrl+S · Ctrl+O · Ctrl+P', 'Salvar · abrir · PDF'], ['Ctrl+Shift+X', 'Exportar imagem da folha (PNG, JPEG, SVG)'], ['Ctrl+Z · Ctrl+Y', 'Desfazer · refazer'], ['V · W · Shift+W · Alt+W', 'Selecionar · fio · barramento · alinhamento'],
   ['R · Del', 'Girar · excluir'], ['Ctrl+C · Ctrl+V · Ctrl+D · Ctrl+A', 'Copiar · colar · duplicar · selecionar tudo'], ['Botão direito', 'Menu de contexto na folha'], ['Esc', 'Cancela ferramenta, fecha menus e a vista 3D']];
 function wsShortcuts() { openModal(`<div class="row" style="justify-content:space-between;align-items:center"><p class="title-lg">Atalhos do teclado</p><button class="btn" data-close>Fechar</button></div><table class="kbtab">${WS_KEYS.map(([k, d]) => `<tr><td>${k}</td><td>${d}</td></tr>`).join('')}</table>`); }
 $('#bMenu').addEventListener('click', ev => { ev.stopPropagation(); $('#gMenu').hidden ? wsOpenMenu() : wsCloseMenus(); });
@@ -12530,7 +12530,7 @@ $('#insp').addEventListener('click', ev => { const b = ev.target.closest('[data-
 document.addEventListener('keydown', ev => {
   if (ui.view !== 'diagram' || !Session.active || ui.v3on || ev.target.closest('input,textarea,select') || !$('#modal').hidden) return;
   const mod = ev.ctrlKey || ev.metaKey;
-  if (mod && !ev.altKey && ev.code === 'KeyX') { ev.preventDefault(); ev.stopImmediatePropagation(); cutSel(); }
+  if (mod && !ev.altKey && ev.code === 'KeyX') { ev.preventDefault(); ev.stopImmediatePropagation(); ev.shiftKey ? exportImageDialog() : cutSel(); }   // L1-B: Ctrl+Shift+X = exportar imagem (como no QET)
   else if (mod && !ev.altKey && ev.code === 'KeyG') { ev.preventDefault(); ev.stopImmediatePropagation(); ev.shiftKey ? ungroupSel() : groupSel(); }
   else if (!mod && !ev.altKey && (ev.key === 'm' || ev.key === 'M')) { ev.preventDefault(); mirrorSel(); }
 }, true);
@@ -13581,11 +13581,12 @@ function reportsDialog(kind = 'comp') {
   openModal(`<div class="row" style="justify-content:space-between;align-items:center"><p class="h" style="margin:0">Listas e relatórios</p><button class="btn" id="rpClose" aria-label="Fechar">✕</button></div>
     <div class="pmtabs" role="tablist">${REPORTS.map(([k, t]) => `<button role="tab" data-rp="${k}" class="${k === kind ? 'act' : ''}" aria-selected="${k === kind}">${t}</button>`).join('')}</div>
     <div class="v94tblw"><table class="v94tbl"><thead><tr>${R.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${R.rows.length ? R.rows.map(r => `<tr>${r.map(v => `<td>${esc(String(v))}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${R.head.length}" class="muted">Nada a listar.</td></tr>`}</tbody></table></div>
-    <div class="row" style="gap:6px;flex-wrap:wrap"><span class="muted small" id="rpN">${R.rows.length} linha(s)</span><button class="btn" id="rpCsv">Exportar CSV</button><button class="btn" id="rpSvg">SVG da folha atual</button><button class="btn" id="rpPrint">Imprimir folhas</button><button class="btn" id="rpPdf">PDF completo</button></div>`, 'wide');
+    <div class="row" style="gap:6px;flex-wrap:wrap"><span class="muted small" id="rpN">${R.rows.length} linha(s)</span><button class="btn" id="rpCsv">Exportar CSV</button><button class="btn" id="rpSvg">SVG da folha atual</button><button class="btn" id="rpImg">PNG/JPEG da folha atual…</button><button class="btn" id="rpPrint">Imprimir folhas</button><button class="btn" id="rpPdf">PDF completo</button></div>`, 'wide');
   $('#rpClose').onclick = () => closeModal();
   for (const b of document.querySelectorAll('[data-rp]')) b.onclick = () => reportsDialog(b.dataset.rp);
   $('#rpCsv').onclick = () => saveBlob(new Blob(['﻿' + csvOf(R)], { type: 'text/csv' }), `${safeName(doc.project)}-${kind}.csv`, [{ description: 'CSV', accept: { 'text/csv': ['.csv'] } }]);
   $('#rpSvg').onclick = () => exportSheetSVGFile();
+  $('#rpImg').onclick = () => exportImageDialog();
   $('#rpPrint').onclick = () => printSheets();
   $('#rpPdf').onclick = () => { closeModal(); exportPDF(); };
 }
@@ -13594,6 +13595,60 @@ function exportSheetSVGFile(id = ui.sheet) {
   const sh = doc.sheets.find(s => s.id === id) || doc.sheets[0], svg = sheetStandaloneSVG(sh, { mono: ui.vmode === 'tech' });
   saveBlob(new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + svg], { type: 'image/svg+xml' }), `${safeName(doc.project)}-${safeName(sh.name)}.svg`, [{ description: 'SVG', accept: { 'image/svg+xml': ['.svg'] } }]);
   return svg;
+}
+// Tarefa 6 · L1-B: imagem da folha (PNG/JPEG), rasterizada do mesmo SVG da exportação SVG (sem guias, seleção nem indicadores)
+const IMG_OUT = { scale: [0.25, 8], maxSide: 16384, maxPx: 40e6, jpegQ: 0.92,
+  fmts: { png: { mime: 'image/png', ext: '.png', label: 'PNG (sem perdas)' }, jpeg: { mime: 'image/jpeg', ext: '.jpg', label: 'JPEG (arquivo menor)' }, svg: { mime: 'image/svg+xml', ext: '.svg', label: 'SVG (vetorial)' } } };
+function sheetImagePlan(sh, scale) {   // tamanho em pixels; a escala é reduzida se passar do limite do canvas do navegador
+  const [W, H] = sheetDims(sh), [a, b] = IMG_OUT.scale, s0 = Number.isFinite(+scale) && +scale > 0 ? Math.min(b, Math.max(a, +scale)) : 2;
+  const lim = Math.min(IMG_OUT.maxSide / Math.max(W, H), Math.sqrt(IMG_OUT.maxPx / (W * H))), capped = s0 > lim, s = capped ? Math.floor(lim * 100) / 100 : s0;
+  return { W, H, scale: s, w: Math.round(W * s), h: Math.round(H * s), capped };
+}
+function svgRaster(svgText, w, h, mime, quality) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+      cv.toBlob(b => b ? res(b) : rej(new Error('imagem grande demais para o navegador')), mime, quality);
+    };
+    img.onerror = () => rej(new Error('falha ao desenhar a folha'));
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText);
+  });
+}
+async function sheetImage(id = ui.sheet, { fmt = 'png', scale = 2, mono = ui.vmode === 'tech' } = {}) {
+  const sh = doc.sheets.find(s => s.id === id) || doc.sheets[0], F = IMG_OUT.fmts[fmt] || IMG_OUT.fmts.png, svg = sheetStandaloneSVG(sh, { mono: !!mono });
+  const name = `${safeName(doc.project)}-${safeName(sh.name)}${F.ext}`;
+  if (fmt === 'svg') { const [W, H] = sheetDims(sh); return { blob: new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + svg], { type: F.mime }), name, svg, fmt, W, H, w: W, h: H, scale: 1, capped: false }; }
+  const P = sheetImagePlan(sh, scale), blob = await svgRaster(svg, P.w, P.h, F.mime, fmt === 'jpeg' ? IMG_OUT.jpegQ : undefined);
+  return { blob, name, svg, fmt: F === IMG_OUT.fmts.jpeg ? 'jpeg' : 'png', ...P };
+}
+async function exportSheetImageFile(id = ui.sheet, opts = {}) {
+  if (!Session.active) return null;
+  const R = await sheetImage(id, opts), F = IMG_OUT.fmts[R.fmt];
+  const r = await saveBlob(R.blob, R.name, [{ description: F.label, accept: { [F.mime]: [F.ext] } }]);
+  if (r !== 'cancel') flashInfo(`Imagem exportada: ${R.name} (${R.w} × ${R.h} px)`);
+  return R;
+}
+function exportImageDialog() {
+  if (!Session.active) return;
+  const sh = doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0], [a, b] = IMG_OUT.scale;
+  openModal(`<div class="row" style="justify-content:space-between;align-items:center"><p class="title-lg" style="margin:0">Exportar imagem da folha</p><button class="btn" data-close>Fechar</button></div>
+    <p class="muted small" style="margin:0">Folha atual: <b>${esc(sh.name)}</b>. A imagem é a mesma folha do SVG e do PDF, sem grade de edição, seleção ou indicadores.</p>
+    <div class="field"><label for="imFmt">Formato</label><select id="imFmt">${Object.entries(IMG_OUT.fmts).map(([k, F]) => `<option value="${k}">${F.label}</option>`).join('')}</select></div>
+    <div class="field" id="imScW"><label for="imScale">Resolução (escala da folha)</label><select id="imScale">${[1, 2, 3, 4].map(k => `<option value="${k}" ${k === 2 ? 'selected' : ''}>${k}×</option>`).join('')}<option value="custom">Personalizada…</option></select>
+      <input id="imCustom" type="number" min="${a}" max="${b}" step="0.25" value="2" aria-label="Escala personalizada" hidden></div>
+    <label class="chk"><input type="checkbox" id="imMono" ${ui.vmode === 'tech' ? 'checked' : ''}> Preto e branco (impressão técnica)</label>
+    <p class="small" style="margin:0" id="imInfo" role="status"></p><p class="small" style="margin:0;color:#B23A26" id="imMsg" role="alert"></p>
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="imGo">Exportar</button></div>`);
+  const opts = () => ({ fmt: $('#imFmt').value, scale: $('#imScale').value === 'custom' ? +$('#imCustom').value : +$('#imScale').value, mono: $('#imMono').checked });
+  const upd = () => { const o = opts(), raster = o.fmt !== 'svg'; $('#imScW').hidden = !raster; $('#imCustom').hidden = $('#imScale').value !== 'custom';
+    if (!raster) { $('#imInfo').textContent = 'Vetorial: sem tamanho em pixels.'; return; }
+    const P = sheetImagePlan(sh, o.scale); $('#imInfo').textContent = `${P.w} × ${P.h} px` + (P.capped ? ` — reduzida para ${P.scale}× (limite do navegador: ${IMG_OUT.maxSide} px por lado, ${IMG_OUT.maxPx / 1e6} milhões de pixels)` : ''); };
+  for (const id of ['#imFmt', '#imScale', '#imCustom', '#imMono']) { $(id).onchange = upd; $(id).oninput = upd; }
+  upd();
+  $('#imGo').onclick = async () => { const o = opts(); $('#imGo').disabled = true; $('#imMsg').textContent = '';
+    try { await exportSheetImageFile(sh.id, o); closeModal(); } catch (e) { $('#imMsg').textContent = 'Não foi possível gerar a imagem: ' + (e && e.message || e); $('#imGo').disabled = false; } };
 }
 function printSheetsHTML(cfg = null, ids = null) {   // T3-3: com papel de saída escolhido (doc.pdfFmt.mode ou cfg), mesmo plano de páginas do PDF
   const list = ids ? doc.sheets.filter(s => ids.includes(s.id)) : doc.sheets;
@@ -13611,12 +13666,12 @@ function printSheets(cfg = null, ids = null) {
   return true;
 }
 Object.assign(V94_CMDS, {
-  qetimp: () => qetImportDialog(), qetexp: () => qetExportFile(), svg: () => exportSheetSVGFile(), print: () => printSheets(), symed: () => { const s = selIds().map(compById).find(c => c && String(c.type).startsWith('qet~')); symbolEditor(s ? s.type.slice(4) : undefined); },
+  qetimp: () => qetImportDialog(), qetexp: () => qetExportFile(), svg: () => exportSheetSVGFile(), img: () => exportImageDialog(), print: () => printSheets(), symed: () => { const s = selIds().map(compById).find(c => c && String(c.type).startsWith('qet~')); symbolEditor(s ? s.type.slice(4) : undefined); },
   reports: () => reportsDialog(), elmtimp: () => importELMTFiles(),
 });
 UserLib.boot();
 const V94_API = { sanitizeMeta, sanitizeRevs, folioLabel, moveSheet, duplicateProject, projectPropsDialog, insertAnnotation, mirrorSel, cutSel, arrange, groupSel, ungroupSel, renumberTags, V94_CMDS,
-  hash10, defId, parseELMT, defToELMT, elmtFile, UserLib, registerDef, symbolEditor, SE, seFinal, seSave, seBounds, qetImportDoc, qetImportApply, qetExportDoc, nativeDef, reportRows, csvOf, reportsDialog, exportSheetSVGFile, printSheetsHTML, gridLoc, compRect };
+  hash10, defId, parseELMT, defToELMT, elmtFile, UserLib, registerDef, symbolEditor, SE, seFinal, seSave, seBounds, qetImportDoc, qetImportApply, qetExportDoc, nativeDef, reportRows, csvOf, reportsDialog, exportSheetSVGFile, IMG_OUT, sheetImagePlan, sheetImage, exportSheetImageFile, exportImageDialog, printSheetsHTML, gridLoc, compRect };
 // @@V94_MORE@@
 // =====================================================================
 // V9.5 — Integração unificada de engenharia

@@ -1,5 +1,10 @@
 # Changelog
 
+## Não publicado — Tarefa 6 · Lote 1 · L1-B: exportar a folha em PNG e JPEG (somente Web; branch `feature/parity-audit`)
+- Novo diálogo **Exportar imagem da folha** (Ctrl+Shift+X, como no QElectroTech; também no menu Projeto e em Listas e relatórios): PNG, JPEG ou SVG da folha atual, resolução 1×–4× ou personalizada (0,25×–8×), preto e branco opcional. O tamanho em pixels aparece antes de exportar; acima do limite do navegador a escala é reduzida com aviso.
+- A imagem sai do mesmo SVG da exportação SVG: sem seleção, guias ou indicadores; fundo branco. Ctrl+X sem Shift continua recortando.
+- `tests/tarefa6-l1b-imagem.test.mjs` (`npm run test:imagem`, também em `npm test`) lê os arquivos baixados. Matriz: A17.02 continua parcial (DXF no B10); backlog: B02 concluída.
+
 ## Não publicado — Tarefa 6 · Lote 1 · L1-A: coleção oficial atualizada para `qelectrotech-elements@f8489ab` (somente Web; branch `feature/parity-audit`)
 - `dist/qet-lib` regenerado de `f8489ab` (9 028 importados, 0 falhas; versão da biblioteca `1e04d1331052`). Só `Thru left` e `Thru right` mudaram: `link_type` terminal → junction, mesma geometria, mesmos ids. Favoritos, recentes e projetos salvos continuam válidos.
 - Os dois símbolos passam a "sem perfil de simulação" (antes: "borne com 3 pontos", parcial). Relatórios de comportamento, hardware e NOTICE atualizados.

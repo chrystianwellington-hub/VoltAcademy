@@ -16,7 +16,7 @@ Nenhum lote é implementado sem aprovação do proprietário.
 | Entrada | Lote | Prior. | Valor | Risco | Esforço | Depende de | Itens da matriz |
 |---|---|---|---|---|---|---|---|
 | B01 · Atualizar a coleção oficial para qelectrotech-elements@f8489ab ✔ concluída (L1-A) | 1 | — | médio | baixo | P | — | A06.02 |
-| B02 · Exportar a folha em PNG e JPEG | 1 | P1 | alto | baixo | P | — | A17.02 (parcial) |
+| B02 · Exportar a folha em PNG e JPEG ✔ concluída (L1-B) | 1 | — | alto | baixo | P | — | A17.02 (parcial) |
 | B03 · Inserir de novo o último símbolo e seletor de símbolos no cursor | 1 | P1 | alto | baixo | P | — | A06.06, A03.04 |
 | B04 · Pastas do usuário: criar, renomear, excluir e mover símbolos | 1 | P1 | alto | baixo | M | — | A06.04 |
 | B05 · Cabeçalhos de colunas e linhas fixos ao rolar e limites das células | 1 | P1 | médio | baixo | M | — | A11.05 |
@@ -57,10 +57,11 @@ Nenhum lote é implementado sem aprovação do proprietário.
 - **Aceite:** Só thruleft.elmt e thruright.elmt mudam no índice/shards; 9 028 importados, 0 falhas; qet-verify sem divergências; test:qet e a suíte passam; projetos com a definição embutida não mudam.
 - **Formato do projeto:** sem mudança no formato do projeto
 
-### B02 · Exportar a folha em PNG e JPEG
+### B02 · Exportar a folha em PNG e JPEG — ✔ concluída
 
+- **Concluída:** fase L1-B em 2026-12-16; teste `tests/tarefa6-l1b-imagem.test.mjs` no `npm test`. O item continua PARCIAL: o resto da lacuna fica nas outras entradas ou na limitação da matriz
 - **Itens:** A17.02 (PARCIAL) Exportar imagem (SVG, PNG, JPEG, DXF) — esta entrada não fecha o item inteiro
-- **Prioridade / valor / risco / esforço:** P1 / alto / baixo / P
+- **Prioridade / valor / risco / esforço:** — / alto / baixo / P
 - **Depende de:** —
 - **Entrega:** Exportar imagem da folha atual (PNG e JPEG) a partir do mesmo SVG da exportação, com resolução escolhida; DXF fica no B10.
 - **Aceite:** Arquivo com o tamanho em pixels pedido, sem guias/seleção/indicadores, igual ao SVG; teste automático lê o arquivo baixado.
