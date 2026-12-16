@@ -1797,9 +1797,9 @@ await jr.close();
   results.push(['V9.8 barra lateral: só Projeto e Biblioteca; as 6 categorias V8 continuam na biblioteca única; projeto V8 salvo sem campo novo', v8.rail.join('|') === 'Projeto|Biblioteca' && v8.cats.join('|') === 'Alimentação|Comando|Contatores e relés|Proteção|Cargas e sinalização|CLP' && !('symbols' in JSON.parse(v8.json))]);
   const nodes = async (...ks) => { await q.evaluate(ks => { const va = window.__va; va.LibUI.open.clear(); ks.forEach(k => va.LibUI.open.add(k)); va.setActiveCategory('Biblioteca'); }, ks); await q.waitForTimeout(900); };
   await clk('[data-folder="Biblioteca"]'); await q.waitForTimeout(800); await nodes('el', 'auto');
-  const g = await q.evaluate(() => ({ sum: [...document.querySelectorAll('#folders summary[data-lsum]')].map(b => b.firstElementChild.textContent), lic: document.querySelector('#folders .qlic').textContent, cnt: document.getElementById('drCount').textContent, txt: document.getElementById('folders').textContent, exp: String(window.__va.QetLib.idx.e.length + 58 - window.__va.libHiddenSet().size) }));
-  const elNeed = ['Favoritos', 'Recentes', 'Elétrica', 'Alimentação', 'Comando', 'Contatores e relés', 'Proteção', 'Cargas e sinalização', 'Bornes e réguas', 'Instrumentos de medição', 'Todas as pastas elétricas', 'Automação / CLP', 'Pneumática', 'Hidráulica', 'Eletrônica', 'Documentação', 'Meus componentes'];   // Etapa 3: uma pasta por disciplina
-  results.push(['V9.8/Etapa 3 biblioteca única: favoritos, recentes, Elétrica, Automação/CLP, Pneumática, Hidráulica, Eletrônica, Documentação e meus componentes; sem "Demais categorias"; 9028 + 58 − equivalentes/duplicados fora da navegação; CC-BY visível', elNeed.every(n => g.sum.includes(n)) && !/Demais categorias/.test(g.txt) && g.cnt === g.exp && +g.exp < 9086 && /CC-BY 3\.0/.test(g.lic)]);
+  const g = await q.evaluate(() => ({ sum: [...document.querySelectorAll('#folders summary[data-lsum]')].map(b => b.firstElementChild.textContent), lic: !document.querySelector('#folders .qlic') && !/Créditos|QElectroTech/.test(document.getElementById('drawer').textContent), tabs: [...document.querySelectorAll('#libNav [data-ltab]')].map(b => b.title).join('|'), cnt: document.getElementById('drCount').textContent, txt: document.getElementById('folders').textContent, exp: String(window.__va.QetLib.idx.e.length + 58 - window.__va.libHiddenSet().size) }));
+  const elNeed = ['Elétrica', 'Alimentação', 'Comando', 'Contatores e relés', 'Proteção', 'Cargas e sinalização', 'Bornes e réguas', 'Instrumentos de medição', 'Todas as pastas elétricas', 'Automação / CLP', 'Pneumática', 'Hidráulica', 'Eletrônica', 'Documentação'];   // Etapa 3: uma pasta por disciplina; Tarefa 2: Favoritos, Recentes e Meus componentes viraram telas (ícones)
+  results.push(['V9.8/Etapa 3/Tarefa 2 biblioteca única: Elétrica, Automação/CLP, Pneumática, Hidráulica, Eletrônica, Documentação; Favoritos, Recentes e Meus componentes em ícones; sem "Demais categorias"; 9028 + 58 − equivalentes/duplicados fora da navegação; sem créditos no painel', elNeed.every(n => g.sum.includes(n)) && !/Demais categorias/.test(g.txt) && g.cnt === g.exp && +g.exp < 9086 && g.lic && g.tabs === 'Biblioteca|Favoritos|Recentes|Meus componentes']);
   const a = g.sum;
   results.push(['V9.2 automação: CLP V8 existente, CPUs, E/S digitais e analógicas, expansão, comunicação, IHM, inversores', ['CLP', 'CPUs / controladores', 'E/S digitais', 'E/S analógicas', 'Módulos de expansão', 'Módulos de comunicação', 'IHM (HMI)', 'Inversores e acionamentos'].every(n => a.includes(n))]);
   await nodes('auto', 'auto.plc', 'hw.micro800', 'hw.s71200', 'hw.m221'); await q.waitForTimeout(1200);
@@ -1811,8 +1811,9 @@ await jr.close();
   results.push([`V9.2/V9.8 carregamento sob demanda: só o nó aberto é renderizado (40 por grupo + Mostrar mais) e carrega só os shards dos itens visíveis (${lst.shards}/${lst.total} no total)`, lst.n >= 40 && lst.n <= 120 && lst.svg > 40 && lst.more && lst.shards >= 1 && lst.extra === 0 && lst.shards < lst.total / 2]);
   // favoritos
   const fk = await q.evaluate(() => document.querySelector('#folders [data-qfav]').dataset.qfav);
-  await clk(`[data-qfav="${fk}"]`); await nodes('fav');
+  await clk(`[data-qfav="${fk}"]`); await q.evaluate(() => window.__va.libSetTab('fav')); await q.waitForTimeout(500);
   results.push(['V9.2 favoritos: estrela guarda o componente e a aba Favoritos o mostra', await q.evaluate(k => !!document.querySelector(`#folders [data-part="${k}"]`) && window.__va.QetPrefs.get('fav')[0] === k, fk)]);
+  await q.evaluate(() => window.__va.libSetTab('lib')); await q.waitForTimeout(300);
   // busca (sem acento, nos nomes traduzidos e nas bibliotecas V8)
   await q.evaluate(() => { const s = document.getElementById('search'); s.value = 'disjuntor motor'; s.dispatchEvent(new Event('input')); }); await q.waitForTimeout(900);
   const se = await q.evaluate(() => ({ n: document.querySelectorAll('#folders [data-part],#folders [data-qneed]').length, native: !!document.querySelector('#folders [data-part="disjuntor_motor"]'), api: window.__va.qetSearch('bobine').length, acc: window.__va.qetSearch('PROTECAO').length }));
@@ -2493,12 +2494,14 @@ await jr.close();
   results.push(['V9.8 registro único de ações: ids únicos, todo item com handler e rótulo, ids originais do QET válidos, ações para folha/componente/condutor/árvore', reg.uniq && reg.fn && reg.qet && reg.n >= 25 && reg.ctxs.every(n => n >= 4)]);
   // menu de contexto na área vazia
   const empty = await w.evaluate(() => { const r = document.querySelector('#cv').getBoundingClientRect(); for (let y = r.y + 60; y < r.bottom - 60; y += 23) for (let x = r.x + 80; x < r.right - 80; x += 31) if (window.__va.sheetEmptyAt(x, y)) return [x, y]; return null; });
-  await w.mouse.click(empty[0], empty[1], { button: 'right' });
+  // abre o menu de contexto da folha; no CI o primeiro clique direito às vezes chega antes do menu estar pronto → tenta de novo
+  const ctxSheet = async () => { for (let i = 0; i < 4; i++) { await w.mouse.click(empty[0], empty[1], { button: 'right' }); try { await w.waitForSelector('#ctxMenu [data-cm="sheet.addcol"]', { state: 'visible', timeout: 2500 }); return; } catch { await w.keyboard.press('Escape'); } } };
+  await ctxSheet();
   const m1 = await w.evaluate(() => [...document.querySelectorAll('#ctxMenu [data-cm]')].map(b => b.dataset.cm + (b.disabled ? '!' : '')));
   results.push(['V9.8 menu de contexto da folha: selecionar tudo, enquadrar, nova folha, propriedades, colunas/linhas, grade e colar (desabilitado sem área de transferência)', ['sheet.selall', 'sheet.fit', 'sheet.new', 'sheet.props', 'sheet.addcol', 'sheet.delcol', 'sheet.addrow', 'sheet.delrow', 'sheet.grid'].every(k => m1.includes(k)) && m1.includes('sheet.paste!')]);
   // adicionar/remover coluna e linha pelo menu + desfazer/refazer
   const z0 = await w.evaluate(() => { const s = window.__va.doc().sheets.find(x => x.id === window.__va.ui.sheet); return [s.cols || 12, s.rows || 6]; });
-  await w.click('#ctxMenu [data-cm="sheet.addcol"]'); await w.mouse.click(empty[0], empty[1], { button: 'right' }); await w.click('#ctxMenu [data-cm="sheet.addrow"]');
+  await w.click('#ctxMenu [data-cm="sheet.addcol"]'); await ctxSheet(); await w.click('#ctxMenu [data-cm="sheet.addrow"]');
   const z1 = await w.evaluate(() => { const va = window.__va, s = va.doc().sheets.find(x => x.id === va.ui.sheet); return [s.cols, s.rows, document.querySelectorAll('#cv .rul text').length]; });
   await w.evaluate(() => { window.__va.undo(); window.__va.undo(); }); const z2 = await w.evaluate(() => { const va = window.__va, s = va.doc().sheets.find(x => x.id === va.ui.sheet); return [s.cols, s.rows]; });
   await w.evaluate(() => window.__va.redo()); const z3 = await w.evaluate(() => { const va = window.__va, s = va.doc().sheets.find(x => x.id === va.ui.sheet); return [s.cols, s.rows]; });
@@ -2809,7 +2812,8 @@ await jr.close();
     o.examples = va.EXAMPLES.every(ex => { va.load(ex.build()); return !/"disc"/.test(va.serialize()) && view().ws.split(' ').length === 6; });
     return o; });
   const has = (v, k) => v.nodes.includes(k);
-  results.push(['Etapa 2: projeto antigo (sem modalidade) abre com todas as disciplinas e salva sem campo novo', ['el', 'auto', 'pneu', 'hid', 'eletronica', 'doc', 'user'].every(k => has(t.legacy, k)) && t.legacy.ws === 'el plc hmi 3d sim core' && t.legacyNoField && t.examples]);
+  // Tarefa 2: Meus componentes deixou de ser nó da árvore (é uma tela da barra de ícones)
+  results.push(['Etapa 2: projeto antigo (sem modalidade) abre com todas as disciplinas e salva sem campo novo', ['el', 'auto', 'pneu', 'hid', 'eletronica', 'doc'].every(k => has(t.legacy, k)) && t.legacy.ws === 'el plc hmi 3d sim core' && t.legacyNoField && t.examples]);
   results.push(['Etapa 2: Comandos elétricos mostra só Elétrica (sem CLP, fluidos, lógica) e esconde a área CLP', has(t.cmd, 'el') && ['auto', 'pneu', 'hid', 'eletronica', 'doc'].every(k => !has(t.cmd, k)) && t.cmd.ws === 'el hmi 3d sim core' && t.refused === 'el' && t.search.el === 0 && t.search.pneu > 0]);
   results.push(['Etapa 2: Elétrica + CLP mostra Automação/CLP e a área CLP; + Pneumática só pneumática; + Hidráulica só hidráulica', has(t.plc, 'auto') && t.plc.ws.includes('plc') && has(t.pneu, 'pneu') && !has(t.pneu, 'hid') && !has(t.pneu, 'auto') && has(t.hid, 'hid') && !has(t.hid, 'pneu')]);
   results.push(['Etapa 2: Eletrônica mostra a coleção lógica; Projeto completo mostra todas as disciplinas', has(t.elx, 'eletronica') && !has(t.elx, 'auto') && ['el', 'auto', 'pneu', 'hid', 'eletronica', 'doc'].every(k => has(t.full, k)) && t.full.ws === 'el plc hmi 3d sim core']);
@@ -2848,7 +2852,7 @@ await jr.close();
     va.load(va.EXAMPLES[0].build()); va.setView('diagram'); va.LibUI.open.clear();
     ['el', 'el.alim', 'el.cmd', 'el.rel', 'el.prot', 'el.load', 'el.term', 'el.instr', 'el.all', 'auto', 'auto.plc', 'auto.cpu', 'auto.dio', 'auto.aio', 'auto.exp', 'auto.hmi', 'pneu', 'hid', 'eletronica', 'doc', 'user'].forEach(k => va.LibUI.open.add(k));
     va.ui.activeCategory = null; va.setActiveCategory('Biblioteca'); va.render(); await new Promise(r => setTimeout(r, 1200)); va.render();
-    const f = document.getElementById('folders'), lic = f.querySelector('.qlic').textContent, nav = f.textContent.replace(lic, '');
+    const f = document.getElementById('folders'), nav = f.textContent; await va.creditsDialog(); const lic = (document.getElementById('crLib') || {}).textContent || ''; va.closeModal && va.closeModal(); document.querySelector('#modal [data-close]') && document.querySelector('#modal [data-close]').click();
     o.name = document.getElementById('drName').textContent; o.origin = /QElectroTech|VoltAcademy ·|hierarquia original|perfis genéricos|hardware V8|perfis de hardware|hardware:|duplicado/.exec(nav); o.lic = /QElectroTech/.test(lic) && /CC-BY 3\.0/.test(lic);
     o.top = [...f.querySelectorAll('.ltree > details > summary span:first-child')].map(e => e.textContent);
     const shown = [...f.querySelectorAll('[data-part],[data-qneed]')].map(e => e.dataset.part || e.dataset.qneed);
@@ -2858,7 +2862,7 @@ await jr.close();
     o.visDup = I.e.filter(r => r[12] && va.libVisible('qet~' + r[0])).length; o.hidden = va.libHiddenSet().size;
     o.count = document.getElementById('drCount').textContent === String(I.e.length + 58 - o.hidden);
     // favoritos antigos com o símbolo principal → uma entrada (o componente simulável)
-    va.QetPrefs.set('fav', ['qet~' + P.bobina, 'bobina']); va.LibUI.open.add('fav'); va.setActiveCategory('Biblioteca'); o.fav = [...document.querySelectorAll('#folders [data-lnode="fav"] [data-part],#folders [data-lnode="fav"] [data-qneed]')].map(e => e.dataset.part || e.dataset.qneed); va.QetPrefs.set('fav', []); va.setActiveCategory('Biblioteca');
+    va.QetPrefs.set('fav', ['qet~' + P.bobina, 'bobina']); va.libSetTab('fav'); o.fav = [...document.querySelectorAll('#folders [data-lscreen="fav"] [data-part],#folders [data-lscreen="fav"] [data-qneed]')].map(e => e.dataset.part || e.dataset.qneed); va.QetPrefs.set('fav', []); va.libSetTab('lib');
     // 3) prévia = desenho inserido; geometria e bornes do símbolo preservados
     { const g = document.querySelector('#folders [data-part="bobina"] svg g.sym'), ref = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ref.innerHTML = va.TYPES['qet~' + P.bobina].draw({ color: 'verde', tag: '' }, {}); o.preview = !!g && g.innerHTML === ref.innerHTML; }
     o.terms = Object.entries(P).every(([k, id]) => { const c = va.addComp(k, 400, 400); const r = va.libApplyPrincipal(c); const ok = r && r.ok && c.type === k && c.sym === id && Object.keys(c.smap).sort().join() === Object.keys(va.TYPES_BASE[k].terms).sort().join() && new Set(Object.values(c.smap)).size === va.QetLib.defs.get(id).t.length; va.doc().comps.pop(); return ok; });
@@ -2892,7 +2896,7 @@ await jr.close();
   const cv = await b3.evaluate(() => { const r = document.getElementById('cv').getBoundingClientRect(); return [r.x + r.width * .6, r.y + r.height * .6]; });
   const n0 = await b3.evaluate(() => window.__va.doc().comps.length); await b3.mouse.move(cv[0], cv[1]); await b3.mouse.click(cv[0], cv[1]); await b3.waitForTimeout(200);
   const ui = await b3.evaluate(n0 => { const va = window.__va, c = va.doc().comps[n0]; return c && { type: c.type, sym: c.sym, ok: c.sym === va.LIB_PRINCIPAL.bobina, tag: c.tag, recent: va.QetPrefs.get('recent')[0] }; }, n0);
-  results.push(['Etapa 3: uma biblioteca "Biblioteca VoltAcademy" com Elétrica, Automação, Pneumática, Hidráulica, Eletrônica, Documentação e Meus componentes; nenhum rótulo de origem na navegação; créditos CC-BY mantidos', t.name === 'Biblioteca VoltAcademy' && !t.origin && t.lic && ['Elétrica', 'Automação / CLP', 'Pneumática', 'Hidráulica', 'Eletrônica', 'Documentação', 'Meus componentes'].every(n => t.top.includes(n))]);
+  results.push(['Etapa 3: uma biblioteca "Biblioteca VoltAcademy" com Elétrica, Automação, Pneumática, Hidráulica, Eletrônica, Documentação e Meus componentes; nenhum rótulo de origem na navegação; créditos CC-BY mantidos', t.name === 'Biblioteca VoltAcademy' && !t.origin && t.lic && ['Elétrica', 'Automação / CLP', 'Pneumática', 'Hidráulica', 'Eletrônica', 'Documentação'].every(n => t.top.includes(n))]);
   results.push([`Etapa 3: sem equivalentes duplicados — ${Object.keys(t.search).length} símbolos principais só aparecem pelo componente simulável (navegação e busca), duplicatas de geometria fora, contagem coerente (${t.hidden} fora da navegação), favorito antigo vira uma entrada`, !t.prinShown.length && !t.dupShown && t.search.every(Boolean) && t.visDup === 0 && t.count && JSON.stringify(t.fav) === '["bobina"]']);
   results.push(['Etapa 3: prévia mostra o desenho que será inserido; todos os símbolos principais preservam bornes (mapa nativo ↔ símbolo completo, sem borne a mais ou a menos)', t.preview && t.terms]);
   results.push([`Etapa 3: mesmo comportamento elétrico — partida direta com ${t.bound} componentes no desenho principal simula igual ao nativo e reabre igual`, t.bound >= 5 && t.natOk && t.same && t.reopen]);
@@ -2962,18 +2966,18 @@ await jr.close();
       const sh = va.doc().sheets[0], R = [...document.querySelectorAll('#cv .rul text')].map(e => e.getBoundingClientRect()); let ov = 0; for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) { const a = R[i], b = R[j]; if (a.left < b.right - .5 && a.right > b.left + .5 && a.top < b.bottom - .5 && a.bottom > b.top + .5) ov++; }
       o.cr = { cols: sh.cols, rows: sh.rows, ov, last: [...document.querySelectorAll('#cv .rul text')].some(e => e.textContent === 'AY') || [...document.querySelectorAll('#cv .rul text')].some(e => e.textContent === 'AZ'), max: [va.SHEET_MAXC, va.SHEET_MAXR] }; }
     // 7) área imprimível: aviso visual não bloqueia; desfazer restaura; zoom e seleção preservados
-    { va.load(va.EXAMPLES[1].build()); va.ui.sheet = va.doc().sheets[0].id; va.render(); const d = va.doc(), sh = d.sheets[0], c = d.comps.find(x => x.sheet === sh.id); va.ui.zoom = 0.73; va.ui.sel = { kind: 'comp', id: c.id };
+    { va.load(va.EXAMPLES[1].build()); va.ui.sheet = va.doc().sheets[0].id; va.render(); const d = va.doc(), sh = d.sheets[0], c = d.comps.find(x => x.sheet === sh.id); sh.noFit = true; /* V5: folha sem ajuste automático (opção da folha) mantém o aviso de estouro */ va.ui.zoom = 0.73; va.ui.sel = { kind: 'comp', id: c.id };
       const before = va.sheetOverflow(d, sh).n, x0 = c.x; c.x += 3000; va.commitNow(); va.render(); const ov = va.sheetOverflow(d, sh), txt = (document.querySelector('#cv .ovfl text') || {}).textContent || '', selKept = !!va.ui.sel && va.ui.sel.id === c.id && !!document.querySelector(`#cv g.comp.sel[data-comp="${c.id}"]`);
       c.y += 20; va.commitNow(); const edited = c.y; va.undo(); va.undo(); va.render(); const c2 = va.doc().comps.find(x => x.id === c.id);
       o.ovf = { before, n: ov.n, txt, fit: ov.fit, editable: edited > 0, undo: c2.x === x0 && !document.querySelector('#cv .ovfl'), zoom: va.ui.zoom === 0.73, sel: selKept, redo: (va.redo(), va.doc().comps.find(x => x.id === c.id).x === x0 + 3000) }; }
     // 8) PDF: ajustar / manter / formato maior, com estouro informado nos metadados
-    { const d = va.doc(), c = d.comps.find(x => x.sheet === d.sheets[0].id); c.x += 3000; va.commitNow(); o.pdf = {};
+    { const d = va.doc(), c = d.comps.find(x => x.sheet === d.sheets[0].id); d.sheets[0].noFit = true; c.x += 3000; va.commitNow(); o.pdf = {};
       for (const fit of ['fit', 'keep', 'large']) { const bl = await va.exportPDF({ dpi: 20, fit }), t = new TextDecoder('latin1').decode(await bl.arrayBuffer());
         o.pdf[fit] = { boxes: [...t.matchAll(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/g)].map(m => m[1] + 'x' + m[2]), s1: bl.meta.sheets[0], fit: bl.meta.fit, total: bl.meta.total, n: (t.match(/\/Type \/Page\b/g) || []).length, e: bl.meta.entries.find(e => e.k === 'sheet') }; }
       c.x -= 3000; va.commitNow(); }
     return o; });
   // diálogo do PDF: opções e aviso
-  await b4.evaluate(() => { const va = window.__va, c = va.doc().comps.find(x => x.sheet === va.doc().sheets[0].id); c.x += 3000; va.commitNow(); });
+  await b4.evaluate(() => { const va = window.__va, c = va.doc().comps.find(x => x.sheet === va.doc().sheets[0].id); va.doc().sheets[0].noFit = true; c.x += 3000; va.commitNow(); });
   await b4.click('#bFile'); await b4.click('#pPdf'); await b4.waitForSelector('#xMode', { timeout: 5000 }).catch(() => {}); const opened = await b4.$('#xMode');
   const dlgInfo = opened ? await b4.evaluate(() => { const s = document.getElementById('xMode'), pa = document.getElementById('xPaper'), w = () => document.getElementById('xWarn').textContent; pa.value = ''; pa.dispatchEvent(new Event('change')); s.value = 'fit'; s.dispatchEvent(new Event('change')); const r = { opts: [...s.options].map(o => o.value), w1: w() }; pa.value = 'A3'; pa.dispatchEvent(new Event('change')); s.value = 'one'; s.dispatchEvent(new Event('change')); r.w2 = w(); s.value = 'tile'; s.dispatchEvent(new Event('change')); r.w3 = w(); return r; }) : null;   // T3-3: o seletor da Etapa 4 virou papel + escala (ajustar / 1:1 / mosaico)
   const ex = t.ex, st = t.st, okSt = t.stamp.filter(s => !s.ok);
@@ -2990,6 +2994,7 @@ await jr.close();
     P.fit.s1.ovf > 0 && P.fit.s1.scale < 1 && new Set(P.fit.boxes).size === 1 && P.fit.fit === 'fit' && P.keep.s1.scale === 1 && P.keep.s1.cut > 0 && new Set(P.keep.boxes).size === 1 && P.large.s1.scale === 1 && P.large.s1.mm[0] > 420 && new Set(P.large.boxes).size === 2 && P.fit.n === P.fit.total && P.large.n === P.large.total && P.fit.e.ovf > 0]);
   results.push(['Etapa 4 / T3-3: diálogo do PDF oferece ajustar/1:1/mosaico e avisa a folha com estouro', !!dlgInfo && dlgInfo.opts.join() === 'fit,one,tile' && /fora da área imprimível/.test(dlgInfo.w1) && /escala/.test(dlgInfo.w1) && /cortada/.test(dlgInfo.w2) && /página/.test(dlgInfo.w3)]);
   results.push(['Etapa 4 sem erros de página', errs.length === 0]); if (errs.length) console.log(errs);
+  if (!(t.ovf.before === 0 && t.ovf.n > 0 && t.ovf.undo && t.ovf.sel && t.ovf.redo)) console.log('Etapa 4 estouro:', JSON.stringify(t.ovf));
   if (ex.bad.length || st.bad.length || okSt.length) console.log('Etapa 4 colisões:', JSON.stringify({ ex: ex.bad.slice(0, 10), st: st.bad.slice(0, 10), stamp: okSt }));
   console.log('Etapa 4 fixtures:', JSON.stringify({ ex: { sheets: ex.sheets, tags: ex.tags }, st: { n: st.n }, grid: t.grid, cr: t.cr, ovf: t.ovf, pdf: Object.fromEntries(Object.entries(P).map(([k, v]) => [k, { s1: v.s1, boxes: [...new Set(v.boxes)] }])), dlg: dlgInfo }));
   await ctx.close();

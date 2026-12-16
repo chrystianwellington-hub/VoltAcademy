@@ -1,8 +1,94 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-15 · Fase atual: **Etapa 1 — motor de folhas expansíveis concluído na branch `feature/sheet-expansion-engine`, aguardando aprovação (sem merge em `main`)**. Plano em 8 etapas encerrado na Etapa 8 (validação do usuário pendente). Etapas 3 a 7 aprovadas. Etapa 1: relatório em `docs/ETAPA1_AUDITORIA.md`. Antes: V9.10 fase A concluída (fases B–E sobrepostas ao plano, aguardando decisão) (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
+Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QElectroTech × VoltAcademy, fases T6-A (inventário), T6-B (matriz canônica) e T6-C (backlog) L1-A (coleção `f8489ab`), L1-B (imagem PNG/JPEG), L1-C (inserir o último/seletor/repetir), L1-D (pastas de Meus símbolos) e L1-E (cabeçalhos fixos/limites das células) concluídas na branch `feature/parity-audit` — **Lote 1 completo (B01–B05)**, Lote 2 (proposta em `docs/TAREFA6_LOTE2_PROPOSTA.md`): Lote 2 concluído: L2-A (projeto-modelo), L2-B (passo da grade e encaixe), L2-C (numeração de bornes) e L2-D (atualizar símbolos a partir da coleção); Lote 3 aprovado (`docs/TAREFA6_LOTE3_PROPOSTA.md`): L3-0 (teste de enquadramento estável), L3-A (condutores bicolores e estilo de traço), L3-B (painel de verificação), L3-C (textos dinâmicos no diagrama), L3-D (nomenclatura, sumário e lista de materiais editável), L3-E (renvois de folha com ligação lógica) e L3-F (exportar DXF) concluídas — **Lote 3 completo (B10–B15)**; o proprietário autorizou seguir até o fim do Lote 3**. Em `main` (`a139440`, PR #1): Etapa 1, Tarefas 3, 4 e 5 mescladas. Android suspenso por decisão do proprietário (entregas só Web).
 
-## Tarefas 3 e 4 — área de trabalho, papel, modelos e cartucho (aprovadas; fase T3-1 concluída na branch `feature/workspace-paper`, aguardando revisão; sem merge)
+**Aceite 07 (2026-12-16):** checklist de governança e testes avaliado no commit `3d631ae`. Toda a regressão foi aprovada, e a Tarefa 2 foi integrada. Detalhes em `docs/ACEITE_07_GOVERNANCA_E_TESTES.md`. Aguarda a aprovação do proprietário; merge em `main` só com autorização.
+
+## V5 — ajuste automático da folha e auditoria IHM/TAG (branch `feature/v5-autofit-ihm`, somente Web, aguardando aprovação)
+- V5-2 ajuste automático da folha: `docs/V5_AJUSTE_AUTOMATICO_FOLHA.md`. Ao confirmar qualquer alteração (inserir, colar, mover, abrir projeto), se algum item do diagrama sair da moldura ou entrar no carimbo, a folha ganha colunas/linhas até caber (nunca encolhe nem move componentes sozinha). Ação explícita "Ajustar folha ao diagrama…" (margem configurável, pode reduzir e transladar). Opção por folha `noFit` para desligar.
+  - Inventário: 27 exemplos + 23 aplicações + 23 exercícios (113 folhas). Só o semáforo de cruzamento transbordava (21 itens fora da A3): passa de 420 mm para 521 mm (+3 colunas), mesmas coordenadas.
+  - Decisão de linha de base: `tests/baseline/v8-baseline.json` — só o hash de formato do exemplo #12 (semáforo) muda (`b3338b461834df24` → `9c248929a07d7421`), porque a folha agora grava `xc: 3`. Teste C1 da Etapa 1 aceita a ampliação somente para quem transbordava e sem mover componentes.
+  - Teste: `npm run test:ajuste` (17/17, também na cadeia `npm test`).
+- V5-3 auditoria IHM/TAG/animação em todos os registros: `docs/V5_AUDITORIA_IHM_TAG_ANIMACAO.md`, matriz `docs/V5_MATRIZ_REGISTROS.md`.
+  - Corrigido (Média): semáforo com H2/H5 desenhados duas vezes → uma lâmpada cada, dois ramos em paralelo. Corrigido (Média): referência do flip-flop não acionava KA1/KA2.
+  - Decisão de linha de base: `v8-baseline.json` exemplo #12 formato `9c248929a07d7421` → `075a1721485c335b`, 66 → 67 componentes, 80 → 81 condutores; `eletrica-baseline.json` regravada — só entram 2 entradas novas (contatos extras de SA1/KT4), estados de bobinas e lâmpadas iguais aos anteriores em todas as entradas.
+  - Teste: `npm run test:auditoria` (12/12, também na cadeia `npm test`).
+- V5 T4 galeria: modelo de cartucho "Compacto" (`va-compacto`, 1 linha), galeria com 8 modelos: `docs/V5_GALERIA_CARTUCHO_COMPACTO.md`.
+- Paridade: inventário regenerado (68 ações, `sheet.fitdiagram` no item A11.01). Consolidado e regressão: `docs/V5_RELATORIO_CONSOLIDADO_E_REGRESSAO.md` (npm test 1201/1201 em 37 arquivos).
+
+## Tarefa 6 — auditoria e evolução da paridade funcional (em andamento, somente Web)
+- Proposta `docs/TAREFA6_PROPOSTA_PARIDADE.md` aprovada (matriz em `docs/paridade/matriz.json` + MD gerado; IMPLEMENTADO E TESTADO só com teste automatizado; elementos `f8489ab` só medidos; T6-A → T6-B → T6-C, lotes depois).
+- T6-A (inventário): `scripts/qet-inventory.mjs`, `docs/paridade/`, `docs/TAREFA6_FASE_A_INVENTARIO.md`. QET `b4ee2fb`: 237 ids em 8 arquivos, editor de diagramas 158; VoltAcademy: 39 ações, 21 ids QET cobertos; elementos: 9 028 nos dois commits, 2 alterados.
+- T6-B (matriz): `docs/paridade/matriz.json` (fonte única) → `docs/paridade/PARIDADE_QET.md` e `QET_ACTION_REGISTRY.md` gerados por `scripts/paridade-matriz.mjs`; `docs/TAREFA6_FASE_B_MATRIZ.md`.
+  - Resultado: 117 itens (42 implementados e testados, 48 parciais, 21 ausentes, 6 não aplicáveis); as 237 ações QET estão mapeadas.
+  - Teste: `npm run test:paridade` (11/11, também na cadeia `npm test`).
+  - Lacunas P1 (matriz): biblioteca (f8489ab, pastas, inserir último, atualizar da coleção), passo da grade, cabeçalhos fixos, projeto a partir de modelo, numeração de bornes, PNG/DXF.
+- T6-C (backlog): `docs/paridade/backlog.json` → `docs/paridade/BACKLOG.md`; `docs/TAREFA6_FASE_C_BACKLOG.md`.
+  - 29 entradas, 5 lotes.
+  - Lote 1 proposto: B01 coleção `f8489ab`, B02 PNG/JPEG, B03 inserir o último/seletor, B04 pastas do usuário, B05 cabeçalhos fixos/limites.
+  - Teste: `npm run test:paridade` 13/13.
+- Lote 1 · L1-A (B01, coleção oficial `qelectrotech-elements@f8489ab`): `docs/TAREFA6_LOTE1_A_COLECAO.md`.
+  - `dist/qet-lib` regenerado (9 028 importados, 0 falhas; libVersion `2ef654ceed8d` → `1e04d1331052`); só `thruleft`/`thruright` mudaram (`link_type` terminal → junction, mesma geometria e mesmos ids).
+  - Comportamento: os 2 passam de PARCIAL para sem perfil (o app ainda não interpreta `junction`). Hardware: sem mudança.
+  - Matriz: A06.02 → IMPLEMENTADO E TESTADO (43/47/21/6); B01 marcada como concluída no backlog.
+  - Teste: `npm run test:colecao` (8/8, também na cadeia `npm test`).
+- Lote 1 · L1-B (B02, exportar imagem da folha): `docs/TAREFA6_LOTE1_B_IMAGEM.md`.
+  - Diálogo "Exportar imagem da folha" (Ctrl+Shift+X, menu Projeto, Listas e relatórios): PNG, JPEG ou SVG da folha atual; escala 1×–4× ou personalizada (0,25×–8×, limitada a 16 384 px por lado e 40 milhões de pixels); preto e branco opcional.
+  - A imagem é rasterizada do mesmo SVG da exportação SVG (sem seleção, guias ou indicadores). Formato do projeto inalterado.
+  - Matriz: A17.02 continua PARCIAL (falta DXF/B10, BMP, fundo transparente, várias folhas); B02 concluída.
+  - Teste: `npm run test:imagem` (10/10, também na cadeia `npm test`).
+- Lote 1 · L1-C (B03, inserir o último símbolo, seletor no cursor, repetir): `docs/TAREFA6_LOTE1_C_INSERIR.md`.
+  - A arma a inserção do último símbolo (sessão; numa página nova, o último recente); Insert abre o seletor com busca no cursor e insere no ponto; Enter repete a última inserção ou a ferramenta fio/barramento.
+  - Três ações novas no registro (`sheet.insertlast`, `sheet.picker`, `sheet.repeat`), também no menu de contexto da folha e na tabela de atalhos. Inventário `docs/paridade/` regenerado (42 ações).
+  - Matriz: A06.06 e A03.04 → IMPLEMENTADO E TESTADO (45/45/21/6); B03 concluída.
+  - Teste: `npm run test:inserir` (9/9, também na cadeia `npm test`).
+- Lote 1 · L1-D (B04, pastas de Meus símbolos): `docs/TAREFA6_LOTE1_D_PASTAS.md`.
+  - Criar, renomear (nome existente une as pastas) e excluir pastas; ao excluir, os símbolos voltam para a raiz e nenhum é apagado.
+  - Mover símbolo pelo botão direito ou arrastando sobre a pasta.
+  - Ids dos símbolos inalterados; `va.qet.user.folders` lido como antes, mais a chave opcional `va.qet.user.folderList`.
+  - Cinco ações novas no registro (`usym.*`, `ufolder.*`). Inventário regenerado (47 ações).
+  - Matriz: A06.04 → IMPLEMENTADO E TESTADO (46/44/21/6); B04 concluída.
+  - Teste: `npm run test:pastas` (9/9, também na cadeia `npm test`).
+- Lote 1 · L1-E (B05, cabeçalhos fixos e limites das células): `docs/TAREFA6_LOTE1_E_CABECALHOS.md`.
+  - Exibir › "Manter cabeçalhos visíveis": faixas fixas com os números das colunas e as letras das linhas quando a régua sai da tela.
+  - Exibir › "Mostrar limites das células": linhas tracejadas nas divisões.
+  - Só na tela, como preferência local (`va.ws.prefs`); nada muda no projeto, SVG, PDF, imagem ou impressão.
+  - Ações `view.cellrul`/`view.celllines` (ids QET `cell_rulers`/`cell_lines`). Inventário regenerado (49 ações).
+  - Matriz: A11.05 → IMPLEMENTADO E TESTADO (47/43/21/6); B05 concluída.
+  - Teste: `npm run test:cabecalhos` (8/8, também na cadeia `npm test`).
+- Lote 2 · L2-A (B08, novo projeto a partir de um projeto-modelo): `docs/TAREFA6_LOTE2_A_MODELO.md`.
+  - Modelo: projeto aberto, exemplo ou arquivo.
+  - Copia folhas, cartuchos, variáveis e regras de numeração (contadores reiniciados); componentes opcionais.
+  - Sem revisões, status, `pid` nem vínculo de aplicação.
+  - Matriz: A12.05 → IMPLEMENTADO E TESTADO (48/42/21/6); B08 concluída.
+  - Teste: `npm run test:modelo` (7/7, também na cadeia `npm test`).
+- Lote 2 · L2-B (B07, passo da grade e encaixe): `docs/TAREFA6_LOTE2_B_GRADE.md`.
+  - Grade fina/média/grossa (5/10/20) por folha com Ctrl+Alt+1/2/3 (campo opcional `gstep`; ausente = 20).
+  - Encaixe liga/desliga (preferência local) e "Alinhar seleção à grade"; bornes sempre na grade de 20.
+  - Ações `sheet.gfine`/`sheet.gmed`/`sheet.gcoarse`/`sheet.snap`/`comp.snapgrid`. Inventário regenerado (54 ações).
+  - Matriz: A11.03 e A11.04 → IMPLEMENTADO E TESTADO (50/40/21/6); B07 concluída.
+  - Teste: `npm run test:grade` (11/11, também na cadeia `npm test`).
+- Lote 2 · L2-C (B09, numeração automática de bornes): `docs/TAREFA6_LOTE2_C_BORNES.md`.
+  - Projeto › Numerar bornes…: TAG `régua:número`, por posição (eixo X ou Y), numérica ou alfanumérica, todos ou só os sem número, réguas a excluir; prévia antes → depois.
+  - Congelados e TAGs sem ":" mantidos; opções no campo opcional `doc.autonum.term`; `.qet` com o número no texto do borne.
+  - Ação `sheet.termnum` (id QET `terminal_numbering`). Inventário regenerado (55 ações).
+  - Matriz: A13.05 → IMPLEMENTADO E TESTADO (51/40/20/6); B09 concluída.
+  - Teste: `npm run test:bornes` (11/11, também na cadeia `npm test`).
+- Lote 2 · L2-D (B06, atualizar os símbolos do projeto a partir da coleção): `docs/TAREFA6_LOTE2_D_ATUALIZAR.md`.
+  - Projeto › Atualizar símbolos a partir da coleção…: só os diferentes, prévia lado a lado, resumo; atualiza os marcados.
+  - Bornes casados por uuid/nome/posição; condutores e perfis seguem; borne em uso que some bloqueia; desfazer volta a definição antiga.
+  - Ação `proj.symupdate` (id QET `update_elements_from_collections`). Inventário regenerado (56 ações).
+  - Matriz: A06.07 → IMPLEMENTADO E TESTADO (52/40/19/6); B06 concluída.
+  - Teste: `npm run test:atualizar` (11/11, também na cadeia `npm test`).
+
+- L3-0 (teste de enquadramento estável): a falha intermitente do G1 vinha do Modo Foco, que recolhe a navegação inferior 3 s após abrir o diagrama (a área de desenho cresce ~71 px). Correção só no teste (abre a navegação pelo botão, o que cancela o temporizador, e espera a área estabilizar); o app não muda. Uma correção no app (refazer o enquadramento ao mudar a área) foi testada e descartada porque movia o desenho sob o mouse. Doc: `docs/TAREFA6_LOTE3_L0_ENQUADRAMENTO.md`.
+- L3-A (condutores bicolores e estilo de traço, B12): `wireStyleOf` lê `bicolor`/`color2`/`dash-size`/`style` dos atributos QET do condutor; a segunda cor é um caminho `.w2` por cima do fio e o estilo vira `stroke-dasharray` (proporcional à espessura, como no QET). Tela, SVG, imagem e PDF iguais; `.qet` ida e volta. Teste `tests/tarefa6-l3a-condutores.test.mjs` (10/10). Matriz: 53 IT / 39 PARCIAL / 19 AUSENTE / 6 NA. Doc: `docs/TAREFA6_LOTE3_A_CONDUTORES.md`.
+- L3-B (painel de verificação, B13): `vpCheck(d)` devolve achados `{cat, lvl, msg, ref, loc}` em 8 categorias (TAG, pontas abertas, renvoi/cabo sem par, borne sem condutor, sem número, fora da área, cores de potencial, elétrica/integração) reaproveitando `v95Checks`, `sheetIssues`, `wireColorIssues`, `ElectricalDiagnostics.static` e `elecAlerts`; `vpDialog` (`#vpDlg`) mostra contagens, posição folha.coluna+linha e leva ao item. Ações `proj.check` (check_project), `proj.checkopen`, `proj.checkdup`, `proj.checkpot`. Só leitura. Teste `tests/tarefa6-l3b-verificar.test.mjs` (13/13). Matriz: 54 IT / 38 PARCIAL / 19 AUSENTE / 6 NA. Doc: `docs/TAREFA6_LOTE3_B_VERIFICAR.md`.
+- L3-C (textos dinâmicos, B11): `dynTextsOf(c)` lê o bloco `<dynamic_texts>` preservado em `c.qx.x` (texto livre, informação do elemento, texto composto `%{…}`; ignora `texts_group`), `dynTextValue` resolve informação do elemento (label = TAG, `c.qinfo`, definição) e depois `tbVars` (projeto/folha), `dynTextsSVG` desenha com `qetText` (horizontal e legível em elemento girado/espelhado). Tela, SVG, imagem e PDF iguais; Exibir › "Textos dinâmicos dos elementos" (`view.dyntext`, preferência `dynOff`) oculta só na tela. Teste `tests/tarefa6-l3c-textos.test.mjs` (11/11). Matriz: 56 IT / 36 PARCIAL / 19 AUSENTE / 6 NA. Doc: `docs/TAREFA6_LOTE3_C_TEXTOS.md`.
+- L3-D (tabelas e BOM editável, B14): anotação `ann_tabela` (`tk` nom/sum, `tp` parte) recalculada a cada desenho por `tblData`/`tblRowsAll`, 24 linhas por parte, partes extras em folhas novas no fim, posição livre por `tblSpot`; `.qet` leva textos estáticos + retângulo. Dados manuais da BOM em `doc.bomx` (opcional, `bomxSan`), colunas Reserva/Total/Observação só com dados (`bomCols`). Ações `proj.nomtable`, `proj.sumtable`, `proj.bomedit`. Teste `tests/tarefa6-l3d-tabelas.test.mjs` (15/15). Matriz: 58 IT / 34 PARCIAL / 19 AUSENTE / 6 NA. Doc: `docs/TAREFA6_LOTE3_D_TABELAS.md`.
+- L3-E (renvois, B15): `linkGroups(d)` substitui os 6 agrupamentos de cabo/renvoi (wireNets, solver, caminhos, modelo de engenharia, verificação): renvois QET com `<links_uuids>` (`repLinksOf`) formam grupos por união; sem vínculo e cabos nativos pareiam pela TAG. `insertReport` (ações `edit.repout`/`edit.repin`). Export `.qet` de cabos nativos gera vínculos mútuos; importados mantêm os seus. Teste `tests/tarefa6-l3e-renvois.test.mjs` (10/10). Matriz: 59 IT / 33 PARCIAL / 19 AUSENTE / 6 NA. Doc: `docs/TAREFA6_LOTE3_E_RENVOIS.md`.
+- L3-F (DXF, B10): `sheetDXFEntities` monta a cópia de `sheetStandaloneSVG(sh,{mono:true})` fora da tela (raiz `#dxfcv`), converte cada forma pelo CTM relativo à raiz para mm (Y para cima) e classifica camada (MOLDURA/CARTUCHO/SIMBOLOS/CONDUTORES/TEXTOS); `sheetDXF` escreve R12 ASCII (AC1009, $INSUNITS 4, ANSI_1252, CRLF); `exportSheetDXFFile` baixa em bytes Latin-1. Ação `proj.dxf` e opção DXF no diálogo Exportar imagem. Teste `tests/tarefa6-l3f-dxf.test.mjs` (12/12). Matriz: 60 IT / 32 PARCIAL / 19 AUSENTE / 6 NA. Doc: `docs/TAREFA6_LOTE3_F_DXF.md`.
+## Tarefas 3 e 4 — área de trabalho, papel, modelos e cartucho (concluídas; mescladas em `main` pelo PR #1)
 - Plano: `docs/TAREFA3_PROPOSTA_AREA_E_PAPEL.md` e `docs/TAREFA4_PLANO_MODELOS_E_CARTUCHO.md`. Ordem: T3-1 → T4-A → T4-B → T4-C → T4-D → T4-E → T3-3/T3-4.
 - T3-1 (área de trabalho): `docs/TAREFA3_FASE1_AREA_DE_TRABALHO.md`. Teste: `npm run test:area` (20/20).
 - T4-A (réguas H/V, moldura, margens, cartucho posição/dimensão): branch `feature/sheet-grid-props`, `docs/TAREFA4_FASE_A_GRADE_E_CARTUCHO.md`. Teste: `npm run test:grade` (16/16).
@@ -20,7 +106,7 @@ Atualizado em: 2026-12-15 · Fase atual: **Etapa 1 — motor de folhas expansív
 - T5-F (`.qet`: ler/gravar conductors/element/folio_autonums, `freezeLabel`, `auto_page_num`; extras em `voltacademy_autonum`; nº de fio até 40): branch `feature/autonum-qet`, `docs/TAREFA5_FASE_F_QET.md`. Teste: `npm run test:autonum` (+ 9/9). Acervo: 69/69, 12 projetos com regras. Tarefa 5 concluída (T5-A…F), sem merge em `main`.
 - Tarefa 5 · fechamento: aviso de pontos sem número (painel + Listas), `conductorAutonum`/`freezeNew…` por `<diagram>` no `.qet` (conferido abrindo no QElectroTech 0.9), `npm test` completo. `docs/TAREFA5_FECHAMENTO.md`. Android suspenso por decisão do proprietário (entregas só Web).
 
-## Etapa 1 — Motor de folhas expansíveis (concluída na branch `feature/sheet-expansion-engine`, aguardando aprovação; sem merge)
+## Etapa 1 — Motor de folhas expansíveis (concluída; mesclada em `main` pelo PR #1)
 - Commit de referência `66c1ea1`; a primeira versão (`c298fd8`) já está em `main` porque foi feita antes do prompt completo. A continuação está na branch. Detalhes: `docs/ETAPA1_AMPLIACAO_FOLHA.md`.
 - Geometria:
   - `sheetModel(sh)` é a fonte única: formato-base, grade-base, célula, ampliação `xc`/`xr` (opcionais), dimensões resultantes, margens, carimbo e referências.
@@ -31,6 +117,11 @@ Atualizado em: 2026-12-15 · Fase atual: **Etapa 1 — motor de folhas expansív
   - limites únicos: 2–60 colunas, 2–52 linhas, até 5000 mm; formato personalizado de 100 a 2000 mm.
 - `version: 6` inalterado; projetos antigos idênticos; simulação, CLP, Ladder e HMI inalterados.
 - Testes: `tests/etapa1-ampliacao-folha.test.mjs` (41) + regressão completa. Evidências em `docs/evidencias/etapa1-ampliacao/`.
+
+## Pós-V9.9 — Tarefa 2: navegação por ícones na Biblioteca (integrada em `feature/parity-audit` no aceite do documento 07, 2026-12-16)
+- Base: `main` `ec990b7` (independente da Tarefa 1). Detalhes, mapeamento, compatibilidade e inventário de rótulos fora do escopo: `docs/TAREFA2_BIBLIOTECA_ICONES.md`.
+- Quatro telas (Biblioteca, Favoritos, Recentes, Meus componentes); créditos só em Ajuda → Sobre · Licenças e créditos; formato e chaves de armazenamento inalterados.
+- Testes: `tests/tarefa2-biblioteca-icones.test.mjs` (16) + regressão completa.
 
 ## Plano em 8 etapas — Etapa 8: editor avançado e estabilização (concluída; commit `66c1ea1`)
 - Ponto de reversão: `13bf5f7`. Detalhes, matriz QET final, limitações e plano futuro: `docs/ETAPA8_EDITOR_AVANCADO.md`. Formato inalterado; CLP inalterado.
@@ -130,12 +221,12 @@ As imagens citadas na especificação (`assets/foto_01..04.png`) não vieram ane
 
 ## Fontes auditadas
 - QElectroTech: `qelectrotech/qelectrotech-source-mirror` @ `2b9018d` (clone raso, só leitura, nada executado).
-- Elementos: `qelectrotech/qelectrotech-elements` @ `661f5e9` (árvore listada; amostras lidas com `git show`).
+- Elementos: `qelectrotech/qelectrotech-elements` @ `661f5e9` (árvore listada; amostras lidas com `git show`); biblioteca atualizada para `f8489ab` na Tarefa 6 · L1-A.
 - Instalador anexado: **não recebido nesta sessão**; não usado.
 
 ## V9.2 — biblioteca unificada (concluída)
 - Importador `scripts/qet-import.mjs --src <clone>`; saída versionada em `dist/qet-lib/` (index.js, 104 shards, licença,
-  NOTICE, `import-report.json`). Fonte `qelectrotech-elements` @ `661f5e9`: **9 028 fonte = 9 028 importados, 0 falhas**.
+  NOTICE, `import-report.json`). Fonte `qelectrotech-elements` @ `661f5e9` (desde a Tarefa 6 · L1-A: `f8489ab`): **9 028 fonte = 9 028 importados, 0 falhas**.
 - Verificação independente `scripts/qet-verify.mjs --src <clone>`: 0 divergências (393 002 primitivas, 45 185 bornes).
 - Testes: `tests/qet-library.test.mjs` (9/9: render de todos os símbolos, bornes, orientação, geometria, cache, licença),
   bloco V9.2 na suíte principal (14 testes; suíte 514/514), linha de base V8 141/141.

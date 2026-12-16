@@ -1,0 +1,1230 @@
+{
+ "build": {
+  "versao": "0.8.0",
+  "commit": "f11d630"
+ },
+ "contagem": {
+  "menuGrupos": 6,
+  "menuItens": 73,
+  "acoesRegistro": 68,
+  "acoesComQet": 49,
+  "atalhos": 15,
+  "funcoesIO": 46,
+  "paineis": 12
+ },
+ "versao": "0.8.0",
+ "menu": [
+  {
+   "grupo": "Projeto",
+   "itens": [
+    {
+     "cmd": "file",
+     "rotulo": "Novo, abrir ou salvar…",
+     "atalho": "Ctrl+O"
+    },
+    {
+     "cmd": "save",
+     "rotulo": "Salvar arquivo do projeto",
+     "atalho": "Ctrl+S"
+    },
+    {
+     "cmd": "props",
+     "rotulo": "Propriedades e revisões…",
+     "atalho": ""
+    },
+    {
+     "cmd": "anmgr",
+     "rotulo": "Regras de numeração…",
+     "atalho": ""
+    },
+    {
+     "cmd": "anrenw",
+     "rotulo": "Renumerar condutores…",
+     "atalho": ""
+    },
+    {
+     "cmd": "anrent",
+     "rotulo": "Numerar elementos (TAGs)…",
+     "atalho": ""
+    },
+    {
+     "cmd": "anrenf",
+     "rotulo": "Numerar folhas…",
+     "atalho": ""
+    },
+    {
+     "cmd": "sheet.termnum",
+     "rotulo": "Numerar bornes…",
+     "atalho": ""
+    },
+    {
+     "cmd": "modality",
+     "rotulo": "Modalidade do projeto…",
+     "atalho": ""
+    },
+    {
+     "cmd": "newmodel",
+     "rotulo": "Novo projeto a partir de modelo…",
+     "atalho": ""
+    },
+    {
+     "cmd": "dupproj",
+     "rotulo": "Duplicar projeto…",
+     "atalho": ""
+    },
+    {
+     "cmd": "proj.symupdate",
+     "rotulo": "Atualizar símbolos a partir da coleção…",
+     "atalho": ""
+    },
+    {
+     "cmd": "proj.check",
+     "rotulo": "Verificar projeto…",
+     "atalho": ""
+    },
+    {
+     "cmd": "proj.nomtable",
+     "rotulo": "Inserir tabela de nomenclatura",
+     "atalho": ""
+    },
+    {
+     "cmd": "proj.sumtable",
+     "rotulo": "Inserir sumário das folhas",
+     "atalho": ""
+    },
+    {
+     "cmd": "proj.bomedit",
+     "rotulo": "Lista de materiais: dados manuais…",
+     "atalho": ""
+    },
+    {
+     "cmd": "proj.dxf",
+     "rotulo": "Exportar folha em DXF",
+     "atalho": ""
+    },
+    {
+     "cmd": "qetimp",
+     "rotulo": "Importar projeto .qet…",
+     "atalho": ""
+    },
+    {
+     "cmd": "qetexp",
+     "rotulo": "Exportar projeto .qet",
+     "atalho": ""
+    },
+    {
+     "cmd": "pdf",
+     "rotulo": "Exportar PDF…",
+     "atalho": "Ctrl+P"
+    },
+    {
+     "cmd": "svg",
+     "rotulo": "Exportar SVG da folha",
+     "atalho": ""
+    },
+    {
+     "cmd": "img",
+     "rotulo": "Exportar imagem da folha (PNG, JPEG)…",
+     "atalho": "Ctrl+Shift+X"
+    },
+    {
+     "cmd": "print",
+     "rotulo": "Imprimir…",
+     "atalho": ""
+    },
+    {
+     "cmd": "tags",
+     "rotulo": "Área Listas",
+     "atalho": ""
+    },
+    {
+     "cmd": "reports",
+     "rotulo": "Listas e relatórios…",
+     "atalho": ""
+    },
+    {
+     "cmd": "v95chk",
+     "rotulo": "Integração: verificar projeto…",
+     "atalho": ""
+    },
+    {
+     "cmd": "v95acc",
+     "rotulo": "Projeto de aceitação V9.5 (CLP + HMI)",
+     "atalho": ""
+    },
+    {
+     "cmd": "home",
+     "rotulo": "Exemplos e exercícios",
+     "atalho": ""
+    }
+   ]
+  },
+  {
+   "grupo": "Editar",
+   "itens": [
+    {
+     "cmd": "undo",
+     "rotulo": "Desfazer",
+     "atalho": "Ctrl+Z"
+    },
+    {
+     "cmd": "redo",
+     "rotulo": "Refazer",
+     "atalho": "Ctrl+Y"
+    },
+    {
+     "cmd": "cut",
+     "rotulo": "Recortar",
+     "atalho": "Ctrl+X"
+    },
+    {
+     "cmd": "selall",
+     "rotulo": "Selecionar tudo",
+     "atalho": "Ctrl+A"
+    },
+    {
+     "cmd": "mirror",
+     "rotulo": "Espelhar",
+     "atalho": "M"
+    },
+    {
+     "cmd": "group",
+     "rotulo": "Agrupar",
+     "atalho": "Ctrl+G"
+    },
+    {
+     "cmd": "ungroup",
+     "rotulo": "Desagrupar",
+     "atalho": "Ctrl+Shift+G"
+    },
+    {
+     "cmd": "renum",
+     "rotulo": "Renumerar TAGs",
+     "atalho": ""
+    },
+    {
+     "cmd": "newsheet",
+     "rotulo": "Nova folha…",
+     "atalho": ""
+    },
+    {
+     "cmd": "anntext",
+     "rotulo": "Inserir texto",
+     "atalho": ""
+    },
+    {
+     "cmd": "annrect",
+     "rotulo": "Inserir retângulo",
+     "atalho": ""
+    },
+    {
+     "cmd": "annell",
+     "rotulo": "Inserir elipse",
+     "atalho": ""
+    },
+    {
+     "cmd": "annline",
+     "rotulo": "Inserir linha",
+     "atalho": ""
+    },
+    {
+     "cmd": "edit.repout",
+     "rotulo": "Colocar renvoi de saída",
+     "atalho": ""
+    },
+    {
+     "cmd": "edit.repin",
+     "rotulo": "Colocar renvoi de entrada",
+     "atalho": ""
+    },
+    {
+     "cmd": "symed",
+     "rotulo": "Editor de símbolos…",
+     "atalho": ""
+    },
+    {
+     "cmd": "elmtimp",
+     "rotulo": "Importar símbolo .elmt…",
+     "atalho": ""
+    }
+   ]
+  },
+  {
+   "grupo": "Exibir",
+   "itens": [
+    {
+     "cmd": "side",
+     "rotulo": "Barra lateral",
+     "atalho": "Ctrl+B"
+    },
+    {
+     "cmd": "dock",
+     "rotulo": "Fixar barra lateral",
+     "atalho": ""
+    },
+    {
+     "cmd": "insp",
+     "rotulo": "Inspetor de propriedades",
+     "atalho": "Ctrl+J"
+    },
+    {
+     "cmd": "anpanel",
+     "rotulo": "Painel de numeração",
+     "atalho": ""
+    },
+    {
+     "cmd": "nav",
+     "rotulo": "Navegação inferior",
+     "atalho": ""
+    },
+    {
+     "cmd": "view.cellrul",
+     "rotulo": "Manter cabeçalhos visíveis",
+     "atalho": ""
+    },
+    {
+     "cmd": "view.celllines",
+     "rotulo": "Mostrar limites das células",
+     "atalho": ""
+    },
+    {
+     "cmd": "view.dyntext",
+     "rotulo": "Textos dinâmicos dos elementos",
+     "atalho": ""
+    },
+    {
+     "cmd": "sheet.gfine",
+     "rotulo": "Grade fina (5)",
+     "atalho": "Ctrl+Alt+1"
+    },
+    {
+     "cmd": "sheet.gmed",
+     "rotulo": "Grade média (10)",
+     "atalho": "Ctrl+Alt+2"
+    },
+    {
+     "cmd": "sheet.gcoarse",
+     "rotulo": "Grade grossa (20)",
+     "atalho": "Ctrl+Alt+3"
+    },
+    {
+     "cmd": "sheet.snap",
+     "rotulo": "Encaixe na grade",
+     "atalho": ""
+    },
+    {
+     "cmd": "fit",
+     "rotulo": "Enquadrar folha",
+     "atalho": ""
+    },
+    {
+     "cmd": "vm:tech",
+     "rotulo": "Modo Técnico",
+     "atalho": "Alt+Shift+1"
+    },
+    {
+     "cmd": "vm:edu",
+     "rotulo": "Modo Didático",
+     "atalho": "Alt+Shift+2"
+    },
+    {
+     "cmd": "vm:sim",
+     "rotulo": "Modo Simulação",
+     "atalho": "Alt+Shift+3"
+    },
+    {
+     "cmd": "theme",
+     "rotulo": "Tema escuro",
+     "atalho": ""
+    }
+   ]
+  },
+  {
+   "grupo": "Área de trabalho",
+   "itens": [
+    {
+     "cmd": "ws:el",
+     "rotulo": "Elétrica",
+     "atalho": "Alt+1"
+    },
+    {
+     "cmd": "ws:plc",
+     "rotulo": "CLP",
+     "atalho": "Alt+2"
+    },
+    {
+     "cmd": "ws:hmi",
+     "rotulo": "HMI",
+     "atalho": "Alt+3"
+    },
+    {
+     "cmd": "ws:3d",
+     "rotulo": "3D",
+     "atalho": "Alt+4"
+    },
+    {
+     "cmd": "ws:sim",
+     "rotulo": "Simulação",
+     "atalho": "Alt+5"
+    },
+    {
+     "cmd": "ws:core",
+     "rotulo": "VOLT CORE",
+     "atalho": "Alt+6"
+    }
+   ]
+  },
+  {
+   "grupo": "Simulação",
+   "itens": [
+    {
+     "cmd": "run",
+     "rotulo": "Iniciar simulação",
+     "atalho": "Espaço"
+    },
+    {
+     "cmd": "monitor",
+     "rotulo": "Monitoramento e diagnóstico",
+     "atalho": ""
+    }
+   ]
+  },
+  {
+   "grupo": "Ajuda",
+   "itens": [
+    {
+     "cmd": "keys",
+     "rotulo": "Atalhos do teclado",
+     "atalho": ""
+    },
+    {
+     "cmd": "help",
+     "rotulo": "Como usar",
+     "atalho": ""
+    },
+    {
+     "cmd": "credits",
+     "rotulo": "Sobre · Licenças e créditos",
+     "atalho": ""
+    }
+   ]
+  }
+ ],
+ "acoes": [
+  {
+   "id": "sheet.insertlast",
+   "qet": "diagrameditor.insert_last_element",
+   "atalho": "A",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.picker",
+   "qet": "diagrameditor.show_element_picker",
+   "rotulo": "Inserir símbolo aqui…",
+   "atalho": "Insert",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.repeat",
+   "qet": "diagrameditor.repeat_last_command",
+   "atalho": "Enter",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.paste",
+   "qet": "diagrameditor.paste",
+   "rotulo": "Colar",
+   "atalho": "Ctrl+V",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.adv",
+   "qet": "diagrameditor.edit_diagram_properties",
+   "rotulo": "Editor avançado da folha…",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.selfilter",
+   "qet": "",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.selall",
+   "qet": "diagrameditor.select_all",
+   "rotulo": "Selecionar tudo",
+   "atalho": "Ctrl+A",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.fit",
+   "qet": "diagrameditor.zoom_fit",
+   "rotulo": "Enquadrar folha",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.fitdiagram",
+   "qet": "",
+   "rotulo": "Ajustar folha ao diagrama…",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.new",
+   "qet": "diagrameditor.project_add_diagram",
+   "rotulo": "Nova folha…",
+   "atalho": "",
+   "contextos": [
+    "sheet",
+    "tree"
+   ]
+  },
+  {
+   "id": "sheet.props",
+   "qet": "diagrameditor.edit_diagram_properties",
+   "rotulo": "Propriedades da folha…",
+   "atalho": "",
+   "contextos": [
+    "sheet",
+    "tree"
+   ]
+  },
+  {
+   "id": "sheet.addcol",
+   "qet": "diagrameditor.add_column",
+   "rotulo": "Adicionar coluna (amplia a folha)",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.delcol",
+   "qet": "diagrameditor.remove_column",
+   "rotulo": "Remover última coluna",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.addrow",
+   "qet": "diagrameditor.add_row",
+   "rotulo": "Adicionar linha (amplia a folha)",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.delrow",
+   "qet": "diagrameditor.remove_row",
+   "rotulo": "Remover última linha",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.model",
+   "qet": "",
+   "rotulo": "Modelo da folha…",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.tbedit",
+   "qet": "",
+   "rotulo": "Editor de cartucho…",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.area",
+   "qet": "",
+   "rotulo": "Área de trabalho…",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "view.cellrul",
+   "qet": "diagrameditor.cell_rulers",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.gfine",
+   "qet": "diagrameditor.grid_step_fine",
+   "rotulo": "Grade fina (5)",
+   "atalho": "Ctrl+Alt+1",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.gmed",
+   "qet": "diagrameditor.grid_step_medium",
+   "rotulo": "Grade média (10)",
+   "atalho": "Ctrl+Alt+2",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.gcoarse",
+   "qet": "diagrameditor.grid_step_coarse",
+   "rotulo": "Grade grossa (20)",
+   "atalho": "Ctrl+Alt+3",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.snap",
+   "qet": "diagrameditor.grid_snap",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "view.dyntext",
+   "qet": "",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "view.celllines",
+   "qet": "diagrameditor.cell_lines",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.grid",
+   "qet": "diagrameditor.draw_grid",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "ui.insp",
+   "qet": "",
+   "atalho": "Ctrl+J",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "comp.props",
+   "qet": "diagrameditor.edit_selection",
+   "rotulo": "Propriedades",
+   "atalho": "duplo clique",
+   "contextos": [
+    "comp"
+   ]
+  },
+  {
+   "id": "comp.tag",
+   "qet": "diagrameditor.edit_selection",
+   "rotulo": "Editar TAG e textos",
+   "atalho": "",
+   "contextos": [
+    "comp"
+   ]
+  },
+  {
+   "id": "comp.adv",
+   "qet": "diagrameditor.edit_selection",
+   "rotulo": "Editor avançado…",
+   "atalho": "",
+   "contextos": [
+    "comp"
+   ]
+  },
+  {
+   "id": "comp.ladder",
+   "qet": "",
+   "rotulo": "Abrir programação Ladder",
+   "atalho": "",
+   "contextos": [
+    "comp"
+   ]
+  },
+  {
+   "id": "comp.xref",
+   "qet": "diagrameditor.jump_to_element",
+   "rotulo": "Ir para referência cruzada",
+   "atalho": "",
+   "contextos": [
+    "comp"
+   ]
+  },
+  {
+   "id": "comp.retag",
+   "qet": "",
+   "rotulo": "Trocar TAG genérica pelo prefixo da função",
+   "atalho": "",
+   "contextos": [
+    "comp"
+   ]
+  },
+  {
+   "id": "comp.rotate",
+   "qet": "diagrameditor.rotate_selection",
+   "rotulo": "Girar 90°",
+   "atalho": "R",
+   "contextos": [
+    "comp"
+   ]
+  },
+  {
+   "id": "proj.check",
+   "qet": "diagrameditor.check_project",
+   "rotulo": "Verificar projeto…",
+   "atalho": "",
+   "contextos": [
+    "sheet",
+    "tree"
+   ]
+  },
+  {
+   "id": "proj.checkopen",
+   "qet": "diagrameditor.check_open_wire_ends",
+   "rotulo": "Verificar pontas de condutor abertas…",
+   "atalho": "",
+   "contextos": [
+    "tree"
+   ]
+  },
+  {
+   "id": "proj.checkdup",
+   "qet": "diagrameditor.find_duplicate_labels",
+   "rotulo": "Procurar TAGs duplicadas…",
+   "atalho": "",
+   "contextos": [
+    "tree"
+   ]
+  },
+  {
+   "id": "proj.checkpot",
+   "qet": "diagrameditor.check_potential_types",
+   "rotulo": "Verificar cores de potencial…",
+   "atalho": "",
+   "contextos": [
+    "tree"
+   ]
+  },
+  {
+   "id": "proj.nomtable",
+   "qet": "diagrameditor.add_nomenclature",
+   "rotulo": "Inserir tabela de nomenclatura",
+   "atalho": "",
+   "contextos": [
+    "sheet",
+    "tree"
+   ]
+  },
+  {
+   "id": "proj.sumtable",
+   "qet": "diagrameditor.add_summary",
+   "rotulo": "Inserir sumário das folhas",
+   "atalho": "",
+   "contextos": [
+    "sheet",
+    "tree"
+   ]
+  },
+  {
+   "id": "proj.bomedit",
+   "qet": "diagrameditor.manage_material_list",
+   "rotulo": "Lista de materiais: dados manuais…",
+   "atalho": "",
+   "contextos": [
+    "tree"
+   ]
+  },
+  {
+   "id": "edit.repout",
+   "qet": "diagrameditor.place_report_outgoing",
+   "rotulo": "Colocar renvoi de saída",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "edit.repin",
+   "qet": "diagrameditor.place_report_incoming",
+   "rotulo": "Colocar renvoi de entrada",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "proj.dxf",
+   "qet": "",
+   "rotulo": "Exportar folha em DXF",
+   "atalho": "",
+   "contextos": [
+    "sheet",
+    "tree"
+   ]
+  },
+  {
+   "id": "proj.symupdate",
+   "qet": "diagrameditor.update_elements_from_collections",
+   "rotulo": "Atualizar símbolos a partir da coleção…",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.termnum",
+   "qet": "diagrameditor.terminal_numbering",
+   "rotulo": "Numerar bornes…",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "comp.snapgrid",
+   "qet": "diagrameditor.snap_selection_to_grid",
+   "rotulo": "Alinhar seleção à grade",
+   "atalho": "",
+   "contextos": [
+    "comp"
+   ]
+  },
+  {
+   "id": "comp.mirror",
+   "qet": "diagrameditor.mirror_horizontal",
+   "rotulo": "Espelhar",
+   "atalho": "M",
+   "contextos": [
+    "comp"
+   ]
+  },
+  {
+   "id": "comp.copy",
+   "qet": "diagrameditor.copy",
+   "rotulo": "Copiar",
+   "atalho": "Ctrl+C",
+   "contextos": [
+    "comp"
+   ]
+  },
+  {
+   "id": "comp.cut",
+   "qet": "diagrameditor.cut",
+   "rotulo": "Recortar",
+   "atalho": "Ctrl+X",
+   "contextos": [
+    "comp"
+   ]
+  },
+  {
+   "id": "comp.dup",
+   "qet": "diagrameditor.duplicate",
+   "rotulo": "Duplicar",
+   "atalho": "Ctrl+D",
+   "contextos": [
+    "comp"
+   ]
+  },
+  {
+   "id": "comp.del",
+   "qet": "diagrameditor.delete_selection",
+   "rotulo": "Excluir",
+   "atalho": "Del",
+   "contextos": [
+    "comp"
+   ]
+  },
+  {
+   "id": "wire.props",
+   "qet": "diagrameditor.edit_selection",
+   "rotulo": "Propriedades do condutor",
+   "atalho": "",
+   "contextos": [
+    "wire"
+   ]
+  },
+  {
+   "id": "wire.no",
+   "qet": "diagrameditor.edit_selection",
+   "rotulo": "Editar número, bitola e estilo…",
+   "atalho": "duplo clique",
+   "contextos": [
+    "wire"
+   ]
+  },
+  {
+   "id": "wire.adv",
+   "qet": "diagrameditor.edit_selection",
+   "rotulo": "Editor avançado do condutor…",
+   "atalho": "",
+   "contextos": [
+    "wire"
+   ]
+  },
+  {
+   "id": "wire.route",
+   "qet": "diagrameditor.conductor_reset",
+   "rotulo": "Refazer trajetória automática",
+   "atalho": "",
+   "contextos": [
+    "wire"
+   ]
+  },
+  {
+   "id": "wire.label",
+   "qet": "diagrameditor.reset_symbol_texts",
+   "rotulo": "Restaurar posição do número",
+   "atalho": "",
+   "contextos": [
+    "wire"
+   ]
+  },
+  {
+   "id": "wire.del",
+   "qet": "diagrameditor.delete_selection",
+   "rotulo": "Excluir condutor",
+   "atalho": "Del",
+   "contextos": [
+    "wire"
+   ]
+  },
+  {
+   "id": "tree.dup",
+   "qet": "",
+   "rotulo": "Duplicar folha",
+   "atalho": "",
+   "contextos": [
+    "tree"
+   ]
+  },
+  {
+   "id": "tree.rename",
+   "qet": "",
+   "rotulo": "Renomear…",
+   "atalho": "",
+   "contextos": [
+    "tree"
+   ]
+  },
+  {
+   "id": "tree.up",
+   "qet": "",
+   "rotulo": "Mover para cima",
+   "atalho": "",
+   "contextos": [
+    "tree"
+   ]
+  },
+  {
+   "id": "tree.down",
+   "qet": "",
+   "rotulo": "Mover para baixo",
+   "atalho": "",
+   "contextos": [
+    "tree"
+   ]
+  },
+  {
+   "id": "tree.del",
+   "qet": "diagrameditor.remove_diagram_from_project",
+   "rotulo": "Excluir folha…",
+   "atalho": "",
+   "contextos": [
+    "tree"
+   ]
+  },
+  {
+   "id": "usym.move",
+   "qet": "",
+   "rotulo": "Mover para pasta…",
+   "atalho": "",
+   "contextos": [
+    "usym"
+   ]
+  },
+  {
+   "id": "usym.root",
+   "qet": "",
+   "rotulo": "Tirar da pasta (voltar à raiz)",
+   "atalho": "",
+   "contextos": [
+    "usym"
+   ]
+  },
+  {
+   "id": "usym.newfolder",
+   "qet": "",
+   "rotulo": "Nova pasta…",
+   "atalho": "",
+   "contextos": [
+    "usym",
+    "ufolder"
+   ]
+  },
+  {
+   "id": "ufolder.rename",
+   "qet": "",
+   "rotulo": "Renomear pasta…",
+   "atalho": "",
+   "contextos": [
+    "ufolder"
+   ]
+  },
+  {
+   "id": "ufolder.del",
+   "qet": "",
+   "rotulo": "Excluir pasta… (os símbolos voltam para a raiz)",
+   "atalho": "",
+   "contextos": [
+    "ufolder"
+   ]
+  }
+ ],
+ "atalhosTeclado": [
+  {
+   "teclas": "Alt+1 … Alt+6",
+   "acao": "Áreas: Elétrica, CLP, HMI, 3D, Simulação, VOLT CORE"
+  },
+  {
+   "teclas": "Ctrl+Alt+1 / 2 / 3",
+   "acao": "Passo da grade: fina (5), média (10), grossa (20)"
+  },
+  {
+   "teclas": "Alt+M",
+   "acao": "Menu global"
+  },
+  {
+   "teclas": "Ctrl+B",
+   "acao": "Mostrar/ocultar a barra lateral"
+  },
+  {
+   "teclas": "Ctrl+J",
+   "acao": "Mostrar/ocultar o inspetor"
+  },
+  {
+   "teclas": "Espaço",
+   "acao": "Simular / parar"
+  },
+  {
+   "teclas": "Ctrl+S · Ctrl+O · Ctrl+P",
+   "acao": "Salvar · abrir · PDF"
+  },
+  {
+   "teclas": "Ctrl+Shift+X",
+   "acao": "Exportar imagem da folha (PNG, JPEG, SVG)"
+  },
+  {
+   "teclas": "Ctrl+Z · Ctrl+Y",
+   "acao": "Desfazer · refazer"
+  },
+  {
+   "teclas": "V · W · Shift+W · Alt+W",
+   "acao": "Selecionar · fio · barramento · alinhamento"
+  },
+  {
+   "teclas": "R · Del",
+   "acao": "Girar · excluir"
+  },
+  {
+   "teclas": "A · Insert · Enter",
+   "acao": "Inserir o último símbolo · seletor de símbolos no cursor · repetir o último comando"
+  },
+  {
+   "teclas": "Ctrl+C · Ctrl+V · Ctrl+D · Ctrl+A",
+   "acao": "Copiar · colar · duplicar · selecionar tudo"
+  },
+  {
+   "teclas": "Botão direito",
+   "acao": "Menu de contexto na folha"
+  },
+  {
+   "teclas": "Esc",
+   "acao": "Cancela ferramenta, fecha menus e a vista 3D"
+  }
+ ],
+ "teclasRegistro": {
+  "F2": "comp.tag",
+  "Shift+F2": "sheet.props",
+  "a": "sheet.insertlast",
+  "A": "sheet.insertlast",
+  "Insert": "sheet.picker",
+  "Enter": "sheet.repeat"
+ },
+ "comandosMenuProjeto": [
+  "props",
+  "newmodel",
+  "dupproj",
+  "cut",
+  "mirror",
+  "group",
+  "ungroup",
+  "renum",
+  "anntext",
+  "annrect",
+  "annell",
+  "annline",
+  "qetimp",
+  "qetexp",
+  "svg",
+  "img",
+  "print",
+  "symed",
+  "reports",
+  "elmtimp",
+  "v95chk",
+  "v95acc"
+ ],
+ "io": [
+  "csvOf",
+  "elmtFile",
+  "exportImageDialog",
+  "exportPDF",
+  "exportProgramPDF",
+  "exportSheetDXFFile",
+  "exportSheetImageFile",
+  "exportSheetSVG",
+  "exportSheetSVGFile",
+  "openLadder",
+  "openModal",
+  "openPdfDialog",
+  "openPlcConfig",
+  "openWireDialog",
+  "pdfCfg",
+  "pdfFmtOf",
+  "pdfFmtSan",
+  "pdfLegib",
+  "printSheetsHTML",
+  "projectFile",
+  "qetAutoBind",
+  "qetAutoBindDoc",
+  "qetBehaviorOf",
+  "qetColor",
+  "qetExportDoc",
+  "qetGridAlign",
+  "qetImportApply",
+  "qetImportDoc",
+  "qetReportHTML",
+  "qetRetag",
+  "qetSVG",
+  "qetSafe",
+  "qetSearch",
+  "qetStyle",
+  "qetTypeOf",
+  "qetUsedDefs",
+  "saveLocal",
+  "tbFromTitleblock",
+  "tbLibSave",
+  "tbParseTitleblock",
+  "tbQetPlan",
+  "tbRenderSVG",
+  "tbSvgClean",
+  "tbTitleblockFile",
+  "tbToTitleblock",
+  "tbeOpen"
+ ],
+ "paineis": [
+  {
+   "id": "wsBar",
+   "tag": "nav",
+   "rotulo": "Áreas de trabalho"
+  },
+  {
+   "id": "rail",
+   "tag": "nav",
+   "rotulo": "Pastas de componentes"
+  },
+  {
+   "id": "drawer",
+   "tag": "aside",
+   "rotulo": ""
+  },
+  {
+   "id": "libNav",
+   "tag": "nav",
+   "rotulo": "Seções da biblioteca"
+  },
+  {
+   "id": "sheetNav",
+   "tag": "nav",
+   "rotulo": "Folhas do projeto"
+  },
+  {
+   "id": "pm",
+   "tag": "aside",
+   "rotulo": "Painel do projeto"
+  },
+  {
+   "id": "",
+   "tag": "nav",
+   "rotulo": "Ferramentas"
+  },
+  {
+   "id": "labModes",
+   "tag": "div",
+   "rotulo": "Modos de visualização"
+  },
+  {
+   "id": "labInfo",
+   "tag": "aside",
+   "rotulo": ""
+  },
+  {
+   "id": "exInfo",
+   "tag": "aside",
+   "rotulo": ""
+  },
+  {
+   "id": "bnav",
+   "tag": "nav",
+   "rotulo": "Seções"
+  },
+  {
+   "id": "anDock",
+   "tag": "aside",
+   "rotulo": "Painel de numeração automática"
+  }
+ ],
+ "errosPagina": []
+}

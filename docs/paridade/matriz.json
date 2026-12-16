@@ -1,0 +1,3676 @@
+{
+ "versao": 1,
+ "data": "2026-12-16",
+ "commitReferencia": "f389ec8",
+ "fontes": {
+  "qet": "qelectrotech-source-mirror@b4ee2fb45ed69f7d5a0828faae60f49a8ab710aa",
+  "elementos": "qelectrotech-elements@f8489abde96e866c4843182c4dd3ed3de0896394",
+  "inventario": "docs/paridade/inventario-qet-b4ee2fb.json"
+ },
+ "criterio": "IMPLEMENTADO E TESTADO só com teste automático existente que cubra o comportamento; caso contrário PARCIAL. NÃO APLICÁVEL exige justificativa. Paridade total não é declarada.",
+ "estados": [
+  "IMPLEMENTADO E TESTADO",
+  "PARCIAL",
+  "AUSENTE",
+  "NÃO APLICÁVEL"
+ ],
+ "prioridades": {
+  "P1": "prioridade do proprietário (biblioteca, área/PDF, cartuchos, numeração)",
+  "P2": "valor alto para documentação elétrica",
+  "P3": "complementar",
+  "—": "nada a fazer"
+ },
+ "itens": [
+  {
+   "id": "A01.01",
+   "area": 1,
+   "nome": "Menu global (Alt+M): Projeto, Editar, Exibir, Área de trabalho, Simulação, Ajuda",
+   "qet": "34 menus e submenus (Arquivo, Editar, Exibir, Projeto, Listas, Numeração, Janelas, Configurações, Ajuda; submenus Linhas e colunas, Textos, Grupo, Seleção, Girar e espelhar, Colar especial, Passo da grade, Scripts).",
+   "entradas": "Projeto aberto",
+   "esperado": "Cada comando do QET alcançável por menu, com o mesmo agrupamento lógico",
+   "atalhosVA": "Alt+M, setas, Enter, Esc",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.3 menu global: Alt+M abre"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 menu global: .qet importar/exportar"
+    }
+   ],
+   "limitacoes": "6 grupos e 54 itens, sem submenus; não há menus Listas, Numeração, Janelas e Configurações próprios (os comandos estão em Projeto/Exibir).",
+   "codigo": [
+    "wsMenuItems",
+    "wsOpenMenu",
+    "wsRunCmd",
+    "wsMenuKeys"
+   ],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [],
+   "vaAcoes": []
+  },
+  {
+   "id": "A02.01",
+   "area": 2,
+   "nome": "Registro único de ações (ACTIONS) com id QET de referência",
+   "qet": "158 ações diagrameditor.* registradas no ShortcutManager em b4ee2fb (126 literais + 32 dinâmicas); o número \"131\" da documentação antiga é de 2b9018d.",
+   "entradas": "Contexto (folha, componente, condutor, árvore)",
+   "esperado": "Cada ação com id, rótulo, atalho, contexto, habilitação e manipulador únicos",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.8 registro único de ações: ids únicos"
+    }
+   ],
+   "limitacoes": "39 ações no registro, 28 citam um id QET (21 ids distintos). Os demais comandos do menu global (wsRunCmd) e os atalhos antigos ficam fora do registro.",
+   "codigo": [
+    "ACTIONS",
+    "runAction",
+    "wsCtxItems"
+   ],
+   "risco": "médio",
+   "prioridade": "P2",
+   "qetAcoes": [],
+   "vaAcoes": []
+  },
+  {
+   "id": "A03.01",
+   "area": 3,
+   "nome": "Atalhos de teclado do editor",
+   "qet": "114 ações com atalho padrão; todos personalizáveis no ShortcutManager.",
+   "entradas": "Foco na folha, sem diálogo aberto",
+   "esperado": "Mesmo atalho executa a mesma ação; atalhos reservados do navegador evitados",
+   "atalhosVA": "R, M, Del, Ctrl+Z/Y/C/V/X/D/A, F2, Shift+F2, Alt+1…6, Ctrl+B, Ctrl+J",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/etapa7-editor-qet.test.mjs",
+     "teste": "Etapa 7-5 atalhos testados tecla a tecla"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.8 teclado: setas navegam o menu de contexto"
+    }
+   ],
+   "limitacoes": "Mapa fixo: só F2 e Shift+F2 passam pelo registro (ACTION_KEYS); os demais estão em manipuladores próprios. Ctrl+T, Ctrl+L e Ctrl+W do QET são reservados pelo navegador.",
+   "codigo": [
+    "ACTION_KEYS",
+    "WS_KEYS",
+    "wsShortcuts"
+   ],
+   "risco": "médio",
+   "prioridade": "P2",
+   "qetAcoes": [],
+   "vaAcoes": []
+  },
+  {
+   "id": "A03.02",
+   "area": 3,
+   "nome": "Personalizar atalhos, barras e gestos",
+   "qet": "Configurações › Personalizar: barras de ferramentas, barra de atalhos, teclado e gestos do mouse numa janela.",
+   "entradas": "—",
+   "esperado": "Usuário redefine atalhos e barras; preferências persistem",
+   "atalhosVA": "—",
+   "estado": "AUSENTE",
+   "evidencia": [],
+   "limitacoes": "Atalhos e barras fixos.",
+   "codigo": [],
+   "risco": "médio",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "mainwindow.customize"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A03.03",
+   "area": 3,
+   "nome": "Busca de comandos",
+   "qet": "Ctrl+Shift+M abre uma caixa: digitar parte do nome e Enter executa o comando.",
+   "entradas": "—",
+   "esperado": "Qualquer ação do registro encontrada pelo nome e executada",
+   "atalhosVA": "—",
+   "estado": "AUSENTE",
+   "evidencia": [],
+   "limitacoes": "Sem busca de comandos; o menu global (Alt+M) é navegável pelo teclado.",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P2",
+   "qetAcoes": [
+    "diagrameditor.command_search"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A03.04",
+   "area": 3,
+   "nome": "Repetir o último comando / inserção contínua",
+   "qet": "Enter relança a última ferramenta de desenho ou inserção de elemento.",
+   "entradas": "—",
+   "esperado": "Repetir a última inserção sem voltar à biblioteca",
+   "atalhosVA": "Enter",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "Inserção contínua: cinco bobinas com uma única seleção da biblioteca"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1c-inserir.test.mjs",
+     "teste": "C4 Enter depois de sair repete a última inserção"
+    }
+   ],
+   "limitacoes": "Repete a última inserção ou a ferramenta fio/barramento; outros comandos (alinhar, anotações) não entram.",
+   "codigo": [
+    "addComp",
+    "repeatLast"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.repeat_last_command"
+   ],
+   "vaAcoes": [
+    "sheet.repeat"
+   ]
+  },
+  {
+   "id": "A04.01",
+   "area": 4,
+   "nome": "Painéis laterais: ocultar, fixar, redimensionar e lembrar",
+   "qet": "Docks encaixáveis; Ctrl+Shift+F5 / Ctrl+F5 recolhem os docks da esquerda e da direita.",
+   "entradas": "Qualquer área",
+   "esperado": "Folha ganha a área liberada; preferências persistem",
+   "atalhosVA": "Ctrl+B (barra lateral), Ctrl+J (inspetor)",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.3 Ctrl+B oculta a barra lateral e Ctrl+J o inspetor"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.3 preferências dos painéis persistem após recarregar"
+    },
+    {
+     "arquivo": "tests/tarefa5b-autonum-painel.test.mjs",
+     "teste": "B2 encaixe esquerda/direita e flutuante"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "wsToggleSide",
+    "wsToggleInspector",
+    "wsApplyPrefs"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.fold_left_docks",
+    "diagrameditor.fold_right_docks"
+   ],
+   "vaAcoes": [
+    "ui.insp"
+   ]
+  },
+  {
+   "id": "A04.02",
+   "area": 4,
+   "nome": "Painéis do QET sem equivalente",
+   "qet": "13 docks em b4ee2fb, entre eles Navegador de dispositivos, Painel de verificação, Explorador de réguas de bornes, Montagem de armário e Pilha de desfazer.",
+   "entradas": "—",
+   "esperado": "Painel equivalente para cada função",
+   "atalhosVA": "—",
+   "estado": "AUSENTE",
+   "evidencia": [],
+   "limitacoes": "O VoltAcademy tem 11 painéis próprios (barra lateral Projeto/Biblioteca, inspetor, painel de numeração, barra de folhas etc.); os cinco acima não existem.",
+   "codigo": [],
+   "risco": "médio",
+   "prioridade": "P3",
+   "qetAcoes": [],
+   "vaAcoes": []
+  },
+  {
+   "id": "A04.03",
+   "area": 4,
+   "nome": "Barra de ferramentas contextual",
+   "qet": "10 barras (Ferramentas, Exibição, Esquema, Adicionar, Profundidade, Texto…).",
+   "entradas": "—",
+   "esperado": "Comandos frequentes a um clique",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "Cabeçalho (V9.3): áreas de trabalho ao centro"
+    }
+   ],
+   "limitacoes": "Uma barra por área, não configurável; sem barras de profundidade (camadas Z) e de formatação de texto.",
+   "codigo": [
+    "wsBuildBar"
+   ],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [],
+   "vaAcoes": []
+  },
+  {
+   "id": "A04.04",
+   "area": 4,
+   "nome": "Janelas de projetos (MDI)",
+   "qet": "Vários projetos abertos em janelas ou abas: cascata, lado a lado, próximo/anterior.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "NÃO APLICÁVEL",
+   "evidencia": [],
+   "limitacoes": "—",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.cascade_windows",
+    "diagrameditor.tile_windows",
+    "diagrameditor.next_window",
+    "diagrameditor.previous_window",
+    "diagrameditor.windowed_view_mode",
+    "diagrameditor.tabbed_view_mode"
+   ],
+   "vaAcoes": [],
+   "justificativa": "O VoltAcademy abre um projeto por página; vários projetos usam abas do próprio navegador. As folhas do projeto têm barra própria."
+  },
+  {
+   "id": "A05.01",
+   "area": 5,
+   "nome": "Projeto com várias folhas: nova, duplicar, renomear, excluir",
+   "qet": "Projeto › Adicionar folha (Ctrl+T); excluir folha no painel (Delete).",
+   "entradas": "Projeto editável (não exemplo bloqueado)",
+   "esperado": "Folha criada/removida; navegação, índice e referências atualizados; desfazer",
+   "atalhosVA": "menu de contexto da árvore; botão + da barra de folhas",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "Folhas: Nova folha cria uma folha"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "Folhas: duplicar folha copia componentes e fios"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.8 menu de contexto da árvore do projeto"
+    }
+   ],
+   "limitacoes": "Ctrl+T é reservado pelo navegador.",
+   "codigo": [
+    "addSheetDialog",
+    "treeBuildDrawer"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.project_add_diagram",
+    "diagrameditor.remove_diagram_from_project",
+    "panel.delete_diagram"
+   ],
+   "vaAcoes": [
+    "sheet.new",
+    "tree.dup",
+    "tree.rename",
+    "tree.del"
+   ]
+  },
+  {
+   "id": "A05.02",
+   "area": 5,
+   "nome": "Reordenar folhas",
+   "qet": "Mover folha acima/abaixo (F3/F4), ×10 (F8/F6), ×100 (F9/F7) e para o início (F5).",
+   "entradas": "—",
+   "esperado": "Ordem, índice e numeração de folhas atualizados",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 folhas: reordenar para frente/trás"
+    }
+   ],
+   "limitacoes": "Só um passo acima/abaixo; sem ×10, ×100, \"para o início\" nem atalhos F3–F9 (F5 recarrega a página).",
+   "codigo": [
+    "treeBuildDrawer"
+   ],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "panel.move_diagram_up",
+    "panel.move_diagram_down",
+    "panel.move_diagram_upx10",
+    "panel.move_diagram_downx10",
+    "panel.move_diagram_upx100",
+    "panel.move_diagram_downx100",
+    "panel.move_diagram_top"
+   ],
+   "vaAcoes": [
+    "tree.up",
+    "tree.down"
+   ]
+  },
+  {
+   "id": "A05.03",
+   "area": 5,
+   "nome": "Propriedades da folha",
+   "qet": "Ctrl+L: tamanho, cartucho, informações, numeração da folha.",
+   "entradas": "Duplo clique na área vazia, menu de contexto ou Shift+F2",
+   "esperado": "Formato, grade, cartucho, numeração, revisão, autor e data por folha; desfazer",
+   "atalhosVA": "Shift+F2, duplo clique na área vazia",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.8 duplo clique na área vazia abre Propriedades da folha"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.8 propriedades da folha persistem"
+    },
+    {
+     "arquivo": "tests/etapa8-editor-avancado.test.mjs",
+     "teste": "Etapa 8-1 editor avançado em tela dedicada"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "sheetDialog",
+    "sheetPropsSave"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.edit_diagram_properties"
+   ],
+   "vaAcoes": [
+    "sheet.props",
+    "sheet.adv"
+   ]
+  },
+  {
+   "id": "A05.04",
+   "area": 5,
+   "nome": "Propriedades do projeto e revisões",
+   "qet": "Projeto › Propriedades do projeto: informações, variáveis, cartucho e numeração padrão.",
+   "entradas": "—",
+   "esperado": "Metadados sanitizados, revisões e cartucho atualizados",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 diálogo Propriedades e revisões"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 metadados do projeto"
+    },
+    {
+     "arquivo": "tests/tarefa4c-variaveis-cartucho.test.mjs",
+     "teste": "J2 salvar aplica cliente e revisão"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "openProps"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.project_edit_properties"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A05.05",
+   "area": 5,
+   "nome": "Novo projeto e fechar projeto",
+   "qet": "Arquivo › Novo, Fechar; \"Novo projeto com conexões automáticas\".",
+   "entradas": "—",
+   "esperado": "Novo projeto sem sobrescrever o atual; fechar pergunta antes de perder dados",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "Novo projeto: Fechar cancela e não sobrescreve"
+    }
+   ],
+   "limitacoes": "Sem \"novo projeto com conexões automáticas\" e sem comando Fechar (a página mantém um projeto ativo).",
+   "codigo": [
+    "openFile"
+   ],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.new_file",
+    "diagrameditor.close_file",
+    "diagrameditor.new_auto_connect_file"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A05.06",
+   "area": 5,
+   "nome": "Duplicar projeto",
+   "qet": "Sem ação própria (Salvar como).",
+   "entradas": "—",
+   "esperado": "Cópia com novo nome, desvinculada do exemplo",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 duplicar projeto"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "duplicateProject"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [],
+   "vaAcoes": []
+  },
+  {
+   "id": "A05.07",
+   "area": 5,
+   "nome": "Árvore do projeto e barra de folhas",
+   "qet": "Painel do projeto: árvore projeto › folhas › elementos, com menu de contexto.",
+   "entradas": "—",
+   "esperado": "Clique troca a folha/seleciona; filtro por TAG; menu de contexto",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.3 barra lateral: árvore do projeto lista todas as folhas"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.3 árvore: filtro por TAG"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "Folhas: barra externa mostra todas as folhas"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "treeBuildDrawer"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [],
+   "vaAcoes": []
+  },
+  {
+   "id": "A05.08",
+   "area": 5,
+   "nome": "Verificação do projeto",
+   "qet": "Verificar projeto (todas as verificações num painel), TAGs/sinais duplicados, fios abertos, tipos de potencial, tipos de dispositivo.",
+   "entradas": "—",
+   "esperado": "Lista navegável de achados por categoria",
+   "atalhosVA": "Projeto › Verificar projeto…",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.7 TAG duplicada: bobina repetida"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 .qet: relatório conta o que não foi importado"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3b-verificar.test.mjs",
+     "teste": "V2 cada categoria encontra o seu caso"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3b-verificar.test.mjs",
+     "teste": "V6 clicar no achado"
+    }
+   ],
+   "limitacoes": "Painel único (Projeto › Verificar projeto…) com 8 categorias, posição folha.coluna+linha e navegação até o item; fios abertos, TAGs duplicadas e cores de potencial também abrem filtrados. Sem a verificação de \"tipos de dispositivo\" do QET (o VoltAcademy não tem esse cadastro); \"tipos de potencial\" corresponde às cores normalizadas (PE verde, neutro azul).",
+   "codigo": [
+    "vpCheck",
+    "vpDialog",
+    "v95CheckDialog",
+    "sheetIssues"
+   ],
+   "risco": "médio",
+   "prioridade": "P2",
+   "qetAcoes": [
+    "diagrameditor.check_project",
+    "diagrameditor.find_duplicate_labels",
+    "diagrameditor.check_open_wire_ends",
+    "diagrameditor.check_potential_types",
+    "diagrameditor.check_device_types"
+   ],
+   "vaAcoes": [
+    "proj.check",
+    "proj.checkopen",
+    "proj.checkdup",
+    "proj.checkpot"
+   ]
+  },
+  {
+   "id": "A05.09",
+   "area": 5,
+   "nome": "Limpar projeto",
+   "qet": "Remove do projeto elementos, categorias e modelos de cartucho não usados.",
+   "entradas": "—",
+   "esperado": "Arquivo só com o que é usado",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.2 projeto: símbolos usados gravados no arquivo"
+    }
+   ],
+   "limitacoes": "Os símbolos não usados já saem automaticamente; não há comando e modelos de cartucho não usados permanecem no projeto.",
+   "codigo": [
+    "qetUsedDefs"
+   ],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.clean_project"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A05.10",
+   "area": 5,
+   "nome": "Histórico de salvamentos e marcação das alterações da revisão",
+   "qet": "Projeto › Histórico de salvamentos; Exibir › Marcar as alterações da revisão aberta.",
+   "entradas": "—",
+   "esperado": "Lista de salvamentos; itens alterados desde a revisão emoldurados",
+   "atalhosVA": "—",
+   "estado": "AUSENTE",
+   "evidencia": [],
+   "limitacoes": "Só tabela de revisões e cópia de recuperação do último salvamento (AutoSave).",
+   "codigo": [],
+   "risco": "médio",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.project_history",
+    "diagrameditor.revision_changes"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A05.11",
+   "area": 5,
+   "nome": "Idiomas do projeto",
+   "qet": "Mostra os textos do projeto em outro idioma.",
+   "entradas": "—",
+   "esperado": "Trocar o idioma exibido dos nomes",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.2 busca: índice único (VoltAcademy + QET), sem acento e por nome traduzido"
+    }
+   ],
+   "limitacoes": "Nomes multilíngues importados; exibição fixa pt_BR → pt → en → fr, sem troca pelo usuário.",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.project_languages"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A05.12",
+   "area": 5,
+   "nome": "Instalações e localizações",
+   "qet": "Lista as instalações (=) e localizações (+) do projeto com seus símbolos.",
+   "entradas": "—",
+   "esperado": "Lista navegável por instalação/localização",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa4c-variaveis-cartucho.test.mjs",
+     "teste": "V1 cliente, nº do desenho e instalação"
+    }
+   ],
+   "limitacoes": "Instalação e localização por projeto e por folha (cartucho e fórmulas); sem lista por símbolo.",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.plants_locations"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A06.01",
+   "area": 6,
+   "nome": "Coleção oficial QET na biblioteca (árvore, carga sob demanda)",
+   "qet": "Painel de elementos com a coleção oficial (9 028 .elmt).",
+   "entradas": "—",
+   "esperado": "Todos os símbolos importados e desenhados com geometria fiel",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/qet-library.test.mjs",
+     "teste": "Bornes: orientação n/s/e/w preservada"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.8/Etapa 3/Tarefa 2 biblioteca única"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.2/V9.8 carregamento sob demanda"
+    }
+   ],
+   "limitacoes": "Acervo importado de f8489ab (ver A06.02).",
+   "codigo": [
+    "libRows",
+    "qetSVG",
+    "qetBuildDrawer"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [],
+   "vaAcoes": []
+  },
+  {
+   "id": "A06.02",
+   "area": 6,
+   "nome": "Coleção oficial atualizada para qelectrotech-elements@f8489ab",
+   "qet": "f8489ab tem os mesmos 9 028 .elmt de 661f5e9; só thruleft.elmt e thruright.elmt mudaram (link_type terminal → junction, mesma geometria).",
+   "entradas": "—",
+   "esperado": "Biblioteca igual à fonte de referência atual",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa6-l1a-colecao.test.mjs",
+     "teste": "L1 biblioteca de f8489ab"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1a-colecao.test.mjs",
+     "teste": "L2 thruleft/thruright"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1a-colecao.test.mjs",
+     "teste": "L4 projeto antigo aberto sem a coleção carregada"
+    }
+   ],
+   "limitacoes": "O app ainda não interpreta link_type junction: os 2 símbolos passaram de PARCIAL (\"borne com 3 pontos\") para sem perfil de simulação (só desenho). Projeto com a definição antiga embutida mantém a dela até a coleção ser carregada antes de abri-lo.",
+   "codigo": [
+    "qetBehaviorOf"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [],
+   "vaAcoes": []
+  },
+  {
+   "id": "A06.03",
+   "area": 6,
+   "nome": "Busca, favoritos e recentes",
+   "qet": "Busca no painel de elementos.",
+   "entradas": "—",
+   "esperado": "Busca sem acento e por nome traduzido; favoritos e recentes persistentes",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.2 busca: índice único"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.2 favoritos: estrela guarda"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "qetSearch"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.find_element"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A06.04",
+   "area": 6,
+   "nome": "Coleção do usuário (Meus símbolos) com pastas",
+   "qet": "Coleção pessoal com pastas: criar, renomear, excluir, arrastar elementos, editar nomes de categoria.",
+   "entradas": "—",
+   "esperado": "Organização livre persistente",
+   "atalhosVA": "Botão direito no símbolo ou na pasta; arrastar símbolo sobre a pasta; ✎ e 🗑 na pasta",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/etapa8-editor-avancado.test.mjs",
+     "teste": "Etapa 8-9 editor de símbolos"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 biblioteca do usuário persistente no navegador"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1d-pastas.test.mjs",
+     "teste": "D1 pasta antiga (formato da Etapa 8"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1d-pastas.test.mjs",
+     "teste": "D2 \"+ Nova pasta\" cria pasta vazia"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1d-pastas.test.mjs",
+     "teste": "D3 botão direito em símbolo de Meus"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1d-pastas.test.mjs",
+     "teste": "D4 arrastar símbolo de Meus sobre uma pasta"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1d-pastas.test.mjs",
+     "teste": "D5 ✎ renomeia a pasta"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1d-pastas.test.mjs",
+     "teste": "D6 excluir pasta"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1d-pastas.test.mjs",
+     "teste": "D7 após recarregar"
+    }
+   ],
+   "limitacoes": "Um nível de pastas (sem subpastas) e nome da pasta em um só idioma; pastas e símbolos ficam guardados neste navegador (va.qet.user, va.qet.user.folders, va.qet.user.folderList), não num diretório de arquivos como no QET; o projeto continua levando a definição dos símbolos usados.",
+   "codigo": [
+    "libUserRows",
+    "createFolder",
+    "renameFolder",
+    "deleteFolder",
+    "moveSymbol",
+    "ufMoveDialog",
+    "ufDropTarget"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [],
+   "vaAcoes": [
+    "usym.move",
+    "usym.root",
+    "usym.newfolder",
+    "ufolder.rename",
+    "ufolder.del"
+   ]
+  },
+  {
+   "id": "A06.05",
+   "area": 6,
+   "nome": "Coleção embutida no projeto",
+   "qet": "Coleção do projeto com as definições usadas.",
+   "entradas": "—",
+   "esperado": "Projeto reabre sem a biblioteca",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.2 projeto: símbolos usados gravados no arquivo"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.2 arquivo sem a definição"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "qetUsedDefs"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [],
+   "vaAcoes": []
+  },
+  {
+   "id": "A06.06",
+   "area": 6,
+   "nome": "Inserir símbolo: arrastar, inserção contínua, inserir o último, seletor no cursor",
+   "qet": "Arrastar do painel; A insere o último elemento; Insert abre o seletor no cursor.",
+   "entradas": "—",
+   "esperado": "Inserção rápida com TAG automática e desfazer",
+   "atalhosVA": "A, Insert, clique contínuo, Esc",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "Biblioteca: arrastar e soltar na folha insere"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "Inserção contínua: não abre Propriedades"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1c-inserir.test.mjs",
+     "teste": "C2 Insert abre o seletor junto do cursor"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1c-inserir.test.mjs",
+     "teste": "C3 A arma \"inserir bobina\""
+    },
+    {
+     "arquivo": "tests/tarefa6-l1c-inserir.test.mjs",
+     "teste": "C5 o seletor acha e insere um símbolo da coleção"
+    }
+   ],
+   "limitacoes": "O último símbolo vale para a sessão; numa página nova, A usa o último recente gravado. O seletor lista recentes e favoritos sem busca, e até 30 resultados com busca.",
+   "codigo": [
+    "addComp",
+    "insertLast",
+    "pickerOpen",
+    "pickerChoose"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.insert_last_element",
+    "diagrameditor.show_element_picker"
+   ],
+   "vaAcoes": [
+    "sheet.insertlast",
+    "sheet.picker"
+   ]
+  },
+  {
+   "id": "A06.07",
+   "area": 6,
+   "nome": "Atualizar e recarregar elementos a partir da coleção",
+   "qet": "Atualiza as definições embutidas pelas da coleção; recarrega desenhos.",
+   "entradas": "—",
+   "esperado": "Projeto antigo recebe a definição atual do símbolo",
+   "atalhosVA": "Projeto › Atualizar símbolos a partir da coleção… (também no menu de contexto da folha)",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa6-l2d-atualizar.test.mjs",
+     "teste": "U1 o projeto aberto usa as definições embutidas"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2d-atualizar.test.mjs",
+     "teste": "U2 menu Projeto"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2d-atualizar.test.mjs",
+     "teste": "U3 símbolo cujo borne com condutor"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2d-atualizar.test.mjs",
+     "teste": "U4 atualizar troca as definições"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2d-atualizar.test.mjs",
+     "teste": "U5 condutores continuam nos mesmos bornes"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2d-atualizar.test.mjs",
+     "teste": "U6 a simulação do circuito"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2d-atualizar.test.mjs",
+     "teste": "U7 o arquivo salvo"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2d-atualizar.test.mjs",
+     "teste": "U8 desfazer volta"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2d-atualizar.test.mjs",
+     "teste": "U10 casamento de bornes"
+    }
+   ],
+   "limitacoes": "Compara e troca a definição embutida pela da coleção do app (a coleção f8489ab que acompanha o VoltAcademy). Bornes casados por uuid, nome único ou mesma posição; borne em uso sem correspondência bloqueia o símbolo. Símbolos do usuário e de fora da coleção não mudam. \"Recarregar desenhos\" do QET está coberto pela mesma troca (não há comando separado).",
+   "codigo": [
+    "symUpdatePlan",
+    "symUpdateApply",
+    "symUpdateDialog",
+    "symTermMap",
+    "symCollectionDefs"
+   ],
+   "risco": "médio",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.update_elements_from_collections",
+    "diagrameditor.reload_element_drawings"
+   ],
+   "vaAcoes": [
+    "proj.symupdate"
+   ]
+  },
+  {
+   "id": "A06.08",
+   "area": 6,
+   "nome": "Substituir símbolos e selecionar símbolos iguais",
+   "qet": "Troca os símbolos selecionados por outro da coleção mantendo textos e ligações; seleciona todos do mesmo tipo.",
+   "entradas": "—",
+   "esperado": "Troca em lote preservando TAG, informações e condutores",
+   "atalhosVA": "—",
+   "estado": "AUSENTE",
+   "evidencia": [],
+   "limitacoes": "—",
+   "codigo": [],
+   "risco": "alto",
+   "prioridade": "P2",
+   "qetAcoes": [
+    "diagrameditor.replace_symbols",
+    "diagrameditor.select_same_symbols"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A06.09",
+   "area": 6,
+   "nome": "Tipos de dispositivo e de peça; dispositivo genérico",
+   "qet": "Gerencia tipos de dispositivo do projeto/biblioteca, lista peças sem tipo, cria caixa genérica com bornes.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "AUSENTE",
+   "evidencia": [],
+   "limitacoes": "O VoltAcademy classifica por perfil de comportamento de simulação (V9.5/Etapa 6), que não é o tipo de dispositivo do QET.",
+   "codigo": [],
+   "risco": "médio",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.device_types",
+    "diagrameditor.part_types",
+    "diagrameditor.add_generic_device"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A06.10",
+   "area": 6,
+   "nome": "Detecção de símbolos duplicados na coleção",
+   "qet": "Sem ação própria.",
+   "entradas": "—",
+   "esperado": "Duplicatas marcadas, não removidas",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.2 duplicatas: detectadas"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [],
+   "vaAcoes": []
+  },
+  {
+   "id": "A07.01",
+   "area": 7,
+   "nome": "Editor de símbolos: primitivas, bornes e textos",
+   "qet": "Editor de elementos: linha, retângulo, elipse, arco, polígono, texto, texto dinâmico, borne.",
+   "entradas": "—",
+   "esperado": "Símbolo válido salvo e inserível",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 editor de símbolos: desenha"
+    },
+    {
+     "arquivo": "tests/etapa8-editor-avancado.test.mjs",
+     "teste": "Etapa 8-9 editor de símbolos: verificação impede"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "symbolEditor",
+    "seSave",
+    "seCheck"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "elementeditor.new",
+    "elementeditor.save"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A07.02",
+   "area": 7,
+   "nome": "Editor de símbolos: girar, espelhar, escalar",
+   "qet": "Girar (Espaço), girar fino (Ctrl+Espaço), espelhar (M), virar (F), escalar.",
+   "entradas": "—",
+   "esperado": "Transformações exatas e reversíveis",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/etapa8-editor-avancado.test.mjs",
+     "teste": "Etapa 8-8 símbolo inteiro: girar 4× e espelhar 2×"
+    }
+   ],
+   "limitacoes": "Símbolo inteiro em passos de 90° e espelho; sem giro fino nem atalhos Espaço/M/F no editor.",
+   "codigo": [
+    "seRotate",
+    "seMirror",
+    "seScale"
+   ],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "elementeditor.rotate",
+    "elementeditor.rotate_fine",
+    "elementeditor.mirror",
+    "elementeditor.flip",
+    "elementeditor.scale_element"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A07.03",
+   "area": 7,
+   "nome": "Editor de símbolos: seleção e área de transferência",
+   "qet": "Copiar, recortar, colar, colar na área, excluir (Delete/Backspace), selecionar tudo/nada, inverter seleção.",
+   "entradas": "—",
+   "esperado": "Edição de primitivas como no editor de esquemas",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 editor de símbolos: Delete remove a seleção"
+    }
+   ],
+   "limitacoes": "Só excluir a primitiva selecionada; sem copiar/colar, seleção múltipla ou inverter.",
+   "codigo": [
+    "seDelete"
+   ],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "elementeditor.copy",
+    "elementeditor.cut",
+    "elementeditor.paste",
+    "elementeditor.paste_in_area",
+    "elementeditor.delete",
+    "elementeditor.select_all",
+    "elementeditor.deselect_all",
+    "elementeditor.revert_selection"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A07.04",
+   "area": 7,
+   "nome": "Editor de símbolos: desfazer/refazer",
+   "qet": "Pilha de desfazer completa no editor de elementos.",
+   "entradas": "—",
+   "esperado": "Cada edição é um passo",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [],
+   "limitacoes": "Botão ↶ remove só a última forma; sem refazer. Nenhum teste automático cobre.",
+   "codigo": [
+    "symbolEditor"
+   ],
+   "risco": "médio",
+   "prioridade": "P2",
+   "qetAcoes": [
+    "elementeditor.undo",
+    "elementeditor.redo"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A07.05",
+   "area": 7,
+   "nome": "Editor de símbolos: nome, informações e autor",
+   "qet": "Editar nomes multilíngues, informações e autor (Ctrl+E, Ctrl+Y).",
+   "entradas": "—",
+   "esperado": "Metadados do símbolo gravados no .elmt",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 símbolo salvo em Meus símbolos"
+    }
+   ],
+   "limitacoes": "Nome, prefixo, fabricante, referência e tipo de vínculo; sem nomes multilíngues nem autor.",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "elementeditor.edit_names",
+    "elementeditor.edit_author"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A07.06",
+   "area": 7,
+   "nome": "Editor de símbolos: abrir, abrir arquivo, salvar em arquivo, fechar",
+   "qet": "Abrir da coleção, abrir .elmt (Ctrl+Shift+O), salvar em arquivo (Ctrl+Shift+S), fechar (Ctrl+W/Ctrl+Q).",
+   "entradas": "—",
+   "esperado": "Ida e volta do .elmt sem perda",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 ELMT: exportar e reler preserva a definição"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 ELMT inválido é recusado"
+    }
+   ],
+   "limitacoes": "Ctrl+W/Ctrl+Q são do navegador; fechar é pelo botão/Esc.",
+   "codigo": [
+    "importELMTFiles",
+    "exportELMT",
+    "elmtToDef"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "elementeditor.open",
+    "elementeditor.open_from_file",
+    "elementeditor.save_as_file",
+    "elementeditor.quit"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A07.07",
+   "area": 7,
+   "nome": "Editor de símbolos: zoom",
+   "qet": "Ampliar, reduzir, ajustar (Ctrl+9), tamanho real (Ctrl+0).",
+   "entradas": "—",
+   "esperado": "Zoom do desenho do símbolo",
+   "atalhosVA": "—",
+   "estado": "AUSENTE",
+   "evidencia": [],
+   "limitacoes": "Tela do editor em escala fixa.",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "elementeditor.zoom_in",
+    "elementeditor.zoom_out",
+    "elementeditor.zoom_fit_best",
+    "elementeditor.zoom_original"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A07.08",
+   "area": 7,
+   "nome": "Editor de símbolos: moldura de fundo, quadro de seleção, ponto de inserção, trena",
+   "qet": "Mostrar/configurar moldura de fundo; quadro de clique; definir ponto de inserção; medir distâncias e ângulos.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "AUSENTE",
+   "evidencia": [],
+   "limitacoes": "Ponto de inserção = origem do .elmt importado; sem edição.",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "elementeditor.toggle_background_frame",
+    "elementeditor.configure_background_frame",
+    "elementeditor.selection_frame",
+    "elementeditor.set_origin",
+    "elementeditor.tape_measure"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A07.09",
+   "area": 7,
+   "nome": "Bornes: geometria e orientação",
+   "qet": "Bornes com orientação n/s/e/w e nome.",
+   "entradas": "—",
+   "esperado": "Posição e orientação idênticas ao .elmt",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/qet-library.test.mjs",
+     "teste": "Bornes: orientação n/s/e/w preservada"
+    },
+    {
+     "arquivo": "tests/etapa8-editor-avancado.test.mjs",
+     "teste": "Etapa 8-4 bornes e ligações"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "termPos"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [],
+   "vaAcoes": []
+  },
+  {
+   "id": "A07.10",
+   "area": 7,
+   "nome": "Informações do elemento (por instância)",
+   "qet": "Informações (label, função, fabricante, referência, local…) editáveis; colar informações de outro elemento.",
+   "entradas": "—",
+   "esperado": "Editar, incluir e exportar informações",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/etapa8-editor-avancado.test.mjs",
+     "teste": "Etapa 8-2 informações do elemento"
+    }
+   ],
+   "limitacoes": "Sem \"colar informações do elemento\".",
+   "codigo": [
+    "advOpen",
+    "advApply"
+   ],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.paste_element_info"
+   ],
+   "vaAcoes": [
+    "comp.adv"
+   ]
+  },
+  {
+   "id": "A08.01",
+   "area": 8,
+   "nome": "Condutor entre bornes: traçado, alças, refazer trajetória",
+   "qet": "Condutor com dobras e alças; Ctrl+K redefine o trajeto.",
+   "entradas": "—",
+   "esperado": "Trajeto ortogonal; alça move o trecho mantendo os bornes",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "Fio: arrastar a alça reposiciona o trecho"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.8 menu de contexto do condutor"
+    }
+   ],
+   "limitacoes": "Sem atalho Ctrl+K (Ctrl+K é do navegador em alguns sistemas).",
+   "codigo": [
+    "routeAuto",
+    "wirePoints"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.conductor_reset"
+   ],
+   "vaAcoes": [
+    "wire.route",
+    "wire.del"
+   ]
+  },
+  {
+   "id": "A08.02",
+   "area": 8,
+   "nome": "Propriedades do condutor: número, cor, seção, estilo",
+   "qet": "Cor, bicolor, seção, estilo do traço, tamanho do texto, função, protocolo de tensão.",
+   "entradas": "—",
+   "esperado": "Editar e desenhar todas as propriedades",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "Fio: duplo clique abre o editor com bitola"
+    },
+    {
+     "arquivo": "tests/etapa7-editor-qet.test.mjs",
+     "teste": "Etapa 7-2 condutor: função e protocolo"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3a-condutores.test.mjs",
+     "teste": "C2 bicolor desenha a segunda cor"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3a-condutores.test.mjs",
+     "teste": "C6 ida e volta .qet sem perda"
+    }
+   ],
+   "limitacoes": "Bicolor e estilo do traço (tracejado, traço-ponto) são editados nos atributos QET do editor avançado (sem controle visual dedicado) e desenhados na tela, SVG, imagem e PDF. O QET só tem esses dois estilos de linha para condutores.",
+   "codigo": [
+    "openWireDialog",
+    "wireProps",
+    "wireStyleOf"
+   ],
+   "risco": "baixo",
+   "prioridade": "P2",
+   "qetAcoes": [],
+   "vaAcoes": [
+    "wire.props",
+    "wire.no",
+    "wire.adv"
+   ]
+  },
+  {
+   "id": "A08.03",
+   "area": 8,
+   "nome": "Ligar bornes alinhados / barramento",
+   "qet": "Ligar automaticamente os bornes livres alinhados da folha; criação/quebra automática de condutores.",
+   "entradas": "—",
+   "esperado": "Ligações sem duplicar nem misturar fases",
+   "atalhosVA": "Alt+W (alinhamento), Shift+W (barramento)",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "Alinhamento: três polos geram três redes"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "Atalhos: W fio, Shift+W barramento, Alt+W alinhamento"
+    }
+   ],
+   "limitacoes": "Sem quebra automática de condutores.",
+   "codigo": [
+    "wireBetween"
+   ],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.connect_aligned",
+    "diagrameditor.auto_conductor",
+    "diagrameditor.auto_break_conductor"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A08.04",
+   "area": 8,
+   "nome": "Selecionar todos os condutores",
+   "qet": "Seleciona só os condutores da folha.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/etapa7-editor-qet.test.mjs",
+     "teste": "Etapa 7-3 filtro de seleção"
+    }
+   ],
+   "limitacoes": "Feito pelo filtro de seleção \"Condutores\" + Ctrl+A.",
+   "codigo": [
+    "setSelFilter"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.select_all_conductors"
+   ],
+   "vaAcoes": [
+    "sheet.selfilter"
+   ]
+  },
+  {
+   "id": "A08.05",
+   "area": 8,
+   "nome": "Cabos (agrupamento de condutores)",
+   "qet": "Desenhar cabo: todo condutor cruzado vira núcleo do cabo; lista de cabos.",
+   "entradas": "—",
+   "esperado": "Cabo com núcleos, editável e listado",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/etapa7-editor-qet.test.mjs",
+     "teste": "Etapa 7-1 importação guarda atributos/blocos QET"
+    }
+   ],
+   "limitacoes": "Cabos do .qet 0.200 só preservados; sem criação nem lista.",
+   "codigo": [],
+   "risco": "alto",
+   "prioridade": "P2",
+   "qetAcoes": [
+    "diagrameditor.add_cable"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A08.06",
+   "area": 8,
+   "nome": "Pontes entre bornes",
+   "qet": "Desenhar ponte sobre bornes; bornes em ponte compartilham o potencial.",
+   "entradas": "—",
+   "esperado": "Ponte desenhada e mesmo número de fio",
+   "atalhosVA": "—",
+   "estado": "AUSENTE",
+   "evidencia": [],
+   "limitacoes": "—",
+   "codigo": [],
+   "risco": "alto",
+   "prioridade": "P2",
+   "qetAcoes": [
+    "diagrameditor.add_bridge",
+    "diagrameditor.bridges_join_potential"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A09.01",
+   "area": 9,
+   "nome": "Referência cruzada bobina ↔ contatos",
+   "qet": "Mestre/escravo com referência pela posição; navegar até o elemento (Ctrl+G).",
+   "entradas": "—",
+   "esperado": "Referência folha.coluna+linha e salto entre bobina e contatos",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.8 referência cruzada: a ação salta"
+    },
+    {
+     "arquivo": "tests/etapa8-editor-avancado.test.mjs",
+     "teste": "Etapa 8-5 referências cruzadas"
+    },
+    {
+     "arquivo": "tests/tarefa5e-autonum-folhas.test.mjs",
+     "teste": "E6 referência cruzada padrão"
+    }
+   ],
+   "limitacoes": "Ctrl+G do QET é \"agrupar\" no VoltAcademy.",
+   "codigo": [
+    "xrefNext"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.jump_to_element"
+   ],
+   "vaAcoes": [
+    "comp.xref"
+   ]
+  },
+  {
+   "id": "A09.02",
+   "area": 9,
+   "nome": "Exibição dos contatos do relé",
+   "qet": "Escolhe como os contatos do relé selecionado são mostrados sob a bobina.",
+   "entradas": "—",
+   "esperado": "Tabela de contatos configurável",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 listas: componentes, bornes, condutores e referências cruzadas"
+    }
+   ],
+   "limitacoes": "Referência fixa sob a bobina; sem opções de exibição.",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.contact_display"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A09.03",
+   "area": 9,
+   "nome": "Renvois de folio (entrada/saída)",
+   "qet": "Renvoi de folio entrante/saínte com ligação lógica e referência.",
+   "entradas": "—",
+   "esperado": "Condutor continua na outra folha com referência",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa6-l3e-renvois.test.mjs",
+     "teste": "E1 Colocar renvoi de saída"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3e-renvois.test.mjs",
+     "teste": "E3 renvois QET com rótulos diferentes"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3e-renvois.test.mjs",
+     "teste": "E4 mesmo número de fio"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3e-renvois.test.mjs",
+     "teste": "E6 .qet: cabos OUT/IN saem como renvois"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "Folhas: botão na folha 2 liga o motor da folha 1"
+    }
+   ],
+   "limitacoes": "Colocar renvoi de saída/entrada (Editar); renvois QET ligados por <links_uuids> conduzem e numeram juntos em todas as famílias; cabos nativos ligam pela TAG e saem no .qet com vínculo mútuo. Renvois livres (sem vínculo no arquivo) pareiam pela TAG; renvoi nativo não se liga a renvoi QET; o comando QET \"reports\" (lista de renvois) não tem equivalente.",
+   "codigo": [
+    "insertReport",
+    "linkGroups",
+    "repLinksOf"
+   ],
+   "risco": "baixo",
+   "prioridade": "P2",
+   "qetAcoes": [
+    "diagrameditor.place_report_incoming",
+    "diagrameditor.place_report_outgoing",
+    "diagrameditor.reports"
+   ],
+   "vaAcoes": [
+    "edit.repin",
+    "edit.repout"
+   ]
+  },
+  {
+   "id": "A09.04",
+   "area": 9,
+   "nome": "Símbolos de ligação: junção T, canto, interrupção, ponto",
+   "qet": "Colocar junção T (4 variantes), canto e ponto de interrupção; mostrar junção como ponto.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [],
+   "limitacoes": "Pontos de conexão desenhados nas redes; sem símbolos de ligação QET dedicados. Sem teste automático específico.",
+   "codigo": [
+    "wireNets"
+   ],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.place_tee",
+    "diagrameditor.place_tee_mirrored",
+    "diagrameditor.place_tee_branch_left",
+    "diagrameditor.place_tee_branch_right",
+    "diagrameditor.place_corner",
+    "diagrameditor.place_interruption",
+    "diagrameditor.show_as_dot"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A09.05",
+   "area": 9,
+   "nome": "Canal de CLP posicionado",
+   "qet": "Coloca o símbolo do canal de uma entrada livre de cartão de CLP.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "PDF: seções opcionais do CLP"
+    }
+   ],
+   "limitacoes": "Mapa de E/S e CLP próprios (simuláveis); sem colocar canal QET.",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.place_plc_channel"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A09.06",
+   "area": 9,
+   "nome": "Mira de folha inteira",
+   "qet": "Duas linhas cruzando a folha sob o mouse.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "AUSENTE",
+   "evidencia": [],
+   "limitacoes": "Guias inteligentes só ao mover componentes.",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.crosshair"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A10.01",
+   "area": 10,
+   "nome": "TAG do componente: editar, mover, ocultar, restaurar",
+   "qet": "Rótulo e textos do elemento; dispor textos como no símbolo.",
+   "entradas": "—",
+   "esperado": "TAG legível, fora de fios, deslocamento persistente",
+   "atalhosVA": "F2",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.8 mover TAG"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.8 rotação/espelhamento/zoom: TAGs continuam legíveis"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "qetLabelRect"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.reset_symbol_texts",
+    "diagrameditor.place_symbol_texts"
+   ],
+   "vaAcoes": [
+    "comp.tag",
+    "wire.label",
+    "comp.retag"
+   ]
+  },
+  {
+   "id": "A10.02",
+   "area": 10,
+   "nome": "Textos dinâmicos do elemento",
+   "qet": "Textos dinâmicos (variáveis, informações, compostos) desenhados no esquema.",
+   "entradas": "—",
+   "esperado": "Todos os textos visíveis no diagrama",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa6-l3c-textos.test.mjs",
+     "teste": "D2 texto livre, informação (fabricante) e texto composto"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3c-textos.test.mjs",
+     "teste": "D6 SVG exportado e folha usada no PDF/imagem"
+    },
+    {
+     "arquivo": "tests/etapa8-editor-avancado.test.mjs",
+     "teste": "Etapa 8-3 textos dinâmicos"
+    }
+   ],
+   "limitacoes": "Textos dinâmicos do elemento (texto livre, informação e composto %{…}) desenhados no esquema na posição do QET, sempre na horizontal e legíveis; sem desvio automático de fios (o texto fica onde o QET o colocou). Grupos de textos (texts_group) não são desenhados. Ocultar pelo menu Exibir vale só para a tela; SVG/PDF sempre incluem.",
+   "codigo": [
+    "advTexts",
+    "dynTextValue",
+    "dynTextsOf",
+    "dynTextsSVG",
+    "qetDynValue"
+   ],
+   "risco": "médio",
+   "prioridade": "P2",
+   "qetAcoes": [],
+   "vaAcoes": [
+    "view.dyntext"
+   ]
+  },
+  {
+   "id": "A10.03",
+   "area": 10,
+   "nome": "Grupos de textos",
+   "qet": "Agrupar textos selecionados; girar grupo.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [],
+   "limitacoes": "texts_groups só preservados na ida e volta do .qet. Sem teste específico além da preservação geral.",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.group_selected_texts"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A10.04",
+   "area": 10,
+   "nome": "Copiar/aplicar formato de texto, rich text",
+   "qet": "Ctrl+Alt+C / Ctrl+Alt+V; negrito, itálico, sublinhado (Ctrl+B/I/U).",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "AUSENTE",
+   "evidencia": [],
+   "limitacoes": "Textos livres sem formatação rica (rich text vira texto simples na importação).",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.copy_text_format",
+    "diagrameditor.apply_text_format",
+    "richtext.bold",
+    "richtext.italic",
+    "richtext.underline"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A10.05",
+   "area": 10,
+   "nome": "Afastar textos dos fios",
+   "qet": "Move os textos que estão sobre um fio, num passo de desfazer.",
+   "entradas": "—",
+   "esperado": "Nenhum texto sobre condutor",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.8 correção global"
+    }
+   ],
+   "limitacoes": "Automático (candidatos + colisão), sem comando explícito.",
+   "codigo": [
+    "qetLabelRect"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.text_clearance"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A10.06",
+   "area": 10,
+   "nome": "Orientação de textos e seleção de textos",
+   "qet": "Escolher ângulo dos textos (Ctrl+Espaço); selecionar todos os textos.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "AUSENTE",
+   "evidencia": [],
+   "limitacoes": "TAGs ficam sempre horizontais; sem seleção só de textos.",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.rotate_texts",
+    "diagrameditor.select_all_text_fields"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A10.07",
+   "area": 10,
+   "nome": "Texto com destino (link para folha)",
+   "qet": "Texto livre vira link para uma folha (Ctrl+clique abre).",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "AUSENTE",
+   "evidencia": [],
+   "limitacoes": "—",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.text_destination"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A10.08",
+   "area": 10,
+   "nome": "Variáveis de projeto/folha em textos",
+   "qet": "%{variável} em textos, cartucho e fórmulas.",
+   "entradas": "—",
+   "esperado": "Variáveis resolvidas em todos os textos",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa6-l3c-textos.test.mjs",
+     "teste": "D3 variáveis do projeto e da folha"
+    },
+    {
+     "arquivo": "tests/tarefa4c-variaveis-cartucho.test.mjs",
+     "teste": "V1 cliente, nº do desenho e instalação"
+    }
+   ],
+   "limitacoes": "Variáveis do projeto e da folha resolvidas no cartucho, na numeração, na legenda e nos textos dinâmicos dos elementos; variável inexistente fica vazia. Fórmulas de condutor seguem o motor de numeração.",
+   "codigo": [
+    "dynTextValue",
+    "tbVars"
+   ],
+   "risco": "baixo",
+   "prioridade": "P2",
+   "qetAcoes": [],
+   "vaAcoes": []
+  },
+  {
+   "id": "A11.01",
+   "area": 11,
+   "nome": "Adicionar/remover coluna e linha (amplia a folha)",
+   "qet": "Editar › Linhas e colunas: a folha cresce/encolhe uma célula.",
+   "entradas": "—",
+   "esperado": "Folha cresce exatamente uma célula; nada se move",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/etapa1-ampliacao-folha.test.mjs",
+     "teste": "A1 adicionar coluna aumenta a largura"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.8 adicionar/remover coluna e linha"
+    },
+    {
+     "arquivo": "tests/v5-ajuste-folha.test.mjs",
+     "teste": "F13"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "sheetResizeCheck",
+    "sheetZones"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.add_column",
+    "diagrameditor.remove_column",
+    "diagrameditor.add_row",
+    "diagrameditor.remove_row"
+   ],
+   "vaAcoes": [
+    "sheet.addcol",
+    "sheet.delcol",
+    "sheet.addrow",
+    "sheet.delrow",
+    "sheet.fitdiagram"
+   ]
+  },
+  {
+   "id": "A11.02",
+   "area": 11,
+   "nome": "Área de trabalho (célula e grade sem papel)",
+   "qet": "Tamanho da folha por colunas × largura e linhas × altura.",
+   "entradas": "—",
+   "esperado": "Célula constante; prévia de referências que mudam",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa3-area-trabalho.test.mjs",
+     "teste": "D5 aplicar: área 40×47 mm"
+    },
+    {
+     "arquivo": "tests/tarefa3-area-trabalho.test.mjs",
+     "teste": "E4 .qet: colsize = célula"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "areaDialog",
+    "sheetAreaOf"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [],
+   "vaAcoes": [
+    "sheet.area"
+   ]
+  },
+  {
+   "id": "A11.03",
+   "area": 11,
+   "nome": "Grade de desenho e passo da grade",
+   "qet": "Mostrar grade; passos fino/médio/grosso (Ctrl+Alt+1/2/3).",
+   "entradas": "—",
+   "esperado": "Grade visível e passo escolhido",
+   "atalhosVA": "Ctrl+Alt+1 / 2 / 3 (grade fina 5 / média 10 / grossa 20) · Exibir › Grade fina/média/grossa · menu de contexto da folha",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.8 legenda usa variáveis"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2b-grade.test.mjs",
+     "teste": "G1 projeto antigo abre igual"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2b-grade.test.mjs",
+     "teste": "G2 menu Exibir tem Grade fina"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2b-grade.test.mjs",
+     "teste": "G3 Ctrl+Alt+1/2/3 trocam o passo"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2b-grade.test.mjs",
+     "teste": "G4 exportação não leva a grade exibida"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2b-grade.test.mjs",
+     "teste": "G9 salvar/reabrir mantém o passo"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2b-grade.test.mjs",
+     "teste": "G10 com o passo padrão"
+    },
+    {
+     "arquivo": "tests/etapa7-editor-qet.test.mjs",
+     "teste": "Etapa 7-5 atalhos testados tecla a tecla"
+    }
+   ],
+   "limitacoes": "Passo por folha (campo opcional gstep 5/10; ausente = 20). O passo vale para a grade exibida e para mover textos e formas; componentes elétricos e bornes ficam sempre na grade de 20, para não romper ligações (no QET o passo vale para tudo).",
+   "codigo": [
+    "gridLoc",
+    "sheetStep",
+    "setGridStep",
+    "sheetExtra"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.draw_grid",
+    "diagrameditor.grid_step_fine",
+    "diagrameditor.grid_step_medium",
+    "diagrameditor.grid_step_coarse"
+   ],
+   "vaAcoes": [
+    "sheet.grid",
+    "sheet.gfine",
+    "sheet.gmed",
+    "sheet.gcoarse"
+   ]
+  },
+  {
+   "id": "A11.04",
+   "area": 11,
+   "nome": "Encaixe na grade",
+   "qet": "Ctrl+Shift+G liga/desliga o encaixe; alinhar seleção à grade.",
+   "entradas": "—",
+   "esperado": "Encaixe opcional; seleção volta à grade",
+   "atalhosVA": "Exibir › Encaixe na grade (sem atalho: Ctrl+Shift+G é Desagrupar) · menu de contexto do componente › Alinhar seleção à grade",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa6-l2b-grade.test.mjs",
+     "teste": "G5 com grade fina"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2b-grade.test.mjs",
+     "teste": "G6 \"Encaixe na grade\" desligado"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2b-grade.test.mjs",
+     "teste": "G7 \"Alinhar seleção à grade\""
+    },
+    {
+     "arquivo": "tests/tarefa6-l2b-grade.test.mjs",
+     "teste": "G8 alinhar componentes fora da grade"
+    }
+   ],
+   "limitacoes": "Encaixe liga/desliga é preferência deste navegador e só solta textos e formas; componentes elétricos continuam encaixando na grade de 20. Sem atalho de teclado (Ctrl+Shift+G já é Desagrupar no VoltAcademy).",
+   "codigo": [
+    "qetGridAlign",
+    "snapSelToGrid",
+    "toggleSnap",
+    "dragStep"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.grid_snap",
+    "diagrameditor.snap_selection_to_grid"
+   ],
+   "vaAcoes": [
+    "sheet.snap",
+    "comp.snapgrid"
+   ]
+  },
+  {
+   "id": "A11.05",
+   "area": 11,
+   "nome": "Réguas e quadro de referência",
+   "qet": "Cabeçalhos de colunas/linhas; manter cabeçalhos visíveis; mostrar limites das células.",
+   "entradas": "—",
+   "esperado": "Réguas ocultáveis por eixo; moldura",
+   "atalhosVA": "Exibir › Manter cabeçalhos visíveis · Exibir › Mostrar limites das células (também no menu de contexto da folha)",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa4a-grade-cartucho.test.mjs",
+     "teste": "R1 ocultar só a régua horizontal"
+    },
+    {
+     "arquivo": "tests/tarefa4a-grade-cartucho.test.mjs",
+     "teste": "R4 moldura oculta"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1e-cabecalhos.test.mjs",
+     "teste": "E2 \"Mostrar limites das células\" desenha"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1e-cabecalhos.test.mjs",
+     "teste": "E3 \"Manter cabeçalhos visíveis\""
+    },
+    {
+     "arquivo": "tests/tarefa6-l1e-cabecalhos.test.mjs",
+     "teste": "E4 ao rolar a folha as faixas continuam"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1e-cabecalhos.test.mjs",
+     "teste": "E5 só na tela"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1e-cabecalhos.test.mjs",
+     "teste": "E6 ações view.cellrul/view.celllines"
+    }
+   ],
+   "limitacoes": "Preferência de exibição deste navegador (vale para todas as folhas), não gravada no projeto; as faixas fixas usam a numeração da moldura (colunas 1…n, linhas A…), aparecem só quando a régua da folha sai da área de desenho e respeitam a régua oculta por eixo.",
+   "codigo": [
+    "sheetZones",
+    "cellLinesSVG",
+    "stickyRulSVG",
+    "viewPref"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.cell_rulers",
+    "diagrameditor.cell_lines"
+   ],
+   "vaAcoes": [
+    "view.cellrul",
+    "view.celllines"
+   ]
+  },
+  {
+   "id": "A11.06",
+   "area": 11,
+   "nome": "Zoom e enquadramento",
+   "qet": "Ampliar, reduzir, ajustar (Ctrl+9), conteúdo (Ctrl+8), 100% (Ctrl+0), centrar no cursor.",
+   "entradas": "—",
+   "esperado": "Zoom sem alterar o desenho",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.3 barra de status: área ativa"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "Biblioteca: abrir não muda tamanho, zoom nem posição"
+    }
+   ],
+   "limitacoes": "Roda, pinça, botões ± e Enquadrar; sem atalhos Ctrl+8/9/0, zoom no conteúdo ou centrar no cursor.",
+   "codigo": [
+    "zoomAt",
+    "fit"
+   ],
+   "risco": "baixo",
+   "prioridade": "P2",
+   "qetAcoes": [
+    "diagrameditor.zoom_in",
+    "diagrameditor.zoom_out",
+    "diagrameditor.zoom_fit",
+    "diagrameditor.zoom_content",
+    "diagrameditor.zoom_reset",
+    "diagrameditor.center_on_cursor"
+   ],
+   "vaAcoes": [
+    "sheet.fit"
+   ]
+  },
+  {
+   "id": "A11.07",
+   "area": 11,
+   "nome": "Guias",
+   "qet": "Mostrar/ocultar guias.",
+   "entradas": "—",
+   "esperado": "Guias de alinhamento",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "Guias: aparecem ao mover um componente"
+    }
+   ],
+   "limitacoes": "Guias inteligentes temporárias ao mover; sem guias fixas.",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.draw_guides"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A11.08",
+   "area": 11,
+   "nome": "Cotas (linear e em cadeia)",
+   "qet": "Adicionar cota linear e cota em cadeia.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "AUSENTE",
+   "evidencia": [],
+   "limitacoes": "—",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.add_dimension_linear",
+    "diagrameditor.add_dimension_chain"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A11.09",
+   "area": 11,
+   "nome": "Camadas do desenho livre",
+   "qet": "Mostrar/ocultar camadas e seus grupos.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "AUSENTE",
+   "evidencia": [],
+   "limitacoes": "—",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.layers"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A12.01",
+   "area": 12,
+   "nome": "Modelos de cartucho (galeria, trocar por folha)",
+   "qet": "Modelos .titleblock da coleção e do projeto aplicados por folha.",
+   "entradas": "—",
+   "esperado": "Modelo desenhado com variáveis; desfazer",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa4b-modelos-cartucho.test.mjs",
+     "teste": "G1 galeria com 8 modelos reais"
+    },
+    {
+     "arquivo": "tests/tarefa4b-modelos-cartucho.test.mjs",
+     "teste": "T1 trocar para"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "sheetModelDialog",
+    "sheetModelApply",
+    "tbRenderSVG"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [],
+   "vaAcoes": [
+    "sheet.model"
+   ]
+  },
+  {
+   "id": "A12.02",
+   "area": 12,
+   "nome": "Posição, tamanho e margens do cartucho",
+   "qet": "Cartucho no rodapé ou à direita.",
+   "entradas": "—",
+   "esperado": "Sem cobrir componentes",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa4a-grade-cartucho.test.mjs",
+     "teste": "C2 faixa lateral 60 mm"
+    },
+    {
+     "arquivo": "tests/tarefa4a-grade-cartucho.test.mjs",
+     "teste": "C1 cartucho lateral de 400 mm"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "sheetTbOf"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [],
+   "vaAcoes": []
+  },
+  {
+   "id": "A12.03",
+   "area": 12,
+   "nome": "Editor de modelos de cartucho",
+   "qet": "Editor de modelos: mesclar/dividir células, formatar texto, logotipos, informações extras, desfazer, zoom.",
+   "entradas": "—",
+   "esperado": "Edição de grade e conteúdo com histórico",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa4d-editor-cartucho.test.mjs",
+     "teste": "E2 Mesclar pelo botão"
+    },
+    {
+     "arquivo": "tests/tarefa4d-editor-cartucho.test.mjs",
+     "teste": "E3 Ctrl+Z / Ctrl+Y no editor"
+    },
+    {
+     "arquivo": "tests/tarefa4d-editor-cartucho.test.mjs",
+     "teste": "L1 adicionar logotipo"
+    },
+    {
+     "arquivo": "tests/tarefa4d-editor-cartucho.test.mjs",
+     "teste": "Z1 zoom"
+    }
+   ],
+   "limitacoes": "Formatação de célula: alinhamento horizontal/vertical, tamanho em px e negrito; sem família de fonte.",
+   "codigo": [
+    "tbeOpen",
+    "tbMerge",
+    "tbSplit",
+    "tbeSave"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "titleblockeditor.merge_cells",
+    "titleblockeditor.split_cell",
+    "titleblockeditor.format_cells",
+    "titleblockeditor.edit_logos",
+    "titleblockeditor.edit_info",
+    "titleblockeditor.undo",
+    "titleblockeditor.redo",
+    "titleblockeditor.copy",
+    "titleblockeditor.cut",
+    "titleblockeditor.paste",
+    "titleblockeditor.zoom_in",
+    "titleblockeditor.zoom_out",
+    "titleblockeditor.zoom_fit",
+    "titleblockeditor.zoom_reset",
+    "titleblockeditor.new",
+    "titleblockeditor.save",
+    "titleblockeditor.quit"
+   ],
+   "vaAcoes": [
+    "sheet.tbedit"
+   ]
+  },
+  {
+   "id": "A12.04",
+   "area": 12,
+   "nome": "Abrir/exportar .titleblock",
+   "qet": "Abrir de arquivo (Ctrl+Shift+O), salvar em arquivo (Ctrl+Shift+S).",
+   "entradas": "—",
+   "esperado": "Ida e volta sem perda; XML seguro",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa4e-titleblock-qet.test.mjs",
+     "teste": "U1 editor"
+    },
+    {
+     "arquivo": "tests/tarefa4e-titleblock-qet.test.mjs",
+     "teste": "U3 “Exportar .titleblock”"
+    },
+    {
+     "arquivo": "tests/tarefa4e-titleblock-qet.test.mjs",
+     "teste": "R4 recusa arquivo"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "tbParseTitleblock",
+    "tbToTitleblock",
+    "tbeImportFile"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "titleblockeditor.open",
+    "titleblockeditor.open_from_file",
+    "titleblockeditor.save_as_file"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A12.05",
+   "area": 12,
+   "nome": "Novo projeto a partir de modelo",
+   "qet": "Cria projeto de um modelo: folhas, cartucho, numeração.",
+   "entradas": "—",
+   "esperado": "Projeto novo com cartucho escolhido",
+   "atalhosVA": "Novo projeto › \"A partir de um projeto-modelo…\"; menu Projeto › \"Novo projeto a partir de modelo…\"",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa4b-modelos-cartucho.test.mjs",
+     "teste": "G2 criar projeto com"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2a-modelo.test.mjs",
+     "teste": "M1 \"A partir de um projeto-modelo…\""
+    },
+    {
+     "arquivo": "tests/tarefa6-l2a-modelo.test.mjs",
+     "teste": "M2 regras de numeração copiadas"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2a-modelo.test.mjs",
+     "teste": "M3 o projeto novo não fica ligado ao modelo"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2a-modelo.test.mjs",
+     "teste": "M4 menu Projeto"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2a-modelo.test.mjs",
+     "teste": "M5 arquivo .voltacademy como modelo"
+    }
+   ],
+   "limitacoes": "Modelo = projeto aberto, exemplo ou arquivo .voltacademy/.json (não um arquivo .qet nem uma pasta de modelos); componentes e condutores copiados só se marcado; revisões, status de obra, vínculo de aplicação e dados de preservação .qet não são copiados.",
+   "codigo": [
+    "projectFromModel",
+    "modelProjectDialog",
+    "anFresh"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.new_from_template"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A13.01",
+   "area": 13,
+   "nome": "Regras de numeração (condutor, elemento, folha)",
+   "qet": "Gerenciador de autonumeração (Ctrl+Shift+P) e painel de numeração.",
+   "entradas": "—",
+   "esperado": "Regras com partes, máscara e contador; desfazer",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa5b-autonum-painel.test.mjs",
+     "teste": "B5 nova regra"
+    },
+    {
+     "arquivo": "tests/tarefa5a-autonum-motor.test.mjs",
+     "teste": "A7 fórmula"
+    }
+   ],
+   "limitacoes": "Sem atalho Ctrl+Shift+P (menu Projeto › Regras de numeração).",
+   "codigo": [
+    "anManager",
+    "anFormula",
+    "anPanelHTML"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "autonum.configure"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A13.02",
+   "area": 13,
+   "nome": "Numerar condutores por regra/fórmula",
+   "qet": "Números de fio por padrão; renumerar.",
+   "entradas": "—",
+   "esperado": "Prévia antes→depois; congelados mantidos",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa5c-autonum-condutores.test.mjs",
+     "teste": "C2 regra"
+    },
+    {
+     "arquivo": "tests/tarefa5c-autonum-condutores.test.mjs",
+     "teste": "C11"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "anRenumberWires",
+    "anWireAuto",
+    "anUnnumbered"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.wire_number_pattern"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A13.03",
+   "area": 13,
+   "nome": "Numerar elementos (TAGs) e folhas",
+   "qet": "Autonumeração de elementos e folios.",
+   "entradas": "—",
+   "esperado": "Prévia; congelados e fora do padrão mantidos",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa5d-autonum-elementos.test.mjs",
+     "teste": "D2 regra"
+    },
+    {
+     "arquivo": "tests/tarefa5e-autonum-folhas.test.mjs",
+     "teste": "E2 Numerar folhas"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "anRenumberTags",
+    "anRenumberFolios"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [],
+   "vaAcoes": []
+  },
+  {
+   "id": "A13.04",
+   "area": 13,
+   "nome": "Regras de numeração no .qet",
+   "qet": "Blocos conductors/element/folio_autonums e conductorAutonum por folha.",
+   "entradas": "—",
+   "esperado": "Ida e volta idêntica; QET 0.9 abre e mostra a regra em uso",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa5f-autonum-qet.test.mjs",
+     "teste": "F3 sem alteração"
+    },
+    {
+     "arquivo": "tests/tarefa5f-autonum-qet.test.mjs",
+     "teste": "F10 exportação escreve conductorAutonum"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "anQetImport",
+    "anQetDiagramAttrs"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [],
+   "vaAcoes": []
+  },
+  {
+   "id": "A13.05",
+   "area": 13,
+   "nome": "Numeração automática de bornes",
+   "qet": "Numeração > Numeração automática de bornes.",
+   "entradas": "—",
+   "esperado": "Bornes numerados por régua",
+   "atalhosVA": "Projeto › Numerar bornes… (também no menu de contexto da folha)",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa6-l2c-bornes.test.mjs",
+     "teste": "N1 \"Numerar bornes…\" no menu Projeto"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2c-bornes.test.mjs",
+     "teste": "N2 prévia antes → depois por régua"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2c-bornes.test.mjs",
+     "teste": "N3 Ctrl+Z desfaz toda a numeração"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2c-bornes.test.mjs",
+     "teste": "N4 prioridade ao eixo Y"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2c-bornes.test.mjs",
+     "teste": "N5 \"Só os sem número\""
+    },
+    {
+     "arquivo": "tests/tarefa6-l2c-bornes.test.mjs",
+     "teste": "N6 alfanumérica"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2c-bornes.test.mjs",
+     "teste": "N7 desmarcar a régua X2"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2c-bornes.test.mjs",
+     "teste": "N8 a mesma TAG de borne"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2c-bornes.test.mjs",
+     "teste": "N9 exportação .qet leva a numeração"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2c-bornes.test.mjs",
+     "teste": "N10 exemplo/exercício bloqueia"
+    }
+   ],
+   "limitacoes": "Como no QElectroTech, só numera bornes de régua com TAG no formato régua:número (ex. X1:3); TAG sem \":\" e bornes congelados ficam como estão. A ordem é folha → eixo prioritário → outro eixo. Bornes de vários níveis contam como um borne. Opções gravadas no campo opcional doc.autonum.term.",
+   "codigo": [
+    "tnPlan",
+    "tnApply",
+    "tnDialog",
+    "tnSan",
+    "isTermBlock"
+   ],
+   "risco": "médio",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.terminal_numbering"
+   ],
+   "vaAcoes": [
+    "sheet.termnum"
+   ]
+  },
+  {
+   "id": "A14.01",
+   "area": 14,
+   "nome": "Anotações: texto, retângulo, elipse, linha",
+   "qet": "Adicionar campo de texto, retângulo, elipse, linha.",
+   "entradas": "—",
+   "esperado": "Inserir, editar no inspetor, girar/espelhar, exportar",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 anotações (texto, retângulo, elipse, linha)"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "insertAnnotation",
+    "annInspectorHTML"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.add_text",
+    "diagrameditor.add_rectangle",
+    "diagrameditor.add_ellipse",
+    "diagrameditor.add_line"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A14.02",
+   "area": 14,
+   "nome": "Polígono, curva, arco, concordância",
+   "qet": "Adicionar polilinha, curva Bézier, arco; arredondar canto entre linhas.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "AUSENTE",
+   "evidencia": [],
+   "limitacoes": "Polygon/Path do .qet só preservados.",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.add_polyline",
+    "diagrameditor.add_path",
+    "diagrameditor.add_arc",
+    "diagrameditor.add_fillet"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A14.03",
+   "area": 14,
+   "nome": "Imagens e página PDF na folha",
+   "qet": "Adicionar imagem; adicionar página PDF.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/etapa7-editor-qet.test.mjs",
+     "teste": "Etapa 7-1 importação guarda atributos/blocos QET"
+    }
+   ],
+   "limitacoes": "Imagens do .qet preservadas e reexportadas, não desenhadas nem inseríveis; sem PDF na folha.",
+   "codigo": [],
+   "risco": "médio",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.add_image",
+    "diagrameditor.add_pdf"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A14.04",
+   "area": 14,
+   "nome": "Caixa de estrutura (instalação, localização, prefixo)",
+   "qet": "Moldura que atribui =instalação +localização aos símbolos dentro.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "AUSENTE",
+   "evidencia": [],
+   "limitacoes": "—",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.add_structure_box"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A15.01",
+   "area": 15,
+   "nome": "Listas: componentes, bornes, condutores, referências cruzadas + CSV",
+   "qet": "Relatórios do projeto exportáveis em CSV/PDF; exportar CSV; nomes de fios; lista de fiação.",
+   "entradas": "—",
+   "esperado": "Tabelas atualizadas e CSV com ; e aspas",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 listas: componentes, bornes, condutores"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 CSV com separador ; e aspas escapadas"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 diálogo Listas e relatórios"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "reportsDialog",
+    "reportRows",
+    "csvOf"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.csv_export",
+    "diagrameditor.export_conductor_names",
+    "diagrameditor.export_wiring_list"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A15.02",
+   "area": 15,
+   "nome": "Lista de materiais",
+   "qet": "Gerenciador da lista de materiais (ver, editar, importar, exportar).",
+   "entradas": "—",
+   "esperado": "BOM por dispositivo, no PDF e nas listas",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa6-l3d-tabelas.test.mjs",
+     "teste": "T10 Lista de materiais: dados manuais"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3d-tabelas.test.mjs",
+     "teste": "T12 dados manuais voltam ao abrir"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "BOM: bobina, contatos de força e auxiliares"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "BOM e Listas atualizam sozinhas"
+    }
+   ],
+   "limitacoes": "BOM derivada do projeto, com dados manuais por grupo (reserva, observação; total = qtd + reserva) na lista e no PDF. Sem importar/exportar a lista em arquivo separado; o dado manual fica preso à chave do grupo e some da lista se o grupo mudar (continua salvo).",
+   "codigo": [
+    "bomCols",
+    "bomEditDialog",
+    "bomOf",
+    "bomxSan"
+   ],
+   "risco": "baixo",
+   "prioridade": "P2",
+   "qetAcoes": [
+    "diagrameditor.manage_material_list"
+   ],
+   "vaAcoes": [
+    "proj.bomedit"
+   ]
+  },
+  {
+   "id": "A15.03",
+   "area": 15,
+   "nome": "Nomenclatura e sumário na folha",
+   "qet": "Insere tabela de nomenclatura e sumário numa folha.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa6-l3d-tabelas.test.mjs",
+     "teste": "T1 Inserir tabela de nomenclatura"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3d-tabelas.test.mjs",
+     "teste": "T2 a tabela se atualiza sozinha"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3d-tabelas.test.mjs",
+     "teste": "T3 Inserir sumário das folhas"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3d-tabelas.test.mjs",
+     "teste": "T4 mais de 24 linhas"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3d-tabelas.test.mjs",
+     "teste": "T7 SVG exportado contém a tabela"
+    }
+   ],
+   "limitacoes": "Tabela de nomenclatura (TAG, descrição, local) e sumário (folha, nome, descrição) como anotação na folha, atualizada sozinha, dividida em partes de 24 linhas em folhas novas. Colunas fixas (sem escolher campos nem estilo como no QET); no .qet sai como textos estáticos e retângulo (reimporta como texto).",
+   "codigo": [
+    "insertTable",
+    "tblData",
+    "tblRowsAll"
+   ],
+   "risco": "baixo",
+   "prioridade": "P2",
+   "qetAcoes": [
+    "diagrameditor.add_nomenclature",
+    "diagrameditor.add_summary"
+   ],
+   "vaAcoes": [
+    "proj.nomtable",
+    "proj.sumtable"
+   ]
+  },
+  {
+   "id": "A15.04",
+   "area": 15,
+   "nome": "Réguas de bornes (plano, gerenciador, pontes, rótulos)",
+   "qet": "Plano de bornes na folha, gerenciador, plugin, pontes e rótulos.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 listas: componentes, bornes"
+    }
+   ],
+   "limitacoes": "Lista de bornes e das réguas com fio e destino; réguas QET 0.200 só preservadas; sem gerenciador, plano nem pontes.",
+   "codigo": [],
+   "risco": "alto",
+   "prioridade": "P2",
+   "qetAcoes": [
+    "diagrameditor.add_terminal_strip",
+    "diagrameditor.terminal_strip_dialog",
+    "diagrameditor.terminal_strip_plugin",
+    "diagrameditor.terminal_strip_bridges",
+    "diagrameditor.terminal_strip_labels"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A15.05",
+   "area": 15,
+   "nome": "Lista de fiação (banco) e etiquetas para impressão",
+   "qet": "Vista da lista de fiação do banco; exportar etiquetas.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "AUSENTE",
+   "evidencia": [],
+   "limitacoes": "—",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.wiring_list_view",
+    "diagrameditor.export_label_lists"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A16.01",
+   "area": 16,
+   "nome": "Abrir/salvar projeto VoltAcademy",
+   "qet": "Abrir, salvar, salvar como.",
+   "entradas": "—",
+   "esperado": "kind comandos-eletricos version 6; salvamento automático com recuperação",
+   "atalhosVA": "Ctrl+O, Ctrl+S",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.7 salvamento interrompido"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.7 recuperação"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "openFile",
+    "projectFile",
+    "saveLocal"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.open_file",
+    "diagrameditor.save_file",
+    "diagrameditor.save_file_as"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A16.02",
+   "area": 16,
+   "nome": "Importar/exportar .qet",
+   "qet": "Formato nativo .qet (XML).",
+   "entradas": "—",
+   "esperado": "Ida e volta sem perda; XML válido; preservação qx",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 .qet exportado é XML válido"
+    },
+    {
+     "arquivo": "tests/etapa7-editor-qet.test.mjs",
+     "teste": "Etapa 7-1 salvar (autosave)"
+    }
+   ],
+   "limitacoes": "Condutores sem borne correspondente não são importados (relatados); mesclar .qet não preserva dados de nível de projeto. Validado também com qet-validate (69 projetos), fora da cadeia npm test.",
+   "codigo": [
+    "qetImportDoc",
+    "qetExportDoc"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [],
+   "vaAcoes": []
+  },
+  {
+   "id": "A16.03",
+   "area": 16,
+   "nome": "Salvar cópia para QElectroTech antigo",
+   "qet": "Grava uma cópia no formato de versões antigas.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [],
+   "limitacoes": "Exporta sempre 0.80 com coleção embutida; aberto no QElectroTech 0.9 (Tarefa 5, manual). Sem escolha de versão nem teste automático para versões antigas.",
+   "codigo": [
+    "qetExportDoc"
+   ],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.save_copy_for_older"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A16.04",
+   "area": 16,
+   "nome": "Exportar para entrega",
+   "qet": "Cópia do projeto sem o histórico de salvamentos.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "NÃO APLICÁVEL",
+   "evidencia": [],
+   "limitacoes": "—",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.export_delivery"
+   ],
+   "vaAcoes": [],
+   "justificativa": "O arquivo do VoltAcademy não guarda histórico de salvamentos; todo arquivo salvo já é uma cópia de entrega."
+  },
+  {
+   "id": "A16.05",
+   "area": 16,
+   "nome": "Banco interno do projeto",
+   "qet": "Exportar o banco SQLite interno (.qetdb).",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "NÃO APLICÁVEL",
+   "evidencia": [],
+   "limitacoes": "—",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.export_project_db"
+   ],
+   "vaAcoes": [],
+   "justificativa": "Banco SQLite do desktop sem equivalente no projeto JSON do VoltAcademy; as listas são calculadas do próprio projeto."
+  },
+  {
+   "id": "A16.06",
+   "area": 16,
+   "nome": "Importar/exportar .elmt",
+   "qet": "Elementos em arquivo .elmt.",
+   "entradas": "—",
+   "esperado": "Ida e volta preserva a definição",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 ELMT: lê linhas"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 ELMT: exportar e reler"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "importELMTFiles",
+    "exportELMT"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [],
+   "vaAcoes": []
+  },
+  {
+   "id": "A17.01",
+   "area": 17,
+   "nome": "Exportar PDF (papel, escala, mosaico)",
+   "qet": "Exportar em PDF uma ou mais folhas.",
+   "entradas": "—",
+   "esperado": "Papel, orientação, ajustar/1:1/mosaico com avisos",
+   "atalhosVA": "Ctrl+P",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa3-papel-pdf.test.mjs",
+     "teste": "P7 Gerar PDF"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "PDF: capa, índice, folhas na ordem real"
+    }
+   ],
+   "limitacoes": "Sem escolher um subconjunto de folhas.",
+   "codigo": [
+    "exportPDF",
+    "openPdfDialog",
+    "pdfPaper"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.export_to_pdf"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A17.02",
+   "area": 17,
+   "nome": "Exportar imagem (SVG, PNG, JPEG, DXF)",
+   "qet": "Exportar a folha em PNG, JPEG, BMP, SVG ou DXF (Ctrl+Shift+X).",
+   "entradas": "—",
+   "esperado": "Arquivo de imagem da folha",
+   "atalhosVA": "Ctrl+Shift+X",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 SVG da folha válido"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1b-imagem.test.mjs",
+     "teste": "M2 PNG 2× baixado"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1b-imagem.test.mjs",
+     "teste": "M3 JPEG 1× baixado"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1b-imagem.test.mjs",
+     "teste": "M1 Ctrl+Shift+X abre"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3f-dxf.test.mjs",
+     "teste": "D1 DXF ASCII válido"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3f-dxf.test.mjs",
+     "teste": "D5 condutor na camada CONDUTORES"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3f-dxf.test.mjs",
+     "teste": "D10 Exportar imagem › formato DXF"
+    }
+   ],
+   "limitacoes": "SVG, PNG, JPEG e DXF R12 (mm, 5 camadas) da folha atual (Ctrl+Shift+X). DXF usa POLYLINE (não LWPOLYLINE) e curvas viram polilinhas (sem ARC); altura do texto aproximada; sem tipos de linha tracejada nem cores por fio (cor da camada). Falta: BMP, fundo transparente e várias folhas de uma vez.",
+   "codigo": [
+    "exportImageDialog",
+    "exportSheetDXFFile",
+    "exportSheetSVGFile",
+    "sheetDXF",
+    "sheetDXFEntities",
+    "sheetImage",
+    "sheetImagePlan"
+   ],
+   "risco": "baixo",
+   "prioridade": "P1",
+   "qetAcoes": [
+    "diagrameditor.export_to_images"
+   ],
+   "vaAcoes": [
+    "proj.dxf"
+   ]
+  },
+  {
+   "id": "A17.03",
+   "area": 17,
+   "nome": "Imprimir",
+   "qet": "Imprimir uma ou mais folhas.",
+   "entradas": "—",
+   "esperado": "Uma página por folha",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 SVG da folha válido e impressão com uma página por folha"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "printSheetsHTML"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.print"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A18.01",
+   "area": 18,
+   "nome": "Desfazer/refazer",
+   "qet": "Ctrl+Z / Ctrl+Y em todas as edições.",
+   "entradas": "—",
+   "esperado": "Cada edição é um passo reversível",
+   "atalhosVA": "Ctrl+Z, Ctrl+Y",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "Desfazer restaura a exclusão em grupo"
+    },
+    {
+     "arquivo": "tests/etapa7-editor-qet.test.mjs",
+     "teste": "Etapa 7-5 atalhos testados tecla a tecla"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "undo",
+    "redo"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.undo",
+    "diagrameditor.redo"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A18.02",
+   "area": 18,
+   "nome": "Copiar, recortar, colar, duplicar, excluir",
+   "qet": "Edição padrão; duplicar com deslocamento configurável.",
+   "entradas": "—",
+   "esperado": "Cópias com TAG nova; desfazer",
+   "atalhosVA": "Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+D, Del",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 recortar remove a seleção"
+    },
+    {
+     "arquivo": "tests/etapa7-editor-qet.test.mjs",
+     "teste": "Etapa 7-5 atalhos testados tecla a tecla"
+    }
+   ],
+   "limitacoes": "Sem configurar o deslocamento do Duplicar.",
+   "codigo": [
+    "copySel",
+    "cutSel",
+    "pasteClip",
+    "duplicateSel",
+    "deleteSel"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.copy",
+    "diagrameditor.cut",
+    "diagrameditor.paste",
+    "diagrameditor.duplicate",
+    "diagrameditor.delete_selection"
+   ],
+   "vaAcoes": [
+    "comp.copy",
+    "comp.cut",
+    "sheet.paste",
+    "comp.dup",
+    "comp.del"
+   ]
+  },
+  {
+   "id": "A18.03",
+   "area": 18,
+   "nome": "Colar especial (posição original, travar X/Y) e configurar duplicação",
+   "qet": "Ctrl+Shift+V cola na posição original; X/Y travam o eixo; Ctrl+Shift+D configura o Duplicar.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "AUSENTE",
+   "evidencia": [],
+   "limitacoes": "—",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.paste_origin",
+    "diagrameditor.paste_lock_x",
+    "diagrameditor.paste_lock_y",
+    "diagrameditor.configure_duplicate"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A18.04",
+   "area": 18,
+   "nome": "Seleção: tudo, nada, janela, filtro",
+   "qet": "Selecionar tudo/nada, inverter seleção.",
+   "entradas": "—",
+   "esperado": "Seleção previsível por tipo",
+   "atalhosVA": "Ctrl+A, Esc",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "Seleção: Esc limpa a seleção"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "Seleção: Ctrl+A seleciona todos"
+    },
+    {
+     "arquivo": "tests/etapa7-editor-qet.test.mjs",
+     "teste": "Etapa 7-3 filtro de seleção"
+    }
+   ],
+   "limitacoes": "Sem inverter seleção.",
+   "codigo": [
+    "selectAll",
+    "setSelFilter"
+   ],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.select_all",
+    "diagrameditor.select_nothing",
+    "diagrameditor.select_invert"
+   ],
+   "vaAcoes": [
+    "sheet.selall"
+   ]
+  },
+  {
+   "id": "A18.05",
+   "area": 18,
+   "nome": "Girar e espelhar",
+   "qet": "Girar (Espaço), girar grupo (Shift+Espaço), espelho horizontal (M) e vertical (F).",
+   "entradas": "—",
+   "esperado": "Bornes e TAG acompanham; desfazer",
+   "atalhosVA": "R, M",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 espelhar"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.3 contexto: Girar usa a mesma ação"
+    }
+   ],
+   "limitacoes": "Girar com R (Espaço é simular); sem girar em grupo nem espelho vertical.",
+   "codigo": [
+    "mirrorSel"
+   ],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.rotate_selection",
+    "diagrameditor.rotate_group_selection",
+    "diagrameditor.mirror_horizontal",
+    "diagrameditor.mirror_vertical"
+   ],
+   "vaAcoes": [
+    "comp.rotate",
+    "comp.mirror"
+   ]
+  },
+  {
+   "id": "A18.06",
+   "area": 18,
+   "nome": "Agrupar e desagrupar",
+   "qet": "Agrupar elementos, textos, formas e imagens.",
+   "entradas": "—",
+   "esperado": "Selecionar um membro seleciona o grupo",
+   "atalhosVA": "Ctrl+G, Ctrl+Shift+G",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.4 agrupar e desagrupar"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "groupSel",
+    "ungroupSel"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.group_selection",
+    "diagrameditor.ungroup_selection"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A18.07",
+   "area": 18,
+   "nome": "Editar o item selecionado",
+   "qet": "Ctrl+E edita o item selecionado.",
+   "entradas": "—",
+   "esperado": "Abre as propriedades do item",
+   "atalhosVA": "duplo clique, F2",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.8 menu de contexto do componente"
+    }
+   ],
+   "limitacoes": "Sem atalho Ctrl+E.",
+   "codigo": [
+    "openWireDialog",
+    "advOpen"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.edit_selection"
+   ],
+   "vaAcoes": [
+    "comp.props"
+   ]
+  },
+  {
+   "id": "A18.08",
+   "area": 18,
+   "nome": "Buscar/substituir",
+   "qet": "Editar › Buscar / Substituir.",
+   "entradas": "—",
+   "esperado": "Busca e substituição de textos e TAGs",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.3 árvore: filtro por TAG"
+    }
+   ],
+   "limitacoes": "Só filtro por TAG na árvore; sem substituir.",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P2",
+   "qetAcoes": [
+    "diagrameditor.find"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A18.09",
+   "area": 18,
+   "nome": "Modos selecionar / visualizar",
+   "qet": "Modo seleção e modo visualização (mover a vista sem editar).",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "V",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "Seleção: clique seleciona um componente"
+    }
+   ],
+   "limitacoes": "Pan com o botão do meio/arrastar vazio; sem modo somente visualização.",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "diagrameditor.mode_selection",
+    "diagrameditor.mode_visualise"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A18.10",
+   "area": 18,
+   "nome": "Menus de contexto e barra de atalhos no cursor",
+   "qet": "Menu de contexto; barra de atalhos (S) no cursor com os comandos da seleção.",
+   "entradas": "—",
+   "esperado": "Comandos da seleção no cursor",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.3 menu de contexto no componente"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.8 menu de contexto do condutor"
+    },
+    {
+     "arquivo": "tests/etapa7-editor-qet.test.mjs",
+     "teste": "Etapa 7-5 menu de contexto da folha"
+    }
+   ],
+   "limitacoes": "Barra de atalhos = menu de contexto (botão direito); sem tecla S.",
+   "codigo": [
+    "wsOpenCtx",
+    "wsCtxItems"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.show_shortcut_bar"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A18.11",
+   "area": 18,
+   "nome": "Tema escuro",
+   "qet": "Modo escuro.",
+   "entradas": "—",
+   "esperado": "Tema claro/escuro persistente",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.3 tema claro/escuro pelo menu"
+    }
+   ],
+   "limitacoes": "—",
+   "codigo": [
+    "wsRunCmd"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.dark_mode"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A18.12",
+   "area": 18,
+   "nome": "Preferências e configuração",
+   "qet": "Configurar QElectroTech (9 páginas); salvar/carregar configurações em arquivo.",
+   "entradas": "—",
+   "esperado": "Preferências centralizadas e exportáveis",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.3 preferências dos painéis persistem"
+    }
+   ],
+   "limitacoes": "Preferências espalhadas (painéis, tema, modo, PDF); sem janela única nem exportar/importar configuração.",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "mainwindow.configure",
+    "mainwindow.export_configuration",
+    "mainwindow.import_configuration"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A18.13",
+   "area": 18,
+   "nome": "Tela cheia",
+   "qet": "Ctrl+Shift+F alterna tela cheia.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [],
+   "limitacoes": "Tela cheia só na HMI; o editor usa a tela cheia do navegador (F11). Sem teste do editor.",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "mainwindow.fullscreen"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A18.14",
+   "area": 18,
+   "nome": "Ajuda e atalhos documentados",
+   "qet": "Manual online (F1), \"O que é isto?\" (Shift+F1), Sobre.",
+   "entradas": "—",
+   "esperado": "Ajuda contextual e lista de atalhos",
+   "atalhosVA": "—",
+   "estado": "PARCIAL",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.3 atalhos do teclado documentados no menu Ajuda"
+    },
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "Ajuda: botão ? abre instruções"
+    }
+   ],
+   "limitacoes": "Ajuda embutida e offline; sem \"O que é isto?\".",
+   "codigo": [
+    "openHelp"
+   ],
+   "risco": "baixo",
+   "prioridade": "P3",
+   "qetAcoes": [
+    "mainwindow.manual_online",
+    "mainwindow.whats_this",
+    "mainwindow.about_qet"
+   ],
+   "vaAcoes": []
+  },
+  {
+   "id": "A18.15",
+   "area": 18,
+   "nome": "Itens do aplicativo desktop sem sentido na Web",
+   "qet": "Sobre o Qt, doação, baixar versão nova (Windows/macOS), canal YouTube, relatório de diagnóstico, sair.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "NÃO APLICÁVEL",
+   "evidencia": [],
+   "limitacoes": "—",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "mainwindow.about_qt",
+    "mainwindow.donate",
+    "mainwindow.download_mac",
+    "mainwindow.download_windows",
+    "mainwindow.youtube",
+    "mainwindow.diagnostics_report",
+    "diagrameditor.quit"
+   ],
+   "vaAcoes": [],
+   "justificativa": "Ligados ao programa desktop (biblioteca Qt, instaladores, logs do sistema, fechar o processo). No navegador, sair é fechar a aba; o VoltAcademy não publica links externos."
+  },
+  {
+   "id": "A18.16",
+   "area": 18,
+   "nome": "Assistente de IA conectado",
+   "qet": "Mostra a configuração que deixa um assistente de IA usar o QElectroTech.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "NÃO APLICÁVEL",
+   "evidencia": [],
+   "limitacoes": "—",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "mainwindow.connect_ai"
+   ],
+   "vaAcoes": [],
+   "justificativa": "Integração externa do desktop que exige credenciais de terceiros; o VoltAcademy é offline e não guarda tokens no frontend."
+  },
+  {
+   "id": "A18.17",
+   "area": 18,
+   "nome": "Scripts e macros",
+   "qet": "Gerenciar scripts, executar script, gravar macro, pasta de scripts.",
+   "entradas": "—",
+   "esperado": "—",
+   "atalhosVA": "—",
+   "estado": "NÃO APLICÁVEL",
+   "evidencia": [],
+   "limitacoes": "—",
+   "codigo": [],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [
+    "diagrameditor.manage_scripts",
+    "diagrameditor.run_script",
+    "diagrameditor.record_macro",
+    "diagrameditor.open_scripts_folder"
+   ],
+   "vaAcoes": [],
+   "justificativa": "Executar código do usuário exigiria eval/Function, proibidos pela CSP e pelas regras de segurança do projeto."
+  },
+  {
+   "id": "A18.18",
+   "area": 18,
+   "nome": "Ações exclusivas do VoltAcademy no registro",
+   "qet": "Sem equivalente (o QET não simula nem tem CLP/Ladder).",
+   "entradas": "—",
+   "esperado": "Abrir Ladder do CLP a partir do componente",
+   "atalhosVA": "—",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/simulacao.test.mjs",
+     "teste": "V9.8 menu de contexto do componente"
+    }
+   ],
+   "limitacoes": "Diferencial: simulação, CLP, Ladder, HMI e 3D não fazem parte da paridade.",
+   "codigo": [
+    "openLadder"
+   ],
+   "risco": "baixo",
+   "prioridade": "—",
+   "qetAcoes": [],
+   "vaAcoes": [
+    "comp.ladder"
+   ]
+  }
+ ]
+}

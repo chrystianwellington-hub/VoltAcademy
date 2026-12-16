@@ -1,0 +1,3785 @@
+{
+ "fonte": {
+  "repo": "qelectrotech-source-mirror",
+  "commit": "b4ee2fb45ed69f7d5a0828faae60f49a8ab710aa",
+  "data": "2026-12-15"
+ },
+ "metodo": "Leitura do texto da fonte (sala limpa): só id, rótulo, dica, atalho padrão, menu, barra, painel e página de configuração. Nenhum código copiado.",
+ "contagem": {
+  "registros": 239,
+  "idsDistintos": 237,
+  "porArquivo": {
+   "autoNum/ui/autonumberingdockwidget.cpp": {
+    "registros": 1,
+    "ids": 1
+   },
+   "editor/ui/qetelementeditor.cpp": {
+    "registros": 34,
+    "ids": 32
+   },
+   "elementspanelwidget.cpp": {
+    "registros": 8,
+    "ids": 8
+   },
+   "qetdiagrameditor.cpp": {
+    "registros": 157,
+    "ids": 157
+   },
+   "qetmainwindow.cpp": {
+    "registros": 15,
+    "ids": 15
+   },
+   "richtext/richtexteditor.cpp": {
+    "registros": 3,
+    "ids": 3
+   },
+   "titleblock/qettemplateeditor.cpp": {
+    "registros": 20,
+    "ids": 20
+   },
+   "ui/wirenumberpatterndialog.cpp": {
+    "registros": 1,
+    "ids": 1
+   }
+  },
+  "editorDiagramas": 158,
+  "menus": 34,
+  "barras": 10,
+  "paineis": 13,
+  "paginasConfig": 9,
+  "semRotulo": 12,
+  "comAtalho": 114
+ },
+ "acoes": [
+  {
+   "id": "autonum.configure",
+   "file": "autoNum/ui/autonumberingdockwidget.cpp",
+   "group": "Auto Numbering",
+   "label": null,
+   "tip": null,
+   "shortcut": "Ctrl+Shift+P",
+   "area": 13,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.configure_background_frame",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Background frame size...",
+   "tip": null,
+   "shortcut": "",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.copy",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Copy",
+   "tip": null,
+   "shortcut": "padrão:Copy",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.cut",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Cut",
+   "tip": null,
+   "shortcut": "padrão:Cut",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.delete",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Delete",
+   "tip": null,
+   "shortcut": "Backspace",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.delete",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Delete",
+   "tip": null,
+   "shortcut": "Delete",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dup": true
+  },
+  {
+   "id": "elementeditor.deselect_all",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Select none",
+   "tip": null,
+   "shortcut": "Ctrl+Shift+A",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.edit_author",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Edit author information",
+   "tip": null,
+   "shortcut": "Ctrl+Y",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.edit_names",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Edit name and information of the element",
+   "tip": null,
+   "shortcut": "Ctrl+E",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.flip",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Flip",
+   "tip": null,
+   "shortcut": "F",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.mirror",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Mirror",
+   "tip": null,
+   "shortcut": "M",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.new",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "New",
+   "tip": null,
+   "shortcut": "padrão:New",
+   "area": 7,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.open",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Open",
+   "tip": null,
+   "shortcut": "padrão:Open",
+   "area": 7,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.open_from_file",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Open from file",
+   "tip": null,
+   "shortcut": "Ctrl+Shift+O",
+   "area": 7,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.paste",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Paste",
+   "tip": null,
+   "shortcut": "padrão:Paste",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.paste_in_area",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Paste in the area",
+   "tip": null,
+   "shortcut": "Ctrl+Shift+V",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.quit",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Close this editor",
+   "tip": "Close this editor",
+   "shortcut": "Ctrl+W",
+   "area": 7,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.quit",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Close this editor",
+   "tip": "Close this editor",
+   "shortcut": "Ctrl+Q",
+   "area": 7,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [],
+   "dup": true
+  },
+  {
+   "id": "elementeditor.redo",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": null,
+   "tip": null,
+   "shortcut": "padrão:Redo",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.revert_selection",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Invert selection",
+   "tip": null,
+   "shortcut": "Ctrl+I",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.rotate",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Rotation",
+   "tip": null,
+   "shortcut": "Space",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.rotate_fine",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Fine-Rotation",
+   "tip": null,
+   "shortcut": "Ctrl+Space",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.save",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Save",
+   "tip": null,
+   "shortcut": "padrão:Save",
+   "area": 7,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.save_as_file",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Save to a file",
+   "tip": null,
+   "shortcut": "Ctrl+Shift+S",
+   "area": 7,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.scale_element",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Scale the element...",
+   "tip": null,
+   "shortcut": "",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.select_all",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Select All",
+   "tip": null,
+   "shortcut": "padrão:SelectAll",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.selection_frame",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Selection frame...",
+   "tip": "The frame a click on the placed symbol hits: worked out from the drawing, or set by hand",
+   "shortcut": "",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.set_origin",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Set the insertion point",
+   "tip": "Click a terminal or a corner: it becomes the point the symbol is placed by",
+   "shortcut": "",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.tape_measure",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Tape measure",
+   "tip": "Measure distance and angle between points",
+   "shortcut": "",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.toggle_background_frame",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Show the background frame",
+   "tip": null,
+   "shortcut": "",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.undo",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": null,
+   "tip": null,
+   "shortcut": "padrão:Undo",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.zoom_fit_best",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Zoom content",
+   "tip": "Adjusts the zoom to display the whole symbol",
+   "shortcut": "Ctrl+9",
+   "area": 7,
+   "menus": [
+    "Display"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.zoom_in",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Zoom In",
+   "tip": null,
+   "shortcut": "padrão:ZoomIn",
+   "area": 7,
+   "menus": [
+    "Display"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.zoom_original",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Reset zoom",
+   "tip": null,
+   "shortcut": "Ctrl+0",
+   "area": 7,
+   "menus": [
+    "Display"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "elementeditor.zoom_out",
+   "file": "editor/ui/qetelementeditor.cpp",
+   "group": "Element editors",
+   "label": "Zoom Out",
+   "tip": null,
+   "shortcut": "padrão:ZoomOut",
+   "area": 7,
+   "menus": [
+    "Display"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "panel.delete_diagram",
+   "file": "elementspanelwidget.cpp",
+   "group": "Elements panel",
+   "label": "Delete this sheet",
+   "tip": null,
+   "shortcut": "Delete",
+   "area": 5,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "panel.move_diagram_down",
+   "file": "elementspanelwidget.cpp",
+   "group": "Elements panel",
+   "label": "Move down this sheet",
+   "tip": null,
+   "shortcut": "F4",
+   "area": 5,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "panel.move_diagram_downx10",
+   "file": "elementspanelwidget.cpp",
+   "group": "Elements panel",
+   "label": "Move down this sheet × 10",
+   "tip": null,
+   "shortcut": "F6",
+   "area": 5,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "panel.move_diagram_downx100",
+   "file": "elementspanelwidget.cpp",
+   "group": "Elements panel",
+   "label": "Move down this sheet × 100",
+   "tip": null,
+   "shortcut": "F7",
+   "area": 5,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "panel.move_diagram_top",
+   "file": "elementspanelwidget.cpp",
+   "group": "Elements panel",
+   "label": "Move this sheet to the beginning",
+   "tip": null,
+   "shortcut": "F5",
+   "area": 5,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "panel.move_diagram_up",
+   "file": "elementspanelwidget.cpp",
+   "group": "Elements panel",
+   "label": "Move this sheet up",
+   "tip": null,
+   "shortcut": "F3",
+   "area": 5,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "panel.move_diagram_upx10",
+   "file": "elementspanelwidget.cpp",
+   "group": "Elements panel",
+   "label": "Move this sheet up × 10",
+   "tip": null,
+   "shortcut": "F8",
+   "area": 5,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "panel.move_diagram_upx100",
+   "file": "elementspanelwidget.cpp",
+   "group": "Elements panel",
+   "label": "Move this sheet up × 100",
+   "tip": null,
+   "shortcut": "F9",
+   "area": 5,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.add_arc",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Add an arc",
+   "tip": "Adds an arc on the current sheet",
+   "shortcut": "",
+   "area": 14,
+   "menus": [],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.add_bridge",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Draw a bridge",
+   "tip": "Draws a bridge over terminals: every terminal crossed becomes one of its connections",
+   "shortcut": "",
+   "area": 8,
+   "menus": [],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.add_cable",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Draw a cable",
+   "tip": "Draws the main line of a cable: every conductor crossed becomes one of its cores",
+   "shortcut": "",
+   "area": 8,
+   "menus": [],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.add_column",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Add a column",
+   "tip": "Add a column to the sheet",
+   "shortcut": "",
+   "area": 11,
+   "menus": [
+    "Edit › Rows and columns"
+   ],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.add_dimension_chain",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Add chain dimension",
+   "tip": "Adds a chain dimension to the current sheet",
+   "shortcut": "",
+   "area": 11,
+   "menus": [],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.add_dimension_linear",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Add linear dimension",
+   "tip": "Adds a linear dimension to the current sheet",
+   "shortcut": "",
+   "area": 11,
+   "menus": [],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.add_ellipse",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Add an ellipse",
+   "tip": "Add an ellipse to the current sheet",
+   "shortcut": "",
+   "area": 14,
+   "menus": [],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.add_fillet",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Add a fillet",
+   "tip": "Rounds the corner between two lines of the current sheet",
+   "shortcut": "",
+   "area": 14,
+   "menus": [],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.add_generic_device",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Add a generic device…",
+   "tip": "Makes a box symbol with terminals on any side and places it on the current sheet",
+   "shortcut": "",
+   "area": 7,
+   "menus": [],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.add_image",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Add a picture",
+   "tip": "Add an image to the current sheet",
+   "shortcut": "",
+   "area": 14,
+   "menus": [],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.add_line",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Add line",
+   "tip": "Add a line to the current sheet",
+   "shortcut": "",
+   "area": 14,
+   "menus": [],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.add_nomenclature",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Add a nomenclature",
+   "tip": null,
+   "shortcut": "",
+   "area": 15,
+   "menus": [
+    "Lists"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.add_path",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Add a curve",
+   "tip": "Adds a Bézier curve to the current sheet",
+   "shortcut": "",
+   "area": 14,
+   "menus": [],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.add_pdf",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Add a PDF",
+   "tip": "Adds a PDF page to the current sheet",
+   "shortcut": "",
+   "area": 14,
+   "menus": [],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.add_polyline",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Add a polygon",
+   "tip": "Adds a polyline to the current sheet",
+   "shortcut": "",
+   "area": 14,
+   "menus": [],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.add_rectangle",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Add a rectangle",
+   "tip": "Adds a rectangle on the current sheet",
+   "shortcut": "",
+   "area": 14,
+   "menus": [],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.add_row",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Add row",
+   "tip": "Expands the sheet height",
+   "shortcut": "",
+   "area": 11,
+   "menus": [
+    "Edit › Rows and columns"
+   ],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.add_structure_box",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Add a structure box",
+   "tip": "Adds a structure box (plant, location, prefix) to the current sheet: the symbols inside it take its plant and location",
+   "shortcut": "",
+   "area": 14,
+   "menus": [],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.add_summary",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Add a summary",
+   "tip": null,
+   "shortcut": "",
+   "area": 15,
+   "menus": [
+    "Lists"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.add_terminal_strip",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Add a terminal plan",
+   "tip": "Adds a terminal plan to the current sheet",
+   "shortcut": "",
+   "area": 15,
+   "menus": [],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.add_text",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Add a textfield",
+   "tip": "Adds a text field to the current sheet",
+   "shortcut": "",
+   "area": 14,
+   "menus": [],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.apply_text_format",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Apply text format",
+   "tip": "Apply the copied text format to the selected elements",
+   "shortcut": "Ctrl+Alt+V",
+   "area": 10,
+   "menus": [
+    "Edit › Texts"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.auto_break_conductor",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Automatic disconnection of conductor(s)",
+   "tip": null,
+   "shortcut": "",
+   "area": 8,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.auto_conductor",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Automatic creation conductor (s)",
+   "tip": null,
+   "shortcut": "",
+   "area": 8,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.bridges_join_potential",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Bridges join the circuit",
+   "tip": "Terminals joined by a bridge share one potential: one wire number, and potential-wide edits cross the bridge",
+   "shortcut": "",
+   "area": 8,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.cascade_windows",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Cascade",
+   "tip": "Arranges windows in a cascade pattern",
+   "shortcut": "",
+   "area": 4,
+   "menus": [
+    "Windows"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.cell_lines",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Show cell boundaries",
+   "tip": "Draws the boundaries of the sheet's columns and rows on the diagram, on screen only",
+   "shortcut": "",
+   "area": 14,
+   "menus": [
+    "Display"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.cell_rulers",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Keep headers visible",
+   "tip": "Keeps the sheet's column numbers and row letters visible at the edge of the view",
+   "shortcut": "",
+   "area": 11,
+   "menus": [
+    "Display"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.center_on_cursor",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Centre on the cursor",
+   "tip": "Centres the sheet on the point under the mouse cursor, without changing the zoom",
+   "shortcut": "",
+   "area": 11,
+   "menus": [
+    "Display"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.check_device_types",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Check device types...",
+   "tip": "Lists the parts of each device's type which are not drawn, and the symbols beyond it",
+   "shortcut": "",
+   "area": 7,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.check_open_wire_ends",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Check open wire ends...",
+   "tip": "Lists the wires that run to an unlinked folio report, into a junction on one side only, or reach one symbol terminal",
+   "shortcut": "",
+   "area": 16,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.check_potential_types",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Check potential types...",
+   "tip": null,
+   "shortcut": "",
+   "area": 8,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.check_project",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Check project",
+   "tip": "Runs every check on the project and lists the findings in the Check panel",
+   "shortcut": "",
+   "area": 5,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.clean_project",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Clean project",
+   "tip": null,
+   "shortcut": "",
+   "area": 5,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.close_file",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Close",
+   "tip": "Closes the current project",
+   "shortcut": "padrão:Close",
+   "area": 5,
+   "menus": [
+    "File",
+    "Windows"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.command_search",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Search for a command…",
+   "tip": "Type part of a command name and press Enter to launch it",
+   "shortcut": "Ctrl+Shift+M",
+   "area": 18,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.conductor_reset",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Reset conductors",
+   "tip": "Reset the conductors path ignoring the user changes",
+   "shortcut": "Ctrl+K",
+   "area": 8,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.configure_duplicate",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Configure duplication...",
+   "tip": "Choose the spacing and direction used by Duplicate",
+   "shortcut": "Ctrl+Shift+D",
+   "area": 18,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.connect_aligned",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Connect aligned terminals on this folio",
+   "tip": "Connect every free terminal of the folio to the next free terminal it faces",
+   "shortcut": "",
+   "area": 8,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.contact_display",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Relay contact display...",
+   "tip": "Choose how the contacts of the selected relay are shown",
+   "shortcut": "",
+   "area": 9,
+   "menus": [
+    "Edit › Symbols"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.copy",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Copy",
+   "tip": "Copies selected elements",
+   "shortcut": "padrão:Copy",
+   "area": 18,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.copy_text_format",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Copy text format",
+   "tip": "Copy the text format of the selected element as a template",
+   "shortcut": "Ctrl+Alt+C",
+   "area": 10,
+   "menus": [
+    "Edit › Texts"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.crosshair",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Folio-wide crosshair",
+   "tip": "Show two lines across the whole folio under the mouse, to see whether parts are in line",
+   "shortcut": "",
+   "area": 9,
+   "menus": [
+    "Display"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.csv_export",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Export to CSV",
+   "tip": null,
+   "shortcut": "",
+   "area": 16,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.cut",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Cut",
+   "tip": "Puts selected elements into the clipboard",
+   "shortcut": "padrão:Cut",
+   "area": 18,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.dark_mode",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": null,
+   "tip": null,
+   "shortcut": "",
+   "area": 18,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.delete_selection",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Delete",
+   "tip": "Removes selected elements from the sheet",
+   "shortcut": "Delete",
+   "area": 18,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.device_types",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Device types...",
+   "tip": "Make and change the device types of the project and of your library",
+   "shortcut": "",
+   "area": 7,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.draw_grid",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Display the grid",
+   "tip": "Display or hide the grid of sheet",
+   "shortcut": "",
+   "area": 11,
+   "menus": [
+    "Display"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.draw_guides",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "View the guides",
+   "tip": "Shows or hides the guides",
+   "shortcut": "",
+   "area": 11,
+   "menus": [
+    "Display"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.duplicate",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Duplicate",
+   "tip": "Copies the selection, offset by the configured spacing",
+   "shortcut": "Ctrl+D",
+   "area": 18,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.edit_diagram_properties",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Sheet properties",
+   "tip": "Edits the properties of the sheet (size, title block information, conductor properties...)",
+   "shortcut": "Ctrl+L",
+   "area": 5,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.edit_selection",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Edit the selected item",
+   "tip": null,
+   "shortcut": "Ctrl+E",
+   "area": 18,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.export_conductor_names",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Export the list of names of wires",
+   "tip": null,
+   "shortcut": "",
+   "area": 16,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.export_delivery",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Export for delivery...",
+   "tip": "Write a copy of the project without the history of its saves",
+   "shortcut": "",
+   "area": 16,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.export_label_lists",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Export labels for printing...",
+   "tip": null,
+   "shortcut": "",
+   "area": 16,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.export_project_db",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Export the internal project database",
+   "tip": null,
+   "shortcut": "",
+   "area": 16,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.export_to_images",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Export",
+   "tip": "Exports the current sheet to another format",
+   "shortcut": "Ctrl+Shift+X",
+   "area": 17,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.export_to_pdf",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Export in pdf",
+   "tip": "Export one or more sheets of the current project",
+   "shortcut": "",
+   "area": 17,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.export_wiring_list",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Export the wiring diagram",
+   "tip": null,
+   "shortcut": "",
+   "area": 16,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.find",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Search / Replace",
+   "tip": null,
+   "shortcut": "padrão:Find",
+   "area": 18,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.find_duplicate_labels",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Find duplicate signals and components...",
+   "tip": null,
+   "shortcut": "",
+   "area": 10,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.find_element",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Find in the panel",
+   "tip": "Find the selected item in the panel",
+   "shortcut": "",
+   "area": 7,
+   "menus": [
+    "Edit › Symbols"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.fold_left_docks",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": null,
+   "tip": null,
+   "shortcut": "Ctrl+Shift+F5",
+   "area": 4,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.fold_right_docks",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": null,
+   "tip": null,
+   "shortcut": "Ctrl+F5",
+   "area": 4,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.grid_snap",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Snap to the grid",
+   "tip": "Snap the pointer and what is moved or placed to the grid; off, they go to the nearest point",
+   "shortcut": "Ctrl+Shift+G",
+   "area": 11,
+   "menus": [
+    "Display"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.grid_step_coarse",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Coarse (20)",
+   "tip": null,
+   "shortcut": "Ctrl+Alt+3",
+   "area": 11,
+   "menus": [
+    "Display › Grid step"
+   ],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.grid_step_fine",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Fine (5)",
+   "tip": null,
+   "shortcut": "Ctrl+Alt+1",
+   "area": 11,
+   "menus": [
+    "Display › Grid step"
+   ],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.grid_step_medium",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Medium (10)",
+   "tip": null,
+   "shortcut": "Ctrl+Alt+2",
+   "area": 11,
+   "menus": [
+    "Display › Grid step"
+   ],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.group_selected_texts",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Group selected texts",
+   "tip": null,
+   "shortcut": "",
+   "area": 10,
+   "menus": [
+    "Edit › Group"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.group_selection",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Group",
+   "tip": "Groups the selected elements, texts, shapes and images: they are selected, moved and copied together",
+   "shortcut": "",
+   "area": 10,
+   "menus": [
+    "Edit › Group"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.insert_last_element",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Insert the last element",
+   "tip": "Places the last inserted element again",
+   "shortcut": "A",
+   "area": 7,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.jump_to_element",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Navigate to an element",
+   "tip": "Quickly search for and select an element in the sheet",
+   "shortcut": "Ctrl+G",
+   "area": 9,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.layers",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Layers...",
+   "tip": "Shows and hides the layers of the free drawing, and their groups",
+   "shortcut": "",
+   "area": 11,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.manage_material_list",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Manage material list...",
+   "tip": "Opens the material list manager to view, edit, import or export parts",
+   "shortcut": "",
+   "area": 15,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.manage_scripts",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Manage scripts…",
+   "tip": "Write a script and make it a button with an icon",
+   "shortcut": "",
+   "area": 18,
+   "menus": [
+    "Project › Scripts"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.mirror_horizontal",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Horizontal mirror",
+   "tip": "Flips the selected elements from left to right",
+   "shortcut": "M",
+   "area": 18,
+   "menus": [
+    "Edit › Rotate and mirror"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.mirror_vertical",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Vertical mirror",
+   "tip": "Flips the selected elements from top to bottom",
+   "shortcut": "F",
+   "area": 18,
+   "menus": [
+    "Edit › Rotate and mirror"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.mode_selection",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Select",
+   "tip": "Allows to select elements",
+   "shortcut": "",
+   "area": 18,
+   "menus": [
+    "Display"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.mode_visualise",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Move",
+   "tip": "Allows to view the sheet without modifying it",
+   "shortcut": "",
+   "area": 18,
+   "menus": [
+    "Display"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.new_auto_connect_file",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "New project with automatic connections",
+   "tip": null,
+   "shortcut": "",
+   "area": 5,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.new_file",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "New",
+   "tip": "Creates a new project",
+   "shortcut": "padrão:New",
+   "area": 5,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.new_from_template",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "New from template...",
+   "tip": "Creates a new project from a template: its folios, title block, numbering and properties",
+   "shortcut": "",
+   "area": 12,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.next_window",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Next project",
+   "tip": "Activates the next project",
+   "shortcut": "padrão:NextChild",
+   "area": 4,
+   "menus": [
+    "Windows"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.open_file",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Open",
+   "tip": "Opens an existing project",
+   "shortcut": "padrão:Open",
+   "area": 16,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.open_scripts_folder",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Open the scripts folder",
+   "tip": null,
+   "shortcut": "",
+   "area": 18,
+   "menus": [
+    "Project › Scripts"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.part_types",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Parts without a device type...",
+   "tip": "Lists the parts of your material list which do not say their device type",
+   "shortcut": "",
+   "area": 7,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.paste",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Paste",
+   "tip": "Pastes elements from the clipboard into the sheet",
+   "shortcut": "padrão:Paste",
+   "area": 18,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.paste_element_info",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Paste element information",
+   "tip": "Copies the filled-in information of the element on the clipboard to the selected elements",
+   "shortcut": "",
+   "area": 7,
+   "menus": [
+    "Edit › Paste special"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.paste_lock_x",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Lock X axis (paste mode)",
+   "tip": "Locks the X coordinate while positioning a paste, so items move only along Y",
+   "shortcut": "X",
+   "area": 18,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.paste_lock_y",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Lock Y axis (paste mode)",
+   "tip": "Locks the Y coordinate while positioning a paste, so items move only along X",
+   "shortcut": "Y",
+   "area": 18,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.paste_origin",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Paste at the original position",
+   "tip": "Places the clipboard's items at their original position and moves the cursor to that point",
+   "shortcut": "Ctrl+Shift+V",
+   "area": 18,
+   "menus": [
+    "Edit › Paste special"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.place_corner",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Corner",
+   "tip": null,
+   "shortcut": "",
+   "area": 9,
+   "menus": [],
+   "toolbars": [
+    "Connections"
+   ],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.place_interruption",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Interruption point",
+   "tip": null,
+   "shortcut": "",
+   "area": 9,
+   "menus": [],
+   "toolbars": [
+    "Connections"
+   ],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.place_plc_channel",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Place a PLC channel...",
+   "tip": "Places the channel symbol of a free entry of a PLC card on this folio, linked to the entry",
+   "shortcut": "",
+   "area": 9,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.place_report_incoming",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Incoming cross-reference",
+   "tip": null,
+   "shortcut": "",
+   "area": 9,
+   "menus": [],
+   "toolbars": [
+    "Connections"
+   ],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.place_report_outgoing",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Outgoing cross-reference",
+   "tip": null,
+   "shortcut": "",
+   "area": 9,
+   "menus": [],
+   "toolbars": [
+    "Connections"
+   ],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.place_symbol_texts",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Place symbol texts",
+   "tip": "Place the label and the notes of the selected symbols as one block beside them",
+   "shortcut": "",
+   "area": 10,
+   "menus": [
+    "Edit › Texts"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.place_tee",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "T-junction",
+   "tip": null,
+   "shortcut": "",
+   "area": 9,
+   "menus": [],
+   "toolbars": [
+    "Connections"
+   ],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.place_tee_branch_left",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "T-junction, double wire at the branch, from the left",
+   "tip": null,
+   "shortcut": "",
+   "area": 9,
+   "menus": [],
+   "toolbars": [
+    "Connections"
+   ],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.place_tee_branch_right",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "T-junction, double wire at the branch, from the right",
+   "tip": null,
+   "shortcut": "",
+   "area": 9,
+   "menus": [],
+   "toolbars": [
+    "Connections"
+   ],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.place_tee_mirrored",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "T-junction, mirrored",
+   "tip": null,
+   "shortcut": "",
+   "area": 9,
+   "menus": [],
+   "toolbars": [
+    "Connections"
+   ],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.plants_locations",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Plants and locations...",
+   "tip": "Lists the project's plants and locations with their symbol and folio counts",
+   "shortcut": "",
+   "area": 5,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.previous_window",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Previous project",
+   "tip": "Activates the previous project",
+   "shortcut": "padrão:PreviousChild",
+   "area": 4,
+   "menus": [
+    "Windows"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.print",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Print",
+   "tip": "Prints one or more sheet of the current project",
+   "shortcut": "padrão:Print",
+   "area": 17,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.project_add_diagram",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Add a sheet",
+   "tip": null,
+   "shortcut": "Ctrl+T",
+   "area": 5,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.project_edit_properties",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Project properties",
+   "tip": null,
+   "shortcut": "",
+   "area": 5,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.project_history",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "History of saves...",
+   "tip": null,
+   "shortcut": "",
+   "area": 5,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.project_languages",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Project languages...",
+   "tip": "Show the texts of the project in another language",
+   "shortcut": "",
+   "area": 5,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.quit",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Quit",
+   "tip": "Closes QElectroTech",
+   "shortcut": "Ctrl+Q",
+   "area": 18,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.record_macro",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Record a macro",
+   "tip": null,
+   "shortcut": "",
+   "area": 18,
+   "menus": [
+    "Project › Scripts"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.redo",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Redo",
+   "tip": "Restores the undone action",
+   "shortcut": "padrão:Redo",
+   "area": 18,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.reload_element_drawings",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Reload element drawings",
+   "tip": null,
+   "shortcut": "",
+   "area": 7,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.remove_column",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Remove a column",
+   "tip": "Remove a column from the sheet",
+   "shortcut": "",
+   "area": 11,
+   "menus": [
+    "Edit › Rows and columns"
+   ],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.remove_diagram_from_project",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Delete this sheet",
+   "tip": null,
+   "shortcut": "",
+   "area": 5,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.remove_row",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Remove a row",
+   "tip": "Shrinks the sheet height",
+   "shortcut": "",
+   "area": 11,
+   "menus": [
+    "Edit › Rows and columns"
+   ],
+   "toolbars": [],
+   "dinamico": true,
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.repeat_last_command",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Repeat the last command",
+   "tip": "Relaunches the last drawing tool or element insertion (Enter on the sheet)",
+   "shortcut": "",
+   "area": 18,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.replace_symbols",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Replace the symbols...",
+   "tip": "Replaces the selected symbols by a symbol from a collection, keeping their place, label and wires",
+   "shortcut": "",
+   "area": 7,
+   "menus": [
+    "Edit › Symbols"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.reports",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Reports...",
+   "tip": "Shows the project's lists and exports them to CSV or PDF",
+   "shortcut": "",
+   "area": 9,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.reset_symbol_texts",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Lay out the symbol texts as in the symbol",
+   "tip": "Puts the texts of the selected symbols, or of every symbol of the project, where their symbol places them: a placed symbol keeps its own copy of the texts otherwise",
+   "shortcut": "",
+   "area": 10,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.revision_changes",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Mark the changes of the open revision",
+   "tip": "Frames the items edited since the open revision was started, on screen only",
+   "shortcut": "",
+   "area": 5,
+   "menus": [
+    "Display"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.rotate_group_selection",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Rotate the group",
+   "tip": "Rotates the selection as a group around its centre, rather than each element in place",
+   "shortcut": "Shift+Space",
+   "area": 10,
+   "menus": [
+    "Edit › Rotate and mirror"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.rotate_selection",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Rotate",
+   "tip": "Rotate selected elements and texts",
+   "shortcut": "Space",
+   "area": 18,
+   "menus": [
+    "Edit › Rotate and mirror"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.rotate_texts",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Choose texts orientation",
+   "tip": "Rotate selected texts to a specific angle",
+   "shortcut": "Ctrl+Space",
+   "area": 10,
+   "menus": [
+    "Edit › Texts"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.run_script",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Run a script...",
+   "tip": null,
+   "shortcut": "",
+   "area": 18,
+   "menus": [
+    "Project › Scripts"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.save_copy_for_older",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Save a copy for an older QElectroTech",
+   "tip": null,
+   "shortcut": "",
+   "area": 16,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.save_file",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Save",
+   "tip": "Saves the current project and all its sheets",
+   "shortcut": "padrão:Save",
+   "area": 16,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.save_file_as",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Save as",
+   "tip": "Saves the current project with a different file name",
+   "shortcut": "Ctrl+Shift+S",
+   "area": 16,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.select_all",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Select All",
+   "tip": "Selects all elements on the sheet",
+   "shortcut": "padrão:SelectAll",
+   "area": 18,
+   "menus": [
+    "Edit › Selection"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.select_all_conductors",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Select all conductors",
+   "tip": "Selects all conductors on the sheet, deselects the rest",
+   "shortcut": "",
+   "area": 8,
+   "menus": [
+    "Edit › Selection"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.select_all_text_fields",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Select all text fields",
+   "tip": "Selects all text fields on the sheet, deselects the rest",
+   "shortcut": "",
+   "area": 10,
+   "menus": [
+    "Edit › Selection"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.select_invert",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Invert selection",
+   "tip": "Inverts selection of elements",
+   "shortcut": "Ctrl+I",
+   "area": 18,
+   "menus": [
+    "Edit › Selection"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.select_nothing",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Select none",
+   "tip": "Deselect all elements on the sheet",
+   "shortcut": "padrão:Deselect",
+   "area": 18,
+   "menus": [
+    "Edit › Selection"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.select_same_symbols",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Select the same symbols",
+   "tip": "Selects every symbol on the sheet of the same kind as a selected one, deselects the rest",
+   "shortcut": "",
+   "area": 7,
+   "menus": [
+    "Edit › Selection"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.show_as_dot",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Show as a dot",
+   "tip": "Draws the selected T-junctions as their lines and a dot where they meet",
+   "shortcut": "",
+   "area": 4,
+   "menus": [
+    "Edit › Symbols"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.show_element_picker",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Insert an element…",
+   "tip": "Opens the element picker at the cursor position",
+   "shortcut": "Insert",
+   "area": 7,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.show_shortcut_bar",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Shortcut bar",
+   "tip": "Opens, at the cursor position, the commands useful for the selection, and the element picker",
+   "shortcut": "S",
+   "area": 4,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.snap_selection_to_grid",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Align to grid",
+   "tip": "Puts the selected elements, images and texts back on the grid",
+   "shortcut": "",
+   "area": 11,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.tabbed_view_mode",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "using tabs",
+   "tip": "Shows the various opened projects in tabs",
+   "shortcut": "",
+   "area": 5,
+   "menus": [
+    "Display › Display projects"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.terminal_numbering",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Automatic numbering of terminals",
+   "tip": null,
+   "shortcut": "",
+   "area": 13,
+   "menus": [
+    "Numbering"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.terminal_strip_bridges",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Show terminal strip bridges between their terminals",
+   "tip": "Two bridged terminals side by side in a row are joined by a line on every folio",
+   "shortcut": "",
+   "area": 15,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.terminal_strip_dialog",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Terminal block manager (DEV)",
+   "tip": null,
+   "shortcut": "",
+   "area": 15,
+   "menus": [
+    "Lists"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.terminal_strip_labels",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Show terminal strip labels at their first terminal",
+   "tip": "The label of each terminal strip stands at its first terminal on every folio and moves with it",
+   "shortcut": "",
+   "area": 15,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.terminal_strip_plugin",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Launch the terminal block creation plugin",
+   "tip": null,
+   "shortcut": "",
+   "area": 15,
+   "menus": [
+    "Lists"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.text_clearance",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Keep texts clear of wires...",
+   "tip": "Move the texts that sit on a wire off it, in one undo step",
+   "shortcut": "",
+   "area": 10,
+   "menus": [
+    "Edit › Texts"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.text_destination",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Reference destination...",
+   "tip": "Make the selected free texts links to a folio: Ctrl-click opens it, and a PDF export keeps the link",
+   "shortcut": "",
+   "area": 10,
+   "menus": [
+    "Edit › Texts"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.tile_windows",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Tile",
+   "tip": "Arranges windows in a tile pattern",
+   "shortcut": "",
+   "area": 4,
+   "menus": [
+    "Windows"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.undo",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Undo",
+   "tip": "Undoes the previous action",
+   "shortcut": "padrão:Undo",
+   "area": 18,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.ungroup_selection",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Ungroup",
+   "tip": "Breaks up the selected groups",
+   "shortcut": "",
+   "area": 10,
+   "menus": [
+    "Edit › Group"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.update_elements_from_collections",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Update elements from the collections",
+   "tip": null,
+   "shortcut": "",
+   "area": 7,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.windowed_view_mode",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "using windows",
+   "tip": "Shows the various opened projects in windows",
+   "shortcut": "",
+   "area": 4,
+   "menus": [
+    "Display › Display projects"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.wiring_list_view",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Wiring list (database)",
+   "tip": null,
+   "shortcut": "",
+   "area": 15,
+   "menus": [
+    "Project"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.zoom_content",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Zoom content",
+   "tip": "Adjusts the zoom to display all the contents of sheet regardless of context",
+   "shortcut": "Ctrl+8",
+   "area": 11,
+   "menus": [
+    "Display"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.zoom_fit",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Fit in view",
+   "tip": "Adjusts the zoom on exactly the part of the sheet",
+   "shortcut": "Ctrl+9",
+   "area": 11,
+   "menus": [
+    "Display"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.zoom_in",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Zoom In",
+   "tip": "Expand the sheet",
+   "shortcut": "padrão:ZoomIn",
+   "area": 11,
+   "menus": [
+    "Display"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.zoom_out",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Zoom Out",
+   "tip": "Shrinks the sheet",
+   "shortcut": "padrão:ZoomOut",
+   "area": 11,
+   "menus": [
+    "Display"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.zoom_reset",
+   "file": "qetdiagrameditor.cpp",
+   "group": "Diagram editors",
+   "label": "Reset zoom",
+   "tip": "Restores default zoom level",
+   "shortcut": "Ctrl+0",
+   "area": 11,
+   "menus": [
+    "Display"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "mainwindow.about_qet",
+   "file": "qetmainwindow.cpp",
+   "group": "General",
+   "label": "About QElectroTech",
+   "tip": "Displays information about QElectroTech",
+   "shortcut": "",
+   "area": 18,
+   "menus": [
+    "Help"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "mainwindow.about_qt",
+   "file": "qetmainwindow.cpp",
+   "group": "General",
+   "label": "About Qt",
+   "tip": "Displays information about Qt library",
+   "shortcut": "",
+   "area": 18,
+   "menus": [
+    "Help"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "mainwindow.configure",
+   "file": "qetmainwindow.cpp",
+   "group": "General",
+   "label": "Configure QElectroTech",
+   "tip": "Allows to specify various parameters for QElectroTech",
+   "shortcut": "",
+   "area": 18,
+   "menus": [
+    "Settings"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "mainwindow.connect_ai",
+   "file": "qetmainwindow.cpp",
+   "group": "General",
+   "label": "Connect an AI assistant...",
+   "tip": "Shows the setup that lets an AI assistant use QElectroTech",
+   "shortcut": "",
+   "area": 18,
+   "menus": [
+    "Help"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "mainwindow.customize",
+   "file": "qetmainwindow.cpp",
+   "group": "General",
+   "label": "Customize...",
+   "tip": "Toolbars, shortcut bar, keyboard and mouse gestures, in one window",
+   "shortcut": "",
+   "area": 18,
+   "menus": [
+    "Settings"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "mainwindow.diagnostics_report",
+   "file": "qetmainwindow.cpp",
+   "group": "General",
+   "label": "Save a diagnostic report...",
+   "tip": "Generates a report containing the latest log entries, to be included in a bug report",
+   "shortcut": "",
+   "area": 18,
+   "menus": [
+    "Help"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "mainwindow.donate",
+   "file": "qetmainwindow.cpp",
+   "group": "General",
+   "label": "Support the project with a donation",
+   "tip": "Support the QElectroTech project with a donation",
+   "shortcut": "",
+   "area": 18,
+   "menus": [
+    "Help"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "mainwindow.download_mac",
+   "file": "qetmainwindow.cpp",
+   "group": "General",
+   "label": "Download a new version (dev)",
+   "tip": "Launches the default browser to the online repository Nightly QElectroTech",
+   "shortcut": "",
+   "area": 18,
+   "menus": [
+    "Help"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "mainwindow.download_windows",
+   "file": "qetmainwindow.cpp",
+   "group": "General",
+   "label": "Download a new version (dev)",
+   "tip": "Launches the default browser to the online repository Nightly QElectroTech",
+   "shortcut": "",
+   "area": 18,
+   "menus": [
+    "Help"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "mainwindow.export_configuration",
+   "file": "qetmainwindow.cpp",
+   "group": "General",
+   "label": "Save settings as...",
+   "tip": "Saves QElectroTech's settings to a file",
+   "shortcut": "",
+   "area": 18,
+   "menus": [
+    "Settings"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "mainwindow.fullscreen",
+   "file": "qetmainwindow.cpp",
+   "group": "General",
+   "label": "Leave FullScreen Mode",
+   "tip": "Displays QElectroTech in windowed mode",
+   "shortcut": "Ctrl+Shift+F",
+   "area": 18,
+   "menus": [
+    "Settings"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "mainwindow.import_configuration",
+   "file": "qetmainwindow.cpp",
+   "group": "General",
+   "label": "Load settings...",
+   "tip": "Replaces QElectroTech's settings with those of a file, then closes QElectroTech",
+   "shortcut": "",
+   "area": 18,
+   "menus": [
+    "Settings"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "mainwindow.manual_online",
+   "file": "qetmainwindow.cpp",
+   "group": "General",
+   "label": "Online manual",
+   "tip": "Launches the default browser to the online manual QElectroTech",
+   "shortcut": "F1",
+   "area": 18,
+   "menus": [
+    "Help"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "mainwindow.whats_this",
+   "file": "qetmainwindow.cpp",
+   "group": "General",
+   "label": null,
+   "tip": null,
+   "shortcut": "Shift+F1",
+   "area": 18,
+   "menus": [
+    "Help"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "mainwindow.youtube",
+   "file": "qetmainwindow.cpp",
+   "group": "General",
+   "label": "Youtube channel",
+   "tip": "Launches the default browser on the Youtube channel of QElectroTech",
+   "shortcut": "",
+   "area": 18,
+   "menus": [
+    "Help"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "richtext.bold",
+   "file": "richtext/richtexteditor.cpp",
+   "group": "Text editor",
+   "label": null,
+   "tip": null,
+   "shortcut": "Ctrl+B",
+   "area": 10,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "richtext.italic",
+   "file": "richtext/richtexteditor.cpp",
+   "group": "Text editor",
+   "label": null,
+   "tip": null,
+   "shortcut": "Ctrl+I",
+   "area": 10,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "richtext.underline",
+   "file": "richtext/richtexteditor.cpp",
+   "group": "Text editor",
+   "label": null,
+   "tip": null,
+   "shortcut": "Ctrl+U",
+   "area": 10,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "titleblockeditor.copy",
+   "file": "titleblock/qettemplateeditor.cpp",
+   "group": "Title block template editors",
+   "label": "Copy",
+   "tip": null,
+   "shortcut": "padrão:Copy",
+   "area": 12,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "titleblockeditor.cut",
+   "file": "titleblock/qettemplateeditor.cpp",
+   "group": "Title block template editors",
+   "label": "Cut",
+   "tip": null,
+   "shortcut": "padrão:Cut",
+   "area": 12,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "titleblockeditor.edit_info",
+   "file": "titleblock/qettemplateeditor.cpp",
+   "group": "Title block template editors",
+   "label": "Edit extra information",
+   "tip": null,
+   "shortcut": "Ctrl+Y",
+   "area": 12,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "titleblockeditor.edit_logos",
+   "file": "titleblock/qettemplateeditor.cpp",
+   "group": "Title block template editors",
+   "label": "Manage logos",
+   "tip": null,
+   "shortcut": "Ctrl+T",
+   "area": 12,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "titleblockeditor.format_cells",
+   "file": "titleblock/qettemplateeditor.cpp",
+   "group": "Title block template editors",
+   "label": "Format text of cells...",
+   "tip": null,
+   "shortcut": "",
+   "area": 12,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "titleblockeditor.merge_cells",
+   "file": "titleblock/qettemplateeditor.cpp",
+   "group": "Title block template editors",
+   "label": "Merge cells",
+   "tip": null,
+   "shortcut": "Ctrl+J",
+   "area": 12,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [
+    "Edit"
+   ],
+   "dup": false
+  },
+  {
+   "id": "titleblockeditor.new",
+   "file": "titleblock/qettemplateeditor.cpp",
+   "group": "Title block template editors",
+   "label": "New",
+   "tip": null,
+   "shortcut": "padrão:New",
+   "area": 12,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [
+    "Tools"
+   ],
+   "dup": false
+  },
+  {
+   "id": "titleblockeditor.open",
+   "file": "titleblock/qettemplateeditor.cpp",
+   "group": "Title block template editors",
+   "label": "Open",
+   "tip": null,
+   "shortcut": "padrão:Open",
+   "area": 12,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [
+    "Tools"
+   ],
+   "dup": false
+  },
+  {
+   "id": "titleblockeditor.open_from_file",
+   "file": "titleblock/qettemplateeditor.cpp",
+   "group": "Title block template editors",
+   "label": "Open from a file",
+   "tip": null,
+   "shortcut": "Ctrl+Shift+O",
+   "area": 12,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "titleblockeditor.paste",
+   "file": "titleblock/qettemplateeditor.cpp",
+   "group": "Title block template editors",
+   "label": "Paste",
+   "tip": null,
+   "shortcut": "padrão:Paste",
+   "area": 12,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "titleblockeditor.quit",
+   "file": "titleblock/qettemplateeditor.cpp",
+   "group": "Title block template editors",
+   "label": "Quit",
+   "tip": null,
+   "shortcut": "Ctrl+Q",
+   "area": 12,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "titleblockeditor.redo",
+   "file": "titleblock/qettemplateeditor.cpp",
+   "group": "Title block template editors",
+   "label": null,
+   "tip": null,
+   "shortcut": "padrão:Redo",
+   "area": 12,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [
+    "Edit"
+   ],
+   "dup": false
+  },
+  {
+   "id": "titleblockeditor.save",
+   "file": "titleblock/qettemplateeditor.cpp",
+   "group": "Title block template editors",
+   "label": "Save",
+   "tip": null,
+   "shortcut": "padrão:Save",
+   "area": 12,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [
+    "Tools"
+   ],
+   "dup": false
+  },
+  {
+   "id": "titleblockeditor.save_as_file",
+   "file": "titleblock/qettemplateeditor.cpp",
+   "group": "Title block template editors",
+   "label": "Save to a file",
+   "tip": null,
+   "shortcut": "Ctrl+Shift+S",
+   "area": 12,
+   "menus": [
+    "File"
+   ],
+   "toolbars": [],
+   "dup": false
+  },
+  {
+   "id": "titleblockeditor.split_cell",
+   "file": "titleblock/qettemplateeditor.cpp",
+   "group": "Title block template editors",
+   "label": "Split cells",
+   "tip": null,
+   "shortcut": "Ctrl+K",
+   "area": 12,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [
+    "Edit"
+   ],
+   "dup": false
+  },
+  {
+   "id": "titleblockeditor.undo",
+   "file": "titleblock/qettemplateeditor.cpp",
+   "group": "Title block template editors",
+   "label": null,
+   "tip": null,
+   "shortcut": "padrão:Undo",
+   "area": 12,
+   "menus": [
+    "Edit"
+   ],
+   "toolbars": [
+    "Edit"
+   ],
+   "dup": false
+  },
+  {
+   "id": "titleblockeditor.zoom_fit",
+   "file": "titleblock/qettemplateeditor.cpp",
+   "group": "Title block template editors",
+   "label": "Fit in view",
+   "tip": null,
+   "shortcut": "Ctrl+9",
+   "area": 12,
+   "menus": [
+    "Display"
+   ],
+   "toolbars": [
+    "Display"
+   ],
+   "dup": false
+  },
+  {
+   "id": "titleblockeditor.zoom_in",
+   "file": "titleblock/qettemplateeditor.cpp",
+   "group": "Title block template editors",
+   "label": "Zoom In",
+   "tip": null,
+   "shortcut": "padrão:ZoomIn",
+   "area": 12,
+   "menus": [
+    "Display"
+   ],
+   "toolbars": [
+    "Display"
+   ],
+   "dup": false
+  },
+  {
+   "id": "titleblockeditor.zoom_out",
+   "file": "titleblock/qettemplateeditor.cpp",
+   "group": "Title block template editors",
+   "label": "Zoom out",
+   "tip": null,
+   "shortcut": "padrão:ZoomOut",
+   "area": 12,
+   "menus": [
+    "Display"
+   ],
+   "toolbars": [
+    "Display"
+   ],
+   "dup": false
+  },
+  {
+   "id": "titleblockeditor.zoom_reset",
+   "file": "titleblock/qettemplateeditor.cpp",
+   "group": "Title block template editors",
+   "label": "Reset zoom",
+   "tip": null,
+   "shortcut": "Ctrl+0",
+   "area": 12,
+   "menus": [
+    "Display"
+   ],
+   "toolbars": [
+    "Display"
+   ],
+   "dup": false
+  },
+  {
+   "id": "diagrameditor.wire_number_pattern",
+   "file": "ui/wirenumberpatterndialog.cpp",
+   "group": "Diagram editors",
+   "label": "Wire numbers by pattern...",
+   "tip": null,
+   "shortcut": "",
+   "area": 8,
+   "menus": [],
+   "toolbars": [],
+   "dup": false
+  }
+ ],
+ "menus": [
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "m_grid_step_menu",
+   "title": "Grid step",
+   "path": "Display › Grid step",
+   "acoes": 0
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "m_text_grid_menu",
+   "title": "Text grid",
+   "path": "Display › Text grid",
+   "acoes": 0
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "m_shown_kinds_menu",
+   "title": "Show",
+   "path": "Display › Show",
+   "acoes": 0
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "m_selection_filter_menu",
+   "title": "Selection filter",
+   "path": "Edit › Selection › Selection filter",
+   "acoes": 0
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "m_layers_status_menu",
+   "title": "Layers",
+   "path": "Layers",
+   "acoes": 1
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "menu_fichier",
+   "title": "File",
+   "path": "File",
+   "acoes": 13
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "menu_edition",
+   "title": "Edit",
+   "path": "Edit",
+   "acoes": 18
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "menu_project",
+   "title": "Project",
+   "path": "Project",
+   "acoes": 36
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "menu_numbering",
+   "title": "Numbering",
+   "path": "Numbering",
+   "acoes": 2
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "menu_lists",
+   "title": "Lists",
+   "path": "Lists",
+   "acoes": 12
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "menu_affichage",
+   "title": "Display",
+   "path": "Display",
+   "acoes": 15
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "windows_menu",
+   "title": "Windows",
+   "path": "Windows",
+   "acoes": 6
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "menu_part_import",
+   "title": "Part import",
+   "path": "Part import",
+   "acoes": 0
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "paste_menu",
+   "title": "Paste special",
+   "path": "Edit › Paste special",
+   "acoes": 2
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "select_menu",
+   "title": "Selection",
+   "path": "Edit › Selection",
+   "acoes": 6
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "turn_menu",
+   "title": "Rotate and mirror",
+   "path": "Edit › Rotate and mirror",
+   "acoes": 4
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "texts_menu",
+   "title": "Texts",
+   "path": "Edit › Texts",
+   "acoes": 6
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "symbols_menu",
+   "title": "Symbols",
+   "path": "Edit › Symbols",
+   "acoes": 4
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "group_menu",
+   "title": "Group",
+   "path": "Edit › Group",
+   "acoes": 5
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "m_align_menu",
+   "title": "Align",
+   "path": "Edit › Align",
+   "acoes": 0
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "m_row_column_menu",
+   "title": "Rows and columns",
+   "path": "Edit › Rows and columns",
+   "acoes": 4
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "depth_menu",
+   "title": "Depth",
+   "path": "Edit › Depth",
+   "acoes": 0
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "m_scripts_menu",
+   "title": "Scripts",
+   "path": "Project › Scripts",
+   "acoes": 5
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "projects_view_mode",
+   "title": "Display projects",
+   "path": "Display › Display projects",
+   "acoes": 2
+  },
+  {
+   "file": "qetmainwindow.cpp",
+   "var": "settings_menu_",
+   "title": "Settings",
+   "path": "Settings",
+   "acoes": 5
+  },
+  {
+   "file": "qetmainwindow.cpp",
+   "var": "help_menu_",
+   "title": "Help",
+   "path": "Help",
+   "acoes": 10
+  },
+  {
+   "file": "richtext/richtexteditor.cpp",
+   "var": "htmlMenu",
+   "title": "Insert HTML entity",
+   "path": "Insert HTML entity",
+   "acoes": 1
+  },
+  {
+   "file": "titleblock/qettemplateeditor.cpp",
+   "var": "file_menu_",
+   "title": "File",
+   "path": "File",
+   "acoes": 7
+  },
+  {
+   "file": "titleblock/qettemplateeditor.cpp",
+   "var": "edit_menu_",
+   "title": "Edit",
+   "path": "Edit",
+   "acoes": 12
+  },
+  {
+   "file": "titleblock/qettemplateeditor.cpp",
+   "var": "display_menu_",
+   "title": "Display",
+   "path": "Display",
+   "acoes": 4
+  },
+  {
+   "file": "editor/ui/qetelementeditor.ui",
+   "var": "m_file_menu",
+   "title": "File",
+   "path": "File",
+   "acoes": 11
+  },
+  {
+   "file": "editor/ui/qetelementeditor.ui",
+   "var": "m_edit_menu",
+   "title": "Edit",
+   "path": "Edit",
+   "acoes": 2
+  },
+  {
+   "file": "editor/ui/qetelementeditor.ui",
+   "var": "m_display_menu",
+   "title": "Display",
+   "path": "Display",
+   "acoes": 4
+  },
+  {
+   "file": "editor/ui/qetelementeditor.ui",
+   "var": "menu_Aide",
+   "title": "Help",
+   "path": "Help",
+   "acoes": 5
+  }
+ ],
+ "barras": [
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "main_tool_bar",
+   "title": "Tools",
+   "acoes": 0
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "view_tool_bar",
+   "title": "Display",
+   "acoes": 0
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "diagram_tool_bar",
+   "title": "Diagram",
+   "acoes": 0
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "m_add_item_tool_bar",
+   "title": "Add",
+   "acoes": 0
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "m_depth_tool_bar",
+   "title": "Depth",
+   "acoes": 0
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "m_connections_tool_bar",
+   "title": "Connections",
+   "acoes": 0
+  },
+  {
+   "file": "qetdiagrameditor.cpp",
+   "var": "m_scripts_tool_bar",
+   "title": "Scripts",
+   "acoes": 1
+  },
+  {
+   "file": "titleblock/qettemplateeditor.cpp",
+   "var": "main_toolbar",
+   "title": "Tools",
+   "acoes": 4
+  },
+  {
+   "file": "titleblock/qettemplateeditor.cpp",
+   "var": "edit_toolbar",
+   "title": "Edit",
+   "acoes": 4
+  },
+  {
+   "file": "titleblock/qettemplateeditor.cpp",
+   "var": "display_toolbar",
+   "title": "Display",
+   "acoes": 4
+  }
+ ],
+ "paineis": [
+  "(sem título na fonte) · classe CheckPanelDockWidget",
+  "Assistant · qetdiagrameditor.cpp",
+  "Auto numbering selection · classe AutoNumberingDockWidget",
+  "Build cabinet layout · classe PanelCheckDock",
+  "Cell properties · titleblock/qettemplateeditor.cpp",
+  "Collections · editor/ui/qetelementeditor.cpp",
+  "Collections · qetdiagrameditor.cpp",
+  "Device Navigator · classe DeviceNavigatorDockWidget",
+  "Projects · qetdiagrameditor.cpp",
+  "Selection properties · classe PropertiesEditorDockWidget",
+  "Terminal strip explorer · classe TerminalStripTreeDockWidget",
+  "Undo · qetdiagrameditor.cpp",
+  "Undo · titleblock/qettemplateeditor.cpp"
+ ],
+ "paginasConfig": [
+  {
+   "file": "TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.cpp",
+   "title": "Terminal plan"
+  },
+  {
+   "file": "ui/configpage/gesturesconfigpage.cpp",
+   "title": "Mouse gestures"
+  },
+  {
+   "file": "ui/configpage/projectconfigpages.cpp",
+   "title": "Auto Numbering"
+  },
+  {
+   "file": "ui/configpage/revisionsconfigpage.cpp",
+   "title": "Revisions"
+  },
+  {
+   "file": "ui/configpage/shortcutbarconfigpage.cpp",
+   "title": "Shortcut bar"
+  },
+  {
+   "file": "ui/configpage/shortcutsconfigpage.cpp",
+   "title": "Shortcuts"
+  },
+  {
+   "file": "ui/configpage/spacemouseconfigpage.cpp",
+   "title": "3D mouse"
+  },
+  {
+   "file": "ui/configpage/toolbarcommandsconfigpage.cpp",
+   "title": "Toolbar contents"
+  },
+  {
+   "file": "ui/configpage/toolbarsconfigpage.cpp",
+   "title": "Toolbars"
+  }
+ ],
+ "areas": [
+  {
+   "n": 1,
+   "t": "Menus principais e submenus",
+   "acoes": 0
+  },
+  {
+   "n": 2,
+   "t": "Ações do editor de diagramas",
+   "acoes": 0
+  },
+  {
+   "n": 3,
+   "t": "Atalhos e comandos",
+   "acoes": 0
+  },
+  {
+   "n": 4,
+   "t": "Barras e painéis encaixáveis",
+   "acoes": 9
+  },
+  {
+   "n": 5,
+   "t": "Árvore de projeto e múltiplas folhas",
+   "acoes": 22
+  },
+  {
+   "n": 6,
+   "t": "Biblioteca oficial e pessoal",
+   "acoes": 0
+  },
+  {
+   "n": 7,
+   "t": "Criação/edição de símbolos e bornes",
+   "acoes": 46
+  },
+  {
+   "n": 8,
+   "t": "Condutores, roteamento, alças, estilo, cor, função, potencial e cabos",
+   "acoes": 10
+  },
+  {
+   "n": 9,
+   "t": "Referências cruzadas e renvois",
+   "acoes": 13
+  },
+  {
+   "n": 10,
+   "t": "Textos estáticos/dinâmicos, variáveis e grupos",
+   "acoes": 16
+  },
+  {
+   "n": 11,
+   "t": "Grade, linhas/colunas, régua, dimensões e molduras",
+   "acoes": 21
+  },
+  {
+   "n": 12,
+   "t": "Cartuchos e editor de modelos",
+   "acoes": 21
+  },
+  {
+   "n": 13,
+   "t": "Numeração automática e regras",
+   "acoes": 2
+  },
+  {
+   "n": 14,
+   "t": "Formas, imagens, tabelas e anotações",
+   "acoes": 12
+  },
+  {
+   "n": 15,
+   "t": "Listas, nomenclaturas, materiais e CSV",
+   "acoes": 9
+  },
+  {
+   "n": 16,
+   "t": "Importar/exportar .qet e .elmt",
+   "acoes": 11
+  },
+  {
+   "n": 17,
+   "t": "PDF, SVG, impressão e formatos de imagem",
+   "acoes": 3
+  },
+  {
+   "n": 18,
+   "t": "Configurações, preferências, desfazer/refazer e menus de contexto",
+   "acoes": 44
+  }
+ ]
+}

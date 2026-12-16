@@ -221,13 +221,29 @@ await p.evaluate(() => window.__va.setSelFilter('comp')); await p.keyboard.press
 await pickC(); await p.keyboard.press('F2'); await p.waitForTimeout(60); t5.F2 = await p.evaluate(() => document.activeElement && document.activeElement.id === 'fTag'); await p.evaluate(() => document.activeElement.blur());
 await p.evaluate(() => { window.__va.clearSelection(); window.__va.render(); }); await p.keyboard.press('Shift+F2'); await p.waitForTimeout(80); t5.ShiftF2 = await p.evaluate(() => !document.querySelector('#modal').hidden); await closeEsc();
 const insp0 = await p.evaluate(() => !!window.__va.ui.inspOpen); await p.keyboard.press('Control+j'); await p.waitForTimeout(40); t5.CtrlJ = await p.evaluate(v => !!window.__va.ui.inspOpen !== v, insp0); await p.keyboard.press('Control+j');
+{ // L1-C: Insert (seletor no cursor), A (inserir o último), Enter (repetir) — tecla a tecla
+  const bx = await p.locator('#cv').boundingBox(); await p.mouse.move(bx.x + bx.width * .55, bx.y + bx.height * .5);
+  const n0 = await p.evaluate(() => window.__va.doc().comps.length);
+  await p.keyboard.press('Insert'); await p.waitForTimeout(60); const pop = await p.evaluate(() => !document.querySelector('#pkPop').hidden && document.activeElement.id === 'pkQ');
+  await p.keyboard.type('bobina de contator'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  t5.Insert = pop && await p.evaluate(n => window.__va.doc().comps.length === n + 1 && window.__va.doc().comps.at(-1).type === 'bobina', n0);
+  await p.keyboard.press('a'); await p.waitForTimeout(40); t5.A = await p.evaluate(() => window.__va.ui.placing === 'bobina'); await p.keyboard.press('Escape');
+  await p.keyboard.press('Enter'); await p.waitForTimeout(40); t5.Enter = await p.evaluate(() => window.__va.ui.placing === 'bobina'); await p.keyboard.press('Escape');
+  await p.evaluate(() => { window.__va.undo(); window.__va.clearSelection(); window.__va.render(); });
+}
+{ // L2-B: Ctrl+Alt+1/2/3 = passo da grade fina/média/grossa — tecla a tecla, depois volta ao passo padrão
+  const st = () => p.evaluate(() => { const va = window.__va; return va.sheetStep(va.doc().sheets.find(s => s.id === va.ui.sheet)); });
+  await p.keyboard.press('Control+Alt+1'); t5.CtrlAlt1 = await st() === 5;
+  await p.keyboard.press('Control+Alt+2'); t5.CtrlAlt2 = await st() === 10;
+  await p.keyboard.press('Control+Alt+3'); t5.CtrlAlt3 = await st() === 20;
+}
 // tabela de ações: toda ação com tecla declarada tem prova acima
 const keyed = await p.evaluate(() => window.__va.ACTIONS.filter(a => a.key && !/clique/.test(a.key)).map(a => [a.id, a.key]));
-const proven = { R: t5.R, M: t5.M, 'Ctrl+C': t5.CtrlCV, 'Ctrl+V': t5.CtrlCV, 'Ctrl+X': t5.CtrlX, 'Ctrl+D': t5.CtrlD, Del: t5.Del, 'Ctrl+A': t5.CtrlA, 'Ctrl+Z': t5.CtrlZ, 'Ctrl+Y': t5.CtrlY, 'Ctrl+J': t5.CtrlJ, F2: t5.F2, 'Shift+F2': t5.ShiftF2 };
+const proven = { R: t5.R, M: t5.M, 'Ctrl+C': t5.CtrlCV, 'Ctrl+V': t5.CtrlCV, 'Ctrl+X': t5.CtrlX, 'Ctrl+D': t5.CtrlD, Del: t5.Del, 'Ctrl+A': t5.CtrlA, 'Ctrl+Z': t5.CtrlZ, 'Ctrl+Y': t5.CtrlY, 'Ctrl+J': t5.CtrlJ, F2: t5.F2, 'Shift+F2': t5.ShiftF2, A: t5.A, Insert: t5.Insert, Enter: t5.Enter, 'Ctrl+Alt+1': t5.CtrlAlt1, 'Ctrl+Alt+2': t5.CtrlAlt2, 'Ctrl+Alt+3': t5.CtrlAlt3 };
 t5.unmapped = keyed.filter(([, k]) => !(k in proven));
 // menu de contexto da folha: filtro de seleção
 t5.ctx = await p.evaluate(() => { const va = window.__va; va.clearSelection(); va.setSelFilter('all'); const A = va.ACTIONS.find(a => a.id === 'sheet.selfilter'); const l0 = typeof A.label === 'function' ? A.label() : A.label; va.runAction('sheet.selfilter', null); const r = [l0, va.ui.selFilter]; va.setSelFilter('all'); return r; });
-ok('Etapa 7-5 atalhos testados tecla a tecla: R, M, Del, Ctrl+Z/Y, Ctrl+C/V, Ctrl+X, Ctrl+D, Ctrl+A (com filtro), F2, Shift+F2, Ctrl+J; Desfazer/Refazer mantêm a seleção; toda ação com tecla no registro tem prova', Object.entries(t5).filter(([k]) => !['unmapped', 'ctx'].includes(k)).every(([, v]) => v === true) && !t5.unmapped.length, t5);
+ok('Etapa 7-5 atalhos testados tecla a tecla: R, M, Del, Ctrl+Z/Y, Ctrl+C/V, Ctrl+X, Ctrl+D, Ctrl+A (com filtro), F2, Shift+F2, Ctrl+J, Insert, A, Enter, Ctrl+Alt+1/2/3; Desfazer/Refazer mantêm a seleção; toda ação com tecla no registro tem prova', Object.entries(t5).filter(([k]) => !['unmapped', 'ctx'].includes(k)).every(([, v]) => v === true) && !t5.unmapped.length, t5);
 ok('Etapa 7-5 menu de contexto da folha: "Filtro de seleção" troca o filtro (Tudo → Componentes)', /Filtro de seleção: Tudo/.test(t5.ctx[0]) && t5.ctx[1] === 'comp', t5.ctx);
 
 ok('Etapa 7 sem erros de página', errors.length === 0, errors.slice(0, 5));

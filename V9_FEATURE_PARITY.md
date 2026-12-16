@@ -1,12 +1,61 @@
 # V9_FEATURE_PARITY — QElectroTech × VoltAcademy
 
+## Situação atual (Tarefa 6 · T6-B, 2026-12-16)
+
+A matriz **canônica** agora é `docs/paridade/matriz.json`. Dela são gerados:
+- `docs/paridade/PARIDADE_QET.md`: a matriz legível, com estado, evidência, limitações, código, risco e prioridade de cada item;
+- `QET_ACTION_REGISTRY.md`: as 237 ações do QElectroTech e as 39 do VoltAcademy, cada uma ligada a um item.
+- `docs/paridade/BACKLOG.md` (T6-C): as 69 lacunas em 29 entradas e 5 lotes, a partir de `docs/paridade/backlog.json`.
+
+Comando de geração: `npm run paridade:gerar`. O teste `tests/tarefa6-paridade.test.mjs` (`npm run test:paridade`, também na cadeia `npm test`) confere a matriz contra o código, os testes, os inventários e o registro carregado no navegador.
+
+- Referência do VoltAcademy: commit `f389ec8` (T6-A).
+- Fontes: `qelectrotech-source-mirror@b4ee2fb` e `qelectrotech-elements@f8489ab`.
+- Inventário: `docs/paridade/INVENTARIO.md` (T6-A).
+
+**Critério estrito.** IMPLEMENTADO E TESTADO só vale com um teste automático existente que cubra o comportamento; sem esse teste, o item é PARCIAL. NÃO APLICÁVEL sempre traz justificativa. **Paridade total não é declarada.**
+
+| Estado | Itens |
+|---|---|
+| IMPLEMENTADO E TESTADO | 60 |
+| PARCIAL | 32 |
+| AUSENTE | 19 |
+| NÃO APLICÁVEL | 6 |
+| **Total** | **117** |
+
+As 237 ações QET distintas se distribuem assim: 97 em itens implementados e testados, 77 em parciais, 43 em ausentes e 20 em não aplicáveis.
+
+Lacunas de prioridade P1 (prioridades do proprietário). A atualização da coleção para `f8489ab` (L1-A), inserir o último símbolo/seletor no cursor (L1-C), as pastas de Meus símbolos (L1-D), os cabeçalhos fixos/limites das células (L1-E), o novo projeto a partir de um projeto-modelo (L2-A), o passo da grade com encaixe (L2-B), a numeração automática de bornes (L2-C) e a atualização dos símbolos a partir da coleção (L2-D) foram concluídos:
+- **Exportação:** DXF (PNG e JPEG concluídos na fase L1-B; A17.02 segue parcial).
+
+### Contradições da documentação anterior (resolvidas na matriz)
+
+| Afirmação anterior | Situação conferida em `f389ec8` |
+|---|---|
+| "131 ações registradas no `ShortcutManager`" (V9.8, fonte `2b9018d`) | Em `b4ee2fb` são **158** ações `diagrameditor.*` (126 literais + 32 dinâmicas) e 237 ids no total |
+| Editor de modelos `.titleblock`: MISSING (V9.8); "modelos não interpretados nem editados" (Etapa 8) | Implementado e testado na Tarefa 4 (A12.01–A12.04); só "novo projeto a partir de modelo" é parcial |
+| Numeração por fórmulas: NÃO (V9.8); "fórmula não é avaliada" (Etapa 8) | Implementada e testada na Tarefa 5 (A13.01–A13.04); falta a numeração de bornes |
+| Coleção do usuário "sem pastas" (V9.8) × "IMPLEMENTADO (pastas próprias)" (Etapa 8) | Implementado e testado na fase L1-D (A06.04): criar, renomear, excluir e mover por menu ou arrastando; um nível de pastas, guardadas no navegador |
+| Filtro de seleção por tipo: NÃO (V9.8) | Implementado na Etapa 7 (A08.04, A18.04) |
+| Editor de elementos sem rotação nem verificação (V9.8) | Girar/espelhar o símbolo inteiro e a verificação foram testados na Etapa 8; giro fino, área de transferência e desfazer completo continuam parciais (A07.02–A07.04) |
+| Atalhos de teclado: IMPLEMENTADO (Etapa 8) | PARCIAL (A03.01): o mapa é fixo, só 2 teclas passam pelo registro e não há personalização |
+| "Exportar SVG / imprimir / PDF: IMPLEMENTADO" numa linha só (Etapa 8) | Separado: PDF e impressão estão implementados e testados; exportar imagem é PARCIAL (SVG, PNG e JPEG desde a L1-B; sem DXF, A17.02) |
+| Elementos `661f5e9` | Referência atual: `f8489ab`, com 2 elementos alterados (A06.02) |
+| Estados IMPLEMENTED/PARTIAL/MISSING/NOT_APPLICABLE | Substituídos por IMPLEMENTADO E TESTADO/PARCIAL/AUSENTE/NÃO APLICÁVEL |
+
+---
+
+## Histórico — matriz V9.8/V9.9 (2026-12-12, fonte `2b9018d` / elementos `661f5e9`) · SUBSTITUÍDA
+
+Mantida sem alterações para referência. Os estados abaixo **não** valem mais: use `docs/paridade/PARIDADE_QET.md`.
+
 Fonte auditada: `qelectrotech-source-mirror` @ `2b9018d` (menus/ações extraídos de `sources/qetdiagrameditor.cpp`;
 362 textos de interface) e `qelectrotech-elements` @ `661f5e9`.
 Status (V9.8): **IMPLEMENTED** = equivalente existe e tem teste automatizado · **PARTIAL** = existe com diferença ou lacuna descrita · **MISSING** = ausente · **NOT_APPLICABLE** = fora do alvo Web ou sem sentido no VoltAcademy.
 Evidência = nome do teste em `tests/simulacao.test.mjs` / `scripts/qet-validate.mjs` citado na observação, ou a versão que o entregou (cada versão V9.x tem bloco de testes próprio).
 "Fase" = fase do `V9_ROADMAP.md` que fecha o item. Atualizado na V9.8 e V9.9 (2026-12-12). **Paridade total com o QElectroTech não é declarada.**
 
-## Resumo da classificação (V9.8)
+### Resumo da classificação (V9.8)
 | Status | Itens |
 |---|---|
 | IMPLEMENTED | 22 |
@@ -19,7 +68,7 @@ Inventário das ações do editor do QET: 131 ações registradas no `ShortcutMa
 e dos atalhos novos estão mapeadas uma a uma em `QET_ACTION_REGISTRY.md`.
 Novos itens V9.8 sem linha própria acima: variáveis de projeto/folha (**PARTIAL**: `%{nome}` só no título e na numeração da folha; o QET também as usa nos textos dos elementos).
 
-## Projeto e folios (menu Projeto)
+### Projeto e folios (menu Projeto)
 | Recurso QET | Status (V9.8) | Fase | Observação |
 |---|---|---|---|
 | Projeto multi-folio, adicionar/excluir/ordenar folha | **IMPLEMENTED** (V9.4) | — | `doc.sheets`; reordenar (↑/↓) e duplicar projeto na V9.4; numeração de folio por padrão `%id/%total` |
@@ -32,7 +81,7 @@ Novos itens V9.8 sem linha própria acima: variáveis de projeto/folha (**PARTIA
 | Idiomas do projeto (nomes multilíngues) | **PARTIAL** (V9.2) | — | Nomes de símbolos e categorias em todos os idiomas originais; exibição pt_BR → pt → en → fr |
 | Exportar para entrega / pasta | **NOT_APPLICABLE** | — | |
 
-## Edição do esquema (menus Editar / Exibição)
+### Edição do esquema (menus Editar / Exibição)
 | Recurso QET | Status (V9.8) | Fase | Observação |
 |---|---|---|---|
 | Recortar/copiar/colar, colar na posição original, duplicar | **IMPLEMENTED** | — | |
@@ -49,9 +98,9 @@ Novos itens V9.8 sem linha própria acima: variáveis de projeto/folha (**PARTIA
 | Explorador do projeto (árvore folhas → elementos) | **IMPLEMENTED** (V9.3) | — | Entrada "Projeto" da barra lateral, com filtro por TAG; programas CLP e HMI · **V9.8**: menu de contexto na árvore (nova, duplicar, renomear, mover, propriedades, excluir) |
 | Menu de contexto na área de desenho | **IMPLEMENTED** (V9.3) | — | Componente, fio e área vazia · **V9.8**: itens vindos do registro único `ACTIONS` (31 ações na V9.8; 32 com `comp.retag` da V9.9 — ver QET_ACTION_REGISTRY.md); menus de folha, componente, condutor e árvore do projeto |
 | Barra de status com zoom | **IMPLEMENTED** (V9.3) | — | Área ativa, simulação, diagnósticos e zoom |
-| Mira (crosshair), cabeçalhos fixos | **MISSING** | fora | |
+| Mira (crosshair), cabeçalhos fixos | **PARTIAL** (L1-E) | fora | Cabeçalhos fixos ao rolar e limites das células implementados (só na tela); mira continua ausente |
 
-## Condutores
+### Condutores
 | Recurso QET | Status (V9.8) | Fase | Observação |
 |---|---|---|---|
 | Condutor entre bornes com roteamento e dobras | **IMPLEMENTED** | — | `wires[].pts`, roteamento ortogonal |
@@ -62,7 +111,7 @@ Novos itens V9.8 sem linha própria acima: variáveis de projeto/folha (**PARTIA
 | Cabos (agrupamento de condutores) e lista de cabos | **MISSING** | 9.5 | |
 | Exportar nomes de fios / lista de ligações CSV | **IMPLEMENTED** | — | V8 copia lista de ligações em CSV |
 
-## Elementos e biblioteca
+### Elementos e biblioteca
 | Recurso QET | Status (V9.8) | Fase | Observação |
 |---|---|---|---|
 | Coleção oficial (9 028 símbolos `.elmt`, 1 205 categorias com símbolos: elétrica, lógica, hidráulica, pneumática, energia) | **IMPLEMENTED** (V9.2) | 9.2 | Importador automático; 9 028/9 028, 0 falhas; verificação independente sem divergências |
@@ -76,9 +125,9 @@ Novos itens V9.8 sem linha própria acima: variáveis de projeto/folha (**PARTIA
 | Editor de elementos (primitivas, bornes, textos, verificação) | **PARTIAL** (V9.4) | 9.7 | Linha, retângulo, elipse/círculo, arco, polígono, texto, texto do rótulo, bornes com orientação; mover/excluir; tracejado/espessura/preenchimento; nome, prefixo, fabricante, referência, tipo de vínculo; pré-visualização; salva em Meus símbolos e no projeto. Sem: edição de vértices, rotação de primitiva, verificação QET, desfazer completo |
 | Assistente de novo elemento, escalar elemento | **MISSING** | 9.7 | |
 | Importar/exportar elemento `.elmt` | **IMPLEMENTED** (V9.4) | — | Leitor/gravador próprios no navegador (mesmo modelo do importador V9.2); ida e volta preserva a definição |
-| Coleção do usuário | **PARTIAL** (V9.4) | — | "Meus símbolos" por navegador (aba Meus na Biblioteca) + gravados no arquivo do projeto; sem pastas/categorias próprias |
+| Coleção do usuário | **IMPLEMENTED** (L1-D) | — | "Meus símbolos" por navegador (aba Meus na Biblioteca) + gravados no arquivo do projeto; pastas próprias: criar, renomear, excluir (símbolos voltam para a raiz) e mover por menu ou arrastando; um nível de pastas |
 
-## Listas, bornes e relatórios (menu Listas / Numeração)
+### Listas, bornes e relatórios (menu Listas / Numeração)
 | Recurso QET | Status (V9.8) | Fase |
 |---|---|---|
 | Lista de materiais / dispositivos | **IMPLEMENTED** (BOM V8) + lista de componentes com local, fabricante e referência e CSV (V9.4) | 9.5 (estender) |
@@ -89,7 +138,7 @@ Novos itens V9.8 sem linha própria acima: variáveis de projeto/folha (**PARTIA
 | Etiquetas para impressão | **MISSING** | 9.5 |
 | Canal CLP posicionado (plc channels) | **PARTIAL** (mapa E/S V8) | 9.4 |
 
-## Arquivos, importação e exportação
+### Arquivos, importação e exportação
 | Recurso QET | Status (V9.8) | Fase |
 |---|---|---|
 | Abrir/salvar `.qet` (XML) | **IMPLEMENTED** (V9.4) | — | Importa versões 0.80–0.200 (condutores por id de borne e por uuid), exporta 0.80 com coleção embutida; validado com 68 projetos reais (ver abaixo). Tabelas, imagens, polígonos/caminhos livres: relatados como não importados. Abrir o `.qet` exportado no QElectroTech desktop: pendente de validação do proprietário |
@@ -101,7 +150,7 @@ Novos itens V9.8 sem linha própria acima: variáveis de projeto/folha (**PARTIA
 | Importar EPLAN (projeto/DXF), EDZ, AASX, FluidSIM, sPlan, pacotes de macros | **MISSING** | fora |
 | Linha de comando (exportação em lote) | **NOT_APPLICABLE** | — |
 
-## Outros
+### Outros
 | Recurso QET | Status (V9.8) | Fase |
 |---|---|---|
 | Scripts / gravador de macros / servidor ao vivo | **MISSING** | fora |
@@ -109,7 +158,7 @@ Novos itens V9.8 sem linha própria acima: variáveis de projeto/folha (**PARTIA
 | Tradução da interface (37 arquivos `lang`, inclui pt_BR) | **PARTIAL** (V8 em pt-BR) | — |
 | Simulação elétrica, CLP Ladder, HMI 2D/3D, exercícios | **NOT_APPLICABLE (só VoltAcademy: o QET não simula)** | — | QET não simula; é diferencial do VoltAcademy |
 
-## V9.2 — validação da importação (fonte `qelectrotech-elements` @ `661f5e9`)
+### V9.2 — validação da importação (fonte `qelectrotech-elements` @ `661f5e9`)
 | Medida | Resultado |
 |---|---|
 | Arquivos `.elmt` na fonte (git) | 9 028 |
@@ -121,7 +170,7 @@ Novos itens V9.8 sem linha própria acima: variáveis de projeto/folha (**PARTIA
 | Duplicatas | 184 com geometria idêntica, 1 uuid repetido (marcadas, não removidas) |
 | Aproximações conhecidas | Fontes (Liberation Sans → fonte do sistema, tamanho pt × 4/3); hachuras hor/ver/bdiag/fdiag por padrão SVG; alinhamento horizontal de textos dinâmicos multilinha |
 
-## Validação do `.qet` (V9.4) — `scripts/qet-validate.mjs`
+### Validação do `.qet` (V9.4) — `scripts/qet-validate.mjs`
 
 68 projetos reais do repositório do QElectroTech (27 exemplos, 1 modelo, 40 fixtures de teste; versões 0.80, 0.90, 0.100, 0.200.1), lidos de um clone local fora do Git:
 
@@ -138,7 +187,7 @@ Novos itens V9.8 sem linha própria acima: variáveis de projeto/folha (**PARTIA
 
 Pendente: abrir os arquivos exportados no QElectroTech desktop (validação do proprietário).
 
-## V9.5 — integração com o motor de simulação (VoltAcademy além do QET)
+### V9.5 — integração com o motor de simulação (VoltAcademy além do QET)
 | Recurso | Estado | Observação |
 |---|---|---|
 | Símbolo QET com comportamento executável | **OK (V9.5)** | Perfil validado → tipo nativo V8 + `sym`/`smap`; mapa de bornes automático e verificado |
@@ -149,7 +198,7 @@ Pendente: abrir os arquivos exportados no QElectroTech desktop (validação do p
 | Vários CLPs, endereços qualificados, conflitos | **OK (V9.5)** | |
 | Registro de TAGs HMI com permissões | **OK (V9.5)** | |
 
-## V9.11 — CLP mestre universal (VoltAcademy além do QET)
+### V9.11 — CLP mestre universal (VoltAcademy além do QET)
 | Recurso | Estado | Observação |
 |---|---|---|
 | CPU/módulos QET viram hardware simulável sem duplicar instância | **OK (V9.11)** | CPU → `clp~` nativa, módulo → `mod~`; símbolo QET preservado ao lado. Teste "V9.11-1/2" |
@@ -159,7 +208,7 @@ Pendente: abrir os arquivos exportados no QElectroTech desktop (validação do p
 | Modelos de fabricante validados em ficha | NÃO (relatado) | 0 VALIDATED: fichas inacessíveis; ver `PLC_HARDWARE_COVERAGE.md` |
 | Endereçamento nativo do fabricante (Logix, Delta X/Y, TIA real) | NÃO (relatado) | Endereços genéricos "por slot"/"sequencial" + aliases |
 
-## V9.9 — simulação dos símbolos QET (VoltAcademy além do QET)
+### V9.9 — simulação dos símbolos QET (VoltAcademy além do QET)
 | Recurso | Estado | Observação |
 |---|---|---|
 | Símbolo QET simula sem ação manual | **OK (V9.9)** | 389 símbolos VALIDATED ligados ao inserir/abrir; 1 112 PARTIAL com perfil sugerido (confirmação no inspetor). Teste "V9.9-1/2/3" |
@@ -168,7 +217,7 @@ Pendente: abrir os arquivos exportados no QElectroTech desktop (validação do p
 | Sem cartão cinza; realce semântico só quando ativo | **OK (V9.9)** | Teste "V9.9-4" (Técnico/Didático/Simulação, parada, recarga, SVG) |
 | Comutadores mestre-escravo, bornes multinível, DR/seccionador, CLP/inversor/fluido do QET | NÃO (relatado) | Ver lacunas em `QET_BEHAVIOR_COVERAGE.md` |
 
-## V9.6 — sistema visual (VoltAcademy além do QET)
+### V9.6 — sistema visual (VoltAcademy além do QET)
 | Recurso | Estado | Observação |
 |---|---|---|
 | Modo Técnico (geometria normativa, impressão monocromática) | **OK (V9.6)** | Equivale ao desenho do QET; SVG/impressão em cinzas |
@@ -176,7 +225,7 @@ Pendente: abrir os arquivos exportados no QElectroTech desktop (validação do p
 | Modo Simulação (estados dinâmicos com crachás de texto) | **OK (V9.6)** | Sem equivalente no QET |
 | Perfis visuais por categoria + override por componente | **OK (V9.6)** | `c.vis` opcional; símbolos QET herdam pelo perfil de comportamento |
 
-## V9.7 — plataforma Web (VoltAcademy além do QET)
+### V9.7 — plataforma Web (VoltAcademy além do QET)
 | Recurso | Estado | Observação |
 |---|---|---|
 | Execução no navegador sem instalação | **OK (V9.7)** | Arquivo único `file://` ou `www/` estático; testado em Chromium 158 |
