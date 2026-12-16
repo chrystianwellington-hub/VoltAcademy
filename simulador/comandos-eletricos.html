@@ -97,6 +97,9 @@ button[disabled] { cursor: default; opacity: .38; }
 .qcell .part span { min-width: 0; overflow-wrap: anywhere; } .part small { display: block; color: var(--muted); font-size: 11px; line-height: 1.3; margin-top: 2px; }
 .part.qwait { opacity: .55; cursor: progress; }
 .qfav { flex: none; width: 32px; height: 32px; border: 0; background: transparent; color: var(--muted); font-size: 18px; border-radius: 8px; cursor: pointer; }
+.ufb { flex: none; border: 0; background: transparent; color: var(--muted); font-size: 13px; padding: 0 4px; border-radius: 6px; cursor: pointer; }
+.ufb:hover, .ufb:focus-visible { color: var(--accent-ink); background: var(--accent-soft); }
+#folders .ufover > summary, #folders summary.ufover { outline: 2px dashed var(--accent); outline-offset: -2px; }
 .qfav.on { color: var(--gold); } .qfav:hover { background: var(--accent-soft); }
 .qtabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 0 8px; } .qtabs button { border: 1px solid var(--line); background: transparent; color: var(--fg); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; cursor: pointer; }
 .qtabs button.act { border-color: var(--accent); background: var(--accent-soft); }
@@ -5387,10 +5390,74 @@ function libNeed(ids) {
 }
 function libUserRows(keys) {   // Etapa 8: Meus componentes agrupados por pasta (sem pasta primeiro)
   const fm = UserLib.folderMap(), loose = keys.filter(k => !fm[k.slice(4)]), out = [];
-  for (const f of UserLib.folders()) { const ks = keys.filter(k => fm[k.slice(4)] === f); if (!ks.length) continue; const key = 'user/' + f, open = LibUI.open.has(key);
-    out.push(`<details data-lnode="${esc(key)}"${open ? ' open' : ''} class="ufolder">${libSummary(key, '📁 ' + f, ks.length)}${open ? libRows(key, ks) : ''}</details>`); }
+  for (const f of UserLib.folders()) { const ks = keys.filter(k => fm[k.slice(4)] === f), key = 'user/' + f, open = LibUI.open.has(key);   // L1-D: pasta vazia também aparece
+    const tools = `<button class="ufb" data-ufren="${esc(f)}" title="Renomear pasta" aria-label="Renomear pasta ${esc(f)}">✎</button><button class="ufb" data-ufdel="${esc(f)}" title="Excluir pasta (os símbolos voltam para a raiz)" aria-label="Excluir pasta ${esc(f)}">🗑</button>`;
+    out.push(`<details data-lnode="${esc(key)}"${open ? ' open' : ''} class="ufolder" data-ufdrop="${esc(f)}" data-uffolder="${esc(f)}">${libSummary(key, '📁 ' + f, ks.length, tools)}${open ? (ks.length ? libRows(key, ks) : '<p class="muted small">Pasta vazia: arraste um símbolo para cá ou use o botão direito › Mover para pasta.</p>') : ''}</details>`); }
   return out.join('') + (loose.length ? libRows('user', loose) : '');
 }
+// L1-D: pastas de Meus símbolos — criar, renomear, excluir (sem apagar símbolos) e mover por menu ou arrastando
+function ufRefresh() { if (ui.activeCategory === QET_RAIL) buildFolders(); }
+function ufMove(id, f) {
+  if (!UserLib.moveSymbol(id, f)) return false; f = UserLib.folderOf(id);
+  if (f) LibUI.open.add('user/' + f); LibUI.save(); const D = QetLib.defs.get(id);
+  flashInfo(`"${D ? qetNameOf(D) : id}" ${f ? `movido para a pasta ${f}` : 'movido para a raiz de Meus símbolos'}.`); ufRefresh(); return true;
+}
+function ufDropTarget(over) {   // alvo de soltura válido só para símbolo do usuário arrastado sobre uma pasta (ou a raiz) de Meus símbolos
+  if (!paletteDrag || !paletteDrag.moving || !over || !String(paletteDrag.type).startsWith('qet~')) return null;
+  const id = paletteDrag.type.slice(4), t = over.closest('#folders [data-ufdrop]'); if (!t || !UserLib.has(id)) return null;
+  const folder = t.dataset.ufdrop; return folder === UserLib.folderOf(id) ? null : { id, folder };
+}
+function ufDragOver(over) { $$('#folders .ufover').forEach(e => e.classList.remove('ufover')); const t = over && ufDropTarget(over); if (t) { const el = over.closest('[data-ufdrop]'); el.classList.add('ufover'); } }
+function ufNameDialog(title, hint, init, go) {
+  openModal(`<div class="row" style="justify-content:space-between;align-items:center"><p class="title-lg" style="margin:0">${esc(title)}</p><button class="btn" data-close>Fechar</button></div>
+    <p class="muted small" style="margin:0">${esc(hint)}</p>
+    <div class="field"><label for="ufName">Nome da pasta</label><input id="ufName" maxlength="40" autocomplete="off" value="${esc(init)}"></div>
+    <p class="small" style="margin:0;color:#B23A26" id="ufMsg" role="alert"></p>
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="ufOk">OK</button></div>`);
+  const ok = () => { const n = UserLib.cleanName($('#ufName').value), e = go(n); if (e) { $('#ufMsg').textContent = e; return; } closeModal(); ufRefresh(); };
+  $('#ufOk').onclick = ok; $('#ufName').onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); ok(); } };
+  setTimeout(() => { const i = $('#ufName'); if (i) { i.focus(); i.select(); } });
+}
+function ufNewDialog() {
+  ufNameDialog('Nova pasta', 'Pasta para organizar Meus símbolos. Fica guardada neste navegador.', '', n => {
+    if (!n) return 'Digite um nome.'; if (UserLib.folders().includes(n)) return `Já existe a pasta "${n}".`;
+    UserLib.createFolder(n); LibUI.open.add('user'); LibUI.open.add('user/' + n); LibUI.save(); flashInfo(`Pasta "${n}" criada.`); return '';
+  });
+}
+function ufRenameDialog(f) {
+  ufNameDialog('Renomear pasta', `Pasta atual: ${f}. Se o novo nome já existir, as duas pastas são unidas. Os símbolos não mudam.`, f, n => {
+    if (!n) return 'Digite um nome.'; if (n === f) return '';
+    const was = LibUI.open.has('user/' + f); UserLib.renameFolder(f, n); LibUI.open.delete('user/' + f); if (was) LibUI.open.add('user/' + n); LibUI.save(); flashInfo(`Pasta "${f}" renomeada para "${n}".`); return '';
+  });
+}
+function ufDeleteDialog(f) {
+  const n = UserLib.countIn(f);
+  openModal(`<div class="row" style="justify-content:space-between;align-items:center"><p class="title-lg" style="margin:0">Excluir pasta</p><button class="btn" data-close>Fechar</button></div>
+    <p style="margin:0">Excluir a pasta <b>${esc(f)}</b>?</p>
+    <p class="muted small" style="margin:0">${n ? `Os ${n} símbolo(s) dela voltam para a raiz de Meus símbolos.` : 'A pasta está vazia.'} Nenhum símbolo é apagado.</p>
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="ufDelGo">Excluir pasta</button></div>`);
+  $('#ufDelGo').onclick = () => { UserLib.deleteFolder(f); LibUI.open.delete('user/' + f); LibUI.save(); closeModal(); flashInfo(`Pasta "${f}" excluída${n ? `; ${n} símbolo(s) na raiz` : ''}.`); ufRefresh(); };
+}
+function ufMoveDialog(id) {
+  if (!UserLib.has(id)) return; const D = QetLib.defs.get(id), cur = UserLib.folderOf(id);
+  openModal(`<div class="row" style="justify-content:space-between;align-items:center"><p class="title-lg" style="margin:0">Mover para pasta</p><button class="btn" data-close>Fechar</button></div>
+    <p class="muted small" style="margin:0">Símbolo: <b>${esc(D ? qetNameOf(D) : id)}</b>. Só muda a organização; o símbolo e os componentes já inseridos não mudam.</p>
+    <div class="field"><label for="ufSel">Pasta de destino</label><select id="ufSel"><option value="">(raiz — sem pasta)</option>${UserLib.folders().map(f => `<option value="${esc(f)}"${f === cur ? ' selected' : ''}>📁 ${esc(f)}</option>`).join('')}<option value="\u0001new">Nova pasta…</option></select>
+      <input id="ufNew" maxlength="40" autocomplete="off" placeholder="Nome da nova pasta" aria-label="Nome da nova pasta" hidden></div>
+    <p class="small" style="margin:0;color:#B23A26" id="ufMsg" role="alert"></p>
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="ufMoveGo">Mover</button></div>`);
+  $('#ufSel').onchange = () => { const nw = $('#ufSel').value === '\u0001new'; $('#ufNew').hidden = !nw; if (nw) $('#ufNew').focus(); };
+  $('#ufMoveGo').onclick = () => { const v = $('#ufSel').value, f = v === '\u0001new' ? UserLib.cleanName($('#ufNew').value) : v;
+    if (v === '\u0001new' && !f) { $('#ufMsg').textContent = 'Digite o nome da nova pasta.'; return; } closeModal(); ufMove(id, f); };
+}
+$('#folders').addEventListener('contextmenu', ev => {   // L1-D: botão direito em símbolo/pasta de Meus símbolos
+  if (ui.activeCategory !== QET_RAIL || !Session.active) return;
+  const fo = ev.target.closest('summary') && ev.target.closest('[data-uffolder]'), part = !fo && ev.target.closest('[data-part]');
+  let hit = null;
+  if (fo) hit = { kind: 'ufolder', id: fo.dataset.uffolder };
+  else if (part && part.dataset.part.startsWith('qet~') && UserLib.has(part.dataset.part.slice(4)) && part.closest('[data-lnode="user"]')) hit = { kind: 'usym', id: part.dataset.part.slice(4) };
+  if (!hit) return; ev.preventDefault(); wsOpenCtx(ev.clientX, ev.clientY, hit);
+});
 function libRows(key, keys) {   // lista com limite por nó (renderiza só o visível; "Mostrar mais" amplia)
   if (LibUI.simF !== 'all') { keys = keys.filter(simFilterPass); if (!keys.length) return `<p class="muted small">Nenhum item ${LibUI.simF === 'sim' ? 'com simulação validada' : 'somente gráfico'} aqui.</p>`; }
   const lim = LibUI.lim[key] || 40, shown = keys.slice(0, lim), need = shown.map(k => k.startsWith('qet~') ? k.slice(4) : libPrincipalOf(k)).filter(id => id && !QetLib.defs.has(id));
@@ -5430,7 +5497,7 @@ function libNodeHTML(n) {
   if (n.disc) { if (!I || !libNodeShown(n)) return ''; const cnt = libSubCounts(n.disc)[0]; if (!cnt) return '';
     return `<details data-lnode="${esc(n.k)}"${open ? ' open' : ''}>${libSummary(n.k, n.t, cnt)}${open ? libCatHTML(libDiscRoot(n.disc), n.disc) : ''}</details>`; }
   if (n.user) { const keys = UserLib.keys().filter(k => QetLib.defs.has(k.slice(4)));
-    return `<details data-lnode="user"${open ? ' open' : ''}>${libSummary('user', n.t, keys.length)}${open ? `<div class="row" style="gap:6px;margin:4px 0"><button class="btn sm" data-symed="1">Editor de símbolos…</button><button class="btn sm" data-elmtimp="1">Importar .elmt…</button></div>` + (keys.length ? libUserRows(keys) : '<p class="muted small">Símbolos criados no editor ou importados (.elmt) aparecem aqui.</p>') : ''}</details>`; }
+    return `<details data-lnode="user"${open ? ' open' : ''} data-ufdrop="">${libSummary('user', n.t, keys.length)}${open ? `<div class="row" style="gap:6px;margin:4px 0;flex-wrap:wrap"><button class="btn sm" data-symed="1">Editor de símbolos…</button><button class="btn sm" data-elmtimp="1">Importar .elmt…</button><button class="btn sm" data-ufnew="1">+ Nova pasta</button></div>` + (keys.length ? libUserRows(keys) : '<p class="muted small">Símbolos criados no editor ou importados (.elmt) aparecem aqui.</p>') : ''}</details>`; }
   if (!libNodeShown(n)) return '';
   const nat = n.cat ? libNative(n.cat) : [], groups = (n.g || []).map(g => [g, libGroupRows(g)]);
   const title = n.t || (I && I.groups[n.g[0]]) || n.k, total = nat.length + groups.reduce((a, [, r]) => a + r.length, 0);
@@ -5504,6 +5571,8 @@ $('#folders').addEventListener('click', ev => {
   const f = ev.target.closest('[data-qfav]');
   if (f) { ev.stopPropagation(); ev.preventDefault(); QetPrefs.fav(f.dataset.qfav); return buildFolders(); }
   const se = ev.target.closest('[data-symed],[data-elmtimp]'); if (se) { ev.stopPropagation(); return se.dataset.symed ? symbolEditor() : importELMTFiles(); }
+  const uf = ev.target.closest('[data-ufnew],[data-ufren],[data-ufdel]');   // L1-D: botões de pasta (dentro do summary: não abre/fecha a pasta)
+  if (uf) { ev.stopPropagation(); ev.preventDefault(); return uf.dataset.ufnew ? ufNewDialog() : uf.dataset.ufren !== undefined ? ufRenameDialog(uf.dataset.ufren) : ufDeleteDialog(uf.dataset.ufdel); }
   const t = ev.target.closest('[data-lmore],[data-lclear],[data-qretry]'); if (!t) return;
   ev.stopPropagation();
   if (t.dataset.lmore) LibUI.lim[t.dataset.lmore] = (LibUI.lim[t.dataset.lmore] || 40) + 120;
@@ -6032,13 +6101,14 @@ $('#folders').addEventListener('pointerdown', ev => {
 window.addEventListener('pointermove', ev => {
   if (!paletteDrag) return;
   if (!paletteDrag.moving && Math.hypot(ev.clientX - paletteDrag.sx, ev.clientY - paletteDrag.sy) > 6) { paletteDrag.moving = true; ui.placing = paletteDrag.type; ui.wireStart = null; paletteDrag.el.classList.add('act', 'dragging'); }
-  if (paletteDrag.moving) { const over = document.elementFromPoint(ev.clientX, ev.clientY); ui.cursor = over && over.closest('#cv') ? toWorld(ev) : null; renderWorld(); }
+  if (paletteDrag.moving) { const over = document.elementFromPoint(ev.clientX, ev.clientY); ui.cursor = over && over.closest('#cv') ? toWorld(ev) : null; renderWorld(); ufDragOver(over); }
 });
 window.addEventListener('pointerup', ev => {
   if (!paletteDrag) return;
   if (paletteDrag.moving) {
-    const over = document.elementFromPoint(ev.clientX, ev.clientY);
-    if (over && over.closest('#cv') && !over.closest('.drawer')) {
+    const over = document.elementFromPoint(ev.clientX, ev.clientY), ufT = ufDropTarget(over); ufDragOver(null);
+    if (ufT) ufMove(ufT.id, ufT.folder);   // L1-D: soltar um símbolo de Meus sobre uma pasta (ou sobre a raiz) move o símbolo
+    else if (over && over.closest('#cv') && !over.closest('.drawer')) {
       const p = toWorld(ev), c = addComp(paletteDrag.type, p[0], p[1]); hwOnInsert(c); qetAutoBind(c, { retag: true }); libApplyPrincipal(c); qetGridAlign(c); QetPrefs.touch(c.type.startsWith('clp~') ? 'clp' : c.type); pkNoteInsert(paletteDrag.type); ui.sel = { kind: 'comp', id: c.id }; ui.placing = null; commit(); if (c._plcNew) setTimeout(() => openPlcConfig(c.id, { first: true }));
     }
     paletteDrag.dropped = true; ui.placing = null; ui.cursor = null; buildFolders(); render();
@@ -12352,6 +12422,8 @@ function wsCtxItems(hit) {   // V9.8: itens vêm do registro único de ações (
   if (hit && hit.kind === 'comp') { const c = compById(hit.id), T0 = c && TYPES[c.type]; if (!c) return it; it.push(['h', `${c.tag || ''} · ${T0 ? T0.name : c.type}`]); }
   else if (hit && hit.kind === 'wire') { const w = doc.wires.find(x => x.id === hit.id); it.push(['h', `Condutor ${w && w.no ? w.no : ''}`.trim()]); }
   else if (hit && hit.kind === 'tree') { const sh = doc.sheets.find(x => x.id === hit.id); it.push(['h', `Folha ${sheetNo(doc, hit.id)} · ${sh ? sh.name : ''}`]); }
+  else if (hit && hit.kind === 'usym') { const D = QetLib.defs.get(hit.id), f = UserLib.folderOf(hit.id); it.push(['h', `${D ? qetNameOf(D) : hit.id} · ${f ? '📁 ' + f : 'Meus símbolos'}`]); }
+  else if (hit && hit.kind === 'ufolder') it.push(['h', `📁 ${hit.id} · ${UserLib.countIn(hit.id)} símbolo(s)`]);
   let grp = null;
   for (const A of ACTIONS) { if (!A.ctx.includes(ctx) || (A.show && !A.show(hit))) continue; if (grp !== null && A.grp !== grp) it.push(['sep']); grp = A.grp;
     it.push([A.id, typeof A.label === 'function' ? A.label(hit) : A.label, A.key || '', actionEnabled(A, hit), A.danger ? 'danger' : '']); }
@@ -12771,6 +12843,12 @@ const ACTIONS = [
   { id: 'tree.up', qet: '', label: 'Mover para cima', key: '', ctx: ['tree'], grp: 4, en: h => notRun() && doc.sheets.findIndex(s => s.id === h.id) > 0, run: h => moveSheet(h.id, -1) },
   { id: 'tree.down', qet: '', label: 'Mover para baixo', key: '', ctx: ['tree'], grp: 4, en: h => notRun() && doc.sheets.findIndex(s => s.id === h.id) < doc.sheets.length - 1, run: h => moveSheet(h.id, 1) },
   { id: 'tree.del', qet: 'diagrameditor.remove_diagram_from_project', label: 'Excluir folha…', key: '', ctx: ['tree'], grp: 5, danger: true, en: () => notRun() && doc.sheets.length > 1, run: () => $('#sDel').click() },
+  // L1-D: Meus símbolos (biblioteca do usuário) — símbolo e pasta
+  { id: 'usym.move', qet: '', label: 'Mover para pasta…', key: '', ctx: ['usym'], grp: 1, run: h => ufMoveDialog(h.id) },
+  { id: 'usym.root', qet: '', label: 'Tirar da pasta (voltar à raiz)', key: '', ctx: ['usym'], grp: 1, show: h => !!UserLib.folderOf(h.id), run: h => ufMove(h.id, '') },
+  { id: 'usym.newfolder', qet: '', label: 'Nova pasta…', key: '', ctx: ['usym', 'ufolder'], grp: 2, run: () => ufNewDialog() },
+  { id: 'ufolder.rename', qet: '', label: 'Renomear pasta…', key: '', ctx: ['ufolder'], grp: 2, run: h => ufRenameDialog(h.id) },
+  { id: 'ufolder.del', qet: '', label: 'Excluir pasta… (os símbolos voltam para a raiz)', key: '', ctx: ['ufolder'], grp: 3, danger: true, run: h => ufDeleteDialog(h.id) },
 ];
 const ACTION_BY = new Map(ACTIONS.map(a => [a.id, a]));
 function actionEnabled(A, hit) { try { return !A.en || !!A.en(hit); } catch (e) { return false; } }
@@ -12895,8 +12973,27 @@ const UserLib = {
   FK: 'va.qet.user.folders',
   folderMap() { try { const o = JSON.parse(localStorage.getItem(this.FK) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } },
   folderOf(id) { const v = this.folderMap()[id]; return typeof v === 'string' ? v : ''; },
-  setFolder(id, f) { f = String(f || '').replace(/[\u0000-\u001f<>"]/g, '').trim().slice(0, 40); const o = this.folderMap(); if (f) o[id] = f; else delete o[id]; try { localStorage.setItem(this.FK, JSON.stringify(o)); } catch (e) {} },
-  folders() { return [...new Set(Object.values(this.folderMap()).filter(v => typeof v === 'string' && v))].sort((a, b) => a.localeCompare(b, 'pt')); },
+  cleanName(f) { return String(f || '').replace(/[\u0000-\u001f<>"]/g, '').trim().slice(0, 40); },
+  saveMap(o) { try { localStorage.setItem(this.FK, JSON.stringify(o)); } catch (e) {} },
+  setFolder(id, f) { f = this.cleanName(f); const o = this.folderMap(); if (f) o[id] = f; else delete o[id]; this.saveMap(o); },
+  // L1-D: lista explícita de pastas (permite pasta vazia). As pastas antigas, só no mapa, continuam valendo: folders() = lista ∪ mapa (sem migração).
+  LK: 'va.qet.user.folderList',
+  folderList() { try { const a = JSON.parse(localStorage.getItem(this.LK) || '[]'); return Array.isArray(a) ? a.filter(v => typeof v === 'string' && v) : []; } catch (e) { return []; } },
+  saveList(a) { try { localStorage.setItem(this.LK, JSON.stringify([...new Set(a)])); } catch (e) {} },
+  folders() { return [...new Set([...this.folderList(), ...Object.values(this.folderMap()).filter(v => typeof v === 'string' && v)])].sort((a, b) => a.localeCompare(b, 'pt')); },
+  has(id) { return Object.prototype.hasOwnProperty.call(this.all(), id); },
+  countIn(f) { const ids = new Set(Object.keys(this.all())); return Object.entries(this.folderMap()).filter(([id, v]) => v === f && ids.has(id)).length; },
+  createFolder(name) { const f = this.cleanName(name); if (!f) return ''; const a = this.folderList(); if (!a.includes(f)) { a.push(f); this.saveList(a); } return f; },
+  renameFolder(from, to) {   // mesmo nome de destino já existente = as duas pastas são unidas; o id dos símbolos não muda
+    const t = this.cleanName(to); if (!t || !from) return ''; if (t === from) return t;
+    this.saveList(this.folderList().filter(v => v !== from).concat(t));
+    const o = this.folderMap(); for (const id of Object.keys(o)) if (o[id] === from) o[id] = t; this.saveMap(o); return t;
+  },
+  deleteFolder(f) {   // nunca apaga símbolo: os da pasta voltam para a raiz de Meus símbolos
+    if (!f) return 0; this.saveList(this.folderList().filter(v => v !== f));
+    const o = this.folderMap(); let n = 0; for (const id of Object.keys(o)) if (o[id] === f) { delete o[id]; n++; } this.saveMap(o); return n;
+  },
+  moveSymbol(id, f) { if (!this.has(id)) return false; f = this.cleanName(f); const old = this.folderOf(id); if (old) this.createFolder(old); if (f) this.createFolder(f); this.setFolder(id, f); return true; },   // a pasta de origem continua existindo, mesmo vazia
   boot() { QetLib.register(this.all()); },
 };
 function registerDef(D, salt) {
@@ -15239,7 +15336,7 @@ function anQetFixND(d) {   // <newdiagrams> preservado: cada bloco de regras vol
 window.__va = { anUnnumbered, anQetDiagramAttrs, anQetRead, anQetSig, anQetImport, anQetXml, anQetFixND, anQetSame, AN_QET, anFolioLabels, anFolioRule, anFolioIdx, anSheetNew, anFolioPlan, anFolioApply, anRenumberFolios, fnState: () => FN, folioLabel, refOf, anElemNew, anTagGroups, anTagPlan, anTagApply, anRenumberTags, anElemCtx, tgState: () => TG, openWireDialog, anWireAuto, anNetOrder, anNumberFresh, anWirePlan, anWireApply, anRenumberWires, anSelWireIds, rnState: () => RN, renumberWiresLegacy, histIdx: () => hist.idx, anPanelPrefs, anPanelSync, anTogglePanel, anPanelHTML, anRowInfo, anSetCur, anResetCounters, anResetParts, anApplyCfg, anManager, anMgrSave, anMgrState: () => ANM, AN_ALLOWED, anLocked, AN_KINDS, AN_POLICY, AN_STATUS, AN_PART, AN_LIM, anPartSan, anSchemeSan, anSan, anDefault, anCfg, anScheme, anAlphaInc, anPad, anStep, anLabel, anRun, anPreview, anFormula, anParts, anCtx, pdfFmtSan, pdfCfg, pdfFmtOf, sheetOutPlan, sheetOutPages, sheetMinText, pdfLegib, PDF_OUT, PDF_MODES, openPdfDialog, tbHash, tbFromTitleblock, tbParseTitleblock, tbToTitleblock, tbTitleblockFile, tbQetPlan, tbSvgClean, TB_MAXR, tbNormalize, tbCellAt, tbCellsIn, tbExpand, tbInsRow, tbDelRow, tbInsCol, tbDelCol, tbMerge, tbSplit, tbCopy, tbPaste, tbClear, tbCheck, tbBlank, tbLib, tbLibSave, tbLogoOf, tbeOpen, tbeState: () => TBE, TB_VAR_HELP, tbUsedVars, tbPreviewHTML, projectPropsDialog, metaLoc, TB_BUILTIN, sanitizeTbt, sanitizeTpl, tbTplOf, tbVars, tbResolve, tbLayout, tbRenderSVG, SHEET_MODELS, sheetModelApply, sheetModelOf, sheetModelThumb, sheetModelDialog, sheetModelCheck, sheetMarginsPx, sheetTbOf, sheetRulH, sheetRulV, TB_POS, TB_LIM, AREA_MARGIN, stampSideSVG, areaDialog, areaCheck, areaPaperCell, sheetAreaOf, sheetAreaSync, sheetAreaMigrate, AREA_CELL, printSheetsHTML, sheetModel, sheetRowName, SHEET_M, SHEET_STAMP, SHEET_CUSTOM, compRect, gridLoc, crossRefs, sheetZones, sheetResizeCheck, sheetIssues, sheetCell, sheetBaseDims, sheetFmt, sheetExtInfo, sheetMMTxt, SHEET_MIN, SHEET_MAXMM, discOfKey, SIM_STATUS, SIM_LABEL, simStatusOfType, simStatusOfKey, simStatusOfComp, simStatusText, simUnsupported, LibUI, qetGridAlign, sheetGeom, stampFit, sheetOverflow, sheetPagePlan, sheetPage, PDF_FITS, frameSVG, labelLayout, SHEET_MAXC, SHEET_MAXR, QLAB_EXT, sheetDims, FEATURES, LIB_PRINCIPAL, LIB_TITLE, libPrincipalOf, libHiddenSet, libHidden, libVisible, libCanon, libApplyPrincipal, setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
 const V97_API = { labelLayout, lastLabelLayout: () => lastLabelLayout, lblFields, LBX, AutoSave, FrameCost, lastLoadReport: () => lastLoadReport, commit: () => commit(), loadRepair, safeColor, safeImageData, stripAttrChars, qetSafe, XML_MAX, problems: () => problems() };
 const V99_API = { QB, QB_FAMILY, QetBehavior, qetBehaviorOf, qbContactState, qbMap, E6_SYM, E6_FAM, e6Profile, netInfo, compState, FEATURES, qetAutoBind, qetAutoBindDoc, qetRetag, qbGenericTag, bindBehavior, unbindBehavior, solve: resolve, visPlate };
-const V98_API = { PK, pkLast, pkName, insertLast, repeatLast, pickerOpen, pickerClose, pickerChoose, pkList, ACTIONS, ACTION_BY, ACTION_KEYS, runAction, actionEnabled, sheetEmptyAt, sheetZones, wsRunCmd, wsOpenCtx, TREE_RAIL, closeModal, varSub, sheetExtra, sanitizeVars };
+const V98_API = { ufMove, ufNewDialog, ufRenameDialog, ufDeleteDialog, ufMoveDialog, ufDropTarget, QET_RAIL, PK, pkLast, pkName, insertLast, repeatLast, pickerOpen, pickerClose, pickerChoose, pkList, ACTIONS, ACTION_BY, ACTION_KEYS, runAction, actionEnabled, sheetEmptyAt, sheetZones, wsRunCmd, wsOpenCtx, TREE_RAIL, closeModal, varSub, sheetExtra, sanitizeVars };
 const V911_API = { MOD_KINDS, modIO, modSig, modCfgFromSig, isModType, INST_SIG, HW_TC, HW_RTD, HW_RAW, HW_LAT, HW_ADDR, HW_SCAN_ORDER, hwState, hwChannels, hwChannelById, hwCandidates, hwCheckTarget, hwAttach, hwAutoAttach, hwImpact, hwReassign, hwRemove, hwReplace, hwLinkView, hwViewsOf, hwSetProcess, hwLinks, hwIO, hwTagRows, hwIssues, hwOrphanTags, hwFromQet, hwOnInsert, hwFamilyOf, hwModulesOf, QetHW, hwLibTag, plcSymbols, plcProgram, plcIO, plcSig, plcCfgDefault, addComp, ld: { NA: ldNA, NF: ldNF, OUT: ldOUT, X: ldX, PAR: ldPAR, rung: ldRung, prog: ldProg, io: ldIO } };
 const E8_API = { advOpen, advApply, advTexts, advXref, ADV, seRotate, seMirror, seScale, seCheck, seFinal, SE, UserLib, libUserRows, symbolEditor, seSave };   // Etapa 8
 const E7_API = { setSelFilter, selectAll, marqueeSelect, selectedWires, sheetWires, clearSelection, deleteSel, qnOut, qxSummary, qxSan, qxFrag, qxLabelFix, SEL_FILTERS, E7_INFO, ACTIONS, ACTION_KEYS, runAction, renderInspector, openWireDialog, reportsDialog, symbolEditor, openModal, closeModal, saveLocal, qetReportHTML, SAVE_KEY, hist: () => ({ idx: hist.idx, n: hist.stack.length }) };   // Etapa 7

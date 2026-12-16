@@ -1,6 +1,6 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QElectroTech × VoltAcademy, fases T6-A (inventário), T6-B (matriz canônica) e T6-C (backlog) L1-A (coleção `f8489ab`), L1-B (imagem PNG/JPEG) e L1-C (inserir o último/seletor/repetir) concluídas na branch `feature/parity-audit`, aguardando aprovação da fase L1-D**. Em `main` (`a139440`, PR #1): Etapa 1, Tarefas 3, 4 e 5 mescladas. Android suspenso por decisão do proprietário (entregas só Web).
+Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QElectroTech × VoltAcademy, fases T6-A (inventário), T6-B (matriz canônica) e T6-C (backlog) L1-A (coleção `f8489ab`), L1-B (imagem PNG/JPEG), L1-C (inserir o último/seletor/repetir) e L1-D (pastas de Meus símbolos) concluídas na branch `feature/parity-audit`, aguardando aprovação da fase L1-E**. Em `main` (`a139440`, PR #1): Etapa 1, Tarefas 3, 4 e 5 mescladas. Android suspenso por decisão do proprietário (entregas só Web).
 
 ## Tarefa 6 — auditoria e evolução da paridade funcional (em andamento, somente Web)
 - Proposta `docs/TAREFA6_PROPOSTA_PARIDADE.md` aprovada (matriz em `docs/paridade/matriz.json` + MD gerado; IMPLEMENTADO E TESTADO só com teste automatizado; elementos `f8489ab` só medidos; T6-A → T6-B → T6-C, lotes depois).
@@ -28,6 +28,13 @@ Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QE
   - Três ações novas no registro (`sheet.insertlast`, `sheet.picker`, `sheet.repeat`), também no menu de contexto da folha e na tabela de atalhos. Inventário `docs/paridade/` regenerado (42 ações).
   - Matriz: A06.06 e A03.04 → IMPLEMENTADO E TESTADO (45/45/21/6); B03 concluída.
   - Teste: `npm run test:inserir` (9/9, também na cadeia `npm test`).
+- Lote 1 · L1-D (B04, pastas de Meus símbolos): `docs/TAREFA6_LOTE1_D_PASTAS.md`.
+  - Criar, renomear (nome existente une as pastas) e excluir pastas; ao excluir, os símbolos voltam para a raiz e nenhum é apagado.
+  - Mover símbolo pelo botão direito ou arrastando sobre a pasta.
+  - Ids dos símbolos inalterados; `va.qet.user.folders` lido como antes, mais a chave opcional `va.qet.user.folderList`.
+  - Cinco ações novas no registro (`usym.*`, `ufolder.*`). Inventário regenerado (47 ações).
+  - Matriz: A06.04 → IMPLEMENTADO E TESTADO (46/44/21/6); B04 concluída.
+  - Teste: `npm run test:pastas` (9/9, também na cadeia `npm test`).
 
 ## Tarefas 3 e 4 — área de trabalho, papel, modelos e cartucho (concluídas; mescladas em `main` pelo PR #1)
 - Plano: `docs/TAREFA3_PROPOSTA_AREA_E_PAPEL.md` e `docs/TAREFA4_PLANO_MODELOS_E_CARTUCHO.md`. Ordem: T3-1 → T4-A → T4-B → T4-C → T4-D → T4-E → T3-3/T3-4.

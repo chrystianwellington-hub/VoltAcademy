@@ -1,5 +1,17 @@
 # Changelog
 
+## Não publicado — Tarefa 6 · Lote 1 · L1-D: pastas de Meus símbolos (somente Web; branch `feature/parity-audit`)
+- Na aba **Meus símbolos** da Biblioteca:
+  - criar pasta (botão "+ Nova pasta"; a pasta pode ficar vazia);
+  - renomear pasta (✎ ou botão direito; um nome existente une as pastas);
+  - excluir pasta (🗑 ou botão direito): os símbolos voltam para a raiz e nenhum é apagado.
+- Mover símbolo entre pastas:
+  - pelo botão direito: "Mover para pasta…" ou "Tirar da pasta";
+  - arrastando-o sobre a pasta ou sobre "Meus símbolos".
+- O id do símbolo não muda. `va.qet.user.folders` continua igual, e as pastas antigas abrem sem migração. A chave opcional nova `va.qet.user.folderList` guarda a lista de pastas.
+- Cinco ações novas no registro (menu de contexto da biblioteca). Inventário `docs/paridade/` regenerado (47 ações).
+- `tests/tarefa6-l1d-pastas.test.mjs` (`npm run test:pastas`, também em `npm test`). Matriz: A06.04 implementado e testado; backlog: B04 concluída.
+
 ## Não publicado — Tarefa 6 · Lote 1 · L1-C: inserir o último símbolo, seletor no cursor e repetir (somente Web; branch `feature/parity-audit`)
 - **A** arma de novo a inserção do último símbolo inserido, com o fantasma no cursor (clique insere, Esc sai). Numa página nova, usa o último dos recentes.
 - **Insert** abre um seletor de símbolos junto do cursor: recentes e favoritos, busca em toda a biblioteca (nativos e coleção QElectroTech), setas e Enter. O símbolo entra no ponto do cursor com TAG automática e um passo de desfazer.

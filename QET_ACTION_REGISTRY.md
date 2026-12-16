@@ -8,7 +8,7 @@ Data: **2026-12-16** · VoltAcademy `f389ec8` (build 0.8.0) · QElectroTech `b4e
 Fonte da verdade do VoltAcademy: constante `ACTIONS` em `simulador/comandos-eletricos.html` (exposta em `window.__va.ACTIONS`, lida no navegador pela T6-A).
 Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como texto (sala limpa, nenhum código copiado).
 
-## 1. Registro do VoltAcademy (42 ações)
+## 1. Registro do VoltAcademy (47 ações)
 
 31 ações citam um id QET. Teclas do registro (`ACTION_KEYS`): F2 → `comp.tag`, Shift+F2 → `sheet.props`, a → `sheet.insertlast`, A → `sheet.insertlast`, Insert → `sheet.picker`, Enter → `sheet.repeat`.
 
@@ -56,6 +56,11 @@ Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como te
 | `tree.up` | — | Mover para cima | — | tree | A05.02 | PARCIAL |
 | `tree.down` | — | Mover para baixo | — | tree | A05.02 | PARCIAL |
 | `tree.del` | `diagrameditor.remove_diagram_from_project` | Excluir folha… | — | tree | A05.01 | IMPLEMENTADO E TESTADO |
+| `usym.move` | — | Mover para pasta… | — | usym | A06.04 | IMPLEMENTADO E TESTADO |
+| `usym.root` | — | Tirar da pasta (voltar à raiz) | — | usym | A06.04 | IMPLEMENTADO E TESTADO |
+| `usym.newfolder` | — | Nova pasta… | — | usym, ufolder | A06.04 | IMPLEMENTADO E TESTADO |
+| `ufolder.rename` | — | Renomear pasta… | — | ufolder | A06.04 | IMPLEMENTADO E TESTADO |
+| `ufolder.del` | — | Excluir pasta… (os símbolos voltam para a raiz) | — | ufolder | A06.04 | IMPLEMENTADO E TESTADO |
 
 ## 2. Ações do QElectroTech (237 ids distintos, 239 registros)
 

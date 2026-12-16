@@ -17,18 +17,16 @@ Comando de geração: `npm run paridade:gerar`. O teste `tests/tarefa6-paridade.
 
 | Estado | Itens |
 |---|---|
-| IMPLEMENTADO E TESTADO | 45 |
-| PARCIAL | 45 |
+| IMPLEMENTADO E TESTADO | 46 |
+| PARCIAL | 44 |
 | AUSENTE | 21 |
 | NÃO APLICÁVEL | 6 |
 | **Total** | **117** |
 
 As 237 ações QET distintas se distribuem assim: 73 em itens implementados e testados, 98 em parciais, 46 em ausentes e 20 em não aplicáveis.
 
-Lacunas de prioridade P1 (prioridades do proprietário). A atualização da coleção para `f8489ab` (L1-A) e inserir o último símbolo/seletor no cursor (L1-C) foram concluídas:
-- **Biblioteca:**
-  - pastas do usuário: renomear e arrastar;
-  - atualizar/recarregar elementos a partir da coleção.
+Lacunas de prioridade P1 (prioridades do proprietário). A atualização da coleção para `f8489ab` (L1-A), inserir o último símbolo/seletor no cursor (L1-C) e as pastas de Meus símbolos (L1-D) foram concluídas:
+- **Biblioteca:** atualizar/recarregar elementos a partir da coleção.
 - **Área/grade:** passo da grade; cabeçalhos fixos e limites das células.
 - **Cartuchos:** novo projeto a partir de um projeto-modelo.
 - **Numeração:** numeração automática de bornes.
@@ -41,7 +39,7 @@ Lacunas de prioridade P1 (prioridades do proprietário). A atualização da cole
 | "131 ações registradas no `ShortcutManager`" (V9.8, fonte `2b9018d`) | Em `b4ee2fb` são **158** ações `diagrameditor.*` (126 literais + 32 dinâmicas) e 237 ids no total |
 | Editor de modelos `.titleblock`: MISSING (V9.8); "modelos não interpretados nem editados" (Etapa 8) | Implementado e testado na Tarefa 4 (A12.01–A12.04); só "novo projeto a partir de modelo" é parcial |
 | Numeração por fórmulas: NÃO (V9.8); "fórmula não é avaliada" (Etapa 8) | Implementada e testada na Tarefa 5 (A13.01–A13.04); falta a numeração de bornes |
-| Coleção do usuário "sem pastas" (V9.8) × "IMPLEMENTADO (pastas próprias)" (Etapa 8) | PARCIAL (A06.04): há pastas, mas não dá para renomeá-las nem arrastá-las |
+| Coleção do usuário "sem pastas" (V9.8) × "IMPLEMENTADO (pastas próprias)" (Etapa 8) | Implementado e testado na fase L1-D (A06.04): criar, renomear, excluir e mover por menu ou arrastando; um nível de pastas, guardadas no navegador |
 | Filtro de seleção por tipo: NÃO (V9.8) | Implementado na Etapa 7 (A08.04, A18.04) |
 | Editor de elementos sem rotação nem verificação (V9.8) | Girar/espelhar o símbolo inteiro e a verificação foram testados na Etapa 8; giro fino, área de transferência e desfazer completo continuam parciais (A07.02–A07.04) |
 | Atalhos de teclado: IMPLEMENTADO (Etapa 8) | PARCIAL (A03.01): o mapa é fixo, só 2 teclas passam pelo registro e não há personalização |
@@ -131,7 +129,7 @@ Novos itens V9.8 sem linha própria acima: variáveis de projeto/folha (**PARTIA
 | Editor de elementos (primitivas, bornes, textos, verificação) | **PARTIAL** (V9.4) | 9.7 | Linha, retângulo, elipse/círculo, arco, polígono, texto, texto do rótulo, bornes com orientação; mover/excluir; tracejado/espessura/preenchimento; nome, prefixo, fabricante, referência, tipo de vínculo; pré-visualização; salva em Meus símbolos e no projeto. Sem: edição de vértices, rotação de primitiva, verificação QET, desfazer completo |
 | Assistente de novo elemento, escalar elemento | **MISSING** | 9.7 | |
 | Importar/exportar elemento `.elmt` | **IMPLEMENTED** (V9.4) | — | Leitor/gravador próprios no navegador (mesmo modelo do importador V9.2); ida e volta preserva a definição |
-| Coleção do usuário | **PARTIAL** (V9.4) | — | "Meus símbolos" por navegador (aba Meus na Biblioteca) + gravados no arquivo do projeto; sem pastas/categorias próprias |
+| Coleção do usuário | **IMPLEMENTED** (L1-D) | — | "Meus símbolos" por navegador (aba Meus na Biblioteca) + gravados no arquivo do projeto; pastas próprias: criar, renomear, excluir (símbolos voltam para a raiz) e mover por menu ou arrastando; um nível de pastas |
 
 ### Listas, bornes e relatórios (menu Listas / Numeração)
 | Recurso QET | Status (V9.8) | Fase |

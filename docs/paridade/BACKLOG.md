@@ -18,7 +18,7 @@ Nenhum lote é implementado sem aprovação do proprietário.
 | B01 · Atualizar a coleção oficial para qelectrotech-elements@f8489ab ✔ concluída (L1-A) | 1 | — | médio | baixo | P | — | A06.02 |
 | B02 · Exportar a folha em PNG e JPEG ✔ concluída (L1-B) | 1 | — | alto | baixo | P | — | A17.02 (parcial) |
 | B03 · Inserir de novo o último símbolo e seletor de símbolos no cursor ✔ concluída (L1-C) | 1 | — | alto | baixo | P | — | A06.06, A03.04 |
-| B04 · Pastas do usuário: criar, renomear, excluir e mover símbolos | 1 | P1 | alto | baixo | M | — | A06.04 |
+| B04 · Pastas do usuário: criar, renomear, excluir e mover símbolos ✔ concluída (L1-D) | 1 | — | alto | baixo | M | — | A06.04 |
 | B05 · Cabeçalhos de colunas e linhas fixos ao rolar e limites das células | 1 | P1 | médio | baixo | M | — | A11.05 |
 | B06 · Atualizar os símbolos do projeto a partir da coleção | 2 | P1 | alto | médio | M | B01 | A06.07 |
 | B07 · Passo da grade e encaixe opcional | 2 | P1 | médio | médio | M | — | A11.03, A11.04 |
@@ -77,14 +77,15 @@ Nenhum lote é implementado sem aprovação do proprietário.
 - **Aceite:** Inserção com TAG automática e um passo de desfazer; teclas ignoradas durante a simulação e com campo de texto em foco; atalhos documentados e no registro.
 - **Formato do projeto:** sem mudança no formato do projeto
 
-### B04 · Pastas do usuário: criar, renomear, excluir e mover símbolos
+### B04 · Pastas do usuário: criar, renomear, excluir e mover símbolos — ✔ concluída
 
-- **Itens:** A06.04 (PARCIAL) Coleção do usuário (Meus símbolos) com pastas
-- **Prioridade / valor / risco / esforço:** P1 / alto / baixo / M
+- **Concluída:** fase L1-D em 2026-12-16; teste `tests/tarefa6-l1d-pastas.test.mjs` no `npm test`
+- **Itens:** A06.04 (IMPLEMENTADO E TESTADO) Coleção do usuário (Meus símbolos) com pastas
+- **Prioridade / valor / risco / esforço:** — / alto / baixo / M
 - **Depende de:** —
 - **Entrega:** Gerenciar pastas na aba Meus da biblioteca; mover símbolo entre pastas por menu e por arrastar; excluir pasta não apaga símbolos (voltam para a raiz).
 - **Aceite:** Persistência após recarregar; id do símbolo não muda; pastas antigas continuam abrindo; nada é perdido ao excluir pasta.
-- **Formato do projeto:** chave local va.qet.user.folders mantida (lida como hoje; campos novos opcionais)
+- **Formato do projeto:** chave local va.qet.user.folders mantida e lida como antes; nova chave opcional va.qet.user.folderList (lista de pastas, permite pasta vazia)
 
 ### B05 · Cabeçalhos de colunas e linhas fixos ao rolar e limites das células
 

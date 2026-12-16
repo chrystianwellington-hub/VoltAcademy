@@ -749,8 +749,8 @@
    "qet": "Coleção pessoal com pastas: criar, renomear, excluir, arrastar elementos, editar nomes de categoria.",
    "entradas": "—",
    "esperado": "Organização livre persistente",
-   "atalhosVA": "—",
-   "estado": "PARCIAL",
+   "atalhosVA": "Botão direito no símbolo ou na pasta; arrastar símbolo sobre a pasta; ✎ e 🗑 na pasta",
+   "estado": "IMPLEMENTADO E TESTADO",
    "evidencia": [
     {
      "arquivo": "tests/etapa8-editor-avancado.test.mjs",
@@ -759,16 +759,56 @@
     {
      "arquivo": "tests/simulacao.test.mjs",
      "teste": "V9.4 biblioteca do usuário persistente no navegador"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1d-pastas.test.mjs",
+     "teste": "D1 pasta antiga (formato da Etapa 8"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1d-pastas.test.mjs",
+     "teste": "D2 \"+ Nova pasta\" cria pasta vazia"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1d-pastas.test.mjs",
+     "teste": "D3 botão direito em símbolo de Meus"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1d-pastas.test.mjs",
+     "teste": "D4 arrastar símbolo de Meus sobre uma pasta"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1d-pastas.test.mjs",
+     "teste": "D5 ✎ renomeia a pasta"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1d-pastas.test.mjs",
+     "teste": "D6 excluir pasta"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1d-pastas.test.mjs",
+     "teste": "D7 após recarregar"
     }
    ],
-   "limitacoes": "Pastas escolhidas no editor de símbolos; sem renomear/arrastar pastas; guardadas no navegador (va.qet.user.folders).",
+   "limitacoes": "Um nível de pastas (sem subpastas) e nome da pasta em um só idioma; pastas e símbolos ficam guardados neste navegador (va.qet.user, va.qet.user.folders, va.qet.user.folderList), não num diretório de arquivos como no QET; o projeto continua levando a definição dos símbolos usados.",
    "codigo": [
-    "libUserRows"
+    "libUserRows",
+    "createFolder",
+    "renameFolder",
+    "deleteFolder",
+    "moveSymbol",
+    "ufMoveDialog",
+    "ufDropTarget"
    ],
    "risco": "baixo",
-   "prioridade": "P1",
+   "prioridade": "—",
    "qetAcoes": [],
-   "vaAcoes": []
+   "vaAcoes": [
+    "usym.move",
+    "usym.root",
+    "usym.newfolder",
+    "ufolder.rename",
+    "ufolder.del"
+   ]
   },
   {
    "id": "A06.05",

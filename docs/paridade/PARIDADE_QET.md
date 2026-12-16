@@ -13,8 +13,8 @@
 
 | Estado | Itens | Ações QET mapeadas |
 |---|---|---|
-| IMPLEMENTADO E TESTADO | 45 | 73 |
-| PARCIAL | 45 | 98 |
+| IMPLEMENTADO E TESTADO | 46 | 73 |
+| PARCIAL | 44 | 98 |
 | AUSENTE | 21 | 46 |
 | NÃO APLICÁVEL | 6 | 20 |
 | **Total** | **117** | **237** |
@@ -30,7 +30,7 @@
 | 3 | Atalhos e comandos | 4 | 1 | 1 | 2 | 0 |
 | 4 | Barras e painéis encaixáveis | 4 | 1 | 1 | 1 | 1 |
 | 5 | Árvore de projeto e múltiplas folhas | 12 | 5 | 6 | 1 | 0 |
-| 6 | Biblioteca oficial e pessoal | 10 | 6 | 1 | 3 | 0 |
+| 6 | Biblioteca oficial e pessoal | 10 | 7 | 0 | 3 | 0 |
 | 7 | Criação/edição de símbolos e bornes | 10 | 3 | 5 | 2 | 0 |
 | 8 | Condutores, roteamento, alças, estilo, cor, função, potencial e cabos | 6 | 2 | 3 | 1 | 0 |
 | 9 | Referências cruzadas e renvois | 6 | 1 | 4 | 1 | 0 |
@@ -48,7 +48,6 @@
 
 | id | Recurso | Estado | Risco |
 |---|---|---|---|
-| A06.04 | Coleção do usuário (Meus símbolos) com pastas | PARCIAL | baixo |
 | A06.07 | Atualizar e recarregar elementos a partir da coleção | AUSENTE | médio |
 | A11.03 | Grade de desenho e passo da grade | PARCIAL | baixo |
 | A11.05 | Réguas e quadro de referência | PARCIAL | baixo |
@@ -376,7 +375,7 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 | A06.01 | Coleção oficial QET na biblioteca (árvore, carga sob demanda) | IMPLEMENTADO E TESTADO | — | baixo | — |
 | A06.02 | Coleção oficial atualizada para qelectrotech-elements@f8489ab | IMPLEMENTADO E TESTADO | — | baixo | — |
 | A06.03 | Busca, favoritos e recentes | IMPLEMENTADO E TESTADO | — | baixo | `d.find_element` |
-| A06.04 | Coleção do usuário (Meus símbolos) com pastas | PARCIAL | P1 | baixo | — |
+| A06.04 | Coleção do usuário (Meus símbolos) com pastas | IMPLEMENTADO E TESTADO | — | baixo | — |
 | A06.05 | Coleção embutida no projeto | IMPLEMENTADO E TESTADO | — | baixo | — |
 | A06.06 | Inserir símbolo: arrastar, inserção contínua, inserir o último, seletor no cursor | IMPLEMENTADO E TESTADO | — | baixo | `d.insert_last_element` `d.show_element_picker` |
 | A06.07 | Atualizar e recarregar elementos a partir da coleção | AUSENTE | P1 | médio | `d.update_elements_from_collections` `d.reload_element_drawings` |
@@ -422,15 +421,15 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 
 ### A06.04 · Coleção do usuário (Meus símbolos) com pastas
 
-- **Estado:** PARCIAL
+- **Estado:** IMPLEMENTADO E TESTADO
 - **QET observado:** Coleção pessoal com pastas: criar, renomear, excluir, arrastar elementos, editar nomes de categoria.
 - **Entradas/pré-condições:** —
 - **Resultado esperado:** Organização livre persistente
-- **Atalhos:** QET — · VoltAcademy —
-- **Evidência:** `tests/etapa8-editor-avancado.test.mjs` › “Etapa 8-9 editor de símbolos”; `tests/simulacao.test.mjs` › “V9.4 biblioteca do usuário persistente no navegador”
-- **Limitações:** Pastas escolhidas no editor de símbolos; sem renomear/arrastar pastas; guardadas no navegador (va.qet.user.folders).
-- **Código:** `libUserRows`
-- **Risco / prioridade:** baixo / P1
+- **Atalhos:** QET — · VoltAcademy Botão direito no símbolo ou na pasta; arrastar símbolo sobre a pasta; ✎ e 🗑 na pasta
+- **Evidência:** `tests/etapa8-editor-avancado.test.mjs` › “Etapa 8-9 editor de símbolos”; `tests/simulacao.test.mjs` › “V9.4 biblioteca do usuário persistente no navegador”; `tests/tarefa6-l1d-pastas.test.mjs` › “D1 pasta antiga (formato da Etapa 8”; `tests/tarefa6-l1d-pastas.test.mjs` › “D2 "+ Nova pasta" cria pasta vazia”; `tests/tarefa6-l1d-pastas.test.mjs` › “D3 botão direito em símbolo de Meus”; `tests/tarefa6-l1d-pastas.test.mjs` › “D4 arrastar símbolo de Meus sobre uma pasta”; `tests/tarefa6-l1d-pastas.test.mjs` › “D5 ✎ renomeia a pasta”; `tests/tarefa6-l1d-pastas.test.mjs` › “D6 excluir pasta”; `tests/tarefa6-l1d-pastas.test.mjs` › “D7 após recarregar”
+- **Limitações:** Um nível de pastas (sem subpastas) e nome da pasta em um só idioma; pastas e símbolos ficam guardados neste navegador (va.qet.user, va.qet.user.folders, va.qet.user.folderList), não num diretório de arquivos como no QET; o projeto continua levando a definição dos símbolos usados.
+- **Código:** `libUserRows`, `createFolder`, `renameFolder`, `deleteFolder`, `moveSymbol`, `ufMoveDialog`, `ufDropTarget` · ações `usym.move`, `usym.root`, `usym.newfolder`, `ufolder.rename`, `ufolder.del`
+- **Risco / prioridade:** baixo / —
 
 ### A06.05 · Coleção embutida no projeto
 

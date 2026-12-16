@@ -93,9 +93,14 @@
    "dependencias": [],
    "lote": 1,
    "fecha": true,
-   "formato": "chave local va.qet.user.folders mantida (lida como hoje; campos novos opcionais)",
+   "formato": "chave local va.qet.user.folders mantida e lida como antes; nova chave opcional va.qet.user.folderList (lista de pastas, permite pasta vazia)",
    "entrega": "Gerenciar pastas na aba Meus da biblioteca; mover símbolo entre pastas por menu e por arrastar; excluir pasta não apaga símbolos (voltam para a raiz).",
-   "aceite": "Persistência após recarregar; id do símbolo não muda; pastas antigas continuam abrindo; nada é perdido ao excluir pasta."
+   "aceite": "Persistência após recarregar; id do símbolo não muda; pastas antigas continuam abrindo; nada é perdido ao excluir pasta.",
+   "concluida": {
+    "fase": "L1-D",
+    "data": "2026-12-16",
+    "teste": "tests/tarefa6-l1d-pastas.test.mjs"
+   }
   },
   {
    "id": "B05",
