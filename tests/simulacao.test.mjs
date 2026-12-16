@@ -2494,12 +2494,14 @@ await jr.close();
   results.push(['V9.8 registro único de ações: ids únicos, todo item com handler e rótulo, ids originais do QET válidos, ações para folha/componente/condutor/árvore', reg.uniq && reg.fn && reg.qet && reg.n >= 25 && reg.ctxs.every(n => n >= 4)]);
   // menu de contexto na área vazia
   const empty = await w.evaluate(() => { const r = document.querySelector('#cv').getBoundingClientRect(); for (let y = r.y + 60; y < r.bottom - 60; y += 23) for (let x = r.x + 80; x < r.right - 80; x += 31) if (window.__va.sheetEmptyAt(x, y)) return [x, y]; return null; });
-  await w.mouse.click(empty[0], empty[1], { button: 'right' });
+  // abre o menu de contexto da folha; no CI o primeiro clique direito às vezes chega antes do menu estar pronto → tenta de novo
+  const ctxSheet = async () => { for (let i = 0; i < 4; i++) { await w.mouse.click(empty[0], empty[1], { button: 'right' }); try { await w.waitForSelector('#ctxMenu [data-cm="sheet.addcol"]', { state: 'visible', timeout: 2500 }); return; } catch { await w.keyboard.press('Escape'); } } };
+  await ctxSheet();
   const m1 = await w.evaluate(() => [...document.querySelectorAll('#ctxMenu [data-cm]')].map(b => b.dataset.cm + (b.disabled ? '!' : '')));
   results.push(['V9.8 menu de contexto da folha: selecionar tudo, enquadrar, nova folha, propriedades, colunas/linhas, grade e colar (desabilitado sem área de transferência)', ['sheet.selall', 'sheet.fit', 'sheet.new', 'sheet.props', 'sheet.addcol', 'sheet.delcol', 'sheet.addrow', 'sheet.delrow', 'sheet.grid'].every(k => m1.includes(k)) && m1.includes('sheet.paste!')]);
   // adicionar/remover coluna e linha pelo menu + desfazer/refazer
   const z0 = await w.evaluate(() => { const s = window.__va.doc().sheets.find(x => x.id === window.__va.ui.sheet); return [s.cols || 12, s.rows || 6]; });
-  await w.click('#ctxMenu [data-cm="sheet.addcol"]'); await w.mouse.click(empty[0], empty[1], { button: 'right' }); await w.click('#ctxMenu [data-cm="sheet.addrow"]');
+  await w.click('#ctxMenu [data-cm="sheet.addcol"]'); await ctxSheet(); await w.click('#ctxMenu [data-cm="sheet.addrow"]');
   const z1 = await w.evaluate(() => { const va = window.__va, s = va.doc().sheets.find(x => x.id === va.ui.sheet); return [s.cols, s.rows, document.querySelectorAll('#cv .rul text').length]; });
   await w.evaluate(() => { window.__va.undo(); window.__va.undo(); }); const z2 = await w.evaluate(() => { const va = window.__va, s = va.doc().sheets.find(x => x.id === va.ui.sheet); return [s.cols, s.rows]; });
   await w.evaluate(() => window.__va.redo()); const z3 = await w.evaluate(() => { const va = window.__va, s = va.doc().sheets.find(x => x.id === va.ui.sheet); return [s.cols, s.rows]; });
