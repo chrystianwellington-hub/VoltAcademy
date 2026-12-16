@@ -880,6 +880,7 @@ body.view3d #cv { visibility: hidden; } body.view3d #rail, body.view3d #drawer, 
 .anli { text-align: left; background: none; border: 0; border-radius: 6px; padding: 6px 8px; color: var(--fg); cursor: pointer; font: inherit; } .anli:hover { background: var(--surface-2); } .anli.act { background: var(--accent-soft); color: var(--accent-ink); }
 .antbl { overflow-x: auto; margin-top: 8px; } .antbl table { border-collapse: collapse; width: 100%; font-size: 12px; } .antbl th { text-align: left; font-weight: 500; color: var(--muted); padding: 2px 4px; } .antbl td { padding: 2px 4px; vertical-align: middle; }
 .antbl input, .antbl select { background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; color: var(--fg); font: inherit; max-width: 100%; } .annw { white-space: nowrap; }
+.sulist { display: grid; gap: 8px; max-height: 56vh; overflow: auto; } .suitem { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; } .suitem.subl { opacity: .85; } .sufig { margin: 0; text-align: center; } .supv { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; color: var(--ink); } .susum { margin: 0; padding-left: 18px; }   /* L2-D */
 .rngrid { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 16px; align-items: start; } .rngrid > * { min-width: 0; } .rnsc { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px 8px; margin: 8px 0; display: flex; flex-direction: column; gap: 4px; } .rnsc select { width: auto; max-width: 118px; flex: 1; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; color: var(--fg); } .rnsc .row { flex-wrap: nowrap; align-items: center; } .rnsc legend { font-size: 12px; color: var(--muted); padding: 0 4px; } .rntab { max-height: 300px; overflow: auto; } .rnkept { margin: 0; padding-left: 18px; font-size: 12px; max-height: 120px; overflow: auto; }
 @media (max-width: 760px) { .rngrid { grid-template-columns: minmax(0, 1fr); } }
 .anmgr > * { min-width: 0; } .anset select, .anlist [role="listbox"] { max-width: 100%; }
@@ -2342,7 +2343,7 @@ function load(json, { keepHistory = false, activate = true } = {}) {
   const LR = loadRepair(d);   // V9.7: entradas inválidas são descartadas/corrigidas e relatadas, nunca derrubam o projeto
   for (const c of d.comps) migratePlcComp(c);
   for (const x of [...d.comps, ...d.wires]) { if (!x || typeof x !== 'object') continue; if (x.nf !== undefined && x.nf !== true) delete x.nf; if (x.an !== undefined && !(typeof x.an === 'string' && AN_ID.test(x.an))) delete x.an; }   // T5-A: congelado / regra (opcionais)
-  if (qetPrepareLoad(d)) setTimeout(() => flash('Projeto com símbolo QElectroTech sem definição: marcado com "?".'), 0);
+  if (qetPrepareLoad(d, keepHistory)) setTimeout(() => flash('Projeto com símbolo QElectroTech sem definição: marcado com "?".'), 0);
   for (const c of d.comps) if (!TYPES[c.type]) throw new Error(`Componente desconhecido: ${c.type}`);
   const sheets = (Array.isArray(d.sheets) && d.sheets.length ? d.sheets : [{ id: 's1', name: 'Folha 1' }]).map(s => ({ id: s.id, name: s.name || 'Folha', desc: s.desc || '', size: SIZES[s.size] || s.size === 'custom' ? s.size : 'A3', ...(s.size === 'custom' ? { w: Math.min(SHEET_CUSTOM[1], Math.max(SHEET_CUSTOM[0], Math.round(+s.w) || 420)), h: Math.min(SHEET_CUSTOM[1], Math.max(SHEET_CUSTOM[0], Math.round(+s.h) || 297)) } : {}), ...(s.folio ? { folio: String(s.folio).slice(0, 24) } : {}), orient: s.orient === 'retrato' ? 'retrato' : 'paisagem', cols: Math.min(SHEET_MAXC, Math.max(SHEET_MIN, +s.cols || 12)), rows: Math.min(SHEET_MAXR, Math.max(SHEET_MIN, +s.rows || 6)), ...sheetExtra(s), ...(qxSan(s.qx) ? { qx: qxSan(s.qx) } : {}) }));
   const ids = new Set(sheets.map(s => s.id));
@@ -5140,7 +5141,7 @@ const QetCache = {
   async prune(v) { const db = await this.open(); if (!db) return; try { const os = db.transaction('s', 'readwrite').objectStore('s'), q = os.openKeyCursor(); q.onsuccess = () => { const cu = q.result; if (!cu) return; if (!String(cu.key).startsWith(v + ':')) os.delete(cu.key); cu.continue(); }; } catch (e) {} },
 };
 const QetLib = {
-  idx: null, state: 'idle', err: '', defs: new Map(), types: new Map(), shards: new Set(), waits: new Map(), pending: {}, stats: { script: 0, cache: 0 },
+  idx: null, state: 'idle', err: '', defs: new Map(), types: new Map(), shards: new Set(), bodies: new Map(), waits: new Map(), pending: {}, stats: { script: 0, cache: 0 },
   register(defs) { for (const [id, D] of Object.entries(defs && typeof defs === 'object' ? defs : {})) if (/^q[0-9a-f]{10}$/.test(id) && D && Array.isArray(D.p) && Array.isArray(D.t) && !this.defs.has(id)) this.defs.set(id, { ...D, i: D.i || {}, n: D.n || {}, rs: 1 }); },
   resolve(D) { if (D.rs) return D; const at = { l: 5, r: 7, e: 5, a: 7, p: 3 }; D.p = D.p.map(p => { const i = at[p[0]]; if (i === undefined || typeof p[i] !== 'number') return p; const q = p.slice(); q[i] = this.idx.styles[p[i]] ?? ''; return q; }); D.i = D.i || {}; D.rs = 1; return D; },
   script(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = QET_DIR + src; s.async = true; s.onload = () => { s.remove(); ok(); }; s.onerror = () => { s.remove(); no(new Error(src)); }; document.head.appendChild(s); }); },
@@ -5161,6 +5162,7 @@ const QetLib = {
       let body = await QetCache.get(key);
       if (body && body.v === this.idx.v) this.stats.cache++;
       else { await this.script(`shard-${String(n).padStart(3, '0')}.js`); body = this.pending[n]; delete this.pending[n]; if (!body || body.v !== this.idx.v) throw new Error('shard ' + n); this.stats.script++; QetCache.put(key, body); }
+      this.bodies.set(n, body);   // L2-D: corpo do shard (definições atuais da coleção)
       for (const [id, D] of Object.entries(body.d)) if (!this.defs.has(id)) this.defs.set(id, this.resolve(D));
       this.shards.add(n);
     })().finally(() => this.waits.delete(n));
@@ -5174,7 +5176,8 @@ function qetUsedDefs(d = doc) {
   const o = {}; for (const c of d.comps) for (const id of [String(c.type).startsWith('qet~') ? c.type.slice(4) : c.sym, c.qlook]) { if (!id) continue; const D = QetLib.defs.get(id); if (D && !D.missing) { const { rs, _db, ...rest } = D; o[id] = rest; } }
   return Object.keys(o).length ? o : undefined;
 }
-function qetPrepareLoad(d) {
+function qetPrepareLoad(d, fromHistory = false) {
+  if (fromHistory) symRestoreDefs(d.symbols);   // L2-D: desfazer/refazer volta a definição embutida daquele estado
   QetLib.register(d.symbols);
   const miss = new Map();
   for (const c of d.comps) if (String(c.type).startsWith('qet~')) { const id = c.type.slice(4); if (!QetLib.defs.has(id) || QetLib.defs.get(id).missing) miss.set(id, 0); }
@@ -5183,6 +5186,111 @@ function qetPrepareLoad(d) {
   for (const [id, n] of miss) { QetLib.types.delete(id); QetLib.defs.set(id, { missing: 1, n: { pt_BR: 'Símbolo QElectroTech ausente' }, w: 40, h: 40, hx: 20, hy: 20, i: {}, rs: 1, p: [['r', -20, -20, 40, 40, 0, 0, 'line-style:dashed;line-weight:normal;filling:none;color:red']], t: [...Array(n)].map((_, k) => ['', 0, 0, 'n', 'Generic', '']) }); }
   return miss.size;
 }
+// =====================================================================
+// Tarefa 6 · L2-D · Atualizar os símbolos do projeto a partir da coleção (como "Mettre à jour les éléments à partir des collections"
+// do QElectroTech; comportamento lido como referência, nenhum código copiado). O projeto guarda a definição de cada símbolo usado;
+// aqui ela é comparada com a da coleção atual e só os símbolos escolhidos são trocados. Os bornes antigos são casados com os novos
+// por uuid, depois por nome único, depois pela mesma posição; condutores e perfis de comportamento seguem o borne casado.
+// Um borne usado (condutor ou perfil) que some bloqueia o símbolo, com o motivo. Símbolos do usuário e fora da coleção não mudam.
+// =====================================================================
+const symCanon = v => Array.isArray(v) ? '[' + v.map(symCanon).join(',') + ']' : v && typeof v === 'object' ? '{' + Object.keys(v).filter(k => !['rs', '_db', 'missing'].includes(k) && v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + symCanon(v[k])).join(',') + '}' : JSON.stringify(v ?? null);
+function symSetDef(id, D) {   // troca a definição em uso e invalida os caches derivados dela
+  QetLib.defs.set(id, { ...D, i: D.i || {}, n: D.n || {}, rs: 1 }); QetLib.types.delete(id); QET_SVG.clear(); V95G.clear(); VPQ.delete(id); LIB_PROF.delete(id);
+}
+function symRestoreDefs(syms) {
+  for (const [id, D] of Object.entries(syms && typeof syms === 'object' ? syms : {})) {
+    if (!/^q[0-9a-f]{10}$/.test(id) || !D || !Array.isArray(D.p) || !Array.isArray(D.t)) continue;
+    const cur = QetLib.defs.get(id); if (cur && !cur.missing && symCanon(cur) !== symCanon(D)) symSetDef(id, D);
+  }
+}
+async function symCollectionDefs(ids) {   // definição atual da coleção (independe da que o projeto embutiu)
+  await QetLib.loadIndex(); const out = new Map(), byShard = new Map();
+  for (const id of ids) { const r = QetLib.row(id); if (!r) continue; if (!byShard.has(r[6])) byShard.set(r[6], []); byShard.get(r[6]).push(id); }
+  for (const [n, list] of byShard) { await QetLib.loadShard(n); const body = QetLib.bodies.get(n); if (!body) continue;
+    for (const id of list) { const R = body.d[id]; if (!R) continue; const D = JSON.parse(JSON.stringify(R)); out.set(id, R.rs ? D : QetLib.resolve(D)); } }
+  return out;
+}
+function symTermMap(oldT, newT) {   // índice antigo → índice novo
+  const map = new Map(), used = new Set(), uu = t => String(t[5] || '').replace(/[{}]/g, '').toLowerCase(), nm = t => String(t[0] || '').trim();
+  const take = (i, j) => { map.set(i, j); used.add(j); };
+  oldT.forEach((t, i) => { if (!uu(t)) return; const j = newT.findIndex((u, k) => !used.has(k) && uu(u) === uu(t)); if (j >= 0) take(i, j); });
+  const once = (arr, n) => arr.filter(t => nm(t) === n).length === 1;
+  oldT.forEach((t, i) => { if (map.has(i) || !nm(t) || !once(oldT, nm(t)) || !once(newT, nm(t))) return; const j = newT.findIndex(u => nm(u) === nm(t)); if (j >= 0 && !used.has(j)) take(i, j); });
+  oldT.forEach((t, i) => { if (map.has(i)) return; const j = newT.findIndex((u, k) => !used.has(k) && u[1] === t[1] && u[2] === t[2] && u[3] === t[3]); if (j >= 0) take(i, j); });
+  return map;
+}
+function symUses(id, d = doc) { return d.comps.filter(c => c.type === 'qet~' + id || c.sym === id || c.qlook === id); }
+async function symUpdatePlan(d = doc) {
+  const ids = new Set(); for (const c of d.comps) for (const id of [String(c.type).startsWith('qet~') ? c.type.slice(4) : c.sym, c.qlook]) if (id && /^q[0-9a-f]{10}$/.test(id)) ids.add(id);
+  const coll = await symCollectionDefs([...ids]), items = [], same = [], outside = [];
+  for (const id of ids) {
+    const old = QetLib.defs.get(id), neu = coll.get(id);
+    if (!neu) { outside.push(id); continue; } if (!old || old.missing) continue;
+    if (symCanon(old) === symCanon(neu)) { same.push(id); continue; }
+    const map = symTermMap(old.t || [], neu.t || []), tn = (t, i) => String(t[0] || '').trim() || String(i + 1), sum = [];
+    if (symCanon(old.p) !== symCanon(neu.p) || ['w', 'h', 'hx', 'hy'].some(k => old[k] !== neu[k])) sum.push('desenho mudou');
+    let moved = 0; for (const [i, j] of map) { const a = old.t[i], b = neu.t[j]; if (a[1] !== b[1] || a[2] !== b[2] || a[3] !== b[3]) moved++; }
+    const gone = (old.t || []).map((t, i) => i).filter(i => !map.has(i)), added = (neu.t || []).length - map.size;
+    if (moved) sum.push(`${moved} borne(s) movido(s)`); if (gone.length) sum.push(`${gone.length} borne(s) removido(s)`); if (added > 0) sum.push(`${added} borne(s) novo(s)`);
+    if (symCanon([...map].map(([i, j]) => i === j)) !== symCanon([...map].map(() => true))) sum.push('ordem dos bornes mudou');
+    if ((old.lt || '') !== (neu.lt || '')) sum.push(`tipo de vínculo: ${old.lt || 'simples'} → ${neu.lt || 'simples'}`);
+    if (symCanon(old.i) !== symCanon(neu.i) || symCanon(old.n) !== symCanon(neu.n)) sum.push('informações mudaram');
+    if (!sum.length) sum.push('detalhes internos mudaram');
+    const uses = symUses(id, d), why = [];
+    for (const c of uses) {
+      const who = c.tag || TYPES[c.type]?.name || c.id;
+      if (c.type === 'qet~' + id) for (const w of d.wires) for (const e of [w.a, w.b]) { if (e.c !== c.id) continue; const i = +String(e.t).replace(/^t/, ''); if (!map.has(i)) why.push(`borne ${tn(old.t[i] || [], i)} de ${who} tem condutor e não existe na coleção`); }
+      if (c.sym === id && c.smap) for (const [k, i] of Object.entries(c.smap)) if (!map.has(i)) why.push(`borne ${tn(old.t[i] || [], i)} de ${who} faz parte do perfil "${TYPES[c.type]?.name || c.type}" e não existe na coleção`);
+    }
+    items.push({ id, name: qetNameOf(neu), old, neu, map: [...map], sum, uses: uses.length, why: [...new Set(why)] });
+  }
+  items.sort((a, b) => a.name.localeCompare(b.name, 'pt'));
+  return { items, same: same.length, outside: outside.length };
+}
+function symUpdateApply(items, d = doc) {
+  let n = 0;
+  for (const it of items) { if (it.why.length) continue; const map = new Map(it.map), ids = new Set(symUses(it.id, d).filter(c => c.type === 'qet~' + it.id).map(c => c.id));
+    for (const w of d.wires) for (const e of [w.a, w.b]) if (ids.has(e.c) && /^t\d+$/.test(e.t)) e.t = 't' + map.get(+e.t.slice(1));
+    for (const c of d.comps) if (c.sym === it.id && c.smap) c.smap = Object.fromEntries(Object.entries(c.smap).map(([k, i]) => [k, map.get(i)]));
+    symSetDef(it.id, it.neu); n++; }
+  if (n) { commit(); render(); } return n;
+}
+let SU = null;
+function symPreviewSVG(D) {
+  const b = qetDrawBox(D) || [-20, -20, 40, 40], pad = 8, S = QET_S, tt = (D.t || []).map((t, i) => `<circle cx="${qn(t[1] * S)}" cy="${qn(t[2] * S)}" r="3" fill="none" stroke="var(--warn)" stroke-width="1.5"/><text x="${qn(t[1] * S + 4)}" y="${qn(t[2] * S - 4)}" font-size="9" fill="var(--warn)">${esc(String(t[0] || i + 1))}</text>`).join('');
+  return `<svg class="supv" viewBox="${qn(b[0] - pad)} ${qn(b[1] - pad)} ${qn(b[2] + 2 * pad)} ${qn(b[3] + 2 * pad)}" width="120" height="90" role="img" aria-label="${esc(qetNameOf(D))}">${qetStatic(D, '')}${tt}</svg>`;
+}
+async function symUpdateDialog() {
+  if (!Session.active) return; SU = { loading: true, sel: new Set() }; openModal('<div id="suDlg"><p class="muted">Comparando os símbolos do projeto com a coleção…</p></div>', 'wide');
+  try { const P = await symUpdatePlan(); if (!SU) return; SU = { P, sel: new Set(P.items.filter(i => !i.why.length).map(i => i.id)) }; }
+  catch (e) { if (SU) SU = { err: 'Não foi possível ler a coleção de símbolos (' + (e && e.message || e) + ').', sel: new Set() }; }
+  symUpdateRender();
+}
+function symUpdateRender() {
+  const host = document.getElementById('suDlg'); if (!host || !SU || SU.loading) return;
+  const P = SU.P || { items: [], same: 0, outside: 0 }, lock = !Session.active ? 'Abra um projeto.' : sim.running ? 'Pare a simulação para atualizar símbolos.' : '';
+  const n = P.items.filter(i => SU.sel.has(i.id) && !i.why.length).length;
+  const block = SU.err || lock || (!P.items.length ? 'Todos os símbolos do projeto já estão iguais aos da coleção.' : !n ? 'Marque ao menos um símbolo que possa ser atualizado.' : '');
+  host.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><p class="title-lg" style="margin:0">Atualizar símbolos a partir da coleção</p><button class="btn" data-close>Fechar</button></div>
+    <p class="muted small" style="margin:4px 0 10px">O projeto guarda o desenho de cada símbolo usado. Aqui ele é comparado com a coleção atual. Os condutores seguem os bornes (casados por identificador, nome ou posição). Um símbolo cujo borne em uso não existe mais fica bloqueado. Símbolos do usuário e fora da coleção não mudam.</p>
+    <p class="small" id="suSum" style="margin:0 0 6px"><b>${P.items.length}</b> diferente(s) · <b>${P.same}</b> igual(is) à coleção${P.outside ? ` · <b>${P.outside}</b> fora da coleção (não mudam)` : ''}</p>
+    <div class="sulist">${P.items.map(it => `<div class="suitem${it.why.length ? ' subl' : ''}" data-suid="${esc(it.id)}">
+      <label class="chk"><input type="checkbox" data-su="${esc(it.id)}" ${SU.sel.has(it.id) && !it.why.length ? 'checked' : ''} ${it.why.length || lock ? 'disabled' : ''}> <b>${esc(it.name)}</b> <span class="muted small">· ${it.uses} uso(s)</span></label>
+      <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><figure class="sufig"><figcaption class="muted small">No projeto</figcaption>${symPreviewSVG(it.old)}</figure><span>→</span><figure class="sufig"><figcaption class="muted small">Na coleção</figcaption>${symPreviewSVG(it.neu)}</figure>
+      <ul class="small susum">${it.sum.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+      ${it.why.length ? `<p class="small suwhy" style="color:var(--warn);margin:4px 0 0">Bloqueado: ${it.why.map(esc).join('; ')}.</p>` : ''}</div>`).join('')}</div>
+    ${block ? `<p class="small" id="suBlock" role="status" style="margin:8px 0 0;color:var(--warn)">${esc(block)}</p>` : ''}
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" data-close id="suCancel">Cancelar</button><button class="btn pri" id="suGo" ${block ? 'disabled' : ''}>Atualizar (${n})</button></div>`;
+}
+document.addEventListener('change', ev => {
+  const host = document.getElementById('suDlg'); if (!host || !SU || !host.contains(ev.target)) return; const id = ev.target.dataset.su; if (id == null) return;
+  if (ev.target.checked) SU.sel.add(id); else SU.sel.delete(id); symUpdateRender(); const g = [...host.querySelectorAll('[data-su]')].find(x => x.dataset.su === id); if (g) g.focus();
+});
+document.addEventListener('click', ev => {
+  const host = document.getElementById('suDlg'); if (!host || !SU || !SU.P || !host.contains(ev.target)) return;
+  const b = ev.target.closest('#suGo'); if (!b || b.disabled || sim.running) return;
+  const n = symUpdateApply(SU.P.items.filter(i => SU.sel.has(i.id))); SU = null; closeModal(); flashInfo(`${n} símbolo(s) atualizado(s) a partir da coleção (Ctrl+Z desfaz).`);
+});
 // Favoritos e recentes (por navegador; chaves de peça: tipo nativo V8 ou qet~id).
 // ---------- Etapa 5: indicadores de simulação (metadado explícito; nunca inferido por nome, categoria ou animação) ----------
 // ok  = simulação validada: o tipo é exercitado por teste reproduzível (ev = suíte que comprova).
@@ -12426,7 +12534,7 @@ const isDark = () => { const r = document.documentElement; return r.dataset.them
 function wsMenuItems() {
   const a = Session.active, P = WsPrefs.get();
   return [
-    ['Projeto', [['file', 'Novo, abrir ou salvar…', 'Ctrl+O', true], ['save', 'Salvar arquivo do projeto', 'Ctrl+S', a], ['props', 'Propriedades e revisões…', '', a], ['anmgr', 'Regras de numeração…', '', a], ['anrenw', 'Renumerar condutores…', '', a && !sim.running], ['anrent', 'Numerar elementos (TAGs)…', '', a && !sim.running], ['anrenf', 'Numerar folhas…', '', a && !sim.running], ['sheet.termnum', 'Numerar bornes…', '', a && !sim.running], ['modality', 'Modalidade do projeto…', '', a], ['newmodel', 'Novo projeto a partir de modelo…', '', true], ['dupproj', 'Duplicar projeto…', '', a], ['qetimp', 'Importar projeto .qet…', '', true], ['qetexp', 'Exportar projeto .qet', '', a], ['pdf', 'Exportar PDF…', 'Ctrl+P', a], ['svg', 'Exportar SVG da folha', '', a], ['img', 'Exportar imagem da folha (PNG, JPEG)…', 'Ctrl+Shift+X', a], ['print', 'Imprimir…', '', a], ['tags', 'Área Listas', '', a], ['reports', 'Listas e relatórios…', '', a], ['v95chk', 'Integração: verificar projeto…', '', a], ['v95acc', 'Projeto de aceitação V9.5 (CLP + HMI)', '', true], ['home', 'Exemplos e exercícios', '', true]]],
+    ['Projeto', [['file', 'Novo, abrir ou salvar…', 'Ctrl+O', true], ['save', 'Salvar arquivo do projeto', 'Ctrl+S', a], ['props', 'Propriedades e revisões…', '', a], ['anmgr', 'Regras de numeração…', '', a], ['anrenw', 'Renumerar condutores…', '', a && !sim.running], ['anrent', 'Numerar elementos (TAGs)…', '', a && !sim.running], ['anrenf', 'Numerar folhas…', '', a && !sim.running], ['sheet.termnum', 'Numerar bornes…', '', a && !sim.running], ['modality', 'Modalidade do projeto…', '', a], ['newmodel', 'Novo projeto a partir de modelo…', '', true], ['dupproj', 'Duplicar projeto…', '', a], ['proj.symupdate', 'Atualizar símbolos a partir da coleção…', '', a && !sim.running], ['qetimp', 'Importar projeto .qet…', '', true], ['qetexp', 'Exportar projeto .qet', '', a], ['pdf', 'Exportar PDF…', 'Ctrl+P', a], ['svg', 'Exportar SVG da folha', '', a], ['img', 'Exportar imagem da folha (PNG, JPEG)…', 'Ctrl+Shift+X', a], ['print', 'Imprimir…', '', a], ['tags', 'Área Listas', '', a], ['reports', 'Listas e relatórios…', '', a], ['v95chk', 'Integração: verificar projeto…', '', a], ['v95acc', 'Projeto de aceitação V9.5 (CLP + HMI)', '', true], ['home', 'Exemplos e exercícios', '', true]]],
     ['Editar', [['undo', 'Desfazer', 'Ctrl+Z', !$('#bUndo').disabled], ['redo', 'Refazer', 'Ctrl+Y', !$('#bRedo').disabled], ['cut', 'Recortar', 'Ctrl+X', a && !sim.running && selIds().length > 0], ['selall', 'Selecionar tudo', 'Ctrl+A', a && ui.view === 'diagram' && !sim.running], ['mirror', 'Espelhar', 'M', a && !sim.running && selIds().length > 0], ['group', 'Agrupar', 'Ctrl+G', a && selIds().length > 1], ['ungroup', 'Desagrupar', 'Ctrl+Shift+G', a && selIds().length > 0], ['renum', 'Renumerar TAGs', '', a && !sim.running && !doc.app], ['newsheet', 'Nova folha…', '', a && !sim.running], ['anntext', 'Inserir texto', '', a && !sim.running], ['annrect', 'Inserir retângulo', '', a && !sim.running], ['annell', 'Inserir elipse', '', a && !sim.running], ['annline', 'Inserir linha', '', a && !sim.running], ['symed', 'Editor de símbolos…', '', true], ['elmtimp', 'Importar símbolo .elmt…', '', true]]],
     ['Exibir', [['side', 'Barra lateral', 'Ctrl+B', true, !P.sideOff], ['dock', 'Fixar barra lateral', '', true, !!P.docked], ['insp', 'Inspetor de propriedades', 'Ctrl+J', a, !!ui.inspOpen], ['anpanel', 'Painel de numeração', '', true, anPanelPrefs().open], ['nav', 'Navegação inferior', '', true, P.nav !== 'off'], ['view.cellrul', 'Manter cabeçalhos visíveis', '', a, !!P.cellRul], ['view.celllines', 'Mostrar limites das células', '', a, !!P.cellLines], ['sheet.gfine', 'Grade fina (5)', 'Ctrl+Alt+1', a, sheetStep(sheetCur()) === 5], ['sheet.gmed', 'Grade média (10)', 'Ctrl+Alt+2', a, sheetStep(sheetCur()) === 10], ['sheet.gcoarse', 'Grade grossa (20)', 'Ctrl+Alt+3', a, sheetStep(sheetCur()) === 20], ['sheet.snap', 'Encaixe na grade', '', a, !P.snapOff], ['fit', 'Enquadrar folha', '', a && ui.view === 'diagram'], ['vm:tech', 'Modo Técnico', 'Alt+Shift+1', true, ui.vmode === 'tech'], ['vm:edu', 'Modo Didático', 'Alt+Shift+2', true, ui.vmode === 'edu'], ['vm:sim', 'Modo Simulação', 'Alt+Shift+3', true, ui.vmode === 'sim'], ['theme', isDark() ? 'Tema claro' : 'Tema escuro', '', true]]],
     ['Área de trabalho', WS.filter(w => wsAllowed(w.k)).map(w => ['ws:' + w.k, w.n, 'Alt+' + (WS.indexOf(w) + 1), true, currentWorkspace() === w.k])],
@@ -12938,6 +13046,7 @@ const ACTIONS = [
     run: h => { const t = xrefNext(compById(h.id)); if (!t) return; ui.sheet = t.sheet; ui.multi.clear(); ui.sel = { kind: 'comp', id: t.id }; wsCenterOn(t); render(); flashInfo(`${t.tag} · folha ${refOf(doc, t)}`); } },
   { id: 'comp.retag', qet: '', label: 'Trocar TAG genérica pelo prefixo da função', key: '', ctx: ['comp'], grp: 1, show: h => qbGenericTag(compById(h.id)), en: notRun, run: h => qetRetag([...new Set([h.id, ...ui.multi])]) },
   { id: 'comp.rotate', qet: 'diagrameditor.rotate_selection', label: 'Girar 90°', key: 'R', ctx: ['comp'], grp: 2, en: notRun, run: () => rotateSel() },
+  { id: 'proj.symupdate', qet: 'diagrameditor.update_elements_from_collections', label: 'Atualizar símbolos a partir da coleção…', key: '', ctx: ['sheet'], grp: 4, en: notRun, run: () => symUpdateDialog() },
   { id: 'sheet.termnum', qet: 'diagrameditor.terminal_numbering', label: 'Numerar bornes…', key: '', ctx: ['sheet'], grp: 4, en: notRun, run: () => tnDialog() },
   { id: 'comp.snapgrid', qet: 'diagrameditor.snap_selection_to_grid', label: 'Alinhar seleção à grade', key: '', ctx: ['comp'], grp: 2, en: notRun, run: () => snapSelToGrid() },
   { id: 'comp.mirror', qet: 'diagrameditor.mirror_horizontal', label: 'Espelhar', key: 'M', ctx: ['comp'], grp: 2, en: notRun, run: () => mirrorSel() },
@@ -15529,7 +15638,7 @@ function anQetFixND(d) {   // <newdiagrams> preservado: cada bloco de regras vol
 window.__va = { anUnnumbered, anQetDiagramAttrs, anQetRead, anQetSig, anQetImport, anQetXml, anQetFixND, anQetSame, AN_QET, anFolioLabels, anFolioRule, anFolioIdx, anSheetNew, anFolioPlan, anFolioApply, anRenumberFolios, fnState: () => FN, folioLabel, refOf, anElemNew, anTagGroups, anTagPlan, anTagApply, anRenumberTags, anElemCtx, tgState: () => TG, openWireDialog, anWireAuto, anNetOrder, anNumberFresh, anWirePlan, anWireApply, anRenumberWires, anSelWireIds, rnState: () => RN, renumberWiresLegacy, histIdx: () => hist.idx, anPanelPrefs, anPanelSync, anTogglePanel, anPanelHTML, anRowInfo, anSetCur, anResetCounters, anResetParts, anApplyCfg, anManager, anMgrSave, anMgrState: () => ANM, AN_ALLOWED, anLocked, AN_KINDS, AN_POLICY, AN_STATUS, AN_PART, AN_LIM, anPartSan, anSchemeSan, anSan, anDefault, anCfg, anScheme, anAlphaInc, anPad, anStep, anLabel, anRun, anPreview, anFormula, anParts, anCtx, pdfFmtSan, pdfCfg, pdfFmtOf, sheetOutPlan, sheetOutPages, sheetMinText, pdfLegib, PDF_OUT, PDF_MODES, openPdfDialog, tbHash, tbFromTitleblock, tbParseTitleblock, tbToTitleblock, tbTitleblockFile, tbQetPlan, tbSvgClean, TB_MAXR, tbNormalize, tbCellAt, tbCellsIn, tbExpand, tbInsRow, tbDelRow, tbInsCol, tbDelCol, tbMerge, tbSplit, tbCopy, tbPaste, tbClear, tbCheck, tbBlank, tbLib, tbLibSave, tbLogoOf, tbeOpen, tbeState: () => TBE, TB_VAR_HELP, tbUsedVars, tbPreviewHTML, projectPropsDialog, metaLoc, TB_BUILTIN, sanitizeTbt, sanitizeTpl, tbTplOf, tbVars, tbResolve, tbLayout, tbRenderSVG, SHEET_MODELS, sheetModelApply, sheetModelOf, sheetModelThumb, sheetModelDialog, sheetModelCheck, sheetMarginsPx, sheetTbOf, sheetRulH, sheetRulV, TB_POS, TB_LIM, AREA_MARGIN, stampSideSVG, areaDialog, areaCheck, areaPaperCell, sheetAreaOf, sheetAreaSync, sheetAreaMigrate, AREA_CELL, printSheetsHTML, sheetModel, sheetRowName, SHEET_M, SHEET_STAMP, SHEET_CUSTOM, compRect, gridLoc, crossRefs, sheetZones, sheetResizeCheck, sheetIssues, sheetCell, sheetBaseDims, sheetFmt, sheetExtInfo, sheetMMTxt, SHEET_MIN, SHEET_MAXMM, discOfKey, SIM_STATUS, SIM_LABEL, simStatusOfType, simStatusOfKey, simStatusOfComp, simStatusText, simUnsupported, LibUI, qetGridAlign, sheetGeom, stampFit, sheetOverflow, sheetPagePlan, sheetPage, PDF_FITS, frameSVG, labelLayout, SHEET_MAXC, SHEET_MAXR, QLAB_EXT, sheetDims, FEATURES, LIB_PRINCIPAL, LIB_TITLE, libPrincipalOf, libHiddenSet, libHidden, libVisible, libCanon, libApplyPrincipal, setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
 const V97_API = { labelLayout, lastLabelLayout: () => lastLabelLayout, lblFields, LBX, AutoSave, FrameCost, lastLoadReport: () => lastLoadReport, commit: () => commit(), loadRepair, safeColor, safeImageData, stripAttrChars, qetSafe, XML_MAX, problems: () => problems() };
 const V99_API = { QB, QB_FAMILY, QetBehavior, qetBehaviorOf, qbContactState, qbMap, E6_SYM, E6_FAM, e6Profile, netInfo, compState, FEATURES, qetAutoBind, qetAutoBindDoc, qetRetag, qbGenericTag, bindBehavior, unbindBehavior, solve: resolve, visPlate };
-const V98_API = { tnPlan, tnApply, tnDialog, tnOpts, tnSan, sheetStep, setGridStep, toggleSnap, snapSelToGrid, dragStep, projectFromModel, modelProjectDialog, anFresh, modelSummary, viewPref, cellLinesSVG, stickyRulSVG, ufMove, ufNewDialog, ufRenameDialog, ufDeleteDialog, ufMoveDialog, ufDropTarget, QET_RAIL, PK, pkLast, pkName, insertLast, repeatLast, pickerOpen, pickerClose, pickerChoose, pkList, ACTIONS, ACTION_BY, ACTION_KEYS, runAction, actionEnabled, sheetEmptyAt, sheetZones, wsRunCmd, wsOpenCtx, TREE_RAIL, closeModal, varSub, sheetExtra, sanitizeVars };
+const V98_API = { symUpdatePlan, symUpdateApply, symUpdateDialog, symCollectionDefs, symTermMap, symCanon, tnPlan, tnApply, tnDialog, tnOpts, tnSan, sheetStep, setGridStep, toggleSnap, snapSelToGrid, dragStep, projectFromModel, modelProjectDialog, anFresh, modelSummary, viewPref, cellLinesSVG, stickyRulSVG, ufMove, ufNewDialog, ufRenameDialog, ufDeleteDialog, ufMoveDialog, ufDropTarget, QET_RAIL, PK, pkLast, pkName, insertLast, repeatLast, pickerOpen, pickerClose, pickerChoose, pkList, ACTIONS, ACTION_BY, ACTION_KEYS, runAction, actionEnabled, sheetEmptyAt, sheetZones, wsRunCmd, wsOpenCtx, TREE_RAIL, closeModal, varSub, sheetExtra, sanitizeVars };
 const V911_API = { MOD_KINDS, modIO, modSig, modCfgFromSig, isModType, INST_SIG, HW_TC, HW_RTD, HW_RAW, HW_LAT, HW_ADDR, HW_SCAN_ORDER, hwState, hwChannels, hwChannelById, hwCandidates, hwCheckTarget, hwAttach, hwAutoAttach, hwImpact, hwReassign, hwRemove, hwReplace, hwLinkView, hwViewsOf, hwSetProcess, hwLinks, hwIO, hwTagRows, hwIssues, hwOrphanTags, hwFromQet, hwOnInsert, hwFamilyOf, hwModulesOf, QetHW, hwLibTag, plcSymbols, plcProgram, plcIO, plcSig, plcCfgDefault, addComp, ld: { NA: ldNA, NF: ldNF, OUT: ldOUT, X: ldX, PAR: ldPAR, rung: ldRung, prog: ldProg, io: ldIO } };
 const E8_API = { advOpen, advApply, advTexts, advXref, ADV, seRotate, seMirror, seScale, seCheck, seFinal, SE, UserLib, libUserRows, symbolEditor, seSave };   // Etapa 8
 const E7_API = { setSelFilter, selectAll, marqueeSelect, selectedWires, sheetWires, clearSelection, deleteSel, qnOut, qxSummary, qxSan, qxFrag, qxLabelFix, SEL_FILTERS, E7_INFO, ACTIONS, ACTION_KEYS, runAction, renderInspector, openWireDialog, reportsDialog, symbolEditor, openModal, closeModal, saveLocal, qetReportHTML, SAVE_KEY, hist: () => ({ idx: hist.idx, n: hist.stack.length }) };   // Etapa 7

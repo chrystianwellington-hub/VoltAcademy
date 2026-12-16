@@ -1,6 +1,6 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QElectroTech × VoltAcademy, fases T6-A (inventário), T6-B (matriz canônica) e T6-C (backlog) L1-A (coleção `f8489ab`), L1-B (imagem PNG/JPEG), L1-C (inserir o último/seletor/repetir), L1-D (pastas de Meus símbolos) e L1-E (cabeçalhos fixos/limites das células) concluídas na branch `feature/parity-audit` — **Lote 1 completo (B01–B05)**, Lote 2 (proposta em `docs/TAREFA6_LOTE2_PROPOSTA.md`): L2-A (projeto-modelo), L2-B (passo da grade e encaixe) e L2-C (numeração de bornes) concluídas, aguardando aprovação da fase L2-D**. Em `main` (`a139440`, PR #1): Etapa 1, Tarefas 3, 4 e 5 mescladas. Android suspenso por decisão do proprietário (entregas só Web).
+Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QElectroTech × VoltAcademy, fases T6-A (inventário), T6-B (matriz canônica) e T6-C (backlog) L1-A (coleção `f8489ab`), L1-B (imagem PNG/JPEG), L1-C (inserir o último/seletor/repetir), L1-D (pastas de Meus símbolos) e L1-E (cabeçalhos fixos/limites das células) concluídas na branch `feature/parity-audit` — **Lote 1 completo (B01–B05)**, Lote 2 (proposta em `docs/TAREFA6_LOTE2_PROPOSTA.md`): Lote 2 concluído: L2-A (projeto-modelo), L2-B (passo da grade e encaixe), L2-C (numeração de bornes) e L2-D (atualizar símbolos a partir da coleção); aguardando decisão do proprietário sobre o próximo lote**. Em `main` (`a139440`, PR #1): Etapa 1, Tarefas 3, 4 e 5 mescladas. Android suspenso por decisão do proprietário (entregas só Web).
 
 ## Tarefa 6 — auditoria e evolução da paridade funcional (em andamento, somente Web)
 - Proposta `docs/TAREFA6_PROPOSTA_PARIDADE.md` aprovada (matriz em `docs/paridade/matriz.json` + MD gerado; IMPLEMENTADO E TESTADO só com teste automatizado; elementos `f8489ab` só medidos; T6-A → T6-B → T6-C, lotes depois).
@@ -60,6 +60,12 @@ Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QE
   - Ação `sheet.termnum` (id QET `terminal_numbering`). Inventário regenerado (55 ações).
   - Matriz: A13.05 → IMPLEMENTADO E TESTADO (51/40/20/6); B09 concluída.
   - Teste: `npm run test:bornes` (11/11, também na cadeia `npm test`).
+- Lote 2 · L2-D (B06, atualizar os símbolos do projeto a partir da coleção): `docs/TAREFA6_LOTE2_D_ATUALIZAR.md`.
+  - Projeto › Atualizar símbolos a partir da coleção…: só os diferentes, prévia lado a lado, resumo; atualiza os marcados.
+  - Bornes casados por uuid/nome/posição; condutores e perfis seguem; borne em uso que some bloqueia; desfazer volta a definição antiga.
+  - Ação `proj.symupdate` (id QET `update_elements_from_collections`). Inventário regenerado (56 ações).
+  - Matriz: A06.07 → IMPLEMENTADO E TESTADO (52/40/19/6); B06 concluída.
+  - Teste: `npm run test:atualizar` (11/11, também na cadeia `npm test`).
 
 ## Tarefas 3 e 4 — área de trabalho, papel, modelos e cartucho (concluídas; mescladas em `main` pelo PR #1)
 - Plano: `docs/TAREFA3_PROPOSTA_AREA_E_PAPEL.md` e `docs/TAREFA4_PLANO_MODELOS_E_CARTUCHO.md`. Ordem: T3-1 → T4-A → T4-B → T4-C → T4-D → T4-E → T3-3/T3-4.

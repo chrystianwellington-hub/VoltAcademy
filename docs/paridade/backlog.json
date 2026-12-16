@@ -139,7 +139,12 @@
    "fecha": true,
    "formato": "sem mudança no formato do projeto",
    "entrega": "Comparar a definição embutida de cada símbolo com a da coleção; prévia das diferenças; atualizar só os escolhidos.",
-   "aceite": "Bornes com o mesmo nome continuam ligados; símbolo cujo borne some é bloqueado com motivo; um passo de desfazer; simulação dos símbolos ligados não muda."
+   "aceite": "Bornes com o mesmo nome continuam ligados; símbolo cujo borne some é bloqueado com motivo; um passo de desfazer; simulação dos símbolos ligados não muda.",
+   "concluida": {
+    "fase": "L2-D",
+    "data": "2026-12-16",
+    "teste": "tests/tarefa6-l2d-atualizar.test.mjs"
+   }
   },
   {
    "id": "B07",

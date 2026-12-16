@@ -20,7 +20,7 @@ Nenhum lote é implementado sem aprovação do proprietário.
 | B03 · Inserir de novo o último símbolo e seletor de símbolos no cursor ✔ concluída (L1-C) | 1 | — | alto | baixo | P | — | A06.06, A03.04 |
 | B04 · Pastas do usuário: criar, renomear, excluir e mover símbolos ✔ concluída (L1-D) | 1 | — | alto | baixo | M | — | A06.04 |
 | B05 · Cabeçalhos de colunas e linhas fixos ao rolar e limites das células ✔ concluída (L1-E) | 1 | — | médio | baixo | M | — | A11.05 |
-| B06 · Atualizar os símbolos do projeto a partir da coleção | 2 | P1 | alto | médio | M | B01 | A06.07 |
+| B06 · Atualizar os símbolos do projeto a partir da coleção ✔ concluída (L2-D) | 2 | — | alto | médio | M | B01 | A06.07 |
 | B07 · Passo da grade e encaixe opcional ✔ concluída (L2-B) | 2 | — | médio | médio | M | — | A11.03, A11.04 |
 | B08 · Novo projeto a partir de um projeto-modelo ✔ concluída (L2-A) | 2 | — | médio | baixo | M | — | A12.05 |
 | B09 · Numeração automática de bornes ✔ concluída (L2-C) | 2 | — | alto | médio | M | — | A13.05 |
@@ -100,10 +100,11 @@ Nenhum lote é implementado sem aprovação do proprietário.
 
 ## Lote 2 — Prioridades do proprietário, risco médio
 
-### B06 · Atualizar os símbolos do projeto a partir da coleção
+### B06 · Atualizar os símbolos do projeto a partir da coleção — ✔ concluída
 
-- **Itens:** A06.07 (AUSENTE) Atualizar e recarregar elementos a partir da coleção
-- **Prioridade / valor / risco / esforço:** P1 / alto / médio / M
+- **Concluída:** fase L2-D em 2026-12-16; teste `tests/tarefa6-l2d-atualizar.test.mjs` no `npm test`
+- **Itens:** A06.07 (IMPLEMENTADO E TESTADO) Atualizar e recarregar elementos a partir da coleção
+- **Prioridade / valor / risco / esforço:** — / alto / médio / M
 - **Depende de:** B01
 - **Entrega:** Comparar a definição embutida de cada símbolo com a da coleção; prévia das diferenças; atualizar só os escolhidos.
 - **Aceite:** Bornes com o mesmo nome continuam ligados; símbolo cujo borne some é bloqueado com motivo; um passo de desfazer; simulação dos símbolos ligados não muda.

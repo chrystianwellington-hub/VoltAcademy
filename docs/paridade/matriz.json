@@ -894,18 +894,63 @@
    "qet": "Atualiza as definições embutidas pelas da coleção; recarrega desenhos.",
    "entradas": "—",
    "esperado": "Projeto antigo recebe a definição atual do símbolo",
-   "atalhosVA": "—",
-   "estado": "AUSENTE",
-   "evidencia": [],
-   "limitacoes": "A definição gravada no projeto é usada como está.",
-   "codigo": [],
+   "atalhosVA": "Projeto › Atualizar símbolos a partir da coleção… (também no menu de contexto da folha)",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa6-l2d-atualizar.test.mjs",
+     "teste": "U1 o projeto aberto usa as definições embutidas"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2d-atualizar.test.mjs",
+     "teste": "U2 menu Projeto"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2d-atualizar.test.mjs",
+     "teste": "U3 símbolo cujo borne com condutor"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2d-atualizar.test.mjs",
+     "teste": "U4 atualizar troca as definições"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2d-atualizar.test.mjs",
+     "teste": "U5 condutores continuam nos mesmos bornes"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2d-atualizar.test.mjs",
+     "teste": "U6 a simulação do circuito"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2d-atualizar.test.mjs",
+     "teste": "U7 o arquivo salvo"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2d-atualizar.test.mjs",
+     "teste": "U8 desfazer volta"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2d-atualizar.test.mjs",
+     "teste": "U10 casamento de bornes"
+    }
+   ],
+   "limitacoes": "Compara e troca a definição embutida pela da coleção do app (a coleção f8489ab que acompanha o VoltAcademy). Bornes casados por uuid, nome único ou mesma posição; borne em uso sem correspondência bloqueia o símbolo. Símbolos do usuário e de fora da coleção não mudam. \"Recarregar desenhos\" do QET está coberto pela mesma troca (não há comando separado).",
+   "codigo": [
+    "symUpdatePlan",
+    "symUpdateApply",
+    "symUpdateDialog",
+    "symTermMap",
+    "symCollectionDefs"
+   ],
    "risco": "médio",
-   "prioridade": "P1",
+   "prioridade": "—",
    "qetAcoes": [
     "diagrameditor.update_elements_from_collections",
     "diagrameditor.reload_element_drawings"
    ],
-   "vaAcoes": []
+   "vaAcoes": [
+    "proj.symupdate"
+   ]
   },
   {
    "id": "A06.08",

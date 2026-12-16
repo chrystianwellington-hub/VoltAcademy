@@ -13,9 +13,9 @@
 
 | Estado | Itens | Ações QET mapeadas |
 |---|---|---|
-| IMPLEMENTADO E TESTADO | 51 | 83 |
+| IMPLEMENTADO E TESTADO | 52 | 85 |
 | PARCIAL | 40 | 89 |
-| AUSENTE | 20 | 45 |
+| AUSENTE | 19 | 43 |
 | NÃO APLICÁVEL | 6 | 20 |
 | **Total** | **117** | **237** |
 
@@ -30,7 +30,7 @@
 | 3 | Atalhos e comandos | 4 | 1 | 1 | 2 | 0 |
 | 4 | Barras e painéis encaixáveis | 4 | 1 | 1 | 1 | 1 |
 | 5 | Árvore de projeto e múltiplas folhas | 12 | 5 | 6 | 1 | 0 |
-| 6 | Biblioteca oficial e pessoal | 10 | 7 | 0 | 3 | 0 |
+| 6 | Biblioteca oficial e pessoal | 10 | 8 | 0 | 2 | 0 |
 | 7 | Criação/edição de símbolos e bornes | 10 | 3 | 5 | 2 | 0 |
 | 8 | Condutores, roteamento, alças, estilo, cor, função, potencial e cabos | 6 | 2 | 3 | 1 | 0 |
 | 9 | Referências cruzadas e renvois | 6 | 1 | 4 | 1 | 0 |
@@ -48,7 +48,6 @@
 
 | id | Recurso | Estado | Risco |
 |---|---|---|---|
-| A06.07 | Atualizar e recarregar elementos a partir da coleção | AUSENTE | médio |
 | A17.02 | Exportar imagem (SVG, PNG, JPEG, DXF) | PARCIAL | baixo |
 
 Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuchos, numeração) · **P2** = valor alto para documentação elétrica · **P3** = complementar · **—** = nada a fazer.
@@ -374,7 +373,7 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 | A06.04 | Coleção do usuário (Meus símbolos) com pastas | IMPLEMENTADO E TESTADO | — | baixo | — |
 | A06.05 | Coleção embutida no projeto | IMPLEMENTADO E TESTADO | — | baixo | — |
 | A06.06 | Inserir símbolo: arrastar, inserção contínua, inserir o último, seletor no cursor | IMPLEMENTADO E TESTADO | — | baixo | `d.insert_last_element` `d.show_element_picker` |
-| A06.07 | Atualizar e recarregar elementos a partir da coleção | AUSENTE | P1 | médio | `d.update_elements_from_collections` `d.reload_element_drawings` |
+| A06.07 | Atualizar e recarregar elementos a partir da coleção | IMPLEMENTADO E TESTADO | — | médio | `d.update_elements_from_collections` `d.reload_element_drawings` |
 | A06.08 | Substituir símbolos e selecionar símbolos iguais | AUSENTE | P2 | alto | `d.replace_symbols` `d.select_same_symbols` |
 | A06.09 | Tipos de dispositivo e de peça; dispositivo genérico | AUSENTE | P3 | médio | `d.device_types` `d.part_types` `d.add_generic_device` |
 | A06.10 | Detecção de símbolos duplicados na coleção | IMPLEMENTADO E TESTADO | — | baixo | — |
@@ -453,15 +452,15 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 
 ### A06.07 · Atualizar e recarregar elementos a partir da coleção
 
-- **Estado:** AUSENTE
+- **Estado:** IMPLEMENTADO E TESTADO
 - **QET observado:** Atualiza as definições embutidas pelas da coleção; recarrega desenhos.
 - **Entradas/pré-condições:** —
 - **Resultado esperado:** Projeto antigo recebe a definição atual do símbolo
-- **Atalhos:** QET — · VoltAcademy —
-- **Evidência:** —
-- **Limitações:** A definição gravada no projeto é usada como está.
-- **Código:** —
-- **Risco / prioridade:** médio / P1
+- **Atalhos:** QET — · VoltAcademy Projeto › Atualizar símbolos a partir da coleção… (também no menu de contexto da folha)
+- **Evidência:** `tests/tarefa6-l2d-atualizar.test.mjs` › “U1 o projeto aberto usa as definições embutidas”; `tests/tarefa6-l2d-atualizar.test.mjs` › “U2 menu Projeto”; `tests/tarefa6-l2d-atualizar.test.mjs` › “U3 símbolo cujo borne com condutor”; `tests/tarefa6-l2d-atualizar.test.mjs` › “U4 atualizar troca as definições”; `tests/tarefa6-l2d-atualizar.test.mjs` › “U5 condutores continuam nos mesmos bornes”; `tests/tarefa6-l2d-atualizar.test.mjs` › “U6 a simulação do circuito”; `tests/tarefa6-l2d-atualizar.test.mjs` › “U7 o arquivo salvo”; `tests/tarefa6-l2d-atualizar.test.mjs` › “U8 desfazer volta”; `tests/tarefa6-l2d-atualizar.test.mjs` › “U10 casamento de bornes”
+- **Limitações:** Compara e troca a definição embutida pela da coleção do app (a coleção f8489ab que acompanha o VoltAcademy). Bornes casados por uuid, nome único ou mesma posição; borne em uso sem correspondência bloqueia o símbolo. Símbolos do usuário e de fora da coleção não mudam. "Recarregar desenhos" do QET está coberto pela mesma troca (não há comando separado).
+- **Código:** `symUpdatePlan`, `symUpdateApply`, `symUpdateDialog`, `symTermMap`, `symCollectionDefs` · ações `proj.symupdate`
+- **Risco / prioridade:** médio / —
 
 ### A06.08 · Substituir símbolos e selecionar símbolos iguais
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Não publicado — Tarefa 6 · Lote 2 · L2-D: atualizar os símbolos do projeto a partir da coleção (somente Web; branch `feature/parity-audit`)
+- Projeto › **Atualizar símbolos a partir da coleção…** (também no menu de contexto da folha): compara a definição de cada símbolo gravada no projeto com a da coleção do app e lista só os diferentes, com prévia lado a lado (bornes marcados) e resumo (desenho, bornes movidos/removidos/novos, ordem, tipo de vínculo, informações).
+- Bornes casados por identificador (uuid), depois nome único, depois mesma posição; condutores e perfis de comportamento seguem o borne casado. Um borne em uso que não existe mais bloqueia o símbolo, com o motivo.
+- Só os marcados mudam; um passo de desfazer (o desfazer também volta a definição antiga). Símbolos do usuário e fora da coleção não mudam. A simulação do circuito não muda.
+- `tests/tarefa6-l2d-atualizar.test.mjs` (`npm run test:atualizar`, também em `npm test`). Matriz: A06.07 implementado e testado; backlog: B06 concluída. **Lote 2 concluído.**
+
 ## Não publicado — Tarefa 6 · Lote 2 · L2-C: numeração automática de bornes (somente Web; branch `feature/parity-audit`)
 - Projeto › **Numerar bornes…** (também no menu de contexto da folha): bornes de régua com TAG `régua:número` (ex. `X1:3`) são numerados pela posição, régua a régua, com prévia antes → depois. Nada muda sem aplicar; aplicar é um passo de desfazer.
 - Opções como no QElectroTech: prioridade do eixo X ou Y, só números ou alfanumérica (com "numerar também as letras"), todos ou só os sem número, réguas a excluir. Ficam no campo opcional `doc.autonum.term`; com as opções padrão nada é gravado.

@@ -8,9 +8,9 @@ Data: **2026-12-16** · VoltAcademy `f389ec8` (build 0.8.0) · QElectroTech `b4e
 Fonte da verdade do VoltAcademy: constante `ACTIONS` em `simulador/comandos-eletricos.html` (exposta em `window.__va.ACTIONS`, lida no navegador pela T6-A).
 Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como texto (sala limpa, nenhum código copiado).
 
-## 1. Registro do VoltAcademy (55 ações)
+## 1. Registro do VoltAcademy (56 ações)
 
-39 ações citam um id QET. Teclas do registro (`ACTION_KEYS`): F2 → `comp.tag`, Shift+F2 → `sheet.props`, a → `sheet.insertlast`, A → `sheet.insertlast`, Insert → `sheet.picker`, Enter → `sheet.repeat`.
+40 ações citam um id QET. Teclas do registro (`ACTION_KEYS`): F2 → `comp.tag`, Shift+F2 → `sheet.props`, a → `sheet.insertlast`, A → `sheet.insertlast`, Insert → `sheet.picker`, Enter → `sheet.repeat`.
 
 | actionId | id QET de referência | Rótulo | Atalho | Contextos | Item da matriz | Estado |
 |---|---|---|---|---|---|---|
@@ -46,6 +46,7 @@ Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como te
 | `comp.xref` | `diagrameditor.jump_to_element` | Ir para referência cruzada | — | comp | A09.01 | IMPLEMENTADO E TESTADO |
 | `comp.retag` | — | Trocar TAG genérica pelo prefixo da função | — | comp | A10.01 | IMPLEMENTADO E TESTADO |
 | `comp.rotate` | `diagrameditor.rotate_selection` | Girar 90° | R | comp | A18.05 | PARCIAL |
+| `proj.symupdate` | `diagrameditor.update_elements_from_collections` | Atualizar símbolos a partir da coleção… | — | sheet | A06.07 | IMPLEMENTADO E TESTADO |
 | `sheet.termnum` | `diagrameditor.terminal_numbering` | Numerar bornes… | — | sheet | A13.05 | IMPLEMENTADO E TESTADO |
 | `comp.snapgrid` | `diagrameditor.snap_selection_to_grid` | Alinhar seleção à grade | — | comp | A11.04 | IMPLEMENTADO E TESTADO |
 | `comp.mirror` | `diagrameditor.mirror_horizontal` | Espelhar | M | comp | A18.05 | PARCIAL |
@@ -196,7 +197,7 @@ Cada id aponta para o item da matriz que o cobre. Ids dinâmicos (colunas/linhas
 | `diagrameditor.quit` | Quit | `Ctrl+Q` | 18 | A18.15 | NÃO APLICÁVEL | — |
 | `diagrameditor.record_macro` | Record a macro | — | 18 | A18.17 | NÃO APLICÁVEL | — |
 | `diagrameditor.redo` | Redo | `padrão:Redo` | 18 | A18.01 | IMPLEMENTADO E TESTADO | — |
-| `diagrameditor.reload_element_drawings` | Reload element drawings | — | 7 | A06.07 | AUSENTE | — |
+| `diagrameditor.reload_element_drawings` | Reload element drawings | — | 7 | A06.07 | IMPLEMENTADO E TESTADO | — |
 | `diagrameditor.remove_column` | Remove a column | — | 11 | A11.01 | IMPLEMENTADO E TESTADO | `sheet.delcol` |
 | `diagrameditor.remove_diagram_from_project` | Delete this sheet | — | 5 | A05.01 | IMPLEMENTADO E TESTADO | `tree.del` |
 | `diagrameditor.remove_row` | Remove a row | — | 11 | A11.01 | IMPLEMENTADO E TESTADO | `sheet.delrow` |
@@ -233,7 +234,7 @@ Cada id aponta para o item da matriz que o cobre. Ids dinâmicos (colunas/linhas
 | `diagrameditor.tile_windows` | Tile | — | 4 | A04.04 | NÃO APLICÁVEL | — |
 | `diagrameditor.undo` | Undo | `padrão:Undo` | 18 | A18.01 | IMPLEMENTADO E TESTADO | — |
 | `diagrameditor.ungroup_selection` | Ungroup | — | 10 | A18.06 | IMPLEMENTADO E TESTADO | — |
-| `diagrameditor.update_elements_from_collections` | Update elements from the collections | — | 7 | A06.07 | AUSENTE | — |
+| `diagrameditor.update_elements_from_collections` | Update elements from the collections | — | 7 | A06.07 | IMPLEMENTADO E TESTADO | `proj.symupdate` |
 | `diagrameditor.windowed_view_mode` | using windows | — | 4 | A04.04 | NÃO APLICÁVEL | — |
 | `diagrameditor.wire_number_pattern` | Wire numbers by pattern... | — | 8 | A13.02 | IMPLEMENTADO E TESTADO | — |
 | `diagrameditor.wiring_list_view` | Wiring list (database) | — | 15 | A15.05 | AUSENTE | — |

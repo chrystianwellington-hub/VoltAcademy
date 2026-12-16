@@ -1,13 +1,13 @@
 {
  "build": {
   "versao": "0.8.0",
-  "commit": "12fd8f0"
+  "commit": "0bc9cf4"
  },
  "contagem": {
   "menuGrupos": 6,
-  "menuItens": 63,
-  "acoesRegistro": 55,
-  "acoesComQet": 39,
+  "menuItens": 64,
+  "acoesRegistro": 56,
+  "acoesComQet": 40,
   "atalhos": 15,
   "funcoesIO": 45,
   "paineis": 11
@@ -70,6 +70,11 @@
     {
      "cmd": "dupproj",
      "rotulo": "Duplicar projeto…",
+     "atalho": ""
+    },
+    {
+     "cmd": "proj.symupdate",
+     "rotulo": "Atualizar símbolos a partir da coleção…",
      "atalho": ""
     },
     {
@@ -641,6 +646,15 @@
    "atalho": "R",
    "contextos": [
     "comp"
+   ]
+  },
+  {
+   "id": "proj.symupdate",
+   "qet": "diagrameditor.update_elements_from_collections",
+   "rotulo": "Atualizar símbolos a partir da coleção…",
+   "atalho": "",
+   "contextos": [
+    "sheet"
    ]
   },
   {
