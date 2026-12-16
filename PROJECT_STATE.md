@@ -1,8 +1,12 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-15 · Fase atual: **Etapa 1 — motor de folhas expansíveis concluído na branch `feature/sheet-expansion-engine`, aguardando aprovação (sem merge em `main`)**. Plano em 8 etapas encerrado na Etapa 8 (validação do usuário pendente). Etapas 3 a 7 aprovadas. Etapa 1: relatório em `docs/ETAPA1_AUDITORIA.md`. Antes: V9.10 fase A concluída (fases B–E sobrepostas ao plano, aguardando decisão) (aplicada sobre a V9.11 `f795a02`, porque a especificação V9.10 chegou depois). Anterior: **V9.11 concluída** (Universal PLC Master Integration: catálogo de automação unificado, CPU mestre com módulos em rack/slot/E/S remota, E/S analógica e de temperatura compartilhada entre circuito, Ladder e HMI). Somente Web. Base: V9.9 (`8816f7b`) — a especificação citava V9.10, que não foi recebida nesta sessão.
+Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QElectroTech × VoltAcademy, fase T6-A (inventário) concluída na branch `feature/parity-audit`, aguardando aprovação para a T6-B**. Em `main` (`a139440`, PR #1): Etapa 1, Tarefas 3, 4 e 5 mescladas. Android suspenso por decisão do proprietário (entregas só Web).
 
-## Tarefas 3 e 4 — área de trabalho, papel, modelos e cartucho (aprovadas; fase T3-1 concluída na branch `feature/workspace-paper`, aguardando revisão; sem merge)
+## Tarefa 6 — auditoria e evolução da paridade funcional (em andamento, somente Web)
+- Proposta `docs/TAREFA6_PROPOSTA_PARIDADE.md` aprovada (matriz em `docs/paridade/matriz.json` + MD gerado; IMPLEMENTADO E TESTADO só com teste automatizado; elementos `f8489ab` só medidos; T6-A → T6-B → T6-C, lotes depois).
+- T6-A (inventário): `scripts/qet-inventory.mjs`, `docs/paridade/`, `docs/TAREFA6_FASE_A_INVENTARIO.md`. QET `b4ee2fb`: 237 ids em 8 arquivos, editor de diagramas 158; VoltAcademy: 39 ações, 21 ids QET cobertos; elementos: 9 028 nos dois commits, 2 alterados.
+
+## Tarefas 3 e 4 — área de trabalho, papel, modelos e cartucho (concluídas; mescladas em `main` pelo PR #1)
 - Plano: `docs/TAREFA3_PROPOSTA_AREA_E_PAPEL.md` e `docs/TAREFA4_PLANO_MODELOS_E_CARTUCHO.md`. Ordem: T3-1 → T4-A → T4-B → T4-C → T4-D → T4-E → T3-3/T3-4.
 - T3-1 (área de trabalho): `docs/TAREFA3_FASE1_AREA_DE_TRABALHO.md`. Teste: `npm run test:area` (20/20).
 - T4-A (réguas H/V, moldura, margens, cartucho posição/dimensão): branch `feature/sheet-grid-props`, `docs/TAREFA4_FASE_A_GRADE_E_CARTUCHO.md`. Teste: `npm run test:grade` (16/16).
@@ -20,7 +24,7 @@ Atualizado em: 2026-12-15 · Fase atual: **Etapa 1 — motor de folhas expansív
 - T5-F (`.qet`: ler/gravar conductors/element/folio_autonums, `freezeLabel`, `auto_page_num`; extras em `voltacademy_autonum`; nº de fio até 40): branch `feature/autonum-qet`, `docs/TAREFA5_FASE_F_QET.md`. Teste: `npm run test:autonum` (+ 9/9). Acervo: 69/69, 12 projetos com regras. Tarefa 5 concluída (T5-A…F), sem merge em `main`.
 - Tarefa 5 · fechamento: aviso de pontos sem número (painel + Listas), `conductorAutonum`/`freezeNew…` por `<diagram>` no `.qet` (conferido abrindo no QElectroTech 0.9), `npm test` completo. `docs/TAREFA5_FECHAMENTO.md`. Android suspenso por decisão do proprietário (entregas só Web).
 
-## Etapa 1 — Motor de folhas expansíveis (concluída na branch `feature/sheet-expansion-engine`, aguardando aprovação; sem merge)
+## Etapa 1 — Motor de folhas expansíveis (concluída; mesclada em `main` pelo PR #1)
 - Commit de referência `66c1ea1`; a primeira versão (`c298fd8`) já está em `main` porque foi feita antes do prompt completo. A continuação está na branch. Detalhes: `docs/ETAPA1_AMPLIACAO_FOLHA.md`.
 - Geometria:
   - `sheetModel(sh)` é a fonte única: formato-base, grade-base, célula, ampliação `xc`/`xr` (opcionais), dimensões resultantes, margens, carimbo e referências.

@@ -1,5 +1,8 @@
 # Changelog
 
+## Não publicado — Tarefa 6 · T6-A: inventário de paridade QElectroTech × VoltAcademy (somente leitura; branch `feature/parity-audit`)
+- `scripts/qet-inventory.mjs` gera `docs/paridade/` (inventário QET `b4ee2fb`, elementos `f8489ab` × `661f5e9`, VoltAcademy). Editor de diagramas do QET: 158 ações (não 131); coleção: 9 028 `.elmt`, só 2 alterados. Sem mudança de comportamento (só exposição de leitura em `window.__va`).
+
 ## Não publicado — Tarefa 5 · fechamento (somente Web; branch `feature/autonum-qet`)
 - Aviso "n pontos sem número" no painel Numeração (linha Condutor) e em Listas, quando a política deixa pontos sem número (Só existentes/Desabilitado); some depois de Renumerar.
 - `.qet`: cada `<diagram>` passa a levar `conductorAutonum`, `freezeNewConductor` e `freezeNewElement` (é onde o QElectroTech lê a regra de condutor em uso por folha). Folhas importadas cujas regras não mudaram mantêm os valores originais.

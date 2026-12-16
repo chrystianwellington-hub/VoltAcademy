@@ -15114,6 +15114,7 @@ const V911_API = { MOD_KINDS, modIO, modSig, modCfgFromSig, isModType, INST_SIG,
 const E8_API = { advOpen, advApply, advTexts, advXref, ADV, seRotate, seMirror, seScale, seCheck, seFinal, SE, UserLib, libUserRows, symbolEditor, seSave };   // Etapa 8
 const E7_API = { setSelFilter, selectAll, marqueeSelect, selectedWires, sheetWires, clearSelection, deleteSel, qnOut, qxSummary, qxSan, qxFrag, qxLabelFix, SEL_FILTERS, E7_INFO, ACTIONS, ACTION_KEYS, runAction, renderInspector, openWireDialog, reportsDialog, symbolEditor, openModal, closeModal, saveLocal, qetReportHTML, SAVE_KEY, hist: () => ({ idx: hist.idx, n: hist.stack.length }) };   // Etapa 7
 Object.assign(window.__va, V94_API, V95_API, V96_API, V97_API, V98_API, V99_API, V911_API, E7_API, E8_API);
+Object.assign(window.__va, { wsMenuItems, WS_KEYS, ACTION_KEYS, V94_CMDS });   // T6-A: inventário de menus, atalhos e comandos (somente leitura)
 visBindPreview();
 document.addEventListener('keydown', e => { if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey) return; const m = { Digit1: 'tech', Digit2: 'edu', Digit3: 'sim' }[e.code]; if (!m || e.target.closest('input, textarea, select, [contenteditable]')) return; e.preventDefault(); setVisualMode(m); });   // V9.6: Alt+Shift+1/2/3
 })();

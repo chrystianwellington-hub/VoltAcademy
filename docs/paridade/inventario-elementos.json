@@ -1,0 +1,30 @@
+{
+ "biblioteca": {
+  "commit": "661f5e9ce5caa76277cafd3ebf0e0320fc4af229",
+  "importados": 9028,
+  "falhas": 0,
+  "categorias": 1205
+ },
+ "atual": {
+  "commit": "661f5e9ce5caa76277cafd3ebf0e0320fc4af229",
+  "data": "2026-11-20",
+  "elmt": 9028,
+  "pastas": 1221
+ },
+ "exigido": {
+  "commit": "f8489abde96e866c4843182c4dd3ed3de0896394",
+  "data": "2026-12-14",
+  "elmt": 9028,
+  "pastas": 1221
+ },
+ "diferenca": {
+  "alterados": [
+   "10_electric/10_allpole/114_connections/thruleft.elmt",
+   "10_electric/10_allpole/114_connections/thruright.elmt"
+  ],
+  "novos": [],
+  "removidos": [],
+  "resumo": "2 files changed, 8 insertions(+), 2 deletions(-)"
+ },
+ "licenca": "CC-BY 3.0 (ELEMENTS.LICENSE); só contagem e lista de caminhos, nenhum .elmt copiado; não usar como dado de treino."
+}
