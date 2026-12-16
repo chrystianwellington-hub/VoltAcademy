@@ -226,7 +226,12 @@
    "fecha": true,
    "formato": "sem mudança no formato do projeto",
    "entrega": "Gerador DXF próprio (linhas, arcos, círculos, textos, camadas por tipo) a partir da geometria da folha.",
-   "aceite": "DXF aberto por um leitor DXF independente no teste; unidades em mm; textos legíveis."
+   "aceite": "DXF aberto por um leitor DXF independente no teste; unidades em mm; textos legíveis.",
+   "concluida": {
+    "fase": "L3-F",
+    "data": "2026-12-16",
+    "teste": "tests/tarefa6-l3f-dxf.test.mjs"
+   }
   },
   {
    "id": "B11",

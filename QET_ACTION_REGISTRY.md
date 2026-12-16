@@ -8,7 +8,7 @@ Data: **2026-12-16** · VoltAcademy `f389ec8` (build 0.8.0) · QElectroTech `b4e
 Fonte da verdade do VoltAcademy: constante `ACTIONS` em `simulador/comandos-eletricos.html` (exposta em `window.__va.ACTIONS`, lida no navegador pela T6-A).
 Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como texto (sala limpa, nenhum código copiado).
 
-## 1. Registro do VoltAcademy (66 ações)
+## 1. Registro do VoltAcademy (67 ações)
 
 49 ações citam um id QET. Teclas do registro (`ACTION_KEYS`): F2 → `comp.tag`, Shift+F2 → `sheet.props`, a → `sheet.insertlast`, A → `sheet.insertlast`, Insert → `sheet.picker`, Enter → `sheet.repeat`.
 
@@ -56,6 +56,7 @@ Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como te
 | `proj.bomedit` | `diagrameditor.manage_material_list` | Lista de materiais: dados manuais… | — | tree | A15.02 | IMPLEMENTADO E TESTADO |
 | `edit.repout` | `diagrameditor.place_report_outgoing` | Colocar renvoi de saída | — | sheet | A09.03 | IMPLEMENTADO E TESTADO |
 | `edit.repin` | `diagrameditor.place_report_incoming` | Colocar renvoi de entrada | — | sheet | A09.03 | IMPLEMENTADO E TESTADO |
+| `proj.dxf` | — | Exportar folha em DXF | — | sheet, tree | A17.02 | IMPLEMENTADO E TESTADO |
 | `proj.symupdate` | `diagrameditor.update_elements_from_collections` | Atualizar símbolos a partir da coleção… | — | sheet | A06.07 | IMPLEMENTADO E TESTADO |
 | `sheet.termnum` | `diagrameditor.terminal_numbering` | Numerar bornes… | — | sheet | A13.05 | IMPLEMENTADO E TESTADO |
 | `comp.snapgrid` | `diagrameditor.snap_selection_to_grid` | Alinhar seleção à grade | — | comp | A11.04 | IMPLEMENTADO E TESTADO |
@@ -152,7 +153,7 @@ Cada id aponta para o item da matriz que o cobre. Ids dinâmicos (colunas/linhas
 | `diagrameditor.export_delivery` | Export for delivery... | — | 16 | A16.04 | NÃO APLICÁVEL | — |
 | `diagrameditor.export_label_lists` | Export labels for printing... | — | 16 | A15.05 | AUSENTE | — |
 | `diagrameditor.export_project_db` | Export the internal project database | — | 16 | A16.05 | NÃO APLICÁVEL | — |
-| `diagrameditor.export_to_images` | Export | `Ctrl+Shift+X` | 17 | A17.02 | PARCIAL | — |
+| `diagrameditor.export_to_images` | Export | `Ctrl+Shift+X` | 17 | A17.02 | IMPLEMENTADO E TESTADO | — |
 | `diagrameditor.export_to_pdf` | Export in pdf | — | 17 | A17.01 | IMPLEMENTADO E TESTADO | — |
 | `diagrameditor.export_wiring_list` | Export the wiring diagram | — | 16 | A15.01 | IMPLEMENTADO E TESTADO | — |
 | `diagrameditor.find` | Search / Replace | `padrão:Find` | 18 | A18.08 | PARCIAL | — |

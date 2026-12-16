@@ -24,7 +24,7 @@ Nenhum lote é implementado sem aprovação do proprietário.
 | B07 · Passo da grade e encaixe opcional ✔ concluída (L2-B) | 2 | — | médio | médio | M | — | A11.03, A11.04 |
 | B08 · Novo projeto a partir de um projeto-modelo ✔ concluída (L2-A) | 2 | — | médio | baixo | M | — | A12.05 |
 | B09 · Numeração automática de bornes ✔ concluída (L2-C) | 2 | — | alto | médio | M | — | A13.05 |
-| B10 · Exportar a folha em DXF | 3 | P1 | médio | médio | G | B02 | A17.02 |
+| B10 · Exportar a folha em DXF ✔ concluída (L3-F) | 3 | — | médio | médio | G | B02 | A17.02 |
 | B11 · Textos dinâmicos e variáveis desenhados no diagrama ✔ concluída (L3-C) | 3 | — | alto | médio | M | — | A10.02, A10.08 |
 | B12 · Condutores: desenhar bicolor e estilo de traço do QET ✔ concluída (L3-A) | 3 | — | médio | baixo | P | — | A08.02 |
 | B13 · Painel de verificação do projeto ✔ concluída (L3-B) | 3 | — | alto | médio | M | — | A05.08 |
@@ -60,7 +60,7 @@ Nenhum lote é implementado sem aprovação do proprietário.
 ### B02 · Exportar a folha em PNG e JPEG — ✔ concluída
 
 - **Concluída:** fase L1-B em 2026-12-16; teste `tests/tarefa6-l1b-imagem.test.mjs` no `npm test`. O item continua PARCIAL: o resto da lacuna fica nas outras entradas ou na limitação da matriz
-- **Itens:** A17.02 (PARCIAL) Exportar imagem (SVG, PNG, JPEG, DXF) — esta entrada não fecha o item inteiro
+- **Itens:** A17.02 (IMPLEMENTADO E TESTADO) Exportar imagem (SVG, PNG, JPEG, DXF) — esta entrada não fecha o item inteiro
 - **Prioridade / valor / risco / esforço:** — / alto / baixo / P
 - **Depende de:** —
 - **Entrega:** Exportar imagem da folha atual (PNG e JPEG) a partir do mesmo SVG da exportação, com resolução escolhida; DXF fica no B10.
@@ -143,10 +143,11 @@ Nenhum lote é implementado sem aprovação do proprietário.
 
 ## Lote 3 — Documentação (DXF e P2)
 
-### B10 · Exportar a folha em DXF
+### B10 · Exportar a folha em DXF — ✔ concluída
 
-- **Itens:** A17.02 (PARCIAL) Exportar imagem (SVG, PNG, JPEG, DXF)
-- **Prioridade / valor / risco / esforço:** P1 / médio / médio / G
+- **Concluída:** fase L3-F em 2026-12-16; teste `tests/tarefa6-l3f-dxf.test.mjs` no `npm test`
+- **Itens:** A17.02 (IMPLEMENTADO E TESTADO) Exportar imagem (SVG, PNG, JPEG, DXF)
+- **Prioridade / valor / risco / esforço:** — / médio / médio / G
 - **Depende de:** B02
 - **Entrega:** Gerador DXF próprio (linhas, arcos, círculos, textos, camadas por tipo) a partir da geometria da folha.
 - **Aceite:** DXF aberto por um leitor DXF independente no teste; unidades em mm; textos legíveis.

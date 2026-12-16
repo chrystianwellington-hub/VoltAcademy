@@ -54,8 +54,8 @@ const comparar = (buf, mime, mono) => p.evaluate(async ([b64, mime, mono]) => {
   await p.keyboard.press('Control+x');
   const depois = await p.evaluate(() => ({ n: window.__va.doc().comps.length, modal: !document.querySelector('#modal').hidden }));
   await p.evaluate(() => { window.__va.undo(); window.__va.ui.sel = null; window.__va.ui.multi = new Set(); window.__va.render(); });
-  ok('M1 Ctrl+Shift+X abre "Exportar imagem da folha" (PNG, JPEG, SVG; 2× por padrão); Ctrl+X sem Shift continua recortando',
-    d.open && JSON.stringify(d.fmts) === '["png","jpeg","svg"]' && /^\d+ × \d+ px$/.test(d.info) && depois.n === cut - 1 && !depois.modal, { d, cut, depois });
+  ok('M1 Ctrl+Shift+X abre "Exportar imagem da folha" (PNG, JPEG, SVG, DXF; 2× por padrão); Ctrl+X sem Shift continua recortando',
+    d.open && JSON.stringify(d.fmts) === '["png","jpeg","svg","dxf"]' && /^\d+ × \d+ px$/.test(d.info) && depois.n === cut - 1 && !depois.modal, { d, cut, depois });
 }
 
 // M2 — PNG 2×: arquivo baixado com o tamanho pedido e igual ao SVG da folha

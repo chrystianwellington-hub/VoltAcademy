@@ -3079,7 +3079,7 @@
    "entradas": "—",
    "esperado": "Arquivo de imagem da folha",
    "atalhosVA": "Ctrl+Shift+X",
-   "estado": "PARCIAL",
+   "estado": "IMPLEMENTADO E TESTADO",
    "evidencia": [
     {
      "arquivo": "tests/simulacao.test.mjs",
@@ -3096,12 +3096,27 @@
     {
      "arquivo": "tests/tarefa6-l1b-imagem.test.mjs",
      "teste": "M1 Ctrl+Shift+X abre"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3f-dxf.test.mjs",
+     "teste": "D1 DXF ASCII válido"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3f-dxf.test.mjs",
+     "teste": "D5 condutor na camada CONDUTORES"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3f-dxf.test.mjs",
+     "teste": "D10 Exportar imagem › formato DXF"
     }
    ],
-   "limitacoes": "SVG, PNG e JPEG da folha atual (escala 0,25×–8×, preto e branco opcional; Ctrl+Shift+X). Falta: DXF (B10), BMP, fundo transparente e várias folhas de uma vez.",
+   "limitacoes": "SVG, PNG, JPEG e DXF R12 (mm, 5 camadas) da folha atual (Ctrl+Shift+X). DXF usa POLYLINE (não LWPOLYLINE) e curvas viram polilinhas (sem ARC); altura do texto aproximada; sem tipos de linha tracejada nem cores por fio (cor da camada). Falta: BMP, fundo transparente e várias folhas de uma vez.",
    "codigo": [
-    "exportSheetSVGFile",
     "exportImageDialog",
+    "exportSheetDXFFile",
+    "exportSheetSVGFile",
+    "sheetDXF",
+    "sheetDXFEntities",
     "sheetImage",
     "sheetImagePlan"
    ],
@@ -3110,7 +3125,9 @@
    "qetAcoes": [
     "diagrameditor.export_to_images"
    ],
-   "vaAcoes": []
+   "vaAcoes": [
+    "proj.dxf"
+   ]
   },
   {
    "id": "A17.03",

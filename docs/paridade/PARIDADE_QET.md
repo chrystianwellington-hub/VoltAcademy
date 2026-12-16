@@ -13,8 +13,8 @@
 
 | Estado | Itens | Ações QET mapeadas |
 |---|---|---|
-| IMPLEMENTADO E TESTADO | 59 | 96 |
-| PARCIAL | 33 | 78 |
+| IMPLEMENTADO E TESTADO | 60 | 97 |
+| PARCIAL | 32 | 77 |
 | AUSENTE | 19 | 43 |
 | NÃO APLICÁVEL | 6 | 20 |
 | **Total** | **117** | **237** |
@@ -41,14 +41,14 @@
 | 14 | Formas, imagens, tabelas e anotações | 4 | 1 | 1 | 2 | 0 |
 | 15 | Listas, nomenclaturas, materiais e CSV | 5 | 3 | 1 | 1 | 0 |
 | 16 | Importar/exportar .qet e .elmt | 6 | 3 | 1 | 0 | 2 |
-| 17 | PDF, SVG, impressão e formatos de imagem | 3 | 2 | 1 | 0 | 0 |
+| 17 | PDF, SVG, impressão e formatos de imagem | 3 | 3 | 0 | 0 | 0 |
 | 18 | Configurações, preferências, desfazer/refazer e menus de contexto | 18 | 7 | 7 | 1 | 3 |
 
 ### Lacunas de prioridade P1 (prioridades do proprietário)
 
 | id | Recurso | Estado | Risco |
 |---|---|---|---|
-| A17.02 | Exportar imagem (SVG, PNG, JPEG, DXF) | PARCIAL | baixo |
+| A17.02 | Exportar imagem (SVG, PNG, JPEG, DXF) | IMPLEMENTADO E TESTADO | baixo |
 
 Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuchos, numeração) · **P2** = valor alto para documentação elétrica · **P3** = complementar · **—** = nada a fazer.
 
@@ -1385,7 +1385,7 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 | id | Recurso no VoltAcademy | Estado | Prior. | Risco | Ações QET |
 |---|---|---|---|---|---|
 | A17.01 | Exportar PDF (papel, escala, mosaico) | IMPLEMENTADO E TESTADO | — | baixo | `d.export_to_pdf` |
-| A17.02 | Exportar imagem (SVG, PNG, JPEG, DXF) | PARCIAL | P1 | baixo | `d.export_to_images` |
+| A17.02 | Exportar imagem (SVG, PNG, JPEG, DXF) | IMPLEMENTADO E TESTADO | P1 | baixo | `d.export_to_images` |
 | A17.03 | Imprimir | IMPLEMENTADO E TESTADO | — | baixo | `d.print` |
 
 ### A17.01 · Exportar PDF (papel, escala, mosaico)
@@ -1402,14 +1402,14 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 
 ### A17.02 · Exportar imagem (SVG, PNG, JPEG, DXF)
 
-- **Estado:** PARCIAL
+- **Estado:** IMPLEMENTADO E TESTADO
 - **QET observado:** Exportar a folha em PNG, JPEG, BMP, SVG ou DXF (Ctrl+Shift+X).
 - **Entradas/pré-condições:** —
 - **Resultado esperado:** Arquivo de imagem da folha
 - **Atalhos:** QET `Ctrl+Shift+X` · VoltAcademy Ctrl+Shift+X
-- **Evidência:** `tests/simulacao.test.mjs` › “V9.4 SVG da folha válido”; `tests/tarefa6-l1b-imagem.test.mjs` › “M2 PNG 2× baixado”; `tests/tarefa6-l1b-imagem.test.mjs` › “M3 JPEG 1× baixado”; `tests/tarefa6-l1b-imagem.test.mjs` › “M1 Ctrl+Shift+X abre”
-- **Limitações:** SVG, PNG e JPEG da folha atual (escala 0,25×–8×, preto e branco opcional; Ctrl+Shift+X). Falta: DXF (B10), BMP, fundo transparente e várias folhas de uma vez.
-- **Código:** `exportSheetSVGFile`, `exportImageDialog`, `sheetImage`, `sheetImagePlan`
+- **Evidência:** `tests/simulacao.test.mjs` › “V9.4 SVG da folha válido”; `tests/tarefa6-l1b-imagem.test.mjs` › “M2 PNG 2× baixado”; `tests/tarefa6-l1b-imagem.test.mjs` › “M3 JPEG 1× baixado”; `tests/tarefa6-l1b-imagem.test.mjs` › “M1 Ctrl+Shift+X abre”; `tests/tarefa6-l3f-dxf.test.mjs` › “D1 DXF ASCII válido”; `tests/tarefa6-l3f-dxf.test.mjs` › “D5 condutor na camada CONDUTORES”; `tests/tarefa6-l3f-dxf.test.mjs` › “D10 Exportar imagem › formato DXF”
+- **Limitações:** SVG, PNG, JPEG e DXF R12 (mm, 5 camadas) da folha atual (Ctrl+Shift+X). DXF usa POLYLINE (não LWPOLYLINE) e curvas viram polilinhas (sem ARC); altura do texto aproximada; sem tipos de linha tracejada nem cores por fio (cor da camada). Falta: BMP, fundo transparente e várias folhas de uma vez.
+- **Código:** `exportImageDialog`, `exportSheetDXFFile`, `exportSheetSVGFile`, `sheetDXF`, `sheetDXFEntities`, `sheetImage`, `sheetImagePlan` · ações `proj.dxf`
 - **Risco / prioridade:** baixo / P1
 
 ### A17.03 · Imprimir

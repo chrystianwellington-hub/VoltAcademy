@@ -1,5 +1,18 @@
 # Changelog
 
+## Não publicado — Tarefa 6 · Lote 3 · L3-F: exportar a folha em DXF (somente Web; branch `feature/parity-audit`)
+- **Exportar imagem (Ctrl+Shift+X) › DXF** e **Projeto › Exportar folha em DXF**: DXF R12 em milímetros com 5 camadas: moldura, cartucho, símbolos, condutores e textos.
+  - Entidades: linhas, polilinhas, círculos e textos.
+  - Acentos em ANSI_1252.
+  - Gerador próprio a partir da mesma folha do SVG exportado.
+- Conferido fora do repositório com um leitor DXF independente (0 erros). O teste usa um leitor próprio.
+- Limitações:
+  - curvas viram polilinhas (sem ARC);
+  - altura do texto aproximada;
+  - sem tracejado nem cor por fio;
+  - ainda faltam BMP, fundo transparente e várias folhas de uma vez.
+- `tests/tarefa6-l3f-dxf.test.mjs` (`npm run test:dxf`, também em `npm test`). Matriz: A17.02 implementado e testado; backlog: B10 concluída. **Lote 3 completo (B10–B15).**
+
 ## Não publicado — Tarefa 6 · Lote 3 · L3-E: renvois de folha com ligação lógica (somente Web; branch `feature/parity-audit`)
 - **Editar › Colocar renvoi de saída / de entrada**: a entrada pega a TAG de uma saída sem par, ou ganha uma TAG nova. Cada lado mostra a referência folha.coluna do outro.
 - Renvois do QElectroTech ligados por vínculo (`<links_uuids>`) agora conduzem, numeram e são verificados juntos em todas as famílias, mesmo com rótulos diferentes. Renvoi de 2 bornes liga borne a borne.

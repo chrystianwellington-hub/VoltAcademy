@@ -1,15 +1,15 @@
 {
  "build": {
   "versao": "0.8.0",
-  "commit": "ba13d93"
+  "commit": "57d5bdf"
  },
  "contagem": {
   "menuGrupos": 6,
-  "menuItens": 71,
-  "acoesRegistro": 66,
+  "menuItens": 72,
+  "acoesRegistro": 67,
   "acoesComQet": 49,
   "atalhos": 15,
-  "funcoesIO": 45,
+  "funcoesIO": 46,
   "paineis": 11
  },
  "versao": "0.8.0",
@@ -95,6 +95,11 @@
     {
      "cmd": "proj.bomedit",
      "rotulo": "Lista de materiais: dados manuais…",
+     "atalho": ""
+    },
+    {
+     "cmd": "proj.dxf",
+     "rotulo": "Exportar folha em DXF",
      "atalho": ""
     },
     {
@@ -776,6 +781,16 @@
    ]
   },
   {
+   "id": "proj.dxf",
+   "qet": "",
+   "rotulo": "Exportar folha em DXF",
+   "atalho": "",
+   "contextos": [
+    "sheet",
+    "tree"
+   ]
+  },
+  {
    "id": "proj.symupdate",
    "qet": "diagrameditor.update_elements_from_collections",
    "rotulo": "Atualizar símbolos a partir da coleção…",
@@ -1093,6 +1108,7 @@
   "exportImageDialog",
   "exportPDF",
   "exportProgramPDF",
+  "exportSheetDXFFile",
   "exportSheetImageFile",
   "exportSheetSVG",
   "exportSheetSVGFile",
