@@ -1,5 +1,11 @@
 # Changelog
 
+## Não publicado — Tarefa 6 · Lote 2 · L2-B: passo da grade e encaixe (somente Web; branch `feature/parity-audit`)
+- Passo da grade por folha: fina (5) Ctrl+Alt+1, média (10) Ctrl+Alt+2, grossa (20) Ctrl+Alt+3, no menu Exibir e no menu de contexto da folha. Campo opcional `gstep`; ausente = 20, então projetos antigos ficam idênticos.
+- "Encaixe na grade" liga/desliga (menu Exibir, preferência local; sem atalho porque Ctrl+Shift+G é Desagrupar) e "Alinhar seleção à grade" no menu de contexto do componente.
+- O passo vale para a grade exibida e para mover textos e formas; os bornes continuam sempre na grade de 20, então os condutores não mudam. A grade exibida continua fora da exportação.
+- `tests/tarefa6-l2b-grade.test.mjs` (`npm run test:grade`, também em `npm test`). Matriz: A11.03 e A11.04 implementados e testados; backlog: B07 concluída.
+
 ## Não publicado — Tarefa 6 · Lote 2 · L2-A: novo projeto a partir de um projeto-modelo (somente Web; branch `feature/parity-audit`)
 - "A partir de um projeto-modelo…" no diálogo de novo projeto e "Novo projeto a partir de modelo…" no menu Projeto. O modelo pode ser o projeto aberto, um exemplo ou um arquivo `.voltacademy`/`.json`.
 - Copia folhas, modelos de cartucho, variáveis e regras de numeração (contadores reiniciados), modalidade, logo, empresa e autor. Componentes e condutores só se marcado.

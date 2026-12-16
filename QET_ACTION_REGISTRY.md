@@ -8,9 +8,9 @@ Data: **2026-12-16** · VoltAcademy `f389ec8` (build 0.8.0) · QElectroTech `b4e
 Fonte da verdade do VoltAcademy: constante `ACTIONS` em `simulador/comandos-eletricos.html` (exposta em `window.__va.ACTIONS`, lida no navegador pela T6-A).
 Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como texto (sala limpa, nenhum código copiado).
 
-## 1. Registro do VoltAcademy (49 ações)
+## 1. Registro do VoltAcademy (54 ações)
 
-33 ações citam um id QET. Teclas do registro (`ACTION_KEYS`): F2 → `comp.tag`, Shift+F2 → `sheet.props`, a → `sheet.insertlast`, A → `sheet.insertlast`, Insert → `sheet.picker`, Enter → `sheet.repeat`.
+38 ações citam um id QET. Teclas do registro (`ACTION_KEYS`): F2 → `comp.tag`, Shift+F2 → `sheet.props`, a → `sheet.insertlast`, A → `sheet.insertlast`, Insert → `sheet.picker`, Enter → `sheet.repeat`.
 
 | actionId | id QET de referência | Rótulo | Atalho | Contextos | Item da matriz | Estado |
 |---|---|---|---|---|---|---|
@@ -32,8 +32,12 @@ Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como te
 | `sheet.tbedit` | — | Editor de cartucho… | — | sheet | A12.03 | IMPLEMENTADO E TESTADO |
 | `sheet.area` | — | Área de trabalho… | — | sheet | A11.02 | IMPLEMENTADO E TESTADO |
 | `view.cellrul` | `diagrameditor.cell_rulers` | — | — | sheet | A11.05 | IMPLEMENTADO E TESTADO |
+| `sheet.gfine` | `diagrameditor.grid_step_fine` | Grade fina (5) | Ctrl+Alt+1 | sheet | A11.03 | IMPLEMENTADO E TESTADO |
+| `sheet.gmed` | `diagrameditor.grid_step_medium` | Grade média (10) | Ctrl+Alt+2 | sheet | A11.03 | IMPLEMENTADO E TESTADO |
+| `sheet.gcoarse` | `diagrameditor.grid_step_coarse` | Grade grossa (20) | Ctrl+Alt+3 | sheet | A11.03 | IMPLEMENTADO E TESTADO |
+| `sheet.snap` | `diagrameditor.grid_snap` | — | — | sheet | A11.04 | IMPLEMENTADO E TESTADO |
 | `view.celllines` | `diagrameditor.cell_lines` | — | — | sheet | A11.05 | IMPLEMENTADO E TESTADO |
-| `sheet.grid` | `diagrameditor.draw_grid` | — | — | sheet | A11.03 | PARCIAL |
+| `sheet.grid` | `diagrameditor.draw_grid` | — | — | sheet | A11.03 | IMPLEMENTADO E TESTADO |
 | `ui.insp` | — | — | Ctrl+J | sheet | A04.01 | IMPLEMENTADO E TESTADO |
 | `comp.props` | `diagrameditor.edit_selection` | Propriedades | duplo clique | comp | A18.07 | IMPLEMENTADO E TESTADO |
 | `comp.tag` | `diagrameditor.edit_selection` | Editar TAG e textos | — | comp | A10.01 | IMPLEMENTADO E TESTADO |
@@ -42,6 +46,7 @@ Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como te
 | `comp.xref` | `diagrameditor.jump_to_element` | Ir para referência cruzada | — | comp | A09.01 | IMPLEMENTADO E TESTADO |
 | `comp.retag` | — | Trocar TAG genérica pelo prefixo da função | — | comp | A10.01 | IMPLEMENTADO E TESTADO |
 | `comp.rotate` | `diagrameditor.rotate_selection` | Girar 90° | R | comp | A18.05 | PARCIAL |
+| `comp.snapgrid` | `diagrameditor.snap_selection_to_grid` | Alinhar seleção à grade | — | comp | A11.04 | IMPLEMENTADO E TESTADO |
 | `comp.mirror` | `diagrameditor.mirror_horizontal` | Espelhar | M | comp | A18.05 | PARCIAL |
 | `comp.copy` | `diagrameditor.copy` | Copiar | Ctrl+C | comp | A18.02 | IMPLEMENTADO E TESTADO |
 | `comp.cut` | `diagrameditor.cut` | Recortar | Ctrl+X | comp | A18.02 | IMPLEMENTADO E TESTADO |
@@ -126,7 +131,7 @@ Cada id aponta para o item da matriz que o cobre. Ids dinâmicos (colunas/linhas
 | `diagrameditor.dark_mode` | (sem rótulo na fonte) | — | 18 | A18.11 | IMPLEMENTADO E TESTADO | — |
 | `diagrameditor.delete_selection` | Delete | `Delete` | 18 | A18.02 | IMPLEMENTADO E TESTADO | `comp.del` `wire.del` |
 | `diagrameditor.device_types` | Device types... | — | 7 | A06.09 | AUSENTE | — |
-| `diagrameditor.draw_grid` | Display the grid | — | 11 | A11.03 | PARCIAL | `sheet.grid` |
+| `diagrameditor.draw_grid` | Display the grid | — | 11 | A11.03 | IMPLEMENTADO E TESTADO | `sheet.grid` |
 | `diagrameditor.draw_guides` | View the guides | — | 11 | A11.07 | PARCIAL | — |
 | `diagrameditor.duplicate` | Duplicate | `Ctrl+D` | 18 | A18.02 | IMPLEMENTADO E TESTADO | `comp.dup` |
 | `diagrameditor.edit_diagram_properties` | Sheet properties | `Ctrl+L` | 5 | A05.03 | IMPLEMENTADO E TESTADO | `sheet.adv` `sheet.props` |
@@ -143,10 +148,10 @@ Cada id aponta para o item da matriz que o cobre. Ids dinâmicos (colunas/linhas
 | `diagrameditor.find_element` | Find in the panel | — | 7 | A06.03 | IMPLEMENTADO E TESTADO | — |
 | `diagrameditor.fold_left_docks` | (sem rótulo na fonte) | `Ctrl+Shift+F5` | 4 | A04.01 | IMPLEMENTADO E TESTADO | — |
 | `diagrameditor.fold_right_docks` | (sem rótulo na fonte) | `Ctrl+F5` | 4 | A04.01 | IMPLEMENTADO E TESTADO | — |
-| `diagrameditor.grid_snap` | Snap to the grid | `Ctrl+Shift+G` | 11 | A11.04 | PARCIAL | — |
-| `diagrameditor.grid_step_coarse` | Coarse (20) | `Ctrl+Alt+3` | 11 | A11.03 | PARCIAL | — |
-| `diagrameditor.grid_step_fine` | Fine (5) | `Ctrl+Alt+1` | 11 | A11.03 | PARCIAL | — |
-| `diagrameditor.grid_step_medium` | Medium (10) | `Ctrl+Alt+2` | 11 | A11.03 | PARCIAL | — |
+| `diagrameditor.grid_snap` | Snap to the grid | `Ctrl+Shift+G` | 11 | A11.04 | IMPLEMENTADO E TESTADO | `sheet.snap` |
+| `diagrameditor.grid_step_coarse` | Coarse (20) | `Ctrl+Alt+3` | 11 | A11.03 | IMPLEMENTADO E TESTADO | `sheet.gcoarse` |
+| `diagrameditor.grid_step_fine` | Fine (5) | `Ctrl+Alt+1` | 11 | A11.03 | IMPLEMENTADO E TESTADO | `sheet.gfine` |
+| `diagrameditor.grid_step_medium` | Medium (10) | `Ctrl+Alt+2` | 11 | A11.03 | IMPLEMENTADO E TESTADO | `sheet.gmed` |
 | `diagrameditor.group_selected_texts` | Group selected texts | — | 10 | A10.03 | PARCIAL | — |
 | `diagrameditor.group_selection` | Group | — | 10 | A18.06 | IMPLEMENTADO E TESTADO | — |
 | `diagrameditor.insert_last_element` | Insert the last element | `A` | 7 | A06.06 | IMPLEMENTADO E TESTADO | `sheet.insertlast` |
@@ -215,7 +220,7 @@ Cada id aponta para o item da matriz que o cobre. Ids dinâmicos (colunas/linhas
 | `diagrameditor.show_as_dot` | Show as a dot | — | 4 | A09.04 | PARCIAL | — |
 | `diagrameditor.show_element_picker` | Insert an element… | `Insert` | 7 | A06.06 | IMPLEMENTADO E TESTADO | `sheet.picker` |
 | `diagrameditor.show_shortcut_bar` | Shortcut bar | `S` | 4 | A18.10 | IMPLEMENTADO E TESTADO | — |
-| `diagrameditor.snap_selection_to_grid` | Align to grid | — | 11 | A11.04 | PARCIAL | — |
+| `diagrameditor.snap_selection_to_grid` | Align to grid | — | 11 | A11.04 | IMPLEMENTADO E TESTADO | `comp.snapgrid` |
 | `diagrameditor.tabbed_view_mode` | using tabs | — | 5 | A04.04 | NÃO APLICÁVEL | — |
 | `diagrameditor.terminal_numbering` | Automatic numbering of terminals | — | 13 | A13.05 | AUSENTE | — |
 | `diagrameditor.terminal_strip_bridges` | Show terminal strip bridges between their terminals | — | 15 | A15.04 | PARCIAL | — |

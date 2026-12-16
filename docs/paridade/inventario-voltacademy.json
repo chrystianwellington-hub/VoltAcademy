@@ -1,14 +1,14 @@
 {
  "build": {
   "versao": "0.8.0",
-  "commit": "9d5797f"
+  "commit": "c2a8ec6"
  },
  "contagem": {
   "menuGrupos": 6,
-  "menuItens": 58,
-  "acoesRegistro": 49,
-  "acoesComQet": 33,
-  "atalhos": 14,
+  "menuItens": 62,
+  "acoesRegistro": 54,
+  "acoesComQet": 38,
+  "atalhos": 15,
   "funcoesIO": 45,
   "paineis": 11
  },
@@ -240,6 +240,26 @@
     {
      "cmd": "view.celllines",
      "rotulo": "Mostrar limites das células",
+     "atalho": ""
+    },
+    {
+     "cmd": "sheet.gfine",
+     "rotulo": "Grade fina (5)",
+     "atalho": "Ctrl+Alt+1"
+    },
+    {
+     "cmd": "sheet.gmed",
+     "rotulo": "Grade média (10)",
+     "atalho": "Ctrl+Alt+2"
+    },
+    {
+     "cmd": "sheet.gcoarse",
+     "rotulo": "Grade grossa (20)",
+     "atalho": "Ctrl+Alt+3"
+    },
+    {
+     "cmd": "sheet.snap",
+     "rotulo": "Encaixe na grade",
      "atalho": ""
     },
     {
@@ -497,6 +517,41 @@
    ]
   },
   {
+   "id": "sheet.gfine",
+   "qet": "diagrameditor.grid_step_fine",
+   "rotulo": "Grade fina (5)",
+   "atalho": "Ctrl+Alt+1",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.gmed",
+   "qet": "diagrameditor.grid_step_medium",
+   "rotulo": "Grade média (10)",
+   "atalho": "Ctrl+Alt+2",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.gcoarse",
+   "qet": "diagrameditor.grid_step_coarse",
+   "rotulo": "Grade grossa (20)",
+   "atalho": "Ctrl+Alt+3",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.snap",
+   "qet": "diagrameditor.grid_snap",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
    "id": "view.celllines",
    "qet": "diagrameditor.cell_lines",
    "atalho": "",
@@ -579,6 +634,15 @@
    "qet": "diagrameditor.rotate_selection",
    "rotulo": "Girar 90°",
    "atalho": "R",
+   "contextos": [
+    "comp"
+   ]
+  },
+  {
+   "id": "comp.snapgrid",
+   "qet": "diagrameditor.snap_selection_to_grid",
+   "rotulo": "Alinhar seleção à grade",
+   "atalho": "",
    "contextos": [
     "comp"
    ]
@@ -778,6 +842,10 @@
   {
    "teclas": "Alt+1 … Alt+6",
    "acao": "Áreas: Elétrica, CLP, HMI, 3D, Simulação, VOLT CORE"
+  },
+  {
+   "teclas": "Ctrl+Alt+1 / 2 / 3",
+   "acao": "Passo da grade: fina (5), média (10), grossa (20)"
   },
   {
    "teclas": "Alt+M",

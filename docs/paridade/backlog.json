@@ -156,7 +156,12 @@
    "fecha": true,
    "formato": "campo opcional por folha (passo); ausente = 20 como hoje",
    "entrega": "Passos fino/médio/grosso para a grade exibida e para mover anotações e textos; encaixe liga/desliga; \"alinhar à grade\". Bornes continuam na grade de 20 para não romper ligações.",
-   "aceite": "Projetos antigos idênticos; bornes sempre alinhados; condutores continuam ligados; exportação igual."
+   "aceite": "Projetos antigos idênticos; bornes sempre alinhados; condutores continuam ligados; exportação igual.",
+   "concluida": {
+    "fase": "L2-B",
+    "data": "2026-12-16",
+    "teste": "tests/tarefa6-l2b-grade.test.mjs"
+   }
   },
   {
    "id": "B08",

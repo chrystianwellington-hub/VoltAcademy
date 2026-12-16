@@ -1851,20 +1851,51 @@
    "qet": "Mostrar grade; passos fino/médio/grosso (Ctrl+Alt+1/2/3).",
    "entradas": "—",
    "esperado": "Grade visível e passo escolhido",
-   "atalhosVA": "—",
-   "estado": "PARCIAL",
+   "atalhosVA": "Ctrl+Alt+1 / 2 / 3 (grade fina 5 / média 10 / grossa 20) · Exibir › Grade fina/média/grossa · menu de contexto da folha",
+   "estado": "IMPLEMENTADO E TESTADO",
    "evidencia": [
     {
      "arquivo": "tests/simulacao.test.mjs",
      "teste": "V9.8 legenda usa variáveis"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2b-grade.test.mjs",
+     "teste": "G1 projeto antigo abre igual"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2b-grade.test.mjs",
+     "teste": "G2 menu Exibir tem Grade fina"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2b-grade.test.mjs",
+     "teste": "G3 Ctrl+Alt+1/2/3 trocam o passo"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2b-grade.test.mjs",
+     "teste": "G4 exportação não leva a grade exibida"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2b-grade.test.mjs",
+     "teste": "G9 salvar/reabrir mantém o passo"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2b-grade.test.mjs",
+     "teste": "G10 com o passo padrão"
+    },
+    {
+     "arquivo": "tests/etapa7-editor-qet.test.mjs",
+     "teste": "Etapa 7-5 atalhos testados tecla a tecla"
     }
    ],
-   "limitacoes": "Grade liga/desliga por folha; passo fixo.",
+   "limitacoes": "Passo por folha (campo opcional gstep 5/10; ausente = 20). O passo vale para a grade exibida e para mover textos e formas; componentes elétricos e bornes ficam sempre na grade de 20, para não romper ligações (no QET o passo vale para tudo).",
    "codigo": [
-    "gridLoc"
+    "gridLoc",
+    "sheetStep",
+    "setGridStep",
+    "sheetExtra"
    ],
    "risco": "baixo",
-   "prioridade": "P1",
+   "prioridade": "—",
    "qetAcoes": [
     "diagrameditor.draw_grid",
     "diagrameditor.grid_step_fine",
@@ -1872,7 +1903,10 @@
     "diagrameditor.grid_step_coarse"
    ],
    "vaAcoes": [
-    "sheet.grid"
+    "sheet.grid",
+    "sheet.gfine",
+    "sheet.gmed",
+    "sheet.gcoarse"
    ]
   },
   {
@@ -1882,20 +1916,43 @@
    "qet": "Ctrl+Shift+G liga/desliga o encaixe; alinhar seleção à grade.",
    "entradas": "—",
    "esperado": "Encaixe opcional; seleção volta à grade",
-   "atalhosVA": "—",
-   "estado": "PARCIAL",
-   "evidencia": [],
-   "limitacoes": "Encaixe sempre ligado; sem \"alinhar à grade\". Sem teste específico.",
+   "atalhosVA": "Exibir › Encaixe na grade (sem atalho: Ctrl+Shift+G é Desagrupar) · menu de contexto do componente › Alinhar seleção à grade",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa6-l2b-grade.test.mjs",
+     "teste": "G5 com grade fina"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2b-grade.test.mjs",
+     "teste": "G6 \"Encaixe na grade\" desligado"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2b-grade.test.mjs",
+     "teste": "G7 \"Alinhar seleção à grade\""
+    },
+    {
+     "arquivo": "tests/tarefa6-l2b-grade.test.mjs",
+     "teste": "G8 alinhar componentes fora da grade"
+    }
+   ],
+   "limitacoes": "Encaixe liga/desliga é preferência deste navegador e só solta textos e formas; componentes elétricos continuam encaixando na grade de 20. Sem atalho de teclado (Ctrl+Shift+G já é Desagrupar no VoltAcademy).",
    "codigo": [
-    "qetGridAlign"
+    "qetGridAlign",
+    "snapSelToGrid",
+    "toggleSnap",
+    "dragStep"
    ],
    "risco": "baixo",
-   "prioridade": "P2",
+   "prioridade": "—",
    "qetAcoes": [
     "diagrameditor.grid_snap",
     "diagrameditor.snap_selection_to_grid"
    ],
-   "vaAcoes": []
+   "vaAcoes": [
+    "sheet.snap",
+    "comp.snapgrid"
+   ]
   },
   {
    "id": "A11.05",

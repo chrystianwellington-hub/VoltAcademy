@@ -13,8 +13,8 @@
 
 | Estado | Itens | Ações QET mapeadas |
 |---|---|---|
-| IMPLEMENTADO E TESTADO | 48 | 76 |
-| PARCIAL | 42 | 95 |
+| IMPLEMENTADO E TESTADO | 50 | 82 |
+| PARCIAL | 40 | 89 |
 | AUSENTE | 21 | 46 |
 | NÃO APLICÁVEL | 6 | 20 |
 | **Total** | **117** | **237** |
@@ -35,7 +35,7 @@
 | 8 | Condutores, roteamento, alças, estilo, cor, função, potencial e cabos | 6 | 2 | 3 | 1 | 0 |
 | 9 | Referências cruzadas e renvois | 6 | 1 | 4 | 1 | 0 |
 | 10 | Textos estáticos/dinâmicos, variáveis e grupos | 8 | 2 | 3 | 3 | 0 |
-| 11 | Grade, linhas/colunas, régua, dimensões e molduras | 9 | 3 | 4 | 2 | 0 |
+| 11 | Grade, linhas/colunas, régua, dimensões e molduras | 9 | 5 | 2 | 2 | 0 |
 | 12 | Cartuchos e editor de modelos | 5 | 5 | 0 | 0 | 0 |
 | 13 | Numeração automática e regras | 5 | 4 | 0 | 1 | 0 |
 | 14 | Formas, imagens, tabelas e anotações | 4 | 1 | 1 | 2 | 0 |
@@ -49,7 +49,6 @@
 | id | Recurso | Estado | Risco |
 |---|---|---|---|
 | A06.07 | Atualizar e recarregar elementos a partir da coleção | AUSENTE | médio |
-| A11.03 | Grade de desenho e passo da grade | PARCIAL | baixo |
 | A13.05 | Numeração automática de bornes | AUSENTE | médio |
 | A17.02 | Exportar imagem (SVG, PNG, JPEG, DXF) | PARCIAL | baixo |
 
@@ -917,8 +916,8 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 |---|---|---|---|---|---|
 | A11.01 | Adicionar/remover coluna e linha (amplia a folha) | IMPLEMENTADO E TESTADO | — | baixo | `d.add_column` `d.remove_column` `d.add_row` `d.remove_row` |
 | A11.02 | Área de trabalho (célula e grade sem papel) | IMPLEMENTADO E TESTADO | — | baixo | — |
-| A11.03 | Grade de desenho e passo da grade | PARCIAL | P1 | baixo | `d.draw_grid` `d.grid_step_fine` `d.grid_step_medium` `d.grid_step_coarse` |
-| A11.04 | Encaixe na grade | PARCIAL | P2 | baixo | `d.grid_snap` `d.snap_selection_to_grid` |
+| A11.03 | Grade de desenho e passo da grade | IMPLEMENTADO E TESTADO | — | baixo | `d.draw_grid` `d.grid_step_fine` `d.grid_step_medium` `d.grid_step_coarse` |
+| A11.04 | Encaixe na grade | IMPLEMENTADO E TESTADO | — | baixo | `d.grid_snap` `d.snap_selection_to_grid` |
 | A11.05 | Réguas e quadro de referência | IMPLEMENTADO E TESTADO | — | baixo | `d.cell_rulers` `d.cell_lines` |
 | A11.06 | Zoom e enquadramento | PARCIAL | P2 | baixo | `d.zoom_in` `d.zoom_out` `d.zoom_fit` `d.zoom_content` `d.zoom_reset` `d.center_on_cursor` |
 | A11.07 | Guias | PARCIAL | P3 | baixo | `d.draw_guides` |
@@ -951,27 +950,27 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 
 ### A11.03 · Grade de desenho e passo da grade
 
-- **Estado:** PARCIAL
+- **Estado:** IMPLEMENTADO E TESTADO
 - **QET observado:** Mostrar grade; passos fino/médio/grosso (Ctrl+Alt+1/2/3).
 - **Entradas/pré-condições:** —
 - **Resultado esperado:** Grade visível e passo escolhido
-- **Atalhos:** QET `Ctrl+Alt+1`, `Ctrl+Alt+2`, `Ctrl+Alt+3` · VoltAcademy —
-- **Evidência:** `tests/simulacao.test.mjs` › “V9.8 legenda usa variáveis”
-- **Limitações:** Grade liga/desliga por folha; passo fixo.
-- **Código:** `gridLoc` · ações `sheet.grid`
-- **Risco / prioridade:** baixo / P1
+- **Atalhos:** QET `Ctrl+Alt+1`, `Ctrl+Alt+2`, `Ctrl+Alt+3` · VoltAcademy Ctrl+Alt+1 / 2 / 3 (grade fina 5 / média 10 / grossa 20) · Exibir › Grade fina/média/grossa · menu de contexto da folha
+- **Evidência:** `tests/simulacao.test.mjs` › “V9.8 legenda usa variáveis”; `tests/tarefa6-l2b-grade.test.mjs` › “G1 projeto antigo abre igual”; `tests/tarefa6-l2b-grade.test.mjs` › “G2 menu Exibir tem Grade fina”; `tests/tarefa6-l2b-grade.test.mjs` › “G3 Ctrl+Alt+1/2/3 trocam o passo”; `tests/tarefa6-l2b-grade.test.mjs` › “G4 exportação não leva a grade exibida”; `tests/tarefa6-l2b-grade.test.mjs` › “G9 salvar/reabrir mantém o passo”; `tests/tarefa6-l2b-grade.test.mjs` › “G10 com o passo padrão”; `tests/etapa7-editor-qet.test.mjs` › “Etapa 7-5 atalhos testados tecla a tecla”
+- **Limitações:** Passo por folha (campo opcional gstep 5/10; ausente = 20). O passo vale para a grade exibida e para mover textos e formas; componentes elétricos e bornes ficam sempre na grade de 20, para não romper ligações (no QET o passo vale para tudo).
+- **Código:** `gridLoc`, `sheetStep`, `setGridStep`, `sheetExtra` · ações `sheet.grid`, `sheet.gfine`, `sheet.gmed`, `sheet.gcoarse`
+- **Risco / prioridade:** baixo / —
 
 ### A11.04 · Encaixe na grade
 
-- **Estado:** PARCIAL
+- **Estado:** IMPLEMENTADO E TESTADO
 - **QET observado:** Ctrl+Shift+G liga/desliga o encaixe; alinhar seleção à grade.
 - **Entradas/pré-condições:** —
 - **Resultado esperado:** Encaixe opcional; seleção volta à grade
-- **Atalhos:** QET `Ctrl+Shift+G` · VoltAcademy —
-- **Evidência:** —
-- **Limitações:** Encaixe sempre ligado; sem "alinhar à grade". Sem teste específico.
-- **Código:** `qetGridAlign`
-- **Risco / prioridade:** baixo / P2
+- **Atalhos:** QET `Ctrl+Shift+G` · VoltAcademy Exibir › Encaixe na grade (sem atalho: Ctrl+Shift+G é Desagrupar) · menu de contexto do componente › Alinhar seleção à grade
+- **Evidência:** `tests/tarefa6-l2b-grade.test.mjs` › “G5 com grade fina”; `tests/tarefa6-l2b-grade.test.mjs` › “G6 "Encaixe na grade" desligado”; `tests/tarefa6-l2b-grade.test.mjs` › “G7 "Alinhar seleção à grade"”; `tests/tarefa6-l2b-grade.test.mjs` › “G8 alinhar componentes fora da grade”
+- **Limitações:** Encaixe liga/desliga é preferência deste navegador e só solta textos e formas; componentes elétricos continuam encaixando na grade de 20. Sem atalho de teclado (Ctrl+Shift+G já é Desagrupar no VoltAcademy).
+- **Código:** `qetGridAlign`, `snapSelToGrid`, `toggleSnap`, `dragStep` · ações `sheet.snap`, `comp.snapgrid`
+- **Risco / prioridade:** baixo / —
 
 ### A11.05 · Réguas e quadro de referência
 
