@@ -172,7 +172,12 @@
    "fecha": true,
    "formato": "sem mudança no formato do projeto",
    "entrega": "Escolher um projeto (exemplo ou arquivo) como modelo: copia folhas, cartuchos, variáveis e regras de numeração, sem componentes ou com eles, à escolha.",
-   "aceite": "Projeto novo desvinculado do modelo; regras e cartuchos iguais; numeração reinicia."
+   "aceite": "Projeto novo desvinculado do modelo; regras e cartuchos iguais; numeração reinicia.",
+   "concluida": {
+    "fase": "L2-A",
+    "data": "2026-12-16",
+    "teste": "tests/tarefa6-l2a-modelo.test.mjs"
+   }
   },
   {
    "id": "B09",

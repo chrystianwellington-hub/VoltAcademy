@@ -1,11 +1,11 @@
 {
  "build": {
   "versao": "0.8.0",
-  "commit": "1e30fd9"
+  "commit": "9d5797f"
  },
  "contagem": {
   "menuGrupos": 6,
-  "menuItens": 57,
+  "menuItens": 58,
   "acoesRegistro": 49,
   "acoesComQet": 33,
   "atalhos": 14,
@@ -55,6 +55,11 @@
     {
      "cmd": "modality",
      "rotulo": "Modalidade do projeto…",
+     "atalho": ""
+    },
+    {
+     "cmd": "newmodel",
+     "rotulo": "Novo projeto a partir de modelo…",
      "atalho": ""
     },
     {
@@ -837,6 +842,7 @@
  },
  "comandosMenuProjeto": [
   "props",
+  "newmodel",
   "dupproj",
   "cut",
   "mirror",

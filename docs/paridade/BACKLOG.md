@@ -22,7 +22,7 @@ Nenhum lote é implementado sem aprovação do proprietário.
 | B05 · Cabeçalhos de colunas e linhas fixos ao rolar e limites das células ✔ concluída (L1-E) | 1 | — | médio | baixo | M | — | A11.05 |
 | B06 · Atualizar os símbolos do projeto a partir da coleção | 2 | P1 | alto | médio | M | B01 | A06.07 |
 | B07 · Passo da grade e encaixe opcional | 2 | P1 | médio | médio | M | — | A11.03, A11.04 |
-| B08 · Novo projeto a partir de um projeto-modelo | 2 | P1 | médio | baixo | M | — | A12.05 |
+| B08 · Novo projeto a partir de um projeto-modelo ✔ concluída (L2-A) | 2 | — | médio | baixo | M | — | A12.05 |
 | B09 · Numeração automática de bornes | 2 | P1 | alto | médio | M | — | A13.05 |
 | B10 · Exportar a folha em DXF | 3 | P1 | médio | médio | G | B02 | A17.02 |
 | B11 · Textos dinâmicos e variáveis desenhados no diagrama | 3 | P2 | alto | médio | M | — | A10.02, A10.08 |
@@ -118,10 +118,11 @@ Nenhum lote é implementado sem aprovação do proprietário.
 - **Aceite:** Projetos antigos idênticos; bornes sempre alinhados; condutores continuam ligados; exportação igual.
 - **Formato do projeto:** campo opcional por folha (passo); ausente = 20 como hoje
 
-### B08 · Novo projeto a partir de um projeto-modelo
+### B08 · Novo projeto a partir de um projeto-modelo — ✔ concluída
 
-- **Itens:** A12.05 (PARCIAL) Novo projeto a partir de modelo
-- **Prioridade / valor / risco / esforço:** P1 / médio / baixo / M
+- **Concluída:** fase L2-A em 2026-12-16; teste `tests/tarefa6-l2a-modelo.test.mjs` no `npm test`
+- **Itens:** A12.05 (IMPLEMENTADO E TESTADO) Novo projeto a partir de modelo
+- **Prioridade / valor / risco / esforço:** — / médio / baixo / M
 - **Depende de:** —
 - **Entrega:** Escolher um projeto (exemplo ou arquivo) como modelo: copia folhas, cartuchos, variáveis e regras de numeração, sem componentes ou com eles, à escolha.
 - **Aceite:** Projeto novo desvinculado do modelo; regras e cartuchos iguais; numeração reinicia.

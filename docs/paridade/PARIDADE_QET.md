@@ -13,8 +13,8 @@
 
 | Estado | Itens | Ações QET mapeadas |
 |---|---|---|
-| IMPLEMENTADO E TESTADO | 47 | 75 |
-| PARCIAL | 43 | 96 |
+| IMPLEMENTADO E TESTADO | 48 | 76 |
+| PARCIAL | 42 | 95 |
 | AUSENTE | 21 | 46 |
 | NÃO APLICÁVEL | 6 | 20 |
 | **Total** | **117** | **237** |
@@ -36,7 +36,7 @@
 | 9 | Referências cruzadas e renvois | 6 | 1 | 4 | 1 | 0 |
 | 10 | Textos estáticos/dinâmicos, variáveis e grupos | 8 | 2 | 3 | 3 | 0 |
 | 11 | Grade, linhas/colunas, régua, dimensões e molduras | 9 | 3 | 4 | 2 | 0 |
-| 12 | Cartuchos e editor de modelos | 5 | 4 | 1 | 0 | 0 |
+| 12 | Cartuchos e editor de modelos | 5 | 5 | 0 | 0 | 0 |
 | 13 | Numeração automática e regras | 5 | 4 | 0 | 1 | 0 |
 | 14 | Formas, imagens, tabelas e anotações | 4 | 1 | 1 | 2 | 0 |
 | 15 | Listas, nomenclaturas, materiais e CSV | 5 | 1 | 3 | 1 | 0 |
@@ -50,7 +50,6 @@
 |---|---|---|---|
 | A06.07 | Atualizar e recarregar elementos a partir da coleção | AUSENTE | médio |
 | A11.03 | Grade de desenho e passo da grade | PARCIAL | baixo |
-| A12.05 | Novo projeto a partir de modelo | PARCIAL | baixo |
 | A13.05 | Numeração automática de bornes | AUSENTE | médio |
 | A17.02 | Exportar imagem (SVG, PNG, JPEG, DXF) | PARCIAL | baixo |
 
@@ -1042,7 +1041,7 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 | A12.02 | Posição, tamanho e margens do cartucho | IMPLEMENTADO E TESTADO | — | baixo | — |
 | A12.03 | Editor de modelos de cartucho | IMPLEMENTADO E TESTADO | — | baixo | `titleblockeditor.merge_cells` `titleblockeditor.split_cell` `titleblockeditor.format_cells` `titleblockeditor.edit_logos` `titleblockeditor.edit_info` `titleblockeditor.undo` `titleblockeditor.redo` `titleblockeditor.copy` `titleblockeditor.cut` `titleblockeditor.paste` `titleblockeditor.zoom_in` `titleblockeditor.zoom_out` `titleblockeditor.zoom_fit` `titleblockeditor.zoom_reset` `titleblockeditor.new` `titleblockeditor.save` `titleblockeditor.quit` |
 | A12.04 | Abrir/exportar .titleblock | IMPLEMENTADO E TESTADO | — | baixo | `titleblockeditor.open` `titleblockeditor.open_from_file` `titleblockeditor.save_as_file` |
-| A12.05 | Novo projeto a partir de modelo | PARCIAL | P1 | baixo | `d.new_from_template` |
+| A12.05 | Novo projeto a partir de modelo | IMPLEMENTADO E TESTADO | — | baixo | `d.new_from_template` |
 
 ### A12.01 · Modelos de cartucho (galeria, trocar por folha)
 
@@ -1094,15 +1093,15 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 
 ### A12.05 · Novo projeto a partir de modelo
 
-- **Estado:** PARCIAL
+- **Estado:** IMPLEMENTADO E TESTADO
 - **QET observado:** Cria projeto de um modelo: folhas, cartucho, numeração.
 - **Entradas/pré-condições:** —
 - **Resultado esperado:** Projeto novo com cartucho escolhido
-- **Atalhos:** QET — · VoltAcademy —
-- **Evidência:** `tests/tarefa4b-modelos-cartucho.test.mjs` › “G2 criar projeto com”
-- **Limitações:** Escolhe o modelo de cartucho; não copia folhas nem regras de um projeto-modelo.
-- **Código:** —
-- **Risco / prioridade:** baixo / P1
+- **Atalhos:** QET — · VoltAcademy Novo projeto › "A partir de um projeto-modelo…"; menu Projeto › "Novo projeto a partir de modelo…"
+- **Evidência:** `tests/tarefa4b-modelos-cartucho.test.mjs` › “G2 criar projeto com”; `tests/tarefa6-l2a-modelo.test.mjs` › “M1 "A partir de um projeto-modelo…"”; `tests/tarefa6-l2a-modelo.test.mjs` › “M2 regras de numeração copiadas”; `tests/tarefa6-l2a-modelo.test.mjs` › “M3 o projeto novo não fica ligado ao modelo”; `tests/tarefa6-l2a-modelo.test.mjs` › “M4 menu Projeto”; `tests/tarefa6-l2a-modelo.test.mjs` › “M5 arquivo .voltacademy como modelo”
+- **Limitações:** Modelo = projeto aberto, exemplo ou arquivo .voltacademy/.json (não um arquivo .qet nem uma pasta de modelos); componentes e condutores copiados só se marcado; revisões, status de obra, vínculo de aplicação e dados de preservação .qet não são copiados.
+- **Código:** `projectFromModel`, `modelProjectDialog`, `anFresh`
+- **Risco / prioridade:** baixo / —
 
 ## 13. Numeração automática e regras
 

@@ -160,7 +160,7 @@ Cada id aponta para o item da matriz que o cobre. Ids dinâmicos (colunas/linhas
 | `diagrameditor.mode_visualise` | Move | — | 18 | A18.09 | PARCIAL | — |
 | `diagrameditor.new_auto_connect_file` | New project with automatic connections | — | 5 | A05.05 | PARCIAL | — |
 | `diagrameditor.new_file` | New | `padrão:New` | 5 | A05.05 | PARCIAL | — |
-| `diagrameditor.new_from_template` | New from template... | — | 12 | A12.05 | PARCIAL | — |
+| `diagrameditor.new_from_template` | New from template... | — | 12 | A12.05 | IMPLEMENTADO E TESTADO | — |
 | `diagrameditor.next_window` | Next project | `padrão:NextChild` | 4 | A04.04 | NÃO APLICÁVEL | — |
 | `diagrameditor.open_file` | Open | `padrão:Open` | 16 | A16.01 | IMPLEMENTADO E TESTADO | — |
 | `diagrameditor.open_scripts_folder` | Open the scripts folder | — | 18 | A18.17 | NÃO APLICÁVEL | — |

@@ -2219,18 +2219,42 @@
    "qet": "Cria projeto de um modelo: folhas, cartucho, numeração.",
    "entradas": "—",
    "esperado": "Projeto novo com cartucho escolhido",
-   "atalhosVA": "—",
-   "estado": "PARCIAL",
+   "atalhosVA": "Novo projeto › \"A partir de um projeto-modelo…\"; menu Projeto › \"Novo projeto a partir de modelo…\"",
+   "estado": "IMPLEMENTADO E TESTADO",
    "evidencia": [
     {
      "arquivo": "tests/tarefa4b-modelos-cartucho.test.mjs",
      "teste": "G2 criar projeto com"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2a-modelo.test.mjs",
+     "teste": "M1 \"A partir de um projeto-modelo…\""
+    },
+    {
+     "arquivo": "tests/tarefa6-l2a-modelo.test.mjs",
+     "teste": "M2 regras de numeração copiadas"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2a-modelo.test.mjs",
+     "teste": "M3 o projeto novo não fica ligado ao modelo"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2a-modelo.test.mjs",
+     "teste": "M4 menu Projeto"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2a-modelo.test.mjs",
+     "teste": "M5 arquivo .voltacademy como modelo"
     }
    ],
-   "limitacoes": "Escolhe o modelo de cartucho; não copia folhas nem regras de um projeto-modelo.",
-   "codigo": [],
+   "limitacoes": "Modelo = projeto aberto, exemplo ou arquivo .voltacademy/.json (não um arquivo .qet nem uma pasta de modelos); componentes e condutores copiados só se marcado; revisões, status de obra, vínculo de aplicação e dados de preservação .qet não são copiados.",
+   "codigo": [
+    "projectFromModel",
+    "modelProjectDialog",
+    "anFresh"
+   ],
    "risco": "baixo",
-   "prioridade": "P1",
+   "prioridade": "—",
    "qetAcoes": [
     "diagrameditor.new_from_template"
    ],

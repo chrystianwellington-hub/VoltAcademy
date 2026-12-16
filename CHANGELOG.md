@@ -1,5 +1,11 @@
 # Changelog
 
+## Não publicado — Tarefa 6 · Lote 2 · L2-A: novo projeto a partir de um projeto-modelo (somente Web; branch `feature/parity-audit`)
+- "A partir de um projeto-modelo…" no diálogo de novo projeto e "Novo projeto a partir de modelo…" no menu Projeto. O modelo pode ser o projeto aberto, um exemplo ou um arquivo `.voltacademy`/`.json`.
+- Copia folhas, modelos de cartucho, variáveis e regras de numeração (contadores reiniciados), modalidade, logo, empresa e autor. Componentes e condutores só se marcado.
+- Não copia revisões, status de obra, `pid`, vínculo de aplicação nem dados `.qet`. O projeto novo é independente do modelo.
+- `tests/tarefa6-l2a-modelo.test.mjs` (`npm run test:modelo`, também em `npm test`). Matriz: A12.05 implementado e testado; backlog: B08 concluída.
+
 ## Não publicado — Tarefa 6 · Lote 1 · L1-E: cabeçalhos fixos e limites das células (somente Web; branch `feature/parity-audit`)
 - Menu **Exibir** (e menu de contexto da folha) ganhou duas opções, desligadas por padrão:
   - **Manter cabeçalhos visíveis:** quando a régua da folha sai da área de desenho, faixas na borda repetem os números das colunas e as letras das linhas, alinhados e acompanhando zoom e rolagem;

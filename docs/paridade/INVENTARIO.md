@@ -1,6 +1,6 @@
 # Inventário de paridade — QElectroTech × VoltAcademy (Tarefa 6 · T6-A)
 
-Gerado por `scripts/qet-inventory.mjs` (não editar à mão). Fonte QET `b4ee2fb` (2026-12-15) · elementos `f8489ab` (2026-12-14) · VoltAcademy `1e30fd9` (build 0.8.0).
+Gerado por `scripts/qet-inventory.mjs` (não editar à mão). Fonte QET `b4ee2fb` (2026-12-15) · elementos `f8489ab` (2026-12-14) · VoltAcademy `9d5797f` (build 0.8.0).
 Sala limpa: da fonte GPL só foram extraídos fatos de interface (id, rótulo, atalho, menu, barra, painel). Nenhum código copiado.
 
 ## 1. Contagens
@@ -9,7 +9,7 @@ Sala limpa: da fonte GPL só foram extraídos fatos de interface (id, rótulo, a
 |---|---|---|
 | Ações registradas (todas as janelas) | 239 registros · 237 ids distintos | 49 no registro `ACTIONS` |
 | Ações do editor de diagramas (`diagrameditor.*`) | 158 | 26 ids QET com ação equivalente no registro |
-| Menus e submenus | 34 | 6 grupos no menu global, 57 itens |
+| Menus e submenus | 34 | 6 grupos no menu global, 58 itens |
 | Barras de ferramentas | 10 | barra de áreas, barra de ferramentas da folha, barra lateral |
 | Painéis encaixáveis | 13 | 11 regiões/painéis rotulados no DOM |
 | Atalhos padrão | 114 ações com atalho | 14 linhas na tabela de atalhos + 6 no registro |
@@ -126,7 +126,7 @@ Classificação inicial pelo id da ação (heurística); cada linha é revista n
 
 ## 6. Menu global do VoltAcademy
 
-- **Projeto** (20): Novo, abrir ou salvar… (Ctrl+O) · Salvar arquivo do projeto (Ctrl+S) · Propriedades e revisões… · Regras de numeração… · Renumerar condutores… · Numerar elementos (TAGs)… · Numerar folhas… · Modalidade do projeto… · Duplicar projeto… · Importar projeto .qet… · Exportar projeto .qet · Exportar PDF… (Ctrl+P) · Exportar SVG da folha · Exportar imagem da folha (PNG, JPEG)… (Ctrl+Shift+X) · Imprimir… · Área Listas · Listas e relatórios… · Integração: verificar projeto… · Projeto de aceitação V9.5 (CLP + HMI) · Exemplos e exercícios
+- **Projeto** (21): Novo, abrir ou salvar… (Ctrl+O) · Salvar arquivo do projeto (Ctrl+S) · Propriedades e revisões… · Regras de numeração… · Renumerar condutores… · Numerar elementos (TAGs)… · Numerar folhas… · Modalidade do projeto… · Novo projeto a partir de modelo… · Duplicar projeto… · Importar projeto .qet… · Exportar projeto .qet · Exportar PDF… (Ctrl+P) · Exportar SVG da folha · Exportar imagem da folha (PNG, JPEG)… (Ctrl+Shift+X) · Imprimir… · Área Listas · Listas e relatórios… · Integração: verificar projeto… · Projeto de aceitação V9.5 (CLP + HMI) · Exemplos e exercícios
 - **Editar** (15): Desfazer (Ctrl+Z) · Refazer (Ctrl+Y) · Recortar (Ctrl+X) · Selecionar tudo (Ctrl+A) · Espelhar (M) · Agrupar (Ctrl+G) · Desagrupar (Ctrl+Shift+G) · Renumerar TAGs · Nova folha… · Inserir texto · Inserir retângulo · Inserir elipse · Inserir linha · Editor de símbolos… · Importar símbolo .elmt…
 - **Exibir** (12): Barra lateral (Ctrl+B) · Fixar barra lateral · Inspetor de propriedades (Ctrl+J) · Painel de numeração · Navegação inferior · Manter cabeçalhos visíveis · Mostrar limites das células · Enquadrar folha · Modo Técnico (Alt+Shift+1) · Modo Didático (Alt+Shift+2) · Modo Simulação (Alt+Shift+3) · Tema escuro
 - **Área de trabalho** (6): Elétrica (Alt+1) · CLP (Alt+2) · HMI (Alt+3) · 3D (Alt+4) · Simulação (Alt+5) · VOLT CORE (Alt+6)
