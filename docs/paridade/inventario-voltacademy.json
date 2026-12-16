@@ -1,13 +1,13 @@
 {
  "build": {
   "versao": "0.8.0",
-  "commit": "c2a8ec6"
+  "commit": "12fd8f0"
  },
  "contagem": {
   "menuGrupos": 6,
-  "menuItens": 62,
-  "acoesRegistro": 54,
-  "acoesComQet": 38,
+  "menuItens": 63,
+  "acoesRegistro": 55,
+  "acoesComQet": 39,
   "atalhos": 15,
   "funcoesIO": 45,
   "paineis": 11
@@ -50,6 +50,11 @@
     {
      "cmd": "anrenf",
      "rotulo": "Numerar folhas…",
+     "atalho": ""
+    },
+    {
+     "cmd": "sheet.termnum",
+     "rotulo": "Numerar bornes…",
      "atalho": ""
     },
     {
@@ -636,6 +641,15 @@
    "atalho": "R",
    "contextos": [
     "comp"
+   ]
+  },
+  {
+   "id": "sheet.termnum",
+   "qet": "diagrameditor.terminal_numbering",
+   "rotulo": "Numerar bornes…",
+   "atalho": "",
+   "contextos": [
+    "sheet"
    ]
   },
   {

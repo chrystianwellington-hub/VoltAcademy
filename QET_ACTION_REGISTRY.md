@@ -8,9 +8,9 @@ Data: **2026-12-16** · VoltAcademy `f389ec8` (build 0.8.0) · QElectroTech `b4e
 Fonte da verdade do VoltAcademy: constante `ACTIONS` em `simulador/comandos-eletricos.html` (exposta em `window.__va.ACTIONS`, lida no navegador pela T6-A).
 Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como texto (sala limpa, nenhum código copiado).
 
-## 1. Registro do VoltAcademy (54 ações)
+## 1. Registro do VoltAcademy (55 ações)
 
-38 ações citam um id QET. Teclas do registro (`ACTION_KEYS`): F2 → `comp.tag`, Shift+F2 → `sheet.props`, a → `sheet.insertlast`, A → `sheet.insertlast`, Insert → `sheet.picker`, Enter → `sheet.repeat`.
+39 ações citam um id QET. Teclas do registro (`ACTION_KEYS`): F2 → `comp.tag`, Shift+F2 → `sheet.props`, a → `sheet.insertlast`, A → `sheet.insertlast`, Insert → `sheet.picker`, Enter → `sheet.repeat`.
 
 | actionId | id QET de referência | Rótulo | Atalho | Contextos | Item da matriz | Estado |
 |---|---|---|---|---|---|---|
@@ -46,6 +46,7 @@ Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como te
 | `comp.xref` | `diagrameditor.jump_to_element` | Ir para referência cruzada | — | comp | A09.01 | IMPLEMENTADO E TESTADO |
 | `comp.retag` | — | Trocar TAG genérica pelo prefixo da função | — | comp | A10.01 | IMPLEMENTADO E TESTADO |
 | `comp.rotate` | `diagrameditor.rotate_selection` | Girar 90° | R | comp | A18.05 | PARCIAL |
+| `sheet.termnum` | `diagrameditor.terminal_numbering` | Numerar bornes… | — | sheet | A13.05 | IMPLEMENTADO E TESTADO |
 | `comp.snapgrid` | `diagrameditor.snap_selection_to_grid` | Alinhar seleção à grade | — | comp | A11.04 | IMPLEMENTADO E TESTADO |
 | `comp.mirror` | `diagrameditor.mirror_horizontal` | Espelhar | M | comp | A18.05 | PARCIAL |
 | `comp.copy` | `diagrameditor.copy` | Copiar | Ctrl+C | comp | A18.02 | IMPLEMENTADO E TESTADO |
@@ -222,7 +223,7 @@ Cada id aponta para o item da matriz que o cobre. Ids dinâmicos (colunas/linhas
 | `diagrameditor.show_shortcut_bar` | Shortcut bar | `S` | 4 | A18.10 | IMPLEMENTADO E TESTADO | — |
 | `diagrameditor.snap_selection_to_grid` | Align to grid | — | 11 | A11.04 | IMPLEMENTADO E TESTADO | `comp.snapgrid` |
 | `diagrameditor.tabbed_view_mode` | using tabs | — | 5 | A04.04 | NÃO APLICÁVEL | — |
-| `diagrameditor.terminal_numbering` | Automatic numbering of terminals | — | 13 | A13.05 | AUSENTE | — |
+| `diagrameditor.terminal_numbering` | Automatic numbering of terminals | — | 13 | A13.05 | IMPLEMENTADO E TESTADO | `sheet.termnum` |
 | `diagrameditor.terminal_strip_bridges` | Show terminal strip bridges between their terminals | — | 15 | A15.04 | PARCIAL | — |
 | `diagrameditor.terminal_strip_dialog` | Terminal block manager (DEV) | — | 15 | A15.04 | PARCIAL | — |
 | `diagrameditor.terminal_strip_labels` | Show terminal strip labels at their first terminal | — | 15 | A15.04 | PARCIAL | — |

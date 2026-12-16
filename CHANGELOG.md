@@ -1,5 +1,12 @@
 # Changelog
 
+## Não publicado — Tarefa 6 · Lote 2 · L2-C: numeração automática de bornes (somente Web; branch `feature/parity-audit`)
+- Projeto › **Numerar bornes…** (também no menu de contexto da folha): bornes de régua com TAG `régua:número` (ex. `X1:3`) são numerados pela posição, régua a régua, com prévia antes → depois. Nada muda sem aplicar; aplicar é um passo de desfazer.
+- Opções como no QElectroTech: prioridade do eixo X ou Y, só números ou alfanumérica (com "numerar também as letras"), todos ou só os sem número, réguas a excluir. Ficam no campo opcional `doc.autonum.term`; com as opções padrão nada é gravado.
+- Bornes congelados e TAGs sem ":" ficam como estão; números congelados não se repetem. A mesma TAG em duas folhas recebe o mesmo número. O `.qet` leva o número no texto do borne.
+- Digitar uma TAG `régua:número` num borne não o congela mais (antes toda TAG digitada congelava), para que a numeração possa preenchê-lo.
+- `tests/tarefa6-l2c-bornes.test.mjs` (`npm run test:bornes`, também em `npm test`). Matriz: A13.05 implementado e testado; backlog: B09 concluída.
+
 ## Não publicado — Tarefa 6 · Lote 2 · L2-B: passo da grade e encaixe (somente Web; branch `feature/parity-audit`)
 - Passo da grade por folha: fina (5) Ctrl+Alt+1, média (10) Ctrl+Alt+2, grossa (20) Ctrl+Alt+3, no menu Exibir e no menu de contexto da folha. Campo opcional `gstep`; ausente = 20, então projetos antigos ficam idênticos.
 - "Encaixe na grade" liga/desliga (menu Exibir, preferência local; sem atalho porque Ctrl+Shift+G é Desagrupar) e "Alinhar seleção à grade" no menu de contexto do componente.

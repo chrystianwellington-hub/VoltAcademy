@@ -198,7 +198,12 @@
    "fecha": true,
    "formato": "regra de borne no doc.autonum (campo opcional, como as regras da T5)",
    "entrega": "Regra de borne (motor da T5) e comando \"Numerar bornes\" por régua (TAG X1, X2…), com prévia antes → depois e congelados mantidos.",
-   "aceite": "Mesma prévia/política/congelamento da T5; .qet com a numeração no texto do borne; nada muda sem aplicar."
+   "aceite": "Mesma prévia/política/congelamento da T5; .qet com a numeração no texto do borne; nada muda sem aplicar.",
+   "concluida": {
+    "fase": "L2-C",
+    "data": "2026-12-16",
+    "teste": "tests/tarefa6-l2c-bornes.test.mjs"
+   }
   },
   {
    "id": "B10",

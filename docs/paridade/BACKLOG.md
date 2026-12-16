@@ -23,7 +23,7 @@ Nenhum lote é implementado sem aprovação do proprietário.
 | B06 · Atualizar os símbolos do projeto a partir da coleção | 2 | P1 | alto | médio | M | B01 | A06.07 |
 | B07 · Passo da grade e encaixe opcional ✔ concluída (L2-B) | 2 | — | médio | médio | M | — | A11.03, A11.04 |
 | B08 · Novo projeto a partir de um projeto-modelo ✔ concluída (L2-A) | 2 | — | médio | baixo | M | — | A12.05 |
-| B09 · Numeração automática de bornes | 2 | P1 | alto | médio | M | — | A13.05 |
+| B09 · Numeração automática de bornes ✔ concluída (L2-C) | 2 | — | alto | médio | M | — | A13.05 |
 | B10 · Exportar a folha em DXF | 3 | P1 | médio | médio | G | B02 | A17.02 |
 | B11 · Textos dinâmicos e variáveis desenhados no diagrama | 3 | P2 | alto | médio | M | — | A10.02, A10.08 |
 | B12 · Condutores: desenhar bicolor e estilo de traço do QET | 3 | P2 | médio | baixo | P | — | A08.02 |
@@ -129,10 +129,11 @@ Nenhum lote é implementado sem aprovação do proprietário.
 - **Aceite:** Projeto novo desvinculado do modelo; regras e cartuchos iguais; numeração reinicia.
 - **Formato do projeto:** sem mudança no formato do projeto
 
-### B09 · Numeração automática de bornes
+### B09 · Numeração automática de bornes — ✔ concluída
 
-- **Itens:** A13.05 (AUSENTE) Numeração automática de bornes
-- **Prioridade / valor / risco / esforço:** P1 / alto / médio / M
+- **Concluída:** fase L2-C em 2026-12-16; teste `tests/tarefa6-l2c-bornes.test.mjs` no `npm test`
+- **Itens:** A13.05 (IMPLEMENTADO E TESTADO) Numeração automática de bornes
+- **Prioridade / valor / risco / esforço:** — / alto / médio / M
 - **Depende de:** —
 - **Entrega:** Regra de borne (motor da T5) e comando "Numerar bornes" por régua (TAG X1, X2…), com prévia antes → depois e congelados mantidos.
 - **Aceite:** Mesma prévia/política/congelamento da T5; .qet com a numeração no texto do borne; nada muda sem aplicar.

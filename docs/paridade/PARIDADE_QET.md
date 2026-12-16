@@ -13,9 +13,9 @@
 
 | Estado | Itens | Ações QET mapeadas |
 |---|---|---|
-| IMPLEMENTADO E TESTADO | 50 | 82 |
+| IMPLEMENTADO E TESTADO | 51 | 83 |
 | PARCIAL | 40 | 89 |
-| AUSENTE | 21 | 46 |
+| AUSENTE | 20 | 45 |
 | NÃO APLICÁVEL | 6 | 20 |
 | **Total** | **117** | **237** |
 
@@ -37,7 +37,7 @@
 | 10 | Textos estáticos/dinâmicos, variáveis e grupos | 8 | 2 | 3 | 3 | 0 |
 | 11 | Grade, linhas/colunas, régua, dimensões e molduras | 9 | 5 | 2 | 2 | 0 |
 | 12 | Cartuchos e editor de modelos | 5 | 5 | 0 | 0 | 0 |
-| 13 | Numeração automática e regras | 5 | 4 | 0 | 1 | 0 |
+| 13 | Numeração automática e regras | 5 | 5 | 0 | 0 | 0 |
 | 14 | Formas, imagens, tabelas e anotações | 4 | 1 | 1 | 2 | 0 |
 | 15 | Listas, nomenclaturas, materiais e CSV | 5 | 1 | 3 | 1 | 0 |
 | 16 | Importar/exportar .qet e .elmt | 6 | 3 | 1 | 0 | 2 |
@@ -49,7 +49,6 @@
 | id | Recurso | Estado | Risco |
 |---|---|---|---|
 | A06.07 | Atualizar e recarregar elementos a partir da coleção | AUSENTE | médio |
-| A13.05 | Numeração automática de bornes | AUSENTE | médio |
 | A17.02 | Exportar imagem (SVG, PNG, JPEG, DXF) | PARCIAL | baixo |
 
 Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuchos, numeração) · **P2** = valor alto para documentação elétrica · **P3** = complementar · **—** = nada a fazer.
@@ -1110,7 +1109,7 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 | A13.02 | Numerar condutores por regra/fórmula | IMPLEMENTADO E TESTADO | — | baixo | `d.wire_number_pattern` |
 | A13.03 | Numerar elementos (TAGs) e folhas | IMPLEMENTADO E TESTADO | — | baixo | — |
 | A13.04 | Regras de numeração no .qet | IMPLEMENTADO E TESTADO | — | baixo | — |
-| A13.05 | Numeração automática de bornes | AUSENTE | P1 | médio | `d.terminal_numbering` |
+| A13.05 | Numeração automática de bornes | IMPLEMENTADO E TESTADO | — | médio | `d.terminal_numbering` |
 
 ### A13.01 · Regras de numeração (condutor, elemento, folha)
 
@@ -1162,15 +1161,15 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 
 ### A13.05 · Numeração automática de bornes
 
-- **Estado:** AUSENTE
+- **Estado:** IMPLEMENTADO E TESTADO
 - **QET observado:** Numeração > Numeração automática de bornes.
 - **Entradas/pré-condições:** —
 - **Resultado esperado:** Bornes numerados por régua
-- **Atalhos:** QET — · VoltAcademy —
-- **Evidência:** —
-- **Limitações:** —
-- **Código:** —
-- **Risco / prioridade:** médio / P1
+- **Atalhos:** QET — · VoltAcademy Projeto › Numerar bornes… (também no menu de contexto da folha)
+- **Evidência:** `tests/tarefa6-l2c-bornes.test.mjs` › “N1 "Numerar bornes…" no menu Projeto”; `tests/tarefa6-l2c-bornes.test.mjs` › “N2 prévia antes → depois por régua”; `tests/tarefa6-l2c-bornes.test.mjs` › “N3 Ctrl+Z desfaz toda a numeração”; `tests/tarefa6-l2c-bornes.test.mjs` › “N4 prioridade ao eixo Y”; `tests/tarefa6-l2c-bornes.test.mjs` › “N5 "Só os sem número"”; `tests/tarefa6-l2c-bornes.test.mjs` › “N6 alfanumérica”; `tests/tarefa6-l2c-bornes.test.mjs` › “N7 desmarcar a régua X2”; `tests/tarefa6-l2c-bornes.test.mjs` › “N8 a mesma TAG de borne”; `tests/tarefa6-l2c-bornes.test.mjs` › “N9 exportação .qet leva a numeração”; `tests/tarefa6-l2c-bornes.test.mjs` › “N10 exemplo/exercício bloqueia”
+- **Limitações:** Como no QElectroTech, só numera bornes de régua com TAG no formato régua:número (ex. X1:3); TAG sem ":" e bornes congelados ficam como estão. A ordem é folha → eixo prioritário → outro eixo. Bornes de vários níveis contam como um borne. Opções gravadas no campo opcional doc.autonum.term.
+- **Código:** `tnPlan`, `tnApply`, `tnDialog`, `tnSan`, `isTermBlock` · ações `sheet.termnum`
+- **Risco / prioridade:** médio / —
 
 ## 14. Formas, imagens, tabelas e anotações
 

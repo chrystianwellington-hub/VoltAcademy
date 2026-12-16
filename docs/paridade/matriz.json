@@ -2446,17 +2446,66 @@
    "qet": "Numeração > Numeração automática de bornes.",
    "entradas": "—",
    "esperado": "Bornes numerados por régua",
-   "atalhosVA": "—",
-   "estado": "AUSENTE",
-   "evidencia": [],
-   "limitacoes": "—",
-   "codigo": [],
+   "atalhosVA": "Projeto › Numerar bornes… (também no menu de contexto da folha)",
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa6-l2c-bornes.test.mjs",
+     "teste": "N1 \"Numerar bornes…\" no menu Projeto"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2c-bornes.test.mjs",
+     "teste": "N2 prévia antes → depois por régua"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2c-bornes.test.mjs",
+     "teste": "N3 Ctrl+Z desfaz toda a numeração"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2c-bornes.test.mjs",
+     "teste": "N4 prioridade ao eixo Y"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2c-bornes.test.mjs",
+     "teste": "N5 \"Só os sem número\""
+    },
+    {
+     "arquivo": "tests/tarefa6-l2c-bornes.test.mjs",
+     "teste": "N6 alfanumérica"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2c-bornes.test.mjs",
+     "teste": "N7 desmarcar a régua X2"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2c-bornes.test.mjs",
+     "teste": "N8 a mesma TAG de borne"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2c-bornes.test.mjs",
+     "teste": "N9 exportação .qet leva a numeração"
+    },
+    {
+     "arquivo": "tests/tarefa6-l2c-bornes.test.mjs",
+     "teste": "N10 exemplo/exercício bloqueia"
+    }
+   ],
+   "limitacoes": "Como no QElectroTech, só numera bornes de régua com TAG no formato régua:número (ex. X1:3); TAG sem \":\" e bornes congelados ficam como estão. A ordem é folha → eixo prioritário → outro eixo. Bornes de vários níveis contam como um borne. Opções gravadas no campo opcional doc.autonum.term.",
+   "codigo": [
+    "tnPlan",
+    "tnApply",
+    "tnDialog",
+    "tnSan",
+    "isTermBlock"
+   ],
    "risco": "médio",
-   "prioridade": "P1",
+   "prioridade": "—",
    "qetAcoes": [
     "diagrameditor.terminal_numbering"
    ],
-   "vaAcoes": []
+   "vaAcoes": [
+    "sheet.termnum"
+   ]
   },
   {
    "id": "A14.01",

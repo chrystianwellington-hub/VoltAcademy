@@ -1930,6 +1930,15 @@ const PDF_OUT = { margin: [0, 50], tile: [10, 400], custom: [50, 5000], overlap:
 //   Parte = { t, v, inc, init, mod, fmt }  ·  sheet.an = id da regra de folha  ·  w.nf / c.nf = número/TAG congelado  ·  c.an = regra do elemento
 // =====================================================================
 const AN_KINDS = { cond: 'Condutor', elem: 'Elemento', folio: 'Folha' };
+// L2-C: opções da numeração automática de bornes, em doc.autonum.term (todas opcionais; ausentes = padrão)
+//   { axis: 'y' (padrão 'x'), mode: 'alnum' (padrão 'num'), letters: true, scope: 'new' (padrão 'both'), off: [réguas excluídas] }
+const TN_DEF = { axis: 'x', mode: 'num', letters: false, scope: 'both', off: [] };
+function tnSan(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return undefined;
+  const r = {}; if (o.axis === 'y') r.axis = 'y'; if (o.mode === 'alnum') r.mode = 'alnum'; if (o.letters === true) r.letters = true; if (o.scope === 'new') r.scope = 'new';
+  if (Array.isArray(o.off)) { const off = [...new Set(o.off.map(v => String(v ?? '').replace(/[<>"'`\u0000-\u001f]/g, '').trim().slice(0, 24)).filter(Boolean))].slice(0, 200); if (off.length) r.off = off; }
+  return Object.keys(r).length ? r : undefined;
+}
 const AN_POLICY = { both: 'Ambos', new: 'Só novos', existing: 'Só existentes', off: 'Desabilitado' };
 const AN_STATUS = { dev: 'Em desenvolvimento', install: 'Instalando', built: 'Construído' };
 // tipo: { l: rótulo, k: token da fórmula (contadores: base de %<k>_N), n: 1 numérico | 2 letra, d: dígitos mínimos, per: 'sheet'|'plant' }
@@ -1989,6 +1998,7 @@ function anSan(a) {
   }
   if (AN_STATUS[a.status]) { o.status = a.status; any = true; }
   if (a.xref === 'folio') { o.xref = 'folio'; any = true; }   // T5-E: referências cruzadas pelo rótulo da folha (opcional)
+  const tn = tnSan(a.term); if (tn) { o.term = tn; any = true; }   // L2-C: opções da numeração de bornes (opcional; ausente = padrão)
   return any ? o : undefined;
 }
 // regras padrão: reproduzem o comportamento atual (fio: 1, 2, 3…; TAG: prefixo + número por prefixo; folha: nº de ordem)
@@ -4768,7 +4778,7 @@ function bindInspector() {
   const c = ui.sel && ui.sel.kind === 'comp' ? compById(ui.sel.id) : null;
   on('inspClose', 'click', () => { ui.inspOpen = false; render(); });
   on('fTagNf', 'change', e => { for (const x of doc.comps) if (x.tag && x.tag === c.tag) { if (e.target.checked) x.nf = true; else delete x.nf; } commit(); render(); });   // T5-D
-  on('fTag', 'change', e => { const v = e.target.value.trim().toUpperCase().slice(0, 8); if (v) { if (v !== c.tag && !TYPES[c.type].plc) c.nf = true; c.tag = v; const dv = c.dev && TagBindingManager.device(ApplicationRegistry.current(), c.dev); if (dv && dv.tag !== v) delete c.dev; commit(); render(); } });
+  on('fTag', 'change', e => { const v = e.target.value.trim().toUpperCase().slice(0, 8); if (v) { if (v !== c.tag && !TYPES[c.type].plc && !(isTermBlock(c) && tnSplit(v))) c.nf = true; c.tag = v;   /* L2-C: borne "régua:número" não congela ao digitar */ const dv = c.dev && TagBindingManager.device(ApplicationRegistry.current(), c.dev); if (dv && dv.tag !== v) delete c.dev; commit(); render(); } });
   on('fDev', 'change', e => { TagBindingManager.bind(c, e.target.value); commit(); render(); });
   on('fPhase', 'change', e => { c.phase = e.target.value; commit(); render(); });
   on('fColor', 'change', e => { c.color = e.target.value; commit(); render(); });
@@ -12416,7 +12426,7 @@ const isDark = () => { const r = document.documentElement; return r.dataset.them
 function wsMenuItems() {
   const a = Session.active, P = WsPrefs.get();
   return [
-    ['Projeto', [['file', 'Novo, abrir ou salvar…', 'Ctrl+O', true], ['save', 'Salvar arquivo do projeto', 'Ctrl+S', a], ['props', 'Propriedades e revisões…', '', a], ['anmgr', 'Regras de numeração…', '', a], ['anrenw', 'Renumerar condutores…', '', a && !sim.running], ['anrent', 'Numerar elementos (TAGs)…', '', a && !sim.running], ['anrenf', 'Numerar folhas…', '', a && !sim.running], ['modality', 'Modalidade do projeto…', '', a], ['newmodel', 'Novo projeto a partir de modelo…', '', true], ['dupproj', 'Duplicar projeto…', '', a], ['qetimp', 'Importar projeto .qet…', '', true], ['qetexp', 'Exportar projeto .qet', '', a], ['pdf', 'Exportar PDF…', 'Ctrl+P', a], ['svg', 'Exportar SVG da folha', '', a], ['img', 'Exportar imagem da folha (PNG, JPEG)…', 'Ctrl+Shift+X', a], ['print', 'Imprimir…', '', a], ['tags', 'Área Listas', '', a], ['reports', 'Listas e relatórios…', '', a], ['v95chk', 'Integração: verificar projeto…', '', a], ['v95acc', 'Projeto de aceitação V9.5 (CLP + HMI)', '', true], ['home', 'Exemplos e exercícios', '', true]]],
+    ['Projeto', [['file', 'Novo, abrir ou salvar…', 'Ctrl+O', true], ['save', 'Salvar arquivo do projeto', 'Ctrl+S', a], ['props', 'Propriedades e revisões…', '', a], ['anmgr', 'Regras de numeração…', '', a], ['anrenw', 'Renumerar condutores…', '', a && !sim.running], ['anrent', 'Numerar elementos (TAGs)…', '', a && !sim.running], ['anrenf', 'Numerar folhas…', '', a && !sim.running], ['sheet.termnum', 'Numerar bornes…', '', a && !sim.running], ['modality', 'Modalidade do projeto…', '', a], ['newmodel', 'Novo projeto a partir de modelo…', '', true], ['dupproj', 'Duplicar projeto…', '', a], ['qetimp', 'Importar projeto .qet…', '', true], ['qetexp', 'Exportar projeto .qet', '', a], ['pdf', 'Exportar PDF…', 'Ctrl+P', a], ['svg', 'Exportar SVG da folha', '', a], ['img', 'Exportar imagem da folha (PNG, JPEG)…', 'Ctrl+Shift+X', a], ['print', 'Imprimir…', '', a], ['tags', 'Área Listas', '', a], ['reports', 'Listas e relatórios…', '', a], ['v95chk', 'Integração: verificar projeto…', '', a], ['v95acc', 'Projeto de aceitação V9.5 (CLP + HMI)', '', true], ['home', 'Exemplos e exercícios', '', true]]],
     ['Editar', [['undo', 'Desfazer', 'Ctrl+Z', !$('#bUndo').disabled], ['redo', 'Refazer', 'Ctrl+Y', !$('#bRedo').disabled], ['cut', 'Recortar', 'Ctrl+X', a && !sim.running && selIds().length > 0], ['selall', 'Selecionar tudo', 'Ctrl+A', a && ui.view === 'diagram' && !sim.running], ['mirror', 'Espelhar', 'M', a && !sim.running && selIds().length > 0], ['group', 'Agrupar', 'Ctrl+G', a && selIds().length > 1], ['ungroup', 'Desagrupar', 'Ctrl+Shift+G', a && selIds().length > 0], ['renum', 'Renumerar TAGs', '', a && !sim.running && !doc.app], ['newsheet', 'Nova folha…', '', a && !sim.running], ['anntext', 'Inserir texto', '', a && !sim.running], ['annrect', 'Inserir retângulo', '', a && !sim.running], ['annell', 'Inserir elipse', '', a && !sim.running], ['annline', 'Inserir linha', '', a && !sim.running], ['symed', 'Editor de símbolos…', '', true], ['elmtimp', 'Importar símbolo .elmt…', '', true]]],
     ['Exibir', [['side', 'Barra lateral', 'Ctrl+B', true, !P.sideOff], ['dock', 'Fixar barra lateral', '', true, !!P.docked], ['insp', 'Inspetor de propriedades', 'Ctrl+J', a, !!ui.inspOpen], ['anpanel', 'Painel de numeração', '', true, anPanelPrefs().open], ['nav', 'Navegação inferior', '', true, P.nav !== 'off'], ['view.cellrul', 'Manter cabeçalhos visíveis', '', a, !!P.cellRul], ['view.celllines', 'Mostrar limites das células', '', a, !!P.cellLines], ['sheet.gfine', 'Grade fina (5)', 'Ctrl+Alt+1', a, sheetStep(sheetCur()) === 5], ['sheet.gmed', 'Grade média (10)', 'Ctrl+Alt+2', a, sheetStep(sheetCur()) === 10], ['sheet.gcoarse', 'Grade grossa (20)', 'Ctrl+Alt+3', a, sheetStep(sheetCur()) === 20], ['sheet.snap', 'Encaixe na grade', '', a, !P.snapOff], ['fit', 'Enquadrar folha', '', a && ui.view === 'diagram'], ['vm:tech', 'Modo Técnico', 'Alt+Shift+1', true, ui.vmode === 'tech'], ['vm:edu', 'Modo Didático', 'Alt+Shift+2', true, ui.vmode === 'edu'], ['vm:sim', 'Modo Simulação', 'Alt+Shift+3', true, ui.vmode === 'sim'], ['theme', isDark() ? 'Tema claro' : 'Tema escuro', '', true]]],
     ['Área de trabalho', WS.filter(w => wsAllowed(w.k)).map(w => ['ws:' + w.k, w.n, 'Alt+' + (WS.indexOf(w) + 1), true, currentWorkspace() === w.k])],
@@ -12928,6 +12938,7 @@ const ACTIONS = [
     run: h => { const t = xrefNext(compById(h.id)); if (!t) return; ui.sheet = t.sheet; ui.multi.clear(); ui.sel = { kind: 'comp', id: t.id }; wsCenterOn(t); render(); flashInfo(`${t.tag} · folha ${refOf(doc, t)}`); } },
   { id: 'comp.retag', qet: '', label: 'Trocar TAG genérica pelo prefixo da função', key: '', ctx: ['comp'], grp: 1, show: h => qbGenericTag(compById(h.id)), en: notRun, run: h => qetRetag([...new Set([h.id, ...ui.multi])]) },
   { id: 'comp.rotate', qet: 'diagrameditor.rotate_selection', label: 'Girar 90°', key: 'R', ctx: ['comp'], grp: 2, en: notRun, run: () => rotateSel() },
+  { id: 'sheet.termnum', qet: 'diagrameditor.terminal_numbering', label: 'Numerar bornes…', key: '', ctx: ['sheet'], grp: 4, en: notRun, run: () => tnDialog() },
   { id: 'comp.snapgrid', qet: 'diagrameditor.snap_selection_to_grid', label: 'Alinhar seleção à grade', key: '', ctx: ['comp'], grp: 2, en: notRun, run: () => snapSelToGrid() },
   { id: 'comp.mirror', qet: 'diagrameditor.mirror_horizontal', label: 'Espelhar', key: 'M', ctx: ['comp'], grp: 2, en: notRun, run: () => mirrorSel() },
   { id: 'comp.copy', qet: 'diagrameditor.copy', label: 'Copiar', key: 'Ctrl+C', ctx: ['comp'], grp: 3, run: () => { const n = copySel(); if (n) flashInfo(`${n} componente${n > 1 ? 's copiados' : ' copiado'}`); } },
@@ -15291,6 +15302,84 @@ document.addEventListener('click', ev => {
 });
 
 // =====================================================================
+// Tarefa 6 · L2-C · Numeração automática de bornes (como "Numeração automática de bornes" do QElectroTech; comportamento
+// lido como referência, nenhum código copiado). Bornes de régua com TAG "régua:número" (ex. X1:3) recebem números pela posição,
+// régua a régua (folha → eixo prioritário → outro eixo). Bornes congelados e TAGs sem ":" ficam como estão. Nada muda sem aplicar.
+// =====================================================================
+let TN = null;
+const tnOpts = (d = doc) => ({ ...TN_DEF, ...(((d.autonum || {}).term) || {}), off: [...((((d.autonum || {}).term) || {}).off || [])] });
+const tnSplit = t => { t = String(t || ''); const i = t.lastIndexOf(':'); return i > 0 ? [t.slice(0, i), t.slice(i + 1)] : null; };
+const tnAlpha = n => { let s = ''; for (n++; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };   // 0 → A … 25 → Z, 26 → AA
+function tnPlan(o = tnOpts(), d = doc) {
+  const shI = new Map(d.sheets.map((s, i) => [s.id, i])), groups = new Map(), kept = [], blocks = new Map();
+  for (const c of d.comps) { if (!isTermBlock(c)) continue;
+    const sp = tnSplit(c.tag); if (!sp) { kept.push({ tag: c.tag || '—', s: (shI.get(c.sheet) ?? 0) + 1, why: 'sem régua (TAG sem ":")' }); continue; }
+    const key = sp[1] ? 'T|' + c.tag : 'C|' + c.id; if (!groups.has(key)) groups.set(key, { rg: sp[0], num: sp[1], comps: [] }); groups.get(key).comps.push(c); }
+  const pos = g => { const c = g.comps.slice().sort((a, b) => (shI.get(a.sheet) ?? 0) - (shI.get(b.sheet) ?? 0) || (o.axis === 'y' ? a.y - b.y || a.x - b.x : a.x - b.x || a.y - b.y))[0]; return [shI.get(c.sheet) ?? 0, o.axis === 'y' ? c.y : c.x, o.axis === 'y' ? c.x : c.y]; };
+  for (const g of groups.values()) { g.p = pos(g); g.s = g.p[0] + 1; if (!blocks.has(g.rg)) blocks.set(g.rg, []); blocks.get(g.rg).push(g); }
+  const changes = [], off = new Set(o.off || []);
+  for (const [rg, gs] of [...blocks].sort((a, b) => a[0].localeCompare(b[0], 'pt', { numeric: true }))) {
+    gs.sort((a, b) => a.p[0] - b.p[0] || a.p[1] - b.p[1] || a.p[2] - b.p[2]);
+    if (off.has(rg)) { for (const g of gs) kept.push({ tag: `${rg}:${g.num}`, s: g.s, why: 'régua excluída' }); continue; }
+    const isL = g => /^[A-Za-z]+$/.test(g.num), taken = new Set(), todo = [];
+    for (const g of gs) {
+      const fz = g.comps.some(c => c.nf), keep = fz || (o.scope === 'new' && g.num) || (o.mode === 'alnum' && isL(g) && !o.letters);
+      if (keep) { taken.add(g.num.toUpperCase()); kept.push({ tag: `${rg}:${g.num}`, s: g.s, why: fz ? 'congelado' : o.scope === 'new' ? 'já numerado (só os sem número)' : 'letra mantida' }); }
+      else todo.push(g);
+    }
+    let n = 1, a = 0;
+    for (const g of todo) {
+      let v;
+      if (o.mode === 'alnum' && isL(g)) { do v = tnAlpha(a++); while (taken.has(v)); }
+      else { do v = String(n++); while (taken.has(v)); }
+      taken.add(v); changes.push({ rg, s: g.s, before: `${rg}:${g.num}`, after: `${rg}:${v}`, ids: g.comps.map(c => c.id), n: g.comps.length });
+    }
+  }
+  return { changes, kept, blocks: [...blocks.keys()].sort((a, b) => a.localeCompare(b, 'pt', { numeric: true })), count: new Map([...blocks].map(([k, v]) => [k, v.length])), changed: changes.filter(c => c.before !== c.after).length };
+}
+function tnApply(plan, o) {
+  let n = 0; for (const ch of plan.changes) if (ch.before !== ch.after) for (const id of ch.ids) { const c = doc.comps.find(x => x.id === id); if (c) { c.tag = ch.after; n++; } }
+  const a = { ...(doc.autonum || {}) }, t = tnSan(o); if (t) a.term = t; else delete a.term; doc.autonum = anSan(a);
+  if (!doc.autonum) delete doc.autonum;
+  commit(); render(); return n;
+}
+function tnDialog() { if (!Session.active) return; TN = tnOpts(); openModal('<div id="tnDlg"></div>', 'wide'); tnRender(); }
+function tnRender() {
+  const host = document.getElementById('tnDlg'); if (!host || !TN) return;
+  const lock = anLocked(), P = tnPlan(TN), rows = P.changes.filter(c => c.before !== c.after), MAX = 300, sn = i => esc((doc.sheets[i - 1] || {}).name || i);
+  const block = lock || (!P.blocks.length ? 'Nenhum borne de régua com TAG no formato régua:número (ex. X1:1). Dê essa TAG aos bornes e numere aqui.' : '') || (!rows.length ? 'Nada a mudar com estas opções.' : '');
+  const rd = (name, id, v, cur, txt) => `<label class="chk"><input type="radio" name="${name}" id="${id}" value="${v}" ${cur === v ? 'checked' : ''} ${lock ? 'disabled' : ''}> ${txt}</label>`;
+  host.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><p class="title-lg" style="margin:0">Numerar bornes</p><button class="btn" data-close>Fechar</button></div>
+    <p class="muted small" style="margin:4px 0 10px">Numera os bornes de régua pela posição no projeto, régua a régua. A TAG do borne deve estar no formato <span class="mono">régua:número</span> (ex. <span class="mono">X1:1</span>); a parte antes de ":" é o nome da régua. Bornes congelados e TAGs sem ":" ficam como estão.</p>
+    <div class="rngrid"><div class="anset" style="margin-top:0">
+      <fieldset class="rnsc"><legend>Prioridade dos eixos</legend>${rd('tnAxis', 'tnAxX', 'x', TN.axis, 'Eixo X (da esquerda para a direita)')}${rd('tnAxis', 'tnAxY', 'y', TN.axis, 'Eixo Y (de cima para baixo)')}</fieldset>
+      <fieldset class="rnsc"><legend>Tipo de numeração</legend>${rd('tnMode', 'tnMoN', 'num', TN.mode, 'Só números (1, 2, 3…)')}${rd('tnMode', 'tnMoA', 'alnum', TN.mode, 'Alfanumérica (A, B, C… e 1, 2…)')}
+        <label class="chk" style="padding-left:24px"><input type="checkbox" id="tnLet" ${TN.letters ? 'checked' : ''} ${lock || TN.mode !== 'alnum' ? 'disabled' : ''}> Numerar também as letras</label></fieldset>
+      <fieldset class="rnsc"><legend>Aplicar a</legend>${rd('tnScope', 'tnScB', 'both', TN.scope, 'Todos os bornes')}${rd('tnScope', 'tnScN', 'new', TN.scope, 'Só os sem número (ex. X1:)')}</fieldset>
+      <fieldset class="rnsc"><legend>Réguas</legend>${P.blocks.length ? P.blocks.map(b => `<label class="chk"><input type="checkbox" data-tnblk="${esc(b)}" ${TN.off.includes(b) ? '' : 'checked'} ${lock ? 'disabled' : ''}> <span class="mono">${esc(b)}</span> <span class="muted small">(${P.count.get(b)})</span></label>`).join('') : '<p class="muted small" style="margin:0">Nenhuma régua.</p>'}
+        <p class="muted small" style="margin:4px 0 0">Desmarque as réguas que não devem ser numeradas.</p></fieldset>
+    </div><div>
+      <p class="small" id="tnSum" style="margin:0 0 6px"><b>${P.changed}</b> borne(s) mudam · <b>${P.changes.length - P.changed}</b> já estão certos · <b>${P.kept.length}</b> mantido(s)</p>
+      <div class="tablewrap rntab"><table id="tnTab"><thead><tr><th>Folha</th><th>Antes</th><th></th><th>Depois</th><th>Itens</th></tr></thead><tbody>${rows.slice(0, MAX).map(c => `<tr><td>${sn(c.s)}</td><td class="mono">${esc(c.before)}</td><td>→</td><td class="mono"><b>${esc(c.after)}</b></td><td>${c.n}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Nada a mudar.</td></tr>'}</tbody></table></div>
+      ${rows.length > MAX ? `<p class="muted small">… e mais ${rows.length - MAX}.</p>` : ''}
+      ${P.kept.length ? `<p class="small" style="margin:8px 0 2px"><b>Mantidos</b></p><ul class="rnkept" id="tnKept">${P.kept.slice(0, 80).map(k => `<li><span class="mono">${esc(k.tag)}</span> · folha ${sn(k.s)} · ${esc(k.why)}</li>`).join('')}</ul>` : ''}
+    </div></div>
+    ${block ? `<p class="small" id="tnBlock" role="status" style="margin:8px 0 0;color:var(--warn)">${esc(block)}</p>` : ''}
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" data-close id="tnCancel">Cancelar</button><button class="btn pri" id="tnGo" ${block ? 'disabled' : ''}>Aplicar (${P.changed})</button></div>`;
+}
+document.addEventListener('change', ev => {
+  const host = document.getElementById('tnDlg'); if (!host || !TN || !host.contains(ev.target)) return; const t = ev.target;
+  if (t.name === 'tnAxis') TN.axis = t.value; else if (t.name === 'tnMode') TN.mode = t.value; else if (t.name === 'tnScope') TN.scope = t.value; else if (t.id === 'tnLet') TN.letters = t.checked;
+  else if (t.dataset.tnblk != null) { const b = t.dataset.tnblk; TN.off = TN.off.filter(x => x !== b); if (!t.checked) TN.off.push(b); } else return;
+  const id = t.id, blk = t.dataset.tnblk; tnRender(); const g = id ? document.getElementById(id) : blk != null ? [...host.querySelectorAll('[data-tnblk]')].find(x => x.dataset.tnblk === blk) : null; if (g) g.focus();
+});
+document.addEventListener('click', ev => {
+  const host = document.getElementById('tnDlg'); if (!host || !TN || !host.contains(ev.target)) return;
+  const b = ev.target.closest('#tnGo'); if (!b || b.disabled || anLocked()) return;
+  const o = TN, P = tnPlan(o), n = P.changed; tnApply(P, o); TN = null; closeModal(); flashInfo(`${n} borne(s) numerado(s) (Ctrl+Z desfaz).`);
+});
+
+// =====================================================================
 // Tarefa 5-E · Folhas: "%autonum" no número da folha = rótulo da regra, calculado sempre na ordem atual das folhas
 // (adicionar, remover, duplicar ou reordenar recalcula cartucho, índice do PDF e referências). Nada fica guardado além de
 // sheet.folio ('%autonum' ou um padrão com ele) e sheet.an (regra). Número digitado sem %autonum = número manual (mantido).
@@ -15440,7 +15529,7 @@ function anQetFixND(d) {   // <newdiagrams> preservado: cada bloco de regras vol
 window.__va = { anUnnumbered, anQetDiagramAttrs, anQetRead, anQetSig, anQetImport, anQetXml, anQetFixND, anQetSame, AN_QET, anFolioLabels, anFolioRule, anFolioIdx, anSheetNew, anFolioPlan, anFolioApply, anRenumberFolios, fnState: () => FN, folioLabel, refOf, anElemNew, anTagGroups, anTagPlan, anTagApply, anRenumberTags, anElemCtx, tgState: () => TG, openWireDialog, anWireAuto, anNetOrder, anNumberFresh, anWirePlan, anWireApply, anRenumberWires, anSelWireIds, rnState: () => RN, renumberWiresLegacy, histIdx: () => hist.idx, anPanelPrefs, anPanelSync, anTogglePanel, anPanelHTML, anRowInfo, anSetCur, anResetCounters, anResetParts, anApplyCfg, anManager, anMgrSave, anMgrState: () => ANM, AN_ALLOWED, anLocked, AN_KINDS, AN_POLICY, AN_STATUS, AN_PART, AN_LIM, anPartSan, anSchemeSan, anSan, anDefault, anCfg, anScheme, anAlphaInc, anPad, anStep, anLabel, anRun, anPreview, anFormula, anParts, anCtx, pdfFmtSan, pdfCfg, pdfFmtOf, sheetOutPlan, sheetOutPages, sheetMinText, pdfLegib, PDF_OUT, PDF_MODES, openPdfDialog, tbHash, tbFromTitleblock, tbParseTitleblock, tbToTitleblock, tbTitleblockFile, tbQetPlan, tbSvgClean, TB_MAXR, tbNormalize, tbCellAt, tbCellsIn, tbExpand, tbInsRow, tbDelRow, tbInsCol, tbDelCol, tbMerge, tbSplit, tbCopy, tbPaste, tbClear, tbCheck, tbBlank, tbLib, tbLibSave, tbLogoOf, tbeOpen, tbeState: () => TBE, TB_VAR_HELP, tbUsedVars, tbPreviewHTML, projectPropsDialog, metaLoc, TB_BUILTIN, sanitizeTbt, sanitizeTpl, tbTplOf, tbVars, tbResolve, tbLayout, tbRenderSVG, SHEET_MODELS, sheetModelApply, sheetModelOf, sheetModelThumb, sheetModelDialog, sheetModelCheck, sheetMarginsPx, sheetTbOf, sheetRulH, sheetRulV, TB_POS, TB_LIM, AREA_MARGIN, stampSideSVG, areaDialog, areaCheck, areaPaperCell, sheetAreaOf, sheetAreaSync, sheetAreaMigrate, AREA_CELL, printSheetsHTML, sheetModel, sheetRowName, SHEET_M, SHEET_STAMP, SHEET_CUSTOM, compRect, gridLoc, crossRefs, sheetZones, sheetResizeCheck, sheetIssues, sheetCell, sheetBaseDims, sheetFmt, sheetExtInfo, sheetMMTxt, SHEET_MIN, SHEET_MAXMM, discOfKey, SIM_STATUS, SIM_LABEL, simStatusOfType, simStatusOfKey, simStatusOfComp, simStatusText, simUnsupported, LibUI, qetGridAlign, sheetGeom, stampFit, sheetOverflow, sheetPagePlan, sheetPage, PDF_FITS, frameSVG, labelLayout, SHEET_MAXC, SHEET_MAXR, QLAB_EXT, sheetDims, FEATURES, LIB_PRINCIPAL, LIB_TITLE, libPrincipalOf, libHiddenSet, libHidden, libVisible, libCanon, libApplyPrincipal, setWorkspace, currentWorkspace, WsPrefs, WS, QetLib, QetPrefs, LibUI, LIB_TREE, libFocus, setActiveCategory, qetTypeOf, qetSVG, qetSearch, qetUsedDefs, qetStyle, qetColor, QET_S, ladExplain, ladCompare, exportProgramPDF, programDocBodies, ladNewProg, ladNewVar, ladSetSim, ladValidateNow, ladActuate, plcUseOf, LAD_LIB, ladSuggest, ladStatus, ladGotoRung, plcProgs, plcFlat, plcRungName, BUILD, NATIVE, aboutText, nativeSave, onGlLost, undo, redo, HED, hedSet, hedOp, hmiApplyXf, hedXf, addSheetDialog, plcHarness, plcValidate, LAD_OPS, LAD_T, ladConst, plcSetMode, plcStep, plcReset, ladStruct, ladInsert, LAD, renderLadder, plcSymbols, plcRefs, LAD_SCAN, ladScanCore, TYPES_BASE, PLC_PRESETS, PLC_VOLT, plcSig, plcCfgFromSig, plcCfgDefault, plcTypeFromSig, openPlcConfig, plcImpact, migratePlcComp, d2Of, plcExample, plcIO, plcProgram, plcCheck, plcScan, plcState, openLadder, rungSVG, plcBuild3D, PLC_FAMILIES, AMPACITY, wireProps, wireAmpacity, wireColorIssues, wirePaths, wireCurrents, loadCurrentOf, condPanelHTML, applyWireProps, selectedWires, condSectionHTML, TV, trafficRoad, trafficVehicles, trafficCross, TRAFFIC_G, HXP, hxpSet, QT, orbitFrom, updateReadoutsOnly, genScene2D, exerciseCardHTML, LIB_ICONS, APP_REAL, TIMER_APP3D, I3D, PROC3D, hmi3DInventory, hmiInventory, hmiCfg, mount3D, hmi3dCmd, EXAMPLE_SKIN, set3D, V3, build3D, netModel, docFormat, alignCandidates, busCapture, planBus, createBus, wireNets, termPos: (id, t) => termPos(compById(id), t), staticPotentials, __pages: () => { const pl = planDocument(); return { pl, cover: pl.bodies.cover, index: pl.bodies.index.map((b, i) => framePage(pl.G, b, pl, pl.entries[1].page + i, 'índice')), bom: pl.bodies.bom.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'bom').page + i, 'lista de materiais')), report: pl.bodies.report.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'report').page + i, 'relatório de conexões')), plc: pl.bodies.plc.map((b, i) => framePage(pl.G, b, pl, pl.entries.find(e => e.k === 'plc').page + i, 'CLP')) }; }, commitNow: () => { commit(); }, exportSheetSVG: () => sheetStandaloneSVG(doc.sheets.find(s => s.id === ui.sheet) || doc.sheets[0]), exportPDF, bomOf, planDocument, coverSVG, coverLayout, coverTextW, coverPreviewHTML, DeviceCatalog, CATALOG_FAMILIES, CATALOG_REFS, GENERIC_SPEC, specWarnings, rev: () => docRev, Session, VoltState, continueProject, JarvisNet, JarvisFX, JarvisCore, Orbit, layoutOrbit, Sfx, SfxWatch, LiveScript, sceneSVG, hmiView, hmiDiagHTML, monitorIOHTML, elecAlerts, updateHMI, Proc, DemoRunner, ApplicationRegistry, ExerciseLibraryRegistry, ExampleLibraryRegistry, TagBindingManager, HMIBindingEngine, VirtualActuatorEngine, VirtualProcessEngine, ExerciseTestRunner, ExerciseValidationEngine, ExerciseProgressManager, ExerciseSession, EX, simStep, focus, setNavigation, toggleNavigation, FOCUS, serialize, sheetDialog, blankProject, ElectricalNetwork, ProjectElectricalConfig, TransformerModel, PotentialDifferenceCalculator, ElectricalDomainManager, ElectricalDiagnostics, addComp, Home, Lab, HOME_OPS, homeSelect, homeConfirm, labSelect, labOpen, exportPDF, projectFile, mergeProject, doc: () => doc, sim, ui, points: id => fullPointsAny(doc.wires.find(w => w.id === id)), audio, solve: resolve, rawSolve: solve, clearFaults, updateElectrical, startSim, stopSim, load, EXAMPLES, TYPES, interact, render, setView: v => { ui.view = v; render(); } };
 const V97_API = { labelLayout, lastLabelLayout: () => lastLabelLayout, lblFields, LBX, AutoSave, FrameCost, lastLoadReport: () => lastLoadReport, commit: () => commit(), loadRepair, safeColor, safeImageData, stripAttrChars, qetSafe, XML_MAX, problems: () => problems() };
 const V99_API = { QB, QB_FAMILY, QetBehavior, qetBehaviorOf, qbContactState, qbMap, E6_SYM, E6_FAM, e6Profile, netInfo, compState, FEATURES, qetAutoBind, qetAutoBindDoc, qetRetag, qbGenericTag, bindBehavior, unbindBehavior, solve: resolve, visPlate };
-const V98_API = { sheetStep, setGridStep, toggleSnap, snapSelToGrid, dragStep, projectFromModel, modelProjectDialog, anFresh, modelSummary, viewPref, cellLinesSVG, stickyRulSVG, ufMove, ufNewDialog, ufRenameDialog, ufDeleteDialog, ufMoveDialog, ufDropTarget, QET_RAIL, PK, pkLast, pkName, insertLast, repeatLast, pickerOpen, pickerClose, pickerChoose, pkList, ACTIONS, ACTION_BY, ACTION_KEYS, runAction, actionEnabled, sheetEmptyAt, sheetZones, wsRunCmd, wsOpenCtx, TREE_RAIL, closeModal, varSub, sheetExtra, sanitizeVars };
+const V98_API = { tnPlan, tnApply, tnDialog, tnOpts, tnSan, sheetStep, setGridStep, toggleSnap, snapSelToGrid, dragStep, projectFromModel, modelProjectDialog, anFresh, modelSummary, viewPref, cellLinesSVG, stickyRulSVG, ufMove, ufNewDialog, ufRenameDialog, ufDeleteDialog, ufMoveDialog, ufDropTarget, QET_RAIL, PK, pkLast, pkName, insertLast, repeatLast, pickerOpen, pickerClose, pickerChoose, pkList, ACTIONS, ACTION_BY, ACTION_KEYS, runAction, actionEnabled, sheetEmptyAt, sheetZones, wsRunCmd, wsOpenCtx, TREE_RAIL, closeModal, varSub, sheetExtra, sanitizeVars };
 const V911_API = { MOD_KINDS, modIO, modSig, modCfgFromSig, isModType, INST_SIG, HW_TC, HW_RTD, HW_RAW, HW_LAT, HW_ADDR, HW_SCAN_ORDER, hwState, hwChannels, hwChannelById, hwCandidates, hwCheckTarget, hwAttach, hwAutoAttach, hwImpact, hwReassign, hwRemove, hwReplace, hwLinkView, hwViewsOf, hwSetProcess, hwLinks, hwIO, hwTagRows, hwIssues, hwOrphanTags, hwFromQet, hwOnInsert, hwFamilyOf, hwModulesOf, QetHW, hwLibTag, plcSymbols, plcProgram, plcIO, plcSig, plcCfgDefault, addComp, ld: { NA: ldNA, NF: ldNF, OUT: ldOUT, X: ldX, PAR: ldPAR, rung: ldRung, prog: ldProg, io: ldIO } };
 const E8_API = { advOpen, advApply, advTexts, advXref, ADV, seRotate, seMirror, seScale, seCheck, seFinal, SE, UserLib, libUserRows, symbolEditor, seSave };   // Etapa 8
 const E7_API = { setSelFilter, selectAll, marqueeSelect, selectedWires, sheetWires, clearSelection, deleteSel, qnOut, qxSummary, qxSan, qxFrag, qxLabelFix, SEL_FILTERS, E7_INFO, ACTIONS, ACTION_KEYS, runAction, renderInspector, openWireDialog, reportsDialog, symbolEditor, openModal, closeModal, saveLocal, qetReportHTML, SAVE_KEY, hist: () => ({ idx: hist.idx, n: hist.stack.length }) };   // Etapa 7
