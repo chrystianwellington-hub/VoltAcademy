@@ -1,16 +1,16 @@
 {
  "build": {
   "versao": "0.8.0",
-  "commit": "57d5bdf"
+  "commit": "af8fad3"
  },
  "contagem": {
   "menuGrupos": 6,
-  "menuItens": 72,
+  "menuItens": 73,
   "acoesRegistro": 67,
   "acoesComQet": 49,
   "atalhos": 15,
   "funcoesIO": 46,
-  "paineis": 11
+  "paineis": 12
  },
  "versao": "0.8.0",
  "menu": [
@@ -400,6 +400,11 @@
     {
      "cmd": "help",
      "rotulo": "Como usar",
+     "atalho": ""
+    },
+    {
+     "cmd": "credits",
+     "rotulo": "Sobre · Licenças e créditos",
      "atalho": ""
     }
    ]
@@ -1165,6 +1170,11 @@
    "id": "drawer",
    "tag": "aside",
    "rotulo": ""
+  },
+  {
+   "id": "libNav",
+   "tag": "nav",
+   "rotulo": "Seções da biblioteca"
   },
   {
    "id": "sheetNav",

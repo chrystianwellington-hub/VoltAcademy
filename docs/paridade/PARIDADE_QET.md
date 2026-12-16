@@ -385,7 +385,7 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 - **Entradas/pré-condições:** —
 - **Resultado esperado:** Todos os símbolos importados e desenhados com geometria fiel
 - **Atalhos:** QET — · VoltAcademy —
-- **Evidência:** `tests/qet-library.test.mjs` › “Bornes: orientação n/s/e/w preservada”; `tests/simulacao.test.mjs` › “V9.8/Etapa 3 biblioteca única”; `tests/simulacao.test.mjs` › “V9.2/V9.8 carregamento sob demanda”
+- **Evidência:** `tests/qet-library.test.mjs` › “Bornes: orientação n/s/e/w preservada”; `tests/simulacao.test.mjs` › “V9.8/Etapa 3/Tarefa 2 biblioteca única”; `tests/simulacao.test.mjs` › “V9.2/V9.8 carregamento sob demanda”
 - **Limitações:** Acervo importado de f8489ab (ver A06.02).
 - **Código:** `libRows`, `qetSVG`, `qetBuildDrawer`
 - **Risco / prioridade:** baixo / —

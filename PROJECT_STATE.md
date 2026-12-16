@@ -104,6 +104,11 @@ Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QE
 - `version: 6` inalterado; projetos antigos idênticos; simulação, CLP, Ladder e HMI inalterados.
 - Testes: `tests/etapa1-ampliacao-folha.test.mjs` (41) + regressão completa. Evidências em `docs/evidencias/etapa1-ampliacao/`.
 
+## Pós-V9.9 — Tarefa 2: navegação por ícones na Biblioteca (integrada em `feature/parity-audit` no aceite do documento 07, 2026-12-16)
+- Base: `main` `ec990b7` (independente da Tarefa 1). Detalhes, mapeamento, compatibilidade e inventário de rótulos fora do escopo: `docs/TAREFA2_BIBLIOTECA_ICONES.md`.
+- Quatro telas (Biblioteca, Favoritos, Recentes, Meus componentes); créditos só em Ajuda → Sobre · Licenças e créditos; formato e chaves de armazenamento inalterados.
+- Testes: `tests/tarefa2-biblioteca-icones.test.mjs` (16) + regressão completa.
+
 ## Plano em 8 etapas — Etapa 8: editor avançado e estabilização (concluída; commit `66c1ea1`)
 - Ponto de reversão: `13bf5f7`. Detalhes, matriz QET final, limitações e plano futuro: `docs/ETAPA8_EDITOR_AVANCADO.md`. Formato inalterado; CLP inalterado.
 - Editor avançado em tela dedicada (elemento/condutor/folha): informações, textos dinâmicos (livre/informação/composto), bornes e ligações, referências cruzadas (TAG + links_uuids), atributos QET; rascunho com Aplicar = 1 passo de Desfazer, Cancelar devolve o diagrama intacto.

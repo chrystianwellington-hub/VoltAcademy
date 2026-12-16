@@ -1,4 +1,4 @@
-// Tarefa 6 · Lote 1 · L1-D — pastas de "Meus símbolos": criar, renomear, excluir (sem apagar símbolos) e mover
+// Tarefa 6 · Lote 1 · L1-D — pastas de "Meus componentes": criar, renomear, excluir (sem apagar símbolos) e mover
 // símbolo entre pastas pelo menu de contexto e arrastando, com persistência e compatibilidade com as pastas antigas.
 // Uso: node scripts/build-standalone.mjs && node tests/tarefa6-l1d-pastas.test.mjs
 import { createRequire } from 'node:module';
@@ -21,14 +21,14 @@ async function abrir() {
   return p;
 }
 async function biblioteca(p, abertos) {   // abre a aba Biblioteca com os nós pedidos expandidos
-  await p.evaluate(ks => { const va = window.__va; ks.forEach(k => va.LibUI.open.add(k)); va.LibUI.save(); va.setActiveCategory(va.QET_RAIL); }, abertos);
-  await p.waitForSelector('#folders details[data-lnode="user"]', { timeout: 15000 });
+  await p.evaluate(ks => { const va = window.__va; ks.forEach(k => va.LibUI.open.add(k)); va.LibUI.save(); va.LibUI.setTab('user'); va.setActiveCategory(va.QET_RAIL); }, abertos);   // Tarefa 2: pastas na tela Meus componentes
+  await p.waitForSelector('#folders [data-lscreen="user"]', { timeout: 15000 });
   await p.waitForTimeout(150);
 }
 const est = p => p.evaluate(() => { const U = window.__va.UserLib;
   return { ids: Object.keys(U.all()).sort(), map: U.folderMap(), list: U.folderList(), pastas: U.folders(),
     arvore: [...document.querySelectorAll('#folders details.ufolder')].map(d => [d.dataset.uffolder, d.querySelectorAll('[data-part]').length, d.open]),
-    raiz: [...document.querySelectorAll('#folders details[data-lnode="user"] > .parts [data-part]')].map(b => b.dataset.part.slice(4)), modal: !document.getElementById('modal').hidden }; });
+    raiz: [...document.querySelectorAll('#folders [data-lscreen="user"] > .uitem [data-part]')].map(b => b.dataset.part.slice(4)), modal: !document.getElementById('modal').hidden }; });
 
 // ---------- preparação: 3 símbolos do usuário e uma pasta no formato antigo (só o mapa id → pasta) ----------
 let p = await abrir();
@@ -62,7 +62,7 @@ const SENS = 'Sensores bx/b';
 
 // D3 — mover pelo menu de contexto (botão direito no símbolo › Mover para pasta…)
 {
-  const part = p.locator(`#folders details[data-lnode="user"] > .parts [data-part="qet~${B}"]`);
+  const part = p.locator(`#folders [data-lscreen="user"] > .uitem [data-part="qet~${B}"]`);
   await part.scrollIntoViewIfNeeded(); await part.click({ button: 'right' }); await p.waitForSelector('#ctxMenu:not([hidden])');
   const menu = await p.evaluate(() => [...document.querySelectorAll('#ctxMenu [data-cm]')].map(b => b.dataset.cm).join());
   await p.click('#ctxMenu [data-cm="usym.move"]'); await p.waitForSelector('#ufSel');
@@ -79,11 +79,11 @@ const SENS = 'Sensores bx/b';
     await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down(); await p.mouse.move(a.x + a.width / 2 + 12, a.y + a.height / 2 + 12, { steps: 3 });
     await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 6 }); const hl = await p.evaluate(() => document.querySelectorAll('#folders .ufover').length);
     await p.mouse.up(); await p.waitForTimeout(200); return hl; };
-  const hl1 = await arrastar(`#folders details[data-lnode="user"] > .parts [data-part="qet~${C}"]`, `#folders details.ufolder[data-uffolder="${SENS}"] > summary`);
+  const hl1 = await arrastar(`#folders [data-lscreen="user"] > .uitem [data-part="qet~${C}"]`, `#folders details.ufolder[data-uffolder="${SENS}"] > summary`);
   const s1 = await est(p);
-  const hl2 = await arrastar(`#folders details.ufolder[data-uffolder="Antiga"] [data-part="qet~${A}"]`, '#folders details[data-lnode="user"] > summary');
+  const hl2 = await arrastar(`#folders details.ufolder[data-uffolder="Antiga"] [data-part="qet~${A}"]`, '#folders [data-lscreen="user"] > .row');
   const s2 = await est(p), n1 = await p.evaluate(() => [window.__va.doc().comps.length, window.__va.ui.placing, document.querySelectorAll('#folders .ufover').length]);
-  ok('D4 arrastar símbolo de Meus sobre uma pasta move para a pasta (destaque durante o arraste); arrastar para "Meus símbolos" volta à raiz; nada é inserido na folha',
+  ok('D4 arrastar símbolo de Meus sobre uma pasta move para a pasta (destaque durante o arraste); arrastar para a área de Meus componentes (fora das pastas) volta à raiz; nada é inserido na folha',
     hl1 === 1 && hl2 === 1 && s1.map[C] === SENS && s2.map[A] === undefined && s2.raiz.includes(A) && n1[0] === n0 && n1[1] === null && n1[2] === 0 && s2.ids.join() === [A, B, C].sort().join(), { hl1, hl2, s1, s2, n0, n1 });
 }
 
@@ -127,7 +127,7 @@ const SENS = 'Sensores bx/b';
   const r = await p.evaluate(([b]) => { const va = window.__va, c = va.addComp('qet~' + b, 200, 200), t0 = c.type; va.UserLib.deleteFolder('Botoeiras');
     const A = id => va.ACTIONS.find(a => a.id === id); return { tipo: t0 === va.doc().comps.find(x => x.id === c.id).type, ainda: !!va.TYPES['qet~' + b],
       acts: ['usym.move', 'usym.root', 'usym.newfolder', 'ufolder.rename', 'ufolder.del'].map(id => A(id) && A(id).ctx.join()).join(';'), semTecla: ['usym.move', 'usym.root', 'usym.newfolder', 'ufolder.rename', 'ufolder.del'].every(id => !A(id).key) }; }, [B]);
-  await p.evaluate(() => { const va = window.__va; va.LibUI.open.add('el'); va.LibUI.open.add('el.rel'); va.LibUI.save(); va.setActiveCategory(va.QET_RAIL); }); await p.waitForSelector('#folders details[data-lnode="el.rel"] [data-part]', { timeout: 15000 });
+  await p.evaluate(() => { const va = window.__va; va.LibUI.open.add('el'); va.LibUI.open.add('el.rel'); va.LibUI.save(); va.LibUI.setTab('lib'); va.setActiveCategory(va.QET_RAIL); }); await p.waitForSelector('#folders details[data-lnode="el.rel"] [data-part]', { timeout: 15000 });
   const oficial = await p.evaluate(() => { const b = document.querySelector('#folders details[data-lnode="el.rel"] [data-part]'); if (!b) return null;
     b.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 50, clientY: 50 })); const m = document.querySelector('#ctxMenu'); return { usym: !m.hidden && !!m.querySelector('[data-cm^="usym."]') }; });
   ok('D8 componente já inserido não muda ao excluir a pasta; ações usym/ufolder no registro único (sem teclas); símbolo oficial não abre o menu de Meus',
@@ -138,5 +138,5 @@ ok('D9 sem erros de página', errors.length === 0, errors.slice(0, 5));
 await p.evaluate(keys => keys.forEach(k => localStorage.removeItem(k)), KEYS);
 await browser.close();
 const bad = results.filter(r => !r[1]).length;
-console.log(`\nL1-D pastas de Meus símbolos: ${results.length - bad}/${results.length} aprovados`);
+console.log(`\nL1-D pastas de Meus componentes: ${results.length - bad}/${results.length} aprovados`);
 process.exit(bad ? 1 : 0);

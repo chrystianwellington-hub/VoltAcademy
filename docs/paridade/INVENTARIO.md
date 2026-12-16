@@ -1,6 +1,6 @@
 # Inventário de paridade — QElectroTech × VoltAcademy (Tarefa 6 · T6-A)
 
-Gerado por `scripts/qet-inventory.mjs` (não editar à mão). Fonte QET `b4ee2fb` (2026-12-15) · elementos `f8489ab` (2026-12-14) · VoltAcademy `57d5bdf` (build 0.8.0).
+Gerado por `scripts/qet-inventory.mjs` (não editar à mão). Fonte QET `b4ee2fb` (2026-12-15) · elementos `f8489ab` (2026-12-14) · VoltAcademy `af8fad3` (build 0.8.0).
 Sala limpa: da fonte GPL só foram extraídos fatos de interface (id, rótulo, atalho, menu, barra, painel). Nenhum código copiado.
 
 ## 1. Contagens
@@ -9,9 +9,9 @@ Sala limpa: da fonte GPL só foram extraídos fatos de interface (id, rótulo, a
 |---|---|---|
 | Ações registradas (todas as janelas) | 239 registros · 237 ids distintos | 67 no registro `ACTIONS` |
 | Ações do editor de diagramas (`diagrameditor.*`) | 158 | 42 ids QET com ação equivalente no registro |
-| Menus e submenus | 34 | 6 grupos no menu global, 72 itens |
+| Menus e submenus | 34 | 6 grupos no menu global, 73 itens |
 | Barras de ferramentas | 10 | barra de áreas, barra de ferramentas da folha, barra lateral |
-| Painéis encaixáveis | 13 | 11 regiões/painéis rotulados no DOM |
+| Painéis encaixáveis | 13 | 12 regiões/painéis rotulados no DOM |
 | Atalhos padrão | 114 ações com atalho | 15 linhas na tabela de atalhos + 6 no registro |
 | Páginas de configuração | 9 | — |
 
@@ -131,7 +131,7 @@ Classificação inicial pelo id da ação (heurística); cada linha é revista n
 - **Exibir** (17): Barra lateral (Ctrl+B) · Fixar barra lateral · Inspetor de propriedades (Ctrl+J) · Painel de numeração · Navegação inferior · Manter cabeçalhos visíveis · Mostrar limites das células · Textos dinâmicos dos elementos · Grade fina (5) (Ctrl+Alt+1) · Grade média (10) (Ctrl+Alt+2) · Grade grossa (20) (Ctrl+Alt+3) · Encaixe na grade · Enquadrar folha · Modo Técnico (Alt+Shift+1) · Modo Didático (Alt+Shift+2) · Modo Simulação (Alt+Shift+3) · Tema escuro
 - **Área de trabalho** (6): Elétrica (Alt+1) · CLP (Alt+2) · HMI (Alt+3) · 3D (Alt+4) · Simulação (Alt+5) · VOLT CORE (Alt+6)
 - **Simulação** (2): Iniciar simulação (Espaço) · Monitoramento e diagnóstico
-- **Ajuda** (2): Atalhos do teclado · Como usar
+- **Ajuda** (3): Atalhos do teclado · Como usar · Sobre · Licenças e créditos
 
 ## 7. Registro de ações VoltAcademy × ids QET
 

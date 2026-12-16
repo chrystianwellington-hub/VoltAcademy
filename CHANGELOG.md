@@ -1,5 +1,11 @@
 # Changelog
 
+## Não publicado — Tarefa 2 integrada à branch `feature/parity-audit` no aceite (biblioteca por ícones, somente Web)
+- Barra vertical de ícones na biblioteca: Biblioteca, Favoritos, Recentes e Meus componentes, cada um com tela própria.
+- Meus componentes: novo símbolo, importar `.elmt`, editar, mover para pasta, renomear pasta, exportar `.elmt` e excluir com confirmação.
+- Créditos fora do painel; atribuição CC-BY 3.0 em Ajuda → Sobre · Licenças e créditos. Mesmas chaves de armazenamento.
+- Integração: pastas da L1-D (nova pasta, pasta vazia, excluir, arrastar, botão direito) ficam na tela Meus componentes; "Meus símbolos" passou a "Meus componentes" em todos os textos.
+
 ## Não publicado — Tarefa 6 · Lote 3 · L3-F: exportar a folha em DXF (somente Web; branch `feature/parity-audit`)
 - **Exportar imagem (Ctrl+Shift+X) › DXF** e **Projeto › Exportar folha em DXF**: DXF R12 em milímetros com 5 camadas: moldura, cartucho, símbolos, condutores e textos.
   - Entidades: linhas, polilinhas, círculos e textos.
