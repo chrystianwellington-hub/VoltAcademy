@@ -1,5 +1,14 @@
 # Changelog
 
+## Não publicado — Tarefa 6 · Lote 3 · L3-D: nomenclatura, sumário e lista de materiais editável (somente Web; branch `feature/parity-audit`)
+- **Projeto › Inserir tabela de nomenclatura** e **Inserir sumário das folhas**: tabela na folha, atualizada sozinha (TAG, descrição e local; ou folha, nome e descrição).
+  - Entra num espaço livre da folha atual ou numa folha nova no fim.
+  - Acima de 24 linhas é dividida em partes, em folhas novas no fim.
+  - Aparece no SVG, na imagem e no PDF. No `.qet` sai como textos estáticos.
+- **Projeto › Lista de materiais: dados manuais…**: reserva e observação por item. A lista e o PDF ganham Reserva, Total e Observação. Sem dados manuais a lista fica como antes.
+- Formato 6 sem migração: anotação `ann_tabela` e campo opcional `bomx`, saneados ao abrir.
+- `tests/tarefa6-l3d-tabelas.test.mjs` (`npm run test:tabelas`, também em `npm test`). Matriz: A15.02 e A15.03 implementados e testados; backlog: B14 concluída.
+
 ## Não publicado — Tarefa 6 · Lote 3 · L3-C: textos dinâmicos no diagrama (somente Web; branch `feature/parity-audit`)
 - Os **textos dinâmicos do elemento** vindos do QElectroTech agora aparecem no esquema, como no QET:
   - texto livre;

@@ -307,7 +307,12 @@
    "fecha": true,
    "formato": "tabelas na folha como anotação nova (campo opcional)",
    "entrega": "Inserir tabela de nomenclatura e sumário numa folha (multipágina); campos manuais na lista de materiais.",
-   "aceite": "Tabela acompanha as edições; PDF e SVG iguais; desfazer."
+   "aceite": "Tabela acompanha as edições; PDF e SVG iguais; desfazer.",
+   "concluida": {
+    "fase": "L3-D",
+    "data": "2026-12-16",
+    "teste": "tests/tarefa6-l3d-tabelas.test.mjs"
+   }
   },
   {
    "id": "B15",

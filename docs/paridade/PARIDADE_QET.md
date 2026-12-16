@@ -13,8 +13,8 @@
 
 | Estado | Itens | Ações QET mapeadas |
 |---|---|---|
-| IMPLEMENTADO E TESTADO | 56 | 90 |
-| PARCIAL | 36 | 84 |
+| IMPLEMENTADO E TESTADO | 58 | 93 |
+| PARCIAL | 34 | 81 |
 | AUSENTE | 19 | 43 |
 | NÃO APLICÁVEL | 6 | 20 |
 | **Total** | **117** | **237** |
@@ -39,7 +39,7 @@
 | 12 | Cartuchos e editor de modelos | 5 | 5 | 0 | 0 | 0 |
 | 13 | Numeração automática e regras | 5 | 5 | 0 | 0 | 0 |
 | 14 | Formas, imagens, tabelas e anotações | 4 | 1 | 1 | 2 | 0 |
-| 15 | Listas, nomenclaturas, materiais e CSV | 5 | 1 | 3 | 1 | 0 |
+| 15 | Listas, nomenclaturas, materiais e CSV | 5 | 3 | 1 | 1 | 0 |
 | 16 | Importar/exportar .qet e .elmt | 6 | 3 | 1 | 0 | 2 |
 | 17 | PDF, SVG, impressão e formatos de imagem | 3 | 2 | 1 | 0 | 0 |
 | 18 | Configurações, preferências, desfazer/refazer e menus de contexto | 18 | 7 | 7 | 1 | 3 |
@@ -1232,8 +1232,8 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 | id | Recurso no VoltAcademy | Estado | Prior. | Risco | Ações QET |
 |---|---|---|---|---|---|
 | A15.01 | Listas: componentes, bornes, condutores, referências cruzadas + CSV | IMPLEMENTADO E TESTADO | — | baixo | `d.csv_export` `d.export_conductor_names` `d.export_wiring_list` |
-| A15.02 | Lista de materiais | PARCIAL | P2 | baixo | `d.manage_material_list` |
-| A15.03 | Nomenclatura e sumário na folha | PARCIAL | P2 | baixo | `d.add_nomenclature` `d.add_summary` |
+| A15.02 | Lista de materiais | IMPLEMENTADO E TESTADO | P2 | baixo | `d.manage_material_list` |
+| A15.03 | Nomenclatura e sumário na folha | IMPLEMENTADO E TESTADO | P2 | baixo | `d.add_nomenclature` `d.add_summary` |
 | A15.04 | Réguas de bornes (plano, gerenciador, pontes, rótulos) | PARCIAL | P2 | alto | `d.add_terminal_strip` `d.terminal_strip_dialog` `d.terminal_strip_plugin` `d.terminal_strip_bridges` `d.terminal_strip_labels` |
 | A15.05 | Lista de fiação (banco) e etiquetas para impressão | AUSENTE | P3 | baixo | `d.wiring_list_view` `d.export_label_lists` |
 
@@ -1251,26 +1251,26 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 
 ### A15.02 · Lista de materiais
 
-- **Estado:** PARCIAL
+- **Estado:** IMPLEMENTADO E TESTADO
 - **QET observado:** Gerenciador da lista de materiais (ver, editar, importar, exportar).
 - **Entradas/pré-condições:** —
 - **Resultado esperado:** BOM por dispositivo, no PDF e nas listas
 - **Atalhos:** QET — · VoltAcademy —
-- **Evidência:** `tests/simulacao.test.mjs` › “BOM: bobina, contatos de força e auxiliares”; `tests/simulacao.test.mjs` › “BOM e Listas atualizam sozinhas”
-- **Limitações:** BOM derivada do projeto; sem edição manual nem importação.
-- **Código:** `bomOf`
+- **Evidência:** `tests/tarefa6-l3d-tabelas.test.mjs` › “T10 Lista de materiais: dados manuais”; `tests/tarefa6-l3d-tabelas.test.mjs` › “T12 dados manuais voltam ao abrir”; `tests/simulacao.test.mjs` › “BOM: bobina, contatos de força e auxiliares”; `tests/simulacao.test.mjs` › “BOM e Listas atualizam sozinhas”
+- **Limitações:** BOM derivada do projeto, com dados manuais por grupo (reserva, observação; total = qtd + reserva) na lista e no PDF. Sem importar/exportar a lista em arquivo separado; o dado manual fica preso à chave do grupo e some da lista se o grupo mudar (continua salvo).
+- **Código:** `bomCols`, `bomEditDialog`, `bomOf`, `bomxSan` · ações `proj.bomedit`
 - **Risco / prioridade:** baixo / P2
 
 ### A15.03 · Nomenclatura e sumário na folha
 
-- **Estado:** PARCIAL
+- **Estado:** IMPLEMENTADO E TESTADO
 - **QET observado:** Insere tabela de nomenclatura e sumário numa folha.
 - **Entradas/pré-condições:** —
 - **Resultado esperado:** —
 - **Atalhos:** QET — · VoltAcademy —
-- **Evidência:** `tests/simulacao.test.mjs` › “PDF: capa, índice, folhas na ordem real”
-- **Limitações:** Índice e lista de materiais só no PDF; não como tabela na folha.
-- **Código:** —
+- **Evidência:** `tests/tarefa6-l3d-tabelas.test.mjs` › “T1 Inserir tabela de nomenclatura”; `tests/tarefa6-l3d-tabelas.test.mjs` › “T2 a tabela se atualiza sozinha”; `tests/tarefa6-l3d-tabelas.test.mjs` › “T3 Inserir sumário das folhas”; `tests/tarefa6-l3d-tabelas.test.mjs` › “T4 mais de 24 linhas”; `tests/tarefa6-l3d-tabelas.test.mjs` › “T7 SVG exportado contém a tabela”
+- **Limitações:** Tabela de nomenclatura (TAG, descrição, local) e sumário (folha, nome, descrição) como anotação na folha, atualizada sozinha, dividida em partes de 24 linhas em folhas novas. Colunas fixas (sem escolher campos nem estilo como no QET); no .qet sai como textos estáticos e retângulo (reimporta como texto).
+- **Código:** `insertTable`, `tblData`, `tblRowsAll` · ações `proj.nomtable`, `proj.sumtable`
 - **Risco / prioridade:** baixo / P2
 
 ### A15.04 · Réguas de bornes (plano, gerenciador, pontes, rótulos)

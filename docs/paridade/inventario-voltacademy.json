@@ -1,13 +1,13 @@
 {
  "build": {
   "versao": "0.8.0",
-  "commit": "c1529f1"
+  "commit": "00398ac"
  },
  "contagem": {
   "menuGrupos": 6,
-  "menuItens": 66,
-  "acoesRegistro": 61,
-  "acoesComQet": 44,
+  "menuItens": 69,
+  "acoesRegistro": 64,
+  "acoesComQet": 47,
   "atalhos": 15,
   "funcoesIO": 45,
   "paineis": 11
@@ -80,6 +80,21 @@
     {
      "cmd": "proj.check",
      "rotulo": "Verificar projeto…",
+     "atalho": ""
+    },
+    {
+     "cmd": "proj.nomtable",
+     "rotulo": "Inserir tabela de nomenclatura",
+     "atalho": ""
+    },
+    {
+     "cmd": "proj.sumtable",
+     "rotulo": "Inserir sumário das folhas",
+     "atalho": ""
+    },
+    {
+     "cmd": "proj.bomedit",
+     "rotulo": "Lista de materiais: dados manuais…",
      "atalho": ""
     },
     {
@@ -698,6 +713,35 @@
    "id": "proj.checkpot",
    "qet": "diagrameditor.check_potential_types",
    "rotulo": "Verificar cores de potencial…",
+   "atalho": "",
+   "contextos": [
+    "tree"
+   ]
+  },
+  {
+   "id": "proj.nomtable",
+   "qet": "diagrameditor.add_nomenclature",
+   "rotulo": "Inserir tabela de nomenclatura",
+   "atalho": "",
+   "contextos": [
+    "sheet",
+    "tree"
+   ]
+  },
+  {
+   "id": "proj.sumtable",
+   "qet": "diagrameditor.add_summary",
+   "rotulo": "Inserir sumário das folhas",
+   "atalho": "",
+   "contextos": [
+    "sheet",
+    "tree"
+   ]
+  },
+  {
+   "id": "proj.bomedit",
+   "qet": "diagrameditor.manage_material_list",
+   "rotulo": "Lista de materiais: dados manuais…",
    "atalho": "",
    "contextos": [
     "tree"

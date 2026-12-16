@@ -2736,8 +2736,16 @@
    "entradas": "—",
    "esperado": "BOM por dispositivo, no PDF e nas listas",
    "atalhosVA": "—",
-   "estado": "PARCIAL",
+   "estado": "IMPLEMENTADO E TESTADO",
    "evidencia": [
+    {
+     "arquivo": "tests/tarefa6-l3d-tabelas.test.mjs",
+     "teste": "T10 Lista de materiais: dados manuais"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3d-tabelas.test.mjs",
+     "teste": "T12 dados manuais voltam ao abrir"
+    },
     {
      "arquivo": "tests/simulacao.test.mjs",
      "teste": "BOM: bobina, contatos de força e auxiliares"
@@ -2747,16 +2755,21 @@
      "teste": "BOM e Listas atualizam sozinhas"
     }
    ],
-   "limitacoes": "BOM derivada do projeto; sem edição manual nem importação.",
+   "limitacoes": "BOM derivada do projeto, com dados manuais por grupo (reserva, observação; total = qtd + reserva) na lista e no PDF. Sem importar/exportar a lista em arquivo separado; o dado manual fica preso à chave do grupo e some da lista se o grupo mudar (continua salvo).",
    "codigo": [
-    "bomOf"
+    "bomCols",
+    "bomEditDialog",
+    "bomOf",
+    "bomxSan"
    ],
    "risco": "baixo",
    "prioridade": "P2",
    "qetAcoes": [
     "diagrameditor.manage_material_list"
    ],
-   "vaAcoes": []
+   "vaAcoes": [
+    "proj.bomedit"
+   ]
   },
   {
    "id": "A15.03",
@@ -2766,22 +2779,45 @@
    "entradas": "—",
    "esperado": "—",
    "atalhosVA": "—",
-   "estado": "PARCIAL",
+   "estado": "IMPLEMENTADO E TESTADO",
    "evidencia": [
     {
-     "arquivo": "tests/simulacao.test.mjs",
-     "teste": "PDF: capa, índice, folhas na ordem real"
+     "arquivo": "tests/tarefa6-l3d-tabelas.test.mjs",
+     "teste": "T1 Inserir tabela de nomenclatura"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3d-tabelas.test.mjs",
+     "teste": "T2 a tabela se atualiza sozinha"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3d-tabelas.test.mjs",
+     "teste": "T3 Inserir sumário das folhas"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3d-tabelas.test.mjs",
+     "teste": "T4 mais de 24 linhas"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3d-tabelas.test.mjs",
+     "teste": "T7 SVG exportado contém a tabela"
     }
    ],
-   "limitacoes": "Índice e lista de materiais só no PDF; não como tabela na folha.",
-   "codigo": [],
+   "limitacoes": "Tabela de nomenclatura (TAG, descrição, local) e sumário (folha, nome, descrição) como anotação na folha, atualizada sozinha, dividida em partes de 24 linhas em folhas novas. Colunas fixas (sem escolher campos nem estilo como no QET); no .qet sai como textos estáticos e retângulo (reimporta como texto).",
+   "codigo": [
+    "insertTable",
+    "tblData",
+    "tblRowsAll"
+   ],
    "risco": "baixo",
    "prioridade": "P2",
    "qetAcoes": [
     "diagrameditor.add_nomenclature",
     "diagrameditor.add_summary"
    ],
-   "vaAcoes": []
+   "vaAcoes": [
+    "proj.nomtable",
+    "proj.sumtable"
+   ]
   },
   {
    "id": "A15.04",

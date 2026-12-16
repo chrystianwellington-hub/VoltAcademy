@@ -8,9 +8,9 @@ Data: **2026-12-16** · VoltAcademy `f389ec8` (build 0.8.0) · QElectroTech `b4e
 Fonte da verdade do VoltAcademy: constante `ACTIONS` em `simulador/comandos-eletricos.html` (exposta em `window.__va.ACTIONS`, lida no navegador pela T6-A).
 Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como texto (sala limpa, nenhum código copiado).
 
-## 1. Registro do VoltAcademy (61 ações)
+## 1. Registro do VoltAcademy (64 ações)
 
-44 ações citam um id QET. Teclas do registro (`ACTION_KEYS`): F2 → `comp.tag`, Shift+F2 → `sheet.props`, a → `sheet.insertlast`, A → `sheet.insertlast`, Insert → `sheet.picker`, Enter → `sheet.repeat`.
+47 ações citam um id QET. Teclas do registro (`ACTION_KEYS`): F2 → `comp.tag`, Shift+F2 → `sheet.props`, a → `sheet.insertlast`, A → `sheet.insertlast`, Insert → `sheet.picker`, Enter → `sheet.repeat`.
 
 | actionId | id QET de referência | Rótulo | Atalho | Contextos | Item da matriz | Estado |
 |---|---|---|---|---|---|---|
@@ -51,6 +51,9 @@ Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como te
 | `proj.checkopen` | `diagrameditor.check_open_wire_ends` | Verificar pontas de condutor abertas… | — | tree | A05.08 | IMPLEMENTADO E TESTADO |
 | `proj.checkdup` | `diagrameditor.find_duplicate_labels` | Procurar TAGs duplicadas… | — | tree | A05.08 | IMPLEMENTADO E TESTADO |
 | `proj.checkpot` | `diagrameditor.check_potential_types` | Verificar cores de potencial… | — | tree | A05.08 | IMPLEMENTADO E TESTADO |
+| `proj.nomtable` | `diagrameditor.add_nomenclature` | Inserir tabela de nomenclatura | — | sheet, tree | A15.03 | IMPLEMENTADO E TESTADO |
+| `proj.sumtable` | `diagrameditor.add_summary` | Inserir sumário das folhas | — | sheet, tree | A15.03 | IMPLEMENTADO E TESTADO |
+| `proj.bomedit` | `diagrameditor.manage_material_list` | Lista de materiais: dados manuais… | — | tree | A15.02 | IMPLEMENTADO E TESTADO |
 | `proj.symupdate` | `diagrameditor.update_elements_from_collections` | Atualizar símbolos a partir da coleção… | — | sheet | A06.07 | IMPLEMENTADO E TESTADO |
 | `sheet.termnum` | `diagrameditor.terminal_numbering` | Numerar bornes… | — | sheet | A13.05 | IMPLEMENTADO E TESTADO |
 | `comp.snapgrid` | `diagrameditor.snap_selection_to_grid` | Alinhar seleção à grade | — | comp | A11.04 | IMPLEMENTADO E TESTADO |
@@ -101,14 +104,14 @@ Cada id aponta para o item da matriz que o cobre. Ids dinâmicos (colunas/linhas
 | `diagrameditor.add_generic_device` | Add a generic device… | — | 7 | A06.09 | AUSENTE | — |
 | `diagrameditor.add_image` | Add a picture | — | 14 | A14.03 | PARCIAL | — |
 | `diagrameditor.add_line` | Add line | — | 14 | A14.01 | IMPLEMENTADO E TESTADO | — |
-| `diagrameditor.add_nomenclature` | Add a nomenclature | — | 15 | A15.03 | PARCIAL | — |
+| `diagrameditor.add_nomenclature` | Add a nomenclature | — | 15 | A15.03 | IMPLEMENTADO E TESTADO | `proj.nomtable` |
 | `diagrameditor.add_path` | Add a curve | — | 14 | A14.02 | AUSENTE | — |
 | `diagrameditor.add_pdf` | Add a PDF | — | 14 | A14.03 | PARCIAL | — |
 | `diagrameditor.add_polyline` | Add a polygon | — | 14 | A14.02 | AUSENTE | — |
 | `diagrameditor.add_rectangle` | Add a rectangle | — | 14 | A14.01 | IMPLEMENTADO E TESTADO | — |
 | `diagrameditor.add_row` | Add row | — | 11 | A11.01 | IMPLEMENTADO E TESTADO | `sheet.addrow` |
 | `diagrameditor.add_structure_box` | Add a structure box | — | 14 | A14.04 | AUSENTE | — |
-| `diagrameditor.add_summary` | Add a summary | — | 15 | A15.03 | PARCIAL | — |
+| `diagrameditor.add_summary` | Add a summary | — | 15 | A15.03 | IMPLEMENTADO E TESTADO | `proj.sumtable` |
 | `diagrameditor.add_terminal_strip` | Add a terminal plan | — | 15 | A15.04 | PARCIAL | — |
 | `diagrameditor.add_text` | Add a textfield | — | 14 | A14.01 | IMPLEMENTADO E TESTADO | — |
 | `diagrameditor.apply_text_format` | Apply text format | `Ctrl+Alt+V` | 10 | A10.04 | AUSENTE | — |
@@ -164,7 +167,7 @@ Cada id aponta para o item da matriz que o cobre. Ids dinâmicos (colunas/linhas
 | `diagrameditor.insert_last_element` | Insert the last element | `A` | 7 | A06.06 | IMPLEMENTADO E TESTADO | `sheet.insertlast` |
 | `diagrameditor.jump_to_element` | Navigate to an element | `Ctrl+G` | 9 | A09.01 | IMPLEMENTADO E TESTADO | `comp.xref` |
 | `diagrameditor.layers` | Layers... | — | 11 | A11.09 | AUSENTE | — |
-| `diagrameditor.manage_material_list` | Manage material list... | — | 15 | A15.02 | PARCIAL | — |
+| `diagrameditor.manage_material_list` | Manage material list... | — | 15 | A15.02 | IMPLEMENTADO E TESTADO | `proj.bomedit` |
 | `diagrameditor.manage_scripts` | Manage scripts… | — | 18 | A18.17 | NÃO APLICÁVEL | — |
 | `diagrameditor.mirror_horizontal` | Horizontal mirror | `M` | 18 | A18.05 | PARCIAL | `comp.mirror` |
 | `diagrameditor.mirror_vertical` | Vertical mirror | `F` | 18 | A18.05 | PARCIAL | — |

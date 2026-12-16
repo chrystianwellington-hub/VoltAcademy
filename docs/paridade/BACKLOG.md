@@ -28,7 +28,7 @@ Nenhum lote é implementado sem aprovação do proprietário.
 | B11 · Textos dinâmicos e variáveis desenhados no diagrama ✔ concluída (L3-C) | 3 | — | alto | médio | M | — | A10.02, A10.08 |
 | B12 · Condutores: desenhar bicolor e estilo de traço do QET ✔ concluída (L3-A) | 3 | — | médio | baixo | P | — | A08.02 |
 | B13 · Painel de verificação do projeto ✔ concluída (L3-B) | 3 | — | alto | médio | M | — | A05.08 |
-| B14 · Nomenclatura, sumário e lista de materiais editável | 3 | P2 | médio | médio | M | — | A15.03, A15.02 |
+| B14 · Nomenclatura, sumário e lista de materiais editável ✔ concluída (L3-D) | 3 | — | médio | médio | M | — | A15.03, A15.02 |
 | B15 · Renvois de folio do QET com ligação lógica | 3 | P2 | médio | médio | M | — | A09.03 |
 | B16 · Registro único completo: todos os comandos e atalhos pelo registro | 4 | P2 | médio | médio | M | — | A02.01, A03.01, A11.06 |
 | B17 · Buscar/substituir e busca de comandos | 4 | P2 | médio | baixo | M | B16 | A18.08, A03.03 |
@@ -182,10 +182,11 @@ Nenhum lote é implementado sem aprovação do proprietário.
 - **Aceite:** Cada categoria com caso de teste; nada alterado automaticamente.
 - **Formato do projeto:** sem mudança no formato do projeto
 
-### B14 · Nomenclatura, sumário e lista de materiais editável
+### B14 · Nomenclatura, sumário e lista de materiais editável — ✔ concluída
 
-- **Itens:** A15.03 (PARCIAL) Nomenclatura e sumário na folha; A15.02 (PARCIAL) Lista de materiais
-- **Prioridade / valor / risco / esforço:** P2 / médio / médio / M
+- **Concluída:** fase L3-D em 2026-12-16; teste `tests/tarefa6-l3d-tabelas.test.mjs` no `npm test`
+- **Itens:** A15.03 (IMPLEMENTADO E TESTADO) Nomenclatura e sumário na folha; A15.02 (IMPLEMENTADO E TESTADO) Lista de materiais
+- **Prioridade / valor / risco / esforço:** — / médio / médio / M
 - **Depende de:** —
 - **Entrega:** Inserir tabela de nomenclatura e sumário numa folha (multipágina); campos manuais na lista de materiais.
 - **Aceite:** Tabela acompanha as edições; PDF e SVG iguais; desfazer.
