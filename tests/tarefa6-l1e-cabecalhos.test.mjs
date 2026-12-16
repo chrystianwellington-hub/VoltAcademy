@@ -97,7 +97,7 @@ let E3;
   const s = await estado(p);
   const box = await p.locator('#cv').boundingBox(), pt = [box.x + box.width * 0.04, box.y + box.height * 0.5];   // margem da folha: área vazia
   await p.waitForTimeout(900); await p.mouse.click(pt[0], pt[1], { button: 'right' }); await p.waitForTimeout(80);
-  const cm = await p.evaluate(() => { const m = document.querySelector('#ctxMenu'); return { open: !m.hidden, it: [...m.querySelectorAll('[data-cm]')].filter(b => /^view\./.test(b.dataset.cm)).map(b => b.dataset.cm + ':' + b.textContent) }; });
+  const cm = await p.evaluate(() => { const m = document.querySelector('#ctxMenu'); return { open: !m.hidden, it: [...m.querySelectorAll('[data-cm]')].filter(b => /^view\.cell/.test(b.dataset.cm)).map(b => b.dataset.cm + ':' + b.textContent) }; });
   if (cm.open) await p.click('#ctxMenu [data-cm="view.celllines"]'); await p.waitForTimeout(80);
   const s2 = await estado(p);
   ok('E6 ações view.cellrul/view.celllines no registro (ids QET cell_rulers/cell_lines, sem tecla); após recarregar as preferências continuam; menu de contexto da folha alterna os limites',

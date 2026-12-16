@@ -243,7 +243,12 @@
    "fecha": true,
    "formato": "sem mudança no formato do projeto",
    "entrega": "Desenhar os textos dinâmicos visíveis do elemento (informações, compostos, variáveis %{…}) com a mesma regra de colisão das TAGs.",
-   "aceite": "SVG/PDF iguais ao editor; textos fora dos fios; modos Técnico/Didático/Simulação sem mudança no traçado."
+   "aceite": "SVG/PDF iguais ao editor; textos fora dos fios; modos Técnico/Didático/Simulação sem mudança no traçado.",
+   "concluida": {
+    "fase": "L3-C",
+    "data": "2026-12-16",
+    "teste": "tests/tarefa6-l3c-textos.test.mjs"
+   }
   },
   {
    "id": "B12",

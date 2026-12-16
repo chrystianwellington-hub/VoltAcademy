@@ -8,7 +8,7 @@ Data: **2026-12-16** · VoltAcademy `f389ec8` (build 0.8.0) · QElectroTech `b4e
 Fonte da verdade do VoltAcademy: constante `ACTIONS` em `simulador/comandos-eletricos.html` (exposta em `window.__va.ACTIONS`, lida no navegador pela T6-A).
 Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como texto (sala limpa, nenhum código copiado).
 
-## 1. Registro do VoltAcademy (60 ações)
+## 1. Registro do VoltAcademy (61 ações)
 
 44 ações citam um id QET. Teclas do registro (`ACTION_KEYS`): F2 → `comp.tag`, Shift+F2 → `sheet.props`, a → `sheet.insertlast`, A → `sheet.insertlast`, Insert → `sheet.picker`, Enter → `sheet.repeat`.
 
@@ -36,6 +36,7 @@ Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como te
 | `sheet.gmed` | `diagrameditor.grid_step_medium` | Grade média (10) | Ctrl+Alt+2 | sheet | A11.03 | IMPLEMENTADO E TESTADO |
 | `sheet.gcoarse` | `diagrameditor.grid_step_coarse` | Grade grossa (20) | Ctrl+Alt+3 | sheet | A11.03 | IMPLEMENTADO E TESTADO |
 | `sheet.snap` | `diagrameditor.grid_snap` | — | — | sheet | A11.04 | IMPLEMENTADO E TESTADO |
+| `view.dyntext` | — | — | — | sheet | A10.02 | IMPLEMENTADO E TESTADO |
 | `view.celllines` | `diagrameditor.cell_lines` | — | — | sheet | A11.05 | IMPLEMENTADO E TESTADO |
 | `sheet.grid` | `diagrameditor.draw_grid` | — | — | sheet | A11.03 | IMPLEMENTADO E TESTADO |
 | `ui.insp` | — | — | Ctrl+J | sheet | A04.01 | IMPLEMENTADO E TESTADO |

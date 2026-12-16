@@ -1695,22 +1695,35 @@
    "entradas": "—",
    "esperado": "Todos os textos visíveis no diagrama",
    "atalhosVA": "—",
-   "estado": "PARCIAL",
+   "estado": "IMPLEMENTADO E TESTADO",
    "evidencia": [
+    {
+     "arquivo": "tests/tarefa6-l3c-textos.test.mjs",
+     "teste": "D2 texto livre, informação (fabricante) e texto composto"
+    },
+    {
+     "arquivo": "tests/tarefa6-l3c-textos.test.mjs",
+     "teste": "D6 SVG exportado e folha usada no PDF/imagem"
+    },
     {
      "arquivo": "tests/etapa8-editor-avancado.test.mjs",
      "teste": "Etapa 8-3 textos dinâmicos"
     }
    ],
-   "limitacoes": "No diagrama só a TAG é desenhada; os demais textos aparecem na prévia do editor avançado e no QET após exportar.",
+   "limitacoes": "Textos dinâmicos do elemento (texto livre, informação e composto %{…}) desenhados no esquema na posição do QET, sempre na horizontal e legíveis; sem desvio automático de fios (o texto fica onde o QET o colocou). Grupos de textos (texts_group) não são desenhados. Ocultar pelo menu Exibir vale só para a tela; SVG/PDF sempre incluem.",
    "codigo": [
     "advTexts",
+    "dynTextValue",
+    "dynTextsOf",
+    "dynTextsSVG",
     "qetDynValue"
    ],
    "risco": "médio",
    "prioridade": "P2",
    "qetAcoes": [],
-   "vaAcoes": []
+   "vaAcoes": [
+    "view.dyntext"
+   ]
   },
   {
    "id": "A10.03",
@@ -1827,15 +1840,20 @@
    "entradas": "—",
    "esperado": "Variáveis resolvidas em todos os textos",
    "atalhosVA": "—",
-   "estado": "PARCIAL",
+   "estado": "IMPLEMENTADO E TESTADO",
    "evidencia": [
+    {
+     "arquivo": "tests/tarefa6-l3c-textos.test.mjs",
+     "teste": "D3 variáveis do projeto e da folha"
+    },
     {
      "arquivo": "tests/tarefa4c-variaveis-cartucho.test.mjs",
      "teste": "V1 cliente, nº do desenho e instalação"
     }
    ],
-   "limitacoes": "Resolvidas no cartucho, na numeração e na legenda; não em textos de elementos.",
+   "limitacoes": "Variáveis do projeto e da folha resolvidas no cartucho, na numeração, na legenda e nos textos dinâmicos dos elementos; variável inexistente fica vazia. Fórmulas de condutor seguem o motor de numeração.",
    "codigo": [
+    "dynTextValue",
     "tbVars"
    ],
    "risco": "baixo",

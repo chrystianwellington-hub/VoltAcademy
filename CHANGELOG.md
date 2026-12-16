@@ -1,5 +1,16 @@
 # Changelog
 
+## Não publicado — Tarefa 6 · Lote 3 · L3-C: textos dinâmicos no diagrama (somente Web; branch `feature/parity-audit`)
+- Os **textos dinâmicos do elemento** vindos do QElectroTech agora aparecem no esquema, como no QET:
+  - texto livre;
+  - informação do elemento (fabricante, referência, função, TAG…);
+  - texto composto com `%{…}`, resolvido pelas informações do elemento e, depois, pelas variáveis do projeto e da folha (`%{projecttitle}`, `%{folio-id}`, variáveis próprias). Variável inexistente fica vazia.
+- Posição relativa ao elemento igual à do QET, cor e tamanho do texto preservados. Em elemento girado ou espelhado o texto continua horizontal e legível.
+- Tela, SVG exportado, imagem e PDF mostram os mesmos textos. Exibir › "Textos dinâmicos dos elementos" (marcado por padrão) oculta os textos só na tela.
+- Mudar a TAG atualiza `%{label}`. A ida e volta `.qet` preserva os textos. Projetos e exemplos sem textos dinâmicos ficam idênticos.
+- Limitação: o texto fica onde o QET o colocou, sem desvio automático de condutores; grupos de textos (`texts_group`) não são desenhados.
+- `tests/tarefa6-l3c-textos.test.mjs` (`npm run test:textos`, também em `npm test`). Matriz: A10.02 e A10.08 implementados e testados; backlog: B11 concluída.
+
 ## Não publicado — Tarefa 6 · Lote 3 · L3-B: painel de verificação do projeto (somente Web; branch `feature/parity-audit`)
 - **Projeto › Verificar projeto…** (também no menu de contexto da folha e da árvore): um painel único com 8 categorias e a contagem de cada uma.
   - TAGs duplicadas ou sem dispositivo;

@@ -13,8 +13,8 @@
 
 | Estado | Itens | Ações QET mapeadas |
 |---|---|---|
-| IMPLEMENTADO E TESTADO | 54 | 90 |
-| PARCIAL | 38 | 84 |
+| IMPLEMENTADO E TESTADO | 56 | 90 |
+| PARCIAL | 36 | 84 |
 | AUSENTE | 19 | 43 |
 | NÃO APLICÁVEL | 6 | 20 |
 | **Total** | **117** | **237** |
@@ -34,7 +34,7 @@
 | 7 | Criação/edição de símbolos e bornes | 10 | 3 | 5 | 2 | 0 |
 | 8 | Condutores, roteamento, alças, estilo, cor, função, potencial e cabos | 6 | 3 | 2 | 1 | 0 |
 | 9 | Referências cruzadas e renvois | 6 | 1 | 4 | 1 | 0 |
-| 10 | Textos estáticos/dinâmicos, variáveis e grupos | 8 | 2 | 3 | 3 | 0 |
+| 10 | Textos estáticos/dinâmicos, variáveis e grupos | 8 | 4 | 1 | 3 | 0 |
 | 11 | Grade, linhas/colunas, régua, dimensões e molduras | 9 | 5 | 2 | 2 | 0 |
 | 12 | Cartuchos e editor de modelos | 5 | 5 | 0 | 0 | 0 |
 | 13 | Numeração automática e regras | 5 | 5 | 0 | 0 | 0 |
@@ -804,13 +804,13 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 | id | Recurso no VoltAcademy | Estado | Prior. | Risco | Ações QET |
 |---|---|---|---|---|---|
 | A10.01 | TAG do componente: editar, mover, ocultar, restaurar | IMPLEMENTADO E TESTADO | — | baixo | `d.reset_symbol_texts` `d.place_symbol_texts` |
-| A10.02 | Textos dinâmicos do elemento | PARCIAL | P2 | médio | — |
+| A10.02 | Textos dinâmicos do elemento | IMPLEMENTADO E TESTADO | P2 | médio | — |
 | A10.03 | Grupos de textos | PARCIAL | P3 | baixo | `d.group_selected_texts` |
 | A10.04 | Copiar/aplicar formato de texto, rich text | AUSENTE | P3 | baixo | `d.copy_text_format` `d.apply_text_format` `richtext.bold` `richtext.italic` `richtext.underline` |
 | A10.05 | Afastar textos dos fios | IMPLEMENTADO E TESTADO | — | baixo | `d.text_clearance` |
 | A10.06 | Orientação de textos e seleção de textos | AUSENTE | P3 | baixo | `d.rotate_texts` `d.select_all_text_fields` |
 | A10.07 | Texto com destino (link para folha) | AUSENTE | P3 | baixo | `d.text_destination` |
-| A10.08 | Variáveis de projeto/folha em textos | PARCIAL | P2 | baixo | — |
+| A10.08 | Variáveis de projeto/folha em textos | IMPLEMENTADO E TESTADO | P2 | baixo | — |
 
 ### A10.01 · TAG do componente: editar, mover, ocultar, restaurar
 
@@ -826,14 +826,14 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 
 ### A10.02 · Textos dinâmicos do elemento
 
-- **Estado:** PARCIAL
+- **Estado:** IMPLEMENTADO E TESTADO
 - **QET observado:** Textos dinâmicos (variáveis, informações, compostos) desenhados no esquema.
 - **Entradas/pré-condições:** —
 - **Resultado esperado:** Todos os textos visíveis no diagrama
 - **Atalhos:** QET — · VoltAcademy —
-- **Evidência:** `tests/etapa8-editor-avancado.test.mjs` › “Etapa 8-3 textos dinâmicos”
-- **Limitações:** No diagrama só a TAG é desenhada; os demais textos aparecem na prévia do editor avançado e no QET após exportar.
-- **Código:** `advTexts`, `qetDynValue`
+- **Evidência:** `tests/tarefa6-l3c-textos.test.mjs` › “D2 texto livre, informação (fabricante) e texto composto”; `tests/tarefa6-l3c-textos.test.mjs` › “D6 SVG exportado e folha usada no PDF/imagem”; `tests/etapa8-editor-avancado.test.mjs` › “Etapa 8-3 textos dinâmicos”
+- **Limitações:** Textos dinâmicos do elemento (texto livre, informação e composto %{…}) desenhados no esquema na posição do QET, sempre na horizontal e legíveis; sem desvio automático de fios (o texto fica onde o QET o colocou). Grupos de textos (texts_group) não são desenhados. Ocultar pelo menu Exibir vale só para a tela; SVG/PDF sempre incluem.
+- **Código:** `advTexts`, `dynTextValue`, `dynTextsOf`, `dynTextsSVG`, `qetDynValue` · ações `view.dyntext`
 - **Risco / prioridade:** médio / P2
 
 ### A10.03 · Grupos de textos
@@ -898,14 +898,14 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 
 ### A10.08 · Variáveis de projeto/folha em textos
 
-- **Estado:** PARCIAL
+- **Estado:** IMPLEMENTADO E TESTADO
 - **QET observado:** %{variável} em textos, cartucho e fórmulas.
 - **Entradas/pré-condições:** —
 - **Resultado esperado:** Variáveis resolvidas em todos os textos
 - **Atalhos:** QET — · VoltAcademy —
-- **Evidência:** `tests/tarefa4c-variaveis-cartucho.test.mjs` › “V1 cliente, nº do desenho e instalação”
-- **Limitações:** Resolvidas no cartucho, na numeração e na legenda; não em textos de elementos.
-- **Código:** `tbVars`
+- **Evidência:** `tests/tarefa6-l3c-textos.test.mjs` › “D3 variáveis do projeto e da folha”; `tests/tarefa4c-variaveis-cartucho.test.mjs` › “V1 cliente, nº do desenho e instalação”
+- **Limitações:** Variáveis do projeto e da folha resolvidas no cartucho, na numeração, na legenda e nos textos dinâmicos dos elementos; variável inexistente fica vazia. Fórmulas de condutor seguem o motor de numeração.
+- **Código:** `dynTextValue`, `tbVars`
 - **Risco / prioridade:** baixo / P2
 
 ## 11. Grade, linhas/colunas, régua, dimensões e molduras

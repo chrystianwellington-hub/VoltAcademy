@@ -25,7 +25,7 @@ Nenhum lote é implementado sem aprovação do proprietário.
 | B08 · Novo projeto a partir de um projeto-modelo ✔ concluída (L2-A) | 2 | — | médio | baixo | M | — | A12.05 |
 | B09 · Numeração automática de bornes ✔ concluída (L2-C) | 2 | — | alto | médio | M | — | A13.05 |
 | B10 · Exportar a folha em DXF | 3 | P1 | médio | médio | G | B02 | A17.02 |
-| B11 · Textos dinâmicos e variáveis desenhados no diagrama | 3 | P2 | alto | médio | M | — | A10.02, A10.08 |
+| B11 · Textos dinâmicos e variáveis desenhados no diagrama ✔ concluída (L3-C) | 3 | — | alto | médio | M | — | A10.02, A10.08 |
 | B12 · Condutores: desenhar bicolor e estilo de traço do QET ✔ concluída (L3-A) | 3 | — | médio | baixo | P | — | A08.02 |
 | B13 · Painel de verificação do projeto ✔ concluída (L3-B) | 3 | — | alto | médio | M | — | A05.08 |
 | B14 · Nomenclatura, sumário e lista de materiais editável | 3 | P2 | médio | médio | M | — | A15.03, A15.02 |
@@ -152,10 +152,11 @@ Nenhum lote é implementado sem aprovação do proprietário.
 - **Aceite:** DXF aberto por um leitor DXF independente no teste; unidades em mm; textos legíveis.
 - **Formato do projeto:** sem mudança no formato do projeto
 
-### B11 · Textos dinâmicos e variáveis desenhados no diagrama
+### B11 · Textos dinâmicos e variáveis desenhados no diagrama — ✔ concluída
 
-- **Itens:** A10.02 (PARCIAL) Textos dinâmicos do elemento; A10.08 (PARCIAL) Variáveis de projeto/folha em textos
-- **Prioridade / valor / risco / esforço:** P2 / alto / médio / M
+- **Concluída:** fase L3-C em 2026-12-16; teste `tests/tarefa6-l3c-textos.test.mjs` no `npm test`
+- **Itens:** A10.02 (IMPLEMENTADO E TESTADO) Textos dinâmicos do elemento; A10.08 (IMPLEMENTADO E TESTADO) Variáveis de projeto/folha em textos
+- **Prioridade / valor / risco / esforço:** — / alto / médio / M
 - **Depende de:** —
 - **Entrega:** Desenhar os textos dinâmicos visíveis do elemento (informações, compostos, variáveis %{…}) com a mesma regra de colisão das TAGs.
 - **Aceite:** SVG/PDF iguais ao editor; textos fora dos fios; modos Técnico/Didático/Simulação sem mudança no traçado.
