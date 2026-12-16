@@ -1,6 +1,6 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QElectroTech × VoltAcademy, fases T6-A (inventário), T6-B (matriz canônica) e T6-C (backlog) L1-A (coleção `f8489ab`), L1-B (imagem PNG/JPEG), L1-C (inserir o último/seletor/repetir), L1-D (pastas de Meus símbolos) e L1-E (cabeçalhos fixos/limites das células) concluídas na branch `feature/parity-audit` — **Lote 1 completo (B01–B05)**, Lote 2 (proposta em `docs/TAREFA6_LOTE2_PROPOSTA.md`): Lote 2 concluído: L2-A (projeto-modelo), L2-B (passo da grade e encaixe), L2-C (numeração de bornes) e L2-D (atualizar símbolos a partir da coleção); proposta do Lote 3 em `docs/TAREFA6_LOTE3_PROPOSTA.md`, aguardando aprovação**. Em `main` (`a139440`, PR #1): Etapa 1, Tarefas 3, 4 e 5 mescladas. Android suspenso por decisão do proprietário (entregas só Web).
+Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QElectroTech × VoltAcademy, fases T6-A (inventário), T6-B (matriz canônica) e T6-C (backlog) L1-A (coleção `f8489ab`), L1-B (imagem PNG/JPEG), L1-C (inserir o último/seletor/repetir), L1-D (pastas de Meus símbolos) e L1-E (cabeçalhos fixos/limites das células) concluídas na branch `feature/parity-audit` — **Lote 1 completo (B01–B05)**, Lote 2 (proposta em `docs/TAREFA6_LOTE2_PROPOSTA.md`): Lote 2 concluído: L2-A (projeto-modelo), L2-B (passo da grade e encaixe), L2-C (numeração de bornes) e L2-D (atualizar símbolos a partir da coleção); Lote 3 aprovado (`docs/TAREFA6_LOTE3_PROPOSTA.md`): L3-0 (teste de enquadramento estável) concluída; próxima L3-A, aguardando aprovação**. Em `main` (`a139440`, PR #1): Etapa 1, Tarefas 3, 4 e 5 mescladas. Android suspenso por decisão do proprietário (entregas só Web).
 
 ## Tarefa 6 — auditoria e evolução da paridade funcional (em andamento, somente Web)
 - Proposta `docs/TAREFA6_PROPOSTA_PARIDADE.md` aprovada (matriz em `docs/paridade/matriz.json` + MD gerado; IMPLEMENTADO E TESTADO só com teste automatizado; elementos `f8489ab` só medidos; T6-A → T6-B → T6-C, lotes depois).
@@ -67,6 +67,7 @@ Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QE
   - Matriz: A06.07 → IMPLEMENTADO E TESTADO (52/40/19/6); B06 concluída.
   - Teste: `npm run test:atualizar` (11/11, também na cadeia `npm test`).
 
+- L3-0 (teste de enquadramento estável): a falha intermitente do G1 vinha do Modo Foco, que recolhe a navegação inferior 3 s após abrir o diagrama (a área de desenho cresce ~71 px). Correção só no teste (abre a navegação pelo botão, o que cancela o temporizador, e espera a área estabilizar); o app não muda. Uma correção no app (refazer o enquadramento ao mudar a área) foi testada e descartada porque movia o desenho sob o mouse. Doc: `docs/TAREFA6_LOTE3_L0_ENQUADRAMENTO.md`.
 ## Tarefas 3 e 4 — área de trabalho, papel, modelos e cartucho (concluídas; mescladas em `main` pelo PR #1)
 - Plano: `docs/TAREFA3_PROPOSTA_AREA_E_PAPEL.md` e `docs/TAREFA4_PLANO_MODELOS_E_CARTUCHO.md`. Ordem: T3-1 → T4-A → T4-B → T4-C → T4-D → T4-E → T3-3/T3-4.
 - T3-1 (área de trabalho): `docs/TAREFA3_FASE1_AREA_DE_TRABALHO.md`. Teste: `npm run test:area` (20/20).

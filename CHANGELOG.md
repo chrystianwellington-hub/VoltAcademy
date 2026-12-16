@@ -1,5 +1,10 @@
 # Changelog
 
+## Não publicado — Tarefa 6 · Lote 3 · L3-0: teste de enquadramento estável (somente Web; branch `feature/parity-audit`)
+- Causa da falha intermitente do teste G1 (`tests/etapa1-ampliacao-folha.test.mjs`, ~1 em 3 execuções): o Modo Foco recolhe a navegação inferior 3 s depois de abrir o diagrama (transição de 400 ms) e a área de desenho cresce ~71 px; quando o enquadramento do teste caía nesse instante, a medição usava uma área maior que a do cálculo.
+- Correção só no teste: antes de enquadrar, a navegação é aberta pelo botão (o que cancela o temporizador) e o teste espera a altura da área estabilizar. O app não muda.
+- Testada e descartada uma correção no app (refazer o enquadramento quando a área muda de tamanho): ela movia o desenho sob o mouse quando a navegação recolhia, e quebrou o teste do menu de contexto do condutor em `tests/simulacao.test.mjs`.
+
 ## Não publicado — Tarefa 6 · Lote 2 · L2-D: atualizar os símbolos do projeto a partir da coleção (somente Web; branch `feature/parity-audit`)
 - Projeto › **Atualizar símbolos a partir da coleção…** (também no menu de contexto da folha): compara a definição de cada símbolo gravada no projeto com a da coleção do app e lista só os diferentes, com prévia lado a lado (bornes marcados) e resumo (desenho, bornes movidos/removidos/novos, ordem, tipo de vínculo, informações).
 - Bornes casados por identificador (uuid), depois nome único, depois mesma posição; condutores e perfis de comportamento seguem o borne casado. Um borne em uso que não existe mais bloqueia o símbolo, com o motivo.

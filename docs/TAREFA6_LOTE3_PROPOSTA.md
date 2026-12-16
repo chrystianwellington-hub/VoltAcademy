@@ -11,10 +11,11 @@ O Lote 3 cobre as seis entradas B10–B15 do backlog. Elas fecham 8 itens da mat
 - Campos novos são sempre opcionais: projetos sem eles ficam idênticos.
 
 ## 0. Antes do lote: estabilizar o teste de enquadramento (opcional, recomendado)
-O teste `tests/etapa1-ampliacao-folha.test.mjs` (G1 "enquadrar") falha de vez em quando: a área de desenho cresce cerca de 61 px depois do enquadramento, quando um aviso temporário some.
+O teste `tests/etapa1-ampliacao-folha.test.mjs` (G1 "enquadrar") falha de vez em quando: a área de desenho cresce cerca de 61 px depois do enquadramento, quando um aviso temporário some (hipótese inicial; ver a conclusão abaixo).
 - Como `npm test` encadeia os arquivos com `&&`, uma falha dele impede os 22 arquivos seguintes de rodar.
 - A fase **L3-0** investigaria a causa. Se o enquadramento deve se manter centralizado quando a área muda de tamanho, a correção vai no app; caso contrário, o teste passa a esperar o layout estabilizar.
 - Aceite: o teste passa 10 vezes seguidas e o `npm test` completo termina com código 0.
+- **Concluída (L3-0):** a causa não era um aviso, e sim o Modo Foco, que recolhe a navegação inferior 3 s após abrir o diagrama. O app não mudou: a correção ficou no teste, porque refazer o enquadramento no app movia o desenho sob o mouse. Detalhes em `docs/TAREFA6_LOTE3_L0_ENQUADRAMENTO.md`.
 
 ## 1. Ordem proposta
 A ordem vai do menor para o maior risco: uma fase por entrada, um teste novo por fase e a suíte completa ao fim de cada uma.

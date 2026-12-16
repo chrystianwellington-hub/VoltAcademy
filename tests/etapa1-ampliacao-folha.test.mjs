@@ -211,9 +211,14 @@ ok('F7 importação .qet inalterada nesta etapa (área protegida): folha QET > 2
 
 // ---------- G. roadmap Etapa 1: zoom/enquadramento, hit-testing e impressão na folha ampliada ----------
 await loadEx();
+// L3-0: o Modo Foco recolhe a navegação inferior 3 s após abrir o diagrama (transição de 400 ms) e a área de desenho cresce ~71 px.
+// Se o enquadramento caísse perto desse momento, G1 media a folha numa área maior que a do cálculo (falha ~1 em 3).
+// Abrir a navegação pelo botão cancela o temporizador (override manual) e o teste espera a altura da área estabilizar.
+const settle = async () => { let last = -1, same = 0; for (let i = 0; i < 60 && same < 4; i++) { await p.waitForTimeout(50); const h = await p.evaluate(() => Math.round(document.querySelector('#cv').getBoundingClientRect().height * 10)); same = h === last ? same + 1 : 0; last = h; } };
+for (const want of ['false', 'true']) if ((await p.getAttribute('#navToggle', 'aria-expanded')) !== want) { await p.click('#navToggle'); await settle(); }
 const z0 = await p.evaluate(() => { const va = window.__va; va.runAction('sheet.fit'); return va.ui.zoom; });
 await p.evaluate(() => { for (let i = 0; i < 4; i++) window.__va.runAction('sheet.addcol'); for (let i = 0; i < 2; i++) window.__va.runAction('sheet.addrow'); window.__va.runAction('sheet.fit'); });
-await p.waitForTimeout(120);
+await settle();
 const zf = await p.evaluate(() => { const va = window.__va, u = va.ui, sh = va.doc().sheets.find(s => s.id === u.sheet), M = va.sheetModel(sh), r = document.querySelector('#cv').getBoundingClientRect();
   return { zoom: u.zoom, w: M.W * u.zoom, h: M.H * u.zoom, rw: r.width, rh: r.height, px: u.px, py: u.py }; });
 ok('G1 enquadrar (zoom) usa a folha ampliada: folha inteira visível e centralizada, zoom menor que antes', zf.zoom < z0 && zf.w <= zf.rw - 23 && zf.h <= zf.rh - 23 && Math.abs(zf.px - (zf.rw - zf.w) / 2) < 1 && Math.abs(zf.py - (zf.rh - zf.h) / 2) < 1, { z0, zf });
