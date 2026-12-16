@@ -1,13 +1,13 @@
 # Inventário de paridade — QElectroTech × VoltAcademy (Tarefa 6 · T6-A)
 
-Gerado por `scripts/qet-inventory.mjs` (não editar à mão). Fonte QET `b4ee2fb` (2026-12-15) · elementos `f8489ab` (2026-12-14) · VoltAcademy `af8fad3` (build 0.8.0).
+Gerado por `scripts/qet-inventory.mjs` (não editar à mão). Fonte QET `b4ee2fb` (2026-12-15) · elementos `f8489ab` (2026-12-14) · VoltAcademy `f11d630` (build 0.8.0).
 Sala limpa: da fonte GPL só foram extraídos fatos de interface (id, rótulo, atalho, menu, barra, painel). Nenhum código copiado.
 
 ## 1. Contagens
 
 | Medida | QElectroTech | VoltAcademy |
 |---|---|---|
-| Ações registradas (todas as janelas) | 239 registros · 237 ids distintos | 67 no registro `ACTIONS` |
+| Ações registradas (todas as janelas) | 239 registros · 237 ids distintos | 68 no registro `ACTIONS` |
 | Ações do editor de diagramas (`diagrameditor.*`) | 158 | 42 ids QET com ação equivalente no registro |
 | Menus e submenus | 34 | 6 grupos no menu global, 73 itens |
 | Barras de ferramentas | 10 | barra de áreas, barra de ferramentas da folha, barra lateral |
@@ -135,7 +135,7 @@ Classificação inicial pelo id da ação (heurística); cada linha é revista n
 
 ## 7. Registro de ações VoltAcademy × ids QET
 
-67 ações; 49 citam um id QET; 42 ids QET distintos cobertos.
+68 ações; 49 citam um id QET; 42 ids QET distintos cobertos.
 Todos os ids QET citados existem em `b4ee2fb`.
 
 ## 8. Ações do editor de diagramas QET

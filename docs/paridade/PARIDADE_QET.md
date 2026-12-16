@@ -929,9 +929,9 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 - **Entradas/pré-condições:** —
 - **Resultado esperado:** Folha cresce exatamente uma célula; nada se move
 - **Atalhos:** QET — · VoltAcademy —
-- **Evidência:** `tests/etapa1-ampliacao-folha.test.mjs` › “A1 adicionar coluna aumenta a largura”; `tests/simulacao.test.mjs` › “V9.8 adicionar/remover coluna e linha”
+- **Evidência:** `tests/etapa1-ampliacao-folha.test.mjs` › “A1 adicionar coluna aumenta a largura”; `tests/simulacao.test.mjs` › “V9.8 adicionar/remover coluna e linha”; `tests/v5-ajuste-folha.test.mjs` › “F13”
 - **Limitações:** —
-- **Código:** `sheetResizeCheck`, `sheetZones` · ações `sheet.addcol`, `sheet.delcol`, `sheet.addrow`, `sheet.delrow`
+- **Código:** `sheetResizeCheck`, `sheetZones` · ações `sheet.addcol`, `sheet.delcol`, `sheet.addrow`, `sheet.delrow`, `sheet.fitdiagram`
 - **Risco / prioridade:** baixo / —
 
 ### A11.02 · Área de trabalho (célula e grade sem papel)
@@ -1047,7 +1047,7 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 - **Entradas/pré-condições:** —
 - **Resultado esperado:** Modelo desenhado com variáveis; desfazer
 - **Atalhos:** QET — · VoltAcademy —
-- **Evidência:** `tests/tarefa4b-modelos-cartucho.test.mjs` › “G1 galeria com 7 modelos reais”; `tests/tarefa4b-modelos-cartucho.test.mjs` › “T1 trocar para”
+- **Evidência:** `tests/tarefa4b-modelos-cartucho.test.mjs` › “G1 galeria com 8 modelos reais”; `tests/tarefa4b-modelos-cartucho.test.mjs` › “T1 trocar para”
 - **Limitações:** —
 - **Código:** `sheetModelDialog`, `sheetModelApply`, `tbRenderSVG` · ações `sheet.model`
 - **Risco / prioridade:** baixo / —

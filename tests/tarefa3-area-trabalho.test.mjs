@@ -36,8 +36,10 @@ let old = process.env.OLD_DIST || '';
 if (!old) { try { const dir = mkdtempSync(join(tmpdir(), 't3-')); old = join(dir, 'old.html'); writeFileSync(old, execFileSync('git', ['show', (process.env.T3_BASE || '268abf5') + ':dist/VoltAcademy-Comandos-Eletricos.html'], { cwd: root, maxBuffer: 64 << 20 })); } catch { old = ''; } }
 if (old && existsSync(old)) {
   const q = await ctx.newPage(); await q.goto(pathToFileURL(old).href); await q.waitForFunction(() => window.__va && window.__va.EXAMPLES);
-  const A = await snapshot(q), B = await snapshot(p), diff = Object.keys(A).filter(k => A[k] !== B[k]);
-  ok(`A1 sem área: moldura, régua, carimbo e SVG idênticos à versão anterior (${Object.keys(A).length - 1} exemplos + ${SHEETS.length} formatos)`, Object.keys(A).length > 2 && !diff.length, diff);
+  // V5: o semáforo de cruzamento mudou de propósito (folha ampliada para caber o diagrama; H2/H5 desenhados uma vez só) — fica fora desta comparação.
+  const v5 = await p.evaluate(() => window.__va.EXAMPLES.map((e, i) => /^Semáforo de cruzamento/.test(e.title) ? 'ex' + i : null).filter(Boolean));
+  const A = await snapshot(q), B = await snapshot(p), diff = Object.keys(A).filter(k => A[k] !== B[k] && !v5.includes(k));
+  ok(`A1 sem área: moldura, régua, carimbo e SVG idênticos à versão anterior (${Object.keys(A).length - 1 - v5.length} exemplos + ${SHEETS.length} formatos; V5: semáforo alterado de propósito)`, Object.keys(A).length > 2 && v5.length === 1 && !diff.length, diff);
   await q.close();
 } else ok('A1 equivalência com a versão anterior (dist base indisponível)', false, 'sem OLD_DIST e sem git');
 

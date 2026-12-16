@@ -1,12 +1,12 @@
 {
  "build": {
   "versao": "0.8.0",
-  "commit": "af8fad3"
+  "commit": "f11d630"
  },
  "contagem": {
   "menuGrupos": 6,
   "menuItens": 73,
-  "acoesRegistro": 67,
+  "acoesRegistro": 68,
   "acoesComQet": 49,
   "atalhos": 15,
   "funcoesIO": 46,
@@ -475,6 +475,15 @@
    "id": "sheet.fit",
    "qet": "diagrameditor.zoom_fit",
    "rotulo": "Enquadrar folha",
+   "atalho": "",
+   "contextos": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "sheet.fitdiagram",
+   "qet": "",
+   "rotulo": "Ajustar folha ao diagrama…",
    "atalho": "",
    "contextos": [
     "sheet"

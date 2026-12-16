@@ -8,7 +8,7 @@ Data: **2026-12-16** · VoltAcademy `f389ec8` (build 0.8.0) · QElectroTech `b4e
 Fonte da verdade do VoltAcademy: constante `ACTIONS` em `simulador/comandos-eletricos.html` (exposta em `window.__va.ACTIONS`, lida no navegador pela T6-A).
 Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como texto (sala limpa, nenhum código copiado).
 
-## 1. Registro do VoltAcademy (67 ações)
+## 1. Registro do VoltAcademy (68 ações)
 
 49 ações citam um id QET. Teclas do registro (`ACTION_KEYS`): F2 → `comp.tag`, Shift+F2 → `sheet.props`, a → `sheet.insertlast`, A → `sheet.insertlast`, Insert → `sheet.picker`, Enter → `sheet.repeat`.
 
@@ -22,6 +22,7 @@ Fonte do QElectroTech: registros `ShortcutManager::registerAction` lidos como te
 | `sheet.selfilter` | — | — | — | sheet | A08.04 | IMPLEMENTADO E TESTADO |
 | `sheet.selall` | `diagrameditor.select_all` | Selecionar tudo | Ctrl+A | sheet | A18.04 | PARCIAL |
 | `sheet.fit` | `diagrameditor.zoom_fit` | Enquadrar folha | — | sheet | A11.06 | PARCIAL |
+| `sheet.fitdiagram` | — | Ajustar folha ao diagrama… | — | sheet | A11.01 | IMPLEMENTADO E TESTADO |
 | `sheet.new` | `diagrameditor.project_add_diagram` | Nova folha… | — | sheet, tree | A05.01 | IMPLEMENTADO E TESTADO |
 | `sheet.props` | `diagrameditor.edit_diagram_properties` | Propriedades da folha… | — | sheet, tree | A05.03 | IMPLEMENTADO E TESTADO |
 | `sheet.addcol` | `diagrameditor.add_column` | Adicionar coluna (amplia a folha) | — | sheet | A11.01 | IMPLEMENTADO E TESTADO |

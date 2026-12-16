@@ -1897,6 +1897,10 @@
     {
      "arquivo": "tests/simulacao.test.mjs",
      "teste": "V9.8 adicionar/remover coluna e linha"
+    },
+    {
+     "arquivo": "tests/v5-ajuste-folha.test.mjs",
+     "teste": "F13"
     }
    ],
    "limitacoes": "—",
@@ -1916,7 +1920,8 @@
     "sheet.addcol",
     "sheet.delcol",
     "sheet.addrow",
-    "sheet.delrow"
+    "sheet.delrow",
+    "sheet.fitdiagram"
    ]
   },
   {
@@ -2230,7 +2235,7 @@
    "evidencia": [
     {
      "arquivo": "tests/tarefa4b-modelos-cartucho.test.mjs",
-     "teste": "G1 galeria com 7 modelos reais"
+     "teste": "G1 galeria com 8 modelos reais"
     },
     {
      "arquivo": "tests/tarefa4b-modelos-cartucho.test.mjs",
