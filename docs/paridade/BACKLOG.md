@@ -2,7 +2,7 @@
 
 > Arquivo **gerado** por `node scripts/paridade-matriz.mjs` a partir de `docs/paridade/backlog.json` e da matriz. Não editar à mão.
 
-Data: **2026-12-16** · matriz no commit `6fa6c23`. Cada entrada cobre itens PARCIAL/AUSENTE da matriz (todos estão em alguma entrada).
+Data: **2026-12-16** · matriz no commit `6fa6c23`. Cada entrada aberta cobre itens PARCIAL/AUSENTE da matriz (todos estão em alguma entrada); a entrada concluída fica registrada com a fase e o teste que a fecharam.
 
 - **Ordem:** Lotes 1–2: lacunas P1 (prioridades do proprietário) por risco crescente; lotes 3–5: P2 por dependência, risco e valor; sem lote: P3, reavaliados depois.
 - **Valor:** alto/médio/baixo para documentação elétrica e para o proprietário
@@ -15,7 +15,7 @@ Nenhum lote é implementado sem aprovação do proprietário.
 
 | Entrada | Lote | Prior. | Valor | Risco | Esforço | Depende de | Itens da matriz |
 |---|---|---|---|---|---|---|---|
-| B01 · Atualizar a coleção oficial para qelectrotech-elements@f8489ab | 1 | P1 | médio | baixo | P | — | A06.02 |
+| B01 · Atualizar a coleção oficial para qelectrotech-elements@f8489ab ✔ concluída (L1-A) | 1 | — | médio | baixo | P | — | A06.02 |
 | B02 · Exportar a folha em PNG e JPEG | 1 | P1 | alto | baixo | P | — | A17.02 (parcial) |
 | B03 · Inserir de novo o último símbolo e seletor de símbolos no cursor | 1 | P1 | alto | baixo | P | — | A06.06, A03.04 |
 | B04 · Pastas do usuário: criar, renomear, excluir e mover símbolos | 1 | P1 | alto | baixo | M | — | A06.04 |
@@ -47,10 +47,11 @@ Nenhum lote é implementado sem aprovação do proprietário.
 
 ## Lote 1 — Prioridades do proprietário, risco baixo
 
-### B01 · Atualizar a coleção oficial para qelectrotech-elements@f8489ab
+### B01 · Atualizar a coleção oficial para qelectrotech-elements@f8489ab — ✔ concluída
 
-- **Itens:** A06.02 (PARCIAL) Coleção oficial atualizada para qelectrotech-elements@f8489ab
-- **Prioridade / valor / risco / esforço:** P1 / médio / baixo / P
+- **Concluída:** fase L1-A em 2026-12-16; teste `tests/tarefa6-l1a-colecao.test.mjs` no `npm test`
+- **Itens:** A06.02 (IMPLEMENTADO E TESTADO) Coleção oficial atualizada para qelectrotech-elements@f8489ab
+- **Prioridade / valor / risco / esforço:** — / médio / baixo / P
 - **Depende de:** —
 - **Entrega:** Rodar scripts/qet-import.mjs em f8489ab, regenerar os relatórios de comportamento e de hardware, atualizar NOTICE/atribuição com o commit novo.
 - **Aceite:** Só thruleft.elmt e thruright.elmt mudam no índice/shards; 9 028 importados, 0 falhas; qet-verify sem divergências; test:qet e a suíte passam; projetos com a definição embutida não mudam.

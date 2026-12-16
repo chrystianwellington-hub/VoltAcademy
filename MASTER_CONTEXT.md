@@ -48,7 +48,7 @@ Testes: `npm test` (607 na V9.7), linha de base, `npm run test:qet`, `npm run te
 
 ## 3. QElectroTech (referência auditada)
 - Fonte: `qelectrotech-source-mirror` @ `2b9018d` (C++/Qt, GPL-2.0-or-later, ~256 entradas em `sources/`).
-- Coleção: `qelectrotech-elements` @ `661f5e9` (9 024 `.elmt`, 1 221 categorias, CC-BY 3.0 + restrição de ML).
+- Coleção: `qelectrotech-elements` @ `f8489ab` (9 028 `.elmt`, 1 221 categorias, CC-BY 3.0 + restrição de ML). Atualizada de `661f5e9` na Tarefa 6 · L1-A (só `thruleft`/`thruright` mudaram).
 - Projeto `.qet`: XML `<project version>` → `titleblocktemplates`, `properties`, `newdiagrams`, `diagram`* (folios:
   `elements`, `conductors`, `inputs`, `shapes`) e `collection` embutida com as definições dos elementos usados.
   Variante `.qetdb` (SQLite) nas versões novas.

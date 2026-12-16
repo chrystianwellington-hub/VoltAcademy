@@ -1,5 +1,10 @@
 # Changelog
 
+## Não publicado — Tarefa 6 · Lote 1 · L1-A: coleção oficial atualizada para `qelectrotech-elements@f8489ab` (somente Web; branch `feature/parity-audit`)
+- `dist/qet-lib` regenerado de `f8489ab` (9 028 importados, 0 falhas; versão da biblioteca `1e04d1331052`). Só `Thru left` e `Thru right` mudaram: `link_type` terminal → junction, mesma geometria, mesmos ids. Favoritos, recentes e projetos salvos continuam válidos.
+- Os dois símbolos passam a "sem perfil de simulação" (antes: "borne com 3 pontos", parcial). Relatórios de comportamento, hardware e NOTICE atualizados.
+- `tests/tarefa6-l1a-colecao.test.mjs` (`npm run test:colecao`, também em `npm test`). Matriz: A06.02 implementado e testado; backlog: B01 concluída.
+
 ## Não publicado — Tarefa 6 · T6-C: backlog de paridade e proposta do Lote 1 (somente documentação e teste; branch `feature/parity-audit`)
 - `docs/paridade/backlog.json`: 29 entradas cobrindo as 69 lacunas da matriz, classificadas por dependência, risco, valor e esforço. Lotes 1–2 = prioridades do proprietário; 3–5 = P2; P3 sem lote.
 - `docs/paridade/BACKLOG.md` gerado pela matriz; o teste de paridade ganhou P11/P12 (13/13). Proposta do Lote 1 em `docs/TAREFA6_FASE_C_BACKLOG.md`. Sem mudança de comportamento.

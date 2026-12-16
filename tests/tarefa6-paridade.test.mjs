@@ -120,11 +120,12 @@ const live = await p.evaluate(() => ({ acoes: window.__va.ACTIONS.map(a => ({ id
     if (!['alto', 'médio', 'baixo'].includes(e.valor) || !['alto', 'médio', 'baixo'].includes(e.risco) || !['P', 'M', 'G'].includes(e.esforco)) bad.push(e.id + ': escalas');
     if (!(e.lote === null || String(e.lote) in B.lotes)) bad.push(e.id + ': lote');
     if (!e.itens.length) bad.push(e.id + ': sem itens');
-    for (const x of e.itens) { const i = byId.get(x); if (!i) bad.push(`${e.id}: ${x} não existe`); else if (i.estado === IT || i.estado === NA) bad.push(`${e.id}: ${x} não é lacuna`); (uso.get(x) || uso.set(x, []).get(x)).push(e); }
+    if ('concluida' in e && !(e.fecha && e.concluida && /^L\d-[A-Z]$/.test(e.concluida.fase) && fs.existsSync(join(root, e.concluida.teste || "-")) && rd("package.json").includes(e.concluida.teste))) bad.push(e.id + ': concluída sem fase/teste no npm test ou sem fechar os itens');
+    for (const x of e.itens) { const i = byId.get(x); if (!i) bad.push(`${e.id}: ${x} não existe`); else if (e.concluida ? i.estado !== IT || !i.evidencia.some(v => v.arquivo === e.concluida.teste) : i.estado === IT || i.estado === NA) bad.push(`${e.id}: ${x} ${e.concluida ? 'não está IMPLEMENTADO E TESTADO pelo teste da fase' : 'não é lacuna'}`); (uso.get(x) || uso.set(x, []).get(x)).push(e); }
   }
   for (const [x, es] of uso) if (es.length > 1 && es.filter(e => e.fecha).length > 1) bad.push(`${x} fechado por mais de uma entrada`);
   const lac = itens.filter(i => i.estado === 'PARCIAL' || i.estado === 'AUSENTE'), fora = lac.filter(i => !uso.has(i.id)).map(i => i.id);
-  ok(`P11 backlog: ${B.entradas.length} entradas cobrem as ${lac.length} lacunas (PARCIAL/AUSENTE) da matriz, só lacunas, sem fechar um item duas vezes`, !bad.length && !fora.length, { bad, fora });
+  ok(`P11 backlog: ${B.entradas.length} entradas (${B.entradas.filter(e => e.concluida).length} concluída(s)) cobrem as ${lac.length} lacunas (PARCIAL/AUSENTE) da matriz; abertas só citam lacunas, concluídas só itens testados; sem fechar um item duas vezes`, !bad.length && !fora.length, { bad, fora });
 }
 // P12 — dependências e ordem dos lotes
 {
@@ -149,7 +150,7 @@ const live = await p.evaluate(() => ({ acoes: window.__va.ACTIONS.map(a => ({ id
 {
   const txt = rd('docs/paridade/PARIDADE_QET.md') + rd('V9_FEATURE_PARITY.md');
   const afirma = /paridade (total|completa) (com o QElectroTech )?(foi )?(atingida|alcançada|garantida)/i.test(txt);
-  ok('P10 documentação não declara paridade total e o resumo do V9_FEATURE_PARITY.md bate com a matriz', !afirma && rd('V9_FEATURE_PARITY.md').includes(`| **Total** | **${itens.length}** |`), { afirma });
+  ok('P10 documentação não declara paridade total e o resumo do V9_FEATURE_PARITY.md bate com a matriz', !afirma && rd('V9_FEATURE_PARITY.md').includes(`| **Total** | **${itens.length}** |`) && [IT, 'PARCIAL', 'AUSENTE', NA].every(e => rd('V9_FEATURE_PARITY.md').includes(`| ${e} | ${itens.filter(i => i.estado === e).length} |`)), { afirma });
 }
 
 ok('Tarefa 6 (paridade) sem erros de página', errors.length === 0, errors.slice(0, 5));

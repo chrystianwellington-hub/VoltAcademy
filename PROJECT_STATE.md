@@ -1,6 +1,6 @@
 # PROJECT_STATE — VoltAcademy V9
 
-Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QElectroTech × VoltAcademy, fases T6-A (inventário), T6-B (matriz canônica) e T6-C (backlog) concluídas na branch `feature/parity-audit`, aguardando aprovação do Lote 1**. Em `main` (`a139440`, PR #1): Etapa 1, Tarefas 3, 4 e 5 mescladas. Android suspenso por decisão do proprietário (entregas só Web).
+Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QElectroTech × VoltAcademy, fases T6-A (inventário), T6-B (matriz canônica) e T6-C (backlog) e L1-A (coleção `f8489ab`) concluídas na branch `feature/parity-audit`, aguardando aprovação da fase L1-B**. Em `main` (`a139440`, PR #1): Etapa 1, Tarefas 3, 4 e 5 mescladas. Android suspenso por decisão do proprietário (entregas só Web).
 
 ## Tarefa 6 — auditoria e evolução da paridade funcional (em andamento, somente Web)
 - Proposta `docs/TAREFA6_PROPOSTA_PARIDADE.md` aprovada (matriz em `docs/paridade/matriz.json` + MD gerado; IMPLEMENTADO E TESTADO só com teste automatizado; elementos `f8489ab` só medidos; T6-A → T6-B → T6-C, lotes depois).
@@ -13,6 +13,11 @@ Atualizado em: 2026-12-16 · Fase atual: **Tarefa 6 — auditoria de paridade QE
   - 29 entradas, 5 lotes.
   - Lote 1 proposto: B01 coleção `f8489ab`, B02 PNG/JPEG, B03 inserir o último/seletor, B04 pastas do usuário, B05 cabeçalhos fixos/limites.
   - Teste: `npm run test:paridade` 13/13.
+- Lote 1 · L1-A (B01, coleção oficial `qelectrotech-elements@f8489ab`): `docs/TAREFA6_LOTE1_A_COLECAO.md`.
+  - `dist/qet-lib` regenerado (9 028 importados, 0 falhas; libVersion `2ef654ceed8d` → `1e04d1331052`); só `thruleft`/`thruright` mudaram (`link_type` terminal → junction, mesma geometria e mesmos ids).
+  - Comportamento: os 2 passam de PARCIAL para sem perfil (o app ainda não interpreta `junction`). Hardware: sem mudança.
+  - Matriz: A06.02 → IMPLEMENTADO E TESTADO (43/47/21/6); B01 marcada como concluída no backlog.
+  - Teste: `npm run test:colecao` (8/8, também na cadeia `npm test`).
 
 ## Tarefas 3 e 4 — área de trabalho, papel, modelos e cartucho (concluídas; mescladas em `main` pelo PR #1)
 - Plano: `docs/TAREFA3_PROPOSTA_AREA_E_PAPEL.md` e `docs/TAREFA4_PLANO_MODELOS_E_CARTUCHO.md`. Ordem: T3-1 → T4-A → T4-B → T4-C → T4-D → T4-E → T3-3/T3-4.
@@ -142,12 +147,12 @@ As imagens citadas na especificação (`assets/foto_01..04.png`) não vieram ane
 
 ## Fontes auditadas
 - QElectroTech: `qelectrotech/qelectrotech-source-mirror` @ `2b9018d` (clone raso, só leitura, nada executado).
-- Elementos: `qelectrotech/qelectrotech-elements` @ `661f5e9` (árvore listada; amostras lidas com `git show`).
+- Elementos: `qelectrotech/qelectrotech-elements` @ `661f5e9` (árvore listada; amostras lidas com `git show`); biblioteca atualizada para `f8489ab` na Tarefa 6 · L1-A.
 - Instalador anexado: **não recebido nesta sessão**; não usado.
 
 ## V9.2 — biblioteca unificada (concluída)
 - Importador `scripts/qet-import.mjs --src <clone>`; saída versionada em `dist/qet-lib/` (index.js, 104 shards, licença,
-  NOTICE, `import-report.json`). Fonte `qelectrotech-elements` @ `661f5e9`: **9 028 fonte = 9 028 importados, 0 falhas**.
+  NOTICE, `import-report.json`). Fonte `qelectrotech-elements` @ `661f5e9` (desde a Tarefa 6 · L1-A: `f8489ab`): **9 028 fonte = 9 028 importados, 0 falhas**.
 - Verificação independente `scripts/qet-verify.mjs --src <clone>`: 0 divergências (393 002 primitivas, 45 185 bornes).
 - Testes: `tests/qet-library.test.mjs` (9/9: render de todos os símbolos, bornes, orientação, geometria, cache, licença),
   bloco V9.2 na suíte principal (14 testes; suíte 514/514), linha de base V8 141/141.

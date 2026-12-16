@@ -662,7 +662,7 @@
      "teste": "V9.2/V9.8 carregamento sob demanda"
     }
    ],
-   "limitacoes": "Acervo importado de 661f5e9 (ver A06.02).",
+   "limitacoes": "Acervo importado de f8489ab (ver A06.02).",
    "codigo": [
     "libRows",
     "qetSVG",
@@ -677,16 +677,31 @@
    "id": "A06.02",
    "area": 6,
    "nome": "Coleção oficial atualizada para qelectrotech-elements@f8489ab",
-   "qet": "f8489ab tem os mesmos 9 028 .elmt; thruleft.elmt e thruright.elmt mudaram.",
+   "qet": "f8489ab tem os mesmos 9 028 .elmt de 661f5e9; só thruleft.elmt e thruright.elmt mudaram (link_type terminal → junction, mesma geometria).",
    "entradas": "—",
    "esperado": "Biblioteca igual à fonte de referência atual",
    "atalhosVA": "—",
-   "estado": "PARCIAL",
-   "evidencia": [],
-   "limitacoes": "9 026 de 9 028 idênticos; os 2 alterados ainda na versão 661f5e9 (lote de atualização no backlog).",
-   "codigo": [],
+   "estado": "IMPLEMENTADO E TESTADO",
+   "evidencia": [
+    {
+     "arquivo": "tests/tarefa6-l1a-colecao.test.mjs",
+     "teste": "L1 biblioteca de f8489ab"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1a-colecao.test.mjs",
+     "teste": "L2 thruleft/thruright"
+    },
+    {
+     "arquivo": "tests/tarefa6-l1a-colecao.test.mjs",
+     "teste": "L4 projeto antigo aberto sem a coleção carregada"
+    }
+   ],
+   "limitacoes": "O app ainda não interpreta link_type junction: os 2 símbolos passaram de PARCIAL (\"borne com 3 pontos\") para sem perfil de simulação (só desenho). Projeto com a definição antiga embutida mantém a dela até a coleção ser carregada antes de abri-lo.",
+   "codigo": [
+    "qetBehaviorOf"
+   ],
    "risco": "baixo",
-   "prioridade": "P1",
+   "prioridade": "—",
    "qetAcoes": [],
    "vaAcoes": []
   },

@@ -13,8 +13,8 @@
 
 | Estado | Itens | Ações QET mapeadas |
 |---|---|---|
-| IMPLEMENTADO E TESTADO | 42 | 70 |
-| PARCIAL | 48 | 101 |
+| IMPLEMENTADO E TESTADO | 43 | 70 |
+| PARCIAL | 47 | 101 |
 | AUSENTE | 21 | 46 |
 | NÃO APLICÁVEL | 6 | 20 |
 | **Total** | **117** | **237** |
@@ -30,7 +30,7 @@
 | 3 | Atalhos e comandos | 4 | 0 | 2 | 2 | 0 |
 | 4 | Barras e painéis encaixáveis | 4 | 1 | 1 | 1 | 1 |
 | 5 | Árvore de projeto e múltiplas folhas | 12 | 5 | 6 | 1 | 0 |
-| 6 | Biblioteca oficial e pessoal | 10 | 4 | 3 | 3 | 0 |
+| 6 | Biblioteca oficial e pessoal | 10 | 5 | 2 | 3 | 0 |
 | 7 | Criação/edição de símbolos e bornes | 10 | 3 | 5 | 2 | 0 |
 | 8 | Condutores, roteamento, alças, estilo, cor, função, potencial e cabos | 6 | 2 | 3 | 1 | 0 |
 | 9 | Referências cruzadas e renvois | 6 | 1 | 4 | 1 | 0 |
@@ -48,7 +48,6 @@
 
 | id | Recurso | Estado | Risco |
 |---|---|---|---|
-| A06.02 | Coleção oficial atualizada para qelectrotech-elements@f8489ab | PARCIAL | baixo |
 | A06.04 | Coleção do usuário (Meus símbolos) com pastas | PARCIAL | baixo |
 | A06.06 | Inserir símbolo: arrastar, inserção contínua, inserir o último, seletor no cursor | PARCIAL | baixo |
 | A06.07 | Atualizar e recarregar elementos a partir da coleção | AUSENTE | médio |
@@ -376,7 +375,7 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 | id | Recurso no VoltAcademy | Estado | Prior. | Risco | Ações QET |
 |---|---|---|---|---|---|
 | A06.01 | Coleção oficial QET na biblioteca (árvore, carga sob demanda) | IMPLEMENTADO E TESTADO | — | baixo | — |
-| A06.02 | Coleção oficial atualizada para qelectrotech-elements@f8489ab | PARCIAL | P1 | baixo | — |
+| A06.02 | Coleção oficial atualizada para qelectrotech-elements@f8489ab | IMPLEMENTADO E TESTADO | — | baixo | — |
 | A06.03 | Busca, favoritos e recentes | IMPLEMENTADO E TESTADO | — | baixo | `d.find_element` |
 | A06.04 | Coleção do usuário (Meus símbolos) com pastas | PARCIAL | P1 | baixo | — |
 | A06.05 | Coleção embutida no projeto | IMPLEMENTADO E TESTADO | — | baixo | — |
@@ -394,21 +393,21 @@ Prioridades: **P1** = prioridade do proprietário (biblioteca, área/PDF, cartuc
 - **Resultado esperado:** Todos os símbolos importados e desenhados com geometria fiel
 - **Atalhos:** QET — · VoltAcademy —
 - **Evidência:** `tests/qet-library.test.mjs` › “Bornes: orientação n/s/e/w preservada”; `tests/simulacao.test.mjs` › “V9.8/Etapa 3 biblioteca única”; `tests/simulacao.test.mjs` › “V9.2/V9.8 carregamento sob demanda”
-- **Limitações:** Acervo importado de 661f5e9 (ver A06.02).
+- **Limitações:** Acervo importado de f8489ab (ver A06.02).
 - **Código:** `libRows`, `qetSVG`, `qetBuildDrawer`
 - **Risco / prioridade:** baixo / —
 
 ### A06.02 · Coleção oficial atualizada para qelectrotech-elements@f8489ab
 
-- **Estado:** PARCIAL
-- **QET observado:** f8489ab tem os mesmos 9 028 .elmt; thruleft.elmt e thruright.elmt mudaram.
+- **Estado:** IMPLEMENTADO E TESTADO
+- **QET observado:** f8489ab tem os mesmos 9 028 .elmt de 661f5e9; só thruleft.elmt e thruright.elmt mudaram (link_type terminal → junction, mesma geometria).
 - **Entradas/pré-condições:** —
 - **Resultado esperado:** Biblioteca igual à fonte de referência atual
 - **Atalhos:** QET — · VoltAcademy —
-- **Evidência:** —
-- **Limitações:** 9 026 de 9 028 idênticos; os 2 alterados ainda na versão 661f5e9 (lote de atualização no backlog).
-- **Código:** —
-- **Risco / prioridade:** baixo / P1
+- **Evidência:** `tests/tarefa6-l1a-colecao.test.mjs` › “L1 biblioteca de f8489ab”; `tests/tarefa6-l1a-colecao.test.mjs` › “L2 thruleft/thruright”; `tests/tarefa6-l1a-colecao.test.mjs` › “L4 projeto antigo aberto sem a coleção carregada”
+- **Limitações:** O app ainda não interpreta link_type junction: os 2 símbolos passaram de PARCIAL ("borne com 3 pontos") para sem perfil de simulação (só desenho). Projeto com a definição antiga embutida mantém a dela até a coleção ser carregada antes de abri-lo.
+- **Código:** `qetBehaviorOf`
+- **Risco / prioridade:** baixo / —
 
 ### A06.03 · Busca, favoritos e recentes
 

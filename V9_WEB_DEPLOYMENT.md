@@ -50,7 +50,7 @@ Servir sempre por HTTPS.
 | Componente | Licença | Onde vai | Obrigação |
 |---|---|---|---|
 | Código do VoltAcademy | Do proprietário (sem `LICENSE` no repositório) | Tudo | Definir licença antes de distribuição pública ampla |
-| Coleção de elementos QElectroTech (`qelectrotech-elements` @ `661f5e9`, convertida para JSON) | CC-BY 3.0 + restrição de uso como dado de treino de ML | `qet-lib/` (Web e arquivo único) e `symbols` dos projetos | Manter `qet-lib/NOTICE.md` e `qet-lib/LICENSE-ELEMENTS.txt` junto dos shards; atribuição visível (gaveta da biblioteca, inspector do símbolo e painel Ajuda — `#hpCredits`, V9.7 — citam autores, CC-BY 3.0, link da licença e a conversão); indicar modificações (conversão automática — já no NOTICE); não usar como dado de treino de ML |
+| Coleção de elementos QElectroTech (`qelectrotech-elements` @ `f8489ab`, convertida para JSON) | CC-BY 3.0 + restrição de uso como dado de treino de ML | `qet-lib/` (Web e arquivo único) e `symbols` dos projetos | Manter `qet-lib/NOTICE.md` e `qet-lib/LICENSE-ELEMENTS.txt` junto dos shards; atribuição visível (gaveta da biblioteca, inspector do símbolo e painel Ajuda — `#hpCredits`, V9.7 — citam autores, CC-BY 3.0, link da licença e a conversão); indicar modificações (conversão automática — já no NOTICE); não usar como dado de treino de ML |
 | Código-fonte do QElectroTech | GPL-2.0-or-later | **Não incluído** | Nada copiado (implementação clean-room por formato de arquivo) |
 | Google Fonts | SIL OFL 1.1 | Carregado do Google em tempo de execução (opcional) | Nenhuma ao referenciar; se empacotar as fontes, incluir a OFL |
 | Capacitor | MIT | Somente APK Android (fora da V9) | Aviso MIT no APK |

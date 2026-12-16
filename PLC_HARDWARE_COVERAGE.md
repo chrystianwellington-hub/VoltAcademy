@@ -1,6 +1,6 @@
 # PLC_HARDWARE_COVERAGE — catálogo de automação (V9.11)
 
-Gerado por `node scripts/plc-hardware-coverage.mjs` a partir de `dist/qet-lib` (coleção `qelectrotech-elements` @ `661f5e9ce5caa76277cafd3ebf0e0320fc4af229`, biblioteca `2ef654ceed8d`).
+Gerado por `node scripts/plc-hardware-coverage.mjs` a partir de `dist/qet-lib` (coleção `qelectrotech-elements` @ `f8489abde96e866c4843182c4dd3ed3de0896394`, biblioteca `1e04d1331052`).
 
 **Não há cobertura total.** Nenhum modelo comercial está VALIDATED: as fichas técnicas dos fabricantes não puderam ser consultadas nesta sessão (hosts da Siemens, Rockwell e Delta bloqueados pela rede). Contagens de canais vêm só do próprio símbolo (rótulos/código do modelo); quando ausentes, o perfil usa uma contagem **assumida e editável**, marcada no projeto.
 

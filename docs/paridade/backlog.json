@@ -31,7 +31,12 @@
    "fecha": true,
    "formato": "sem mudança no formato do projeto",
    "entrega": "Rodar scripts/qet-import.mjs em f8489ab, regenerar os relatórios de comportamento e de hardware, atualizar NOTICE/atribuição com o commit novo.",
-   "aceite": "Só thruleft.elmt e thruright.elmt mudam no índice/shards; 9 028 importados, 0 falhas; qet-verify sem divergências; test:qet e a suíte passam; projetos com a definição embutida não mudam."
+   "aceite": "Só thruleft.elmt e thruright.elmt mudam no índice/shards; 9 028 importados, 0 falhas; qet-verify sem divergências; test:qet e a suíte passam; projetos com a definição embutida não mudam.",
+   "concluida": {
+    "fase": "L1-A",
+    "data": "2026-12-16",
+    "teste": "tests/tarefa6-l1a-colecao.test.mjs"
+   }
   },
   {
    "id": "B02",

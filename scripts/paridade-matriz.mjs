@@ -130,20 +130,21 @@ export function gerarRegistro({ M, Q, V }) {
 
 export function gerarBacklog({ M, B }) {
   const it = new Map(M.itens.map(i => [i.id, i])), L = [];
-  const pri = e => e.itens.map(x => it.get(x)?.prioridade).filter(p => /^P\d$/.test(p)).sort()[0] || '—';
+  const pri = e => e.concluida ? '—' : e.itens.map(x => it.get(x)?.prioridade).filter(p => /^P\d$/.test(p)).sort()[0] || '—';
   L.push('# Backlog de paridade QElectroTech × VoltAcademy', '',
     '> Arquivo **gerado** por `node scripts/paridade-matriz.mjs` a partir de `docs/paridade/backlog.json` e da matriz. Não editar à mão.', '',
-    `Data: **${B.data}** · matriz no commit \`${B.commitReferencia}\`. Cada entrada cobre itens PARCIAL/AUSENTE da matriz (todos estão em alguma entrada).`, '',
+    `Data: **${B.data}** · matriz no commit \`${B.commitReferencia}\`. Cada entrada aberta cobre itens PARCIAL/AUSENTE da matriz (todos estão em alguma entrada); a entrada concluída fica registrada com a fase e o teste que a fecharam.`, '',
     `- **Ordem:** ${B.criterios.ordem}`, `- **Valor:** ${B.criterios.valor}`, `- **Risco:** ${B.criterios.risco}`, `- **Esforço:** ${B.criterios.esforco}`, '',
     'Nenhum lote é implementado sem aprovação do proprietário.', '',
     '## Visão geral', '', '| Entrada | Lote | Prior. | Valor | Risco | Esforço | Depende de | Itens da matriz |', '|---|---|---|---|---|---|---|---|');
-  for (const e of B.entradas) L.push(`| ${e.id} · ${cel(e.titulo)} | ${e.lote ?? '—'} | ${pri(e)} | ${e.valor} | ${e.risco} | ${e.esforco} | ${e.dependencias.join(', ') || '—'} | ${e.itens.join(', ')}${e.fecha ? '' : ' (parcial)'} |`);
+  for (const e of B.entradas) L.push(`| ${e.id} · ${cel(e.titulo)}${e.concluida ? ` ✔ concluída (${e.concluida.fase})` : ''} | ${e.lote ?? '—'} | ${pri(e)} | ${e.valor} | ${e.risco} | ${e.esforco} | ${e.dependencias.join(', ') || '—'} | ${e.itens.join(', ')}${e.fecha ? '' : ' (parcial)'} |`);
   const grupos = [...Object.keys(B.lotes).map(Number), null];
   for (const g of grupos) {
     const x = B.entradas.filter(e => e.lote === g);
     L.push('', g === null ? '## Sem lote (P3, reavaliar depois dos lotes numerados)' : `## Lote ${g} — ${B.lotes[g]}`, '');
     for (const e of x) {
-      L.push(`### ${e.id} · ${e.titulo}`, '',
+      L.push(`### ${e.id} · ${e.titulo}${e.concluida ? ' — ✔ concluída' : ''}`, '',
+        ...(e.concluida ? [`- **Concluída:** fase ${e.concluida.fase} em ${e.concluida.data}; teste \`${e.concluida.teste}\` no \`npm test\``] : []),
         `- **Itens:** ${e.itens.map(i => `${i} (${it.get(i)?.estado}) ${it.get(i)?.nome}`).join('; ')}${e.fecha ? '' : ' — esta entrada não fecha o item inteiro'}`,
         `- **Prioridade / valor / risco / esforço:** ${pri(e)} / ${e.valor} / ${e.risco} / ${e.esforco}`,
         `- **Depende de:** ${e.dependencias.join(', ') || '—'}`,

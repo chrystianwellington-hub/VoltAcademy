@@ -1,7 +1,9 @@
 # QET_BEHAVIOR_COVERAGE — cobertura de simulação dos símbolos QElectroTech (V9.9)
 
 Gerado por `node scripts/qet-behavior-coverage.mjs --src <clone qelectrotech-elements>` em 2026-12-12.
-Fonte: `qelectrotech-elements` @ `661f5e9` · biblioteca `2ef654ceed8d` · dados: `dist/qet-lib/behavior-report.json` (por símbolo) e `dist/qet-lib/behavior.js` (mapa usado pelo app).
+Fonte: `qelectrotech-elements` @ `f8489ab` · biblioteca `1e04d1331052` (antes: `661f5e9` / `2ef654ceed8d`; Tarefa 6 · L1-A, 2026-12-16) · dados: `dist/qet-lib/behavior-report.json` (por símbolo) e `dist/qet-lib/behavior.js` (mapa usado pelo app).
+**Atualização `f8489ab` (L1-A):** `thruleft.elmt` e `thruright.elmt` passaram de `link_type="terminal"` para `link_type="junction"` (com `junction_source`/`junction_target_*`). Como o VoltAcademy ainda não interpreta `junction`, os dois saíram de PARTIAL (borne de 3 pontos) para UNMAPPED (só desenho). É a única mudança de classificação.
+
 Uso educacional; nenhuma classificação abaixo é certificação de segurança.
 
 ## Como cada símbolo é classificado
@@ -21,9 +23,9 @@ Uso educacional; nenhuma classificação abaixo é certificação de segurança.
 | Status | Quantidade | % |
 |---|---:|---:|
 | VALIDATED_SIMULATABLE | 389 | 4.3 |
-| PARTIAL | 1112 | 12.3 |
+| PARTIAL | 1110 | 12.3 |
 | GRAPHICAL_ONLY | 3031 | 33.6 |
-| UNMAPPED | 4496 | 49.8 |
+| UNMAPPED | 4498 | 49.8 |
 | **Total** | **9028** | 100 |
 
 Falhas do teste automático nesta execução: **0** · erros de página: **0**.
@@ -47,13 +49,13 @@ Falhas do teste automático nesta execução: **0** · erros de página: **0**.
 | Sensores / fim de curso / boia | 90 | 113 | 0 | 0 | 203 |
 | Sinalização | 26 | 18 | 0 | 0 | 44 |
 | Transformadores | 0 | 40 | 0 | 0 | 40 |
-| Bornes / junções | 50 | 42 | 0 | 0 | 92 |
+| Bornes / junções | 50 | 40 | 0 | 0 | 90 |
 | Renvoi de folha (cabo OUT/IN) | 4 | 4 | 0 | 0 | 8 |
 | CLP (E/S) | 0 | 0 | 0 | 690 | 690 |
 | Inversores / soft-starter | 0 | 0 | 0 | 100 | 100 |
 | Pneumática / hidráulica | 0 | 0 | 0 | 307 | 307 |
 | Documentação / miniaturas | 0 | 0 | 3031 | 0 | 3031 |
-| Sem perfil identificável | 0 | 0 | 0 | 3385 | 3385 |
+| Sem perfil identificável | 0 | 0 | 0 | 3387 | 3387 |
 
 ## VALIDATED por perfil nativo
 | Perfil | Símbolos |
@@ -111,13 +113,13 @@ Falhas do teste automático nesta execução: **0** · erros de página: **0**.
 | protection · nome/rótulo do símbolo (perfil breaker) · bornes por posição · N borne(s) sem função no perfil · revisar o mapa | 13 |
 | overload · mestre QET kindInformation type=protection: relé térmico com N bornes | 12 |
 | contact · nome/rótulo do símbolo (perfil contactor) · bornes por posição · N borne(s) sem função no perfil · revisar o mapa | 10 |
-| terminal · borne com 3 pontos (vários níveis): continuidade entre níveis não definida no QET | 9 |
+| terminal · borne com 3 pontos (vários níveis): continuidade entre níveis não definida no QET | 7 |
 | push · nome/rótulo do símbolo (perfil push) · bornes por posição · N borne(s) sem função no perfil · revisar o mapa | 9 |
 
 ## Motivos de UNMAPPED / GRAPHICAL_ONLY
 | Motivo | Qtde |
 |---|---:|
-| U sem perfil identificável pelos metadados e pelo nome | 3385 |
+| U sem perfil identificável pelos metadados e pelo nome | 3387 |
 | G miniatura de montagem (link_type thumbnail): vista de painel, sem função elétrica | 2063 |
 | G sem bornes: símbolo de documentação | 968 |
 | U Módulo/cartão de CLP do QElectroTech: use o CLP configurável VoltAcademy (o mesmo hardware aparece no Ladder e na HMI). | 690 |
@@ -142,5 +144,5 @@ git clone --depth 1 https://github.com/qelectrotech/qelectrotech-elements <pasta
 node scripts/build-standalone.mjs
 node scripts/qet-behavior-coverage.mjs --src <pasta>
 ```
-Saída esperada (resumo JSON): `{"total":9028,"count":{"V":389,"P":1112,"G":3031,"U":4496},…,"harnessFailures":0,"pageErrors":0}`.
+Saída esperada (resumo JSON): `{"total":9028,"count":{"V":389,"P":1110,"G":3031,"U":4498},…,"harnessFailures":0,"pageErrors":0}`.
 Os elementos QET são CC-BY 3.0 (ver `dist/qet-lib/LICENSE`/`NOTICE`); este inventário não usa os elementos como dados de treinamento.

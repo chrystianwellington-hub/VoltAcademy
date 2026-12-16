@@ -1,8 +1,8 @@
 {
  "source": "https://github.com/qelectrotech/qelectrotech-elements",
- "commit": "661f5e9ce5caa76277cafd3ebf0e0320fc4af229",
- "commitDate": "2026-11-20T11:13:01+01:00",
- "libVersion": "2ef654ceed8d",
+ "commit": "f8489abde96e866c4843182c4dd3ed3de0896394",
+ "commitDate": "2026-12-14T06:23:17+01:00",
+ "libVersion": "1e04d1331052",
  "sourceCount": 9028,
  "imported": 9028,
  "failed": 0,
@@ -220,9 +220,9 @@
   ]
  },
  "groups": {
-  "el.other": 5005,
+  "el.other": 5007,
   "el.power": 201,
-  "el.terminals": 126,
+  "el.terminals": 124,
   "el.sensors": 189,
   "el.fuses": 38,
   "el.breakers": 133,
