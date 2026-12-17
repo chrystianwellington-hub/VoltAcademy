@@ -1,0 +1,47 @@
+// V5 · destaque do modelo de folha selecionado (modal "Configurar novo projeto"): estado visual deriva da seleção real.
+// Uso: node scripts/build-standalone.mjs && node tests/v5-selecao-modelo.test.mjs [--shots <pasta>]
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..');
+const shots = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : '';
+const res = []; const ok = (n, p, o) => { res.push(!!p); console.log(`${p ? 'OK   ' : 'FALHA'} ${n}${p || o === undefined ? '' : '  · ' + JSON.stringify(o).slice(0, 500)}`); };
+const errors = [], b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1300, height: 900 } })).newPage(); p.on('pageerror', e => errors.push(e.message));
+await p.goto(pathToFileURL(join(root, 'dist/VoltAcademy-Comandos-Eletricos.html')).href); await p.waitForFunction(() => window.__va && window.__va.sheetDialog);
+await p.evaluate(() => window.__va.sheetDialog('new')); await p.waitForSelector('.smcard');
+const st = () => p.evaluate(() => [...document.querySelectorAll('.smcard')].map(c => { const k = getComputedStyle(c), t = c.querySelector('.smtop'), r = c.querySelector('.smthumb').getBoundingClientRect(), tr = t.getBoundingClientRect();
+  return { id: c.dataset.smodel, on: c.classList.contains('on'), chk: c.getAttribute('aria-checked'), bw: k.borderTopWidth, bc: k.borderTopColor, vis: getComputedStyle(t).visibility, over: tr.bottom > r.top + 0.5 }; }));
+const shot = async n => { if (shots) await p.screenshot({ path: join(shots, n + '.png') }); };
+let s = await st();
+ok('S1 modelos preservados (8) e só o primeiro marcado, sem hover', s.length === 8 && s.filter(x => x.on).length === 1 && s[0].on && s[0].chk === 'true' && s.slice(1).every(x => x.chk === 'false'), s.map(x => x.id + x.on));
+ok('S2 selo/check visíveis só no selecionado e sem cobrir a miniatura', s.every(x => (x.vis === 'visible') === x.on) && s.every(x => !x.over), s);
+ok('S3 borda de 3 px em todos; selecionado em âmbar, diferente dos demais', s.every(x => x.bw === '3px') && s[0].bc !== s[1].bc, [s[0].bc, s[1].bc]);
+await shot('1-primeiro-selecionado');
+await p.hover('[data-smodel="tecnico"], .smcard:nth-child(3)'); await p.waitForTimeout(250); s = await st();
+const h = await p.evaluate(() => { const c = document.querySelectorAll('.smcard')[2], k = getComputedStyle(c); return { bc: k.borderTopColor, sh: k.boxShadow !== 'none' }; });
+ok('S4 hover: realça sem selecionar (nada muda na seleção, sem selo)', s.filter(x => x.on).length === 1 && s[0].on && s[2].vis === 'hidden' && h.bc !== s[3].bc && h.sh, { h, s2: s[2] });
+await shot('2-hover');
+await p.mouse.move(5, 5);
+await p.focus('.smcard:nth-child(4)'); await p.keyboard.press('Tab'); await p.keyboard.press('Shift+Tab'); await p.waitForTimeout(150);
+const f = await p.evaluate(() => { const c = document.activeElement; const k = getComputedStyle(c); return { is: c.classList.contains('smcard'), ol: k.outlineStyle, ow: k.outlineWidth, on: c.classList.contains('on') }; });
+ok('S5 foco por teclado: contorno visível, distinto da seleção, sem selecionar', f.is && f.ol === 'dashed' && f.ow === '3px' && !f.on, f);
+await shot('3-foco-teclado');
+await p.keyboard.press('Enter'); s = await st();
+ok('S6 Enter no card focado seleciona; só ele fica marcado', s.filter(x => x.on).length === 1 && s[3].on && s[3].chk === 'true' && s[3].vis === 'visible', s.map(x => x.id + x.on));
+await p.focus('.smcard:nth-child(5)'); await p.keyboard.press('Space'); s = await st();
+ok('S7 Space seleciona; destaque acompanha', s.filter(x => x.on).length === 1 && s[4].on && s[3].vis === 'hidden', s.map(x => x.id + x.on));
+await shot('4-outro-selecionado');
+// S8: o destaque deriva do modelo realmente aplicado — escolhe "Compacto" e cria o projeto
+await p.click('.smcard[data-smodel="compacto"]'); s = await st();
+const marcado = s.find(x => x.on).id;
+await p.click('#dSave'); await p.waitForTimeout(400);
+const folha = await p.evaluate(() => { const sh = window.__va.doc().sheets[0]; return { tb: sh.tb, box: sh.tbBox && sh.tbBox.w }; });
+ok('S8 o modelo marcado é o aplicado à folha do projeto criado (Compacto → va-compacto)', marcado === 'compacto' && folha.tb === 'va-compacto' && folha.box === 120, { marcado, folha });
+await p.evaluate(() => window.__va.sheetDialog('new')); await p.waitForSelector('.smcard'); s = await st();
+ok('S8b reabrir o modal mantém o comportamento existente (volta ao padrão, um único marcado)', s.filter(x => x.on).length === 1 && s[0].on, s.map(x => x.id + x.on));
+await p.setViewportSize({ width: 520, height: 800 }); await p.waitForTimeout(200);
+const nar = await p.evaluate(() => { const g = document.querySelector('.smgal'), r = g.getBoundingClientRect(); return { w: Math.round(r.width), cols: getComputedStyle(g).gridTemplateColumns.split(' ').length, ovf: g.scrollWidth > g.clientWidth + 1 }; });
+ok('S9 janela estreita: cards reorganizam sem estouro horizontal', nar.cols >= 1 && !nar.ovf, nar); await shot('5-janela-estreita');
+ok('S10 sem erros de JavaScript', !errors.length, errors); await b.close();
+console.log(`${res.filter(Boolean).length}/${res.length} testes passaram`); process.exit(res.every(Boolean) ? 0 : 1);

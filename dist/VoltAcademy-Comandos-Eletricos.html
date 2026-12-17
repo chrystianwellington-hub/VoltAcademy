@@ -804,11 +804,16 @@ body.view3d #cv { visibility: hidden; } body.view3d #rail, body.view3d #drawer, 
 .tbvars summary { cursor: pointer; font-size: 12px; } .tbvars tr.used td { font-weight: 600; } .tbvars td { font-size: 12px; overflow-wrap: anywhere; }
 .tbvars table { width: 100%; table-layout: fixed; } .tbvars th:first-child { width: 32%; } .tbvars th:nth-child(2) { width: 36%; }
 .smgal { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-.smcard { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 6px; border: 1px solid #D8D4C4; border-radius: 10px; background: #F6F4EC; cursor: pointer; font: inherit; color: #26281F; }
-.smcard:focus-visible { outline: 2px solid #C99A2E; outline-offset: 2px; }
-.smcard.on { border-color: var(--accent, #C99A2E); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #C99A2E) 35%, transparent); }
-.smcard b { font-size: 12px; color: #26281F; } .smcard span { font-size: 11px; color: #5E5B4C; line-height: 1.25; }
-.smthumb { width: 100%; height: auto; display: block; background: #FDFCF7; border-radius: 4px; }
+.smcard { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 4px; border: 3px solid #A8A28A; border-radius: 10px; background: #E7E3D2; cursor: pointer; font: inherit; color: #1E2018; transition: border-color .12s, box-shadow .12s, transform .12s; }   /* V5: borda de 3 px sempre (sem pulo de layout) */
+.smcard:hover { border-color: #7C7560; box-shadow: 0 3px 8px rgba(0,0,0,.28); transform: translateY(-1px); }
+.smcard:focus-visible { outline: 3px dashed #1E5FA8; outline-offset: 3px; }
+.smcard.on, .smcard.on:hover { border-color: var(--accent, #F4C542); background: #FFF3CC; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #F4C542) 40%, transparent), 0 4px 12px rgba(0,0,0,.35); transform: none; }
+.smcard .smtop { display: flex; align-items: center; justify-content: space-between; min-height: 20px; padding: 0 2px; visibility: hidden; }   /* reserva a altura em todos os cards */
+.smcard.on .smtop { visibility: visible; }
+.smcard .smtop em { font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .06em; color: #4A3500; background: var(--accent, #F4C542); padding: 2px 7px; border-radius: 999px; }
+.smcard .smtop u { text-decoration: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #2F6B2F; color: #fff; font-size: 13px; font-weight: 800; line-height: 1; }
+.smcard b { font-size: 12px; color: #1E2018; } .smcard span { font-size: 11px; color: #43402F; line-height: 1.25; }
+.smthumb { width: 100%; height: auto; display: block; background: #FDFCF7; border-radius: 4px; outline: 1px solid #8F8970; }
 /* miniaturas da galeria: seletores por atributo para não entrarem no CSS embutido do SVG exportado (filtro por .stamp/.rul) */
 .smthumb [class~="stamp"] rect, .smthumb [class~="stamp"] line { stroke: #6E6A58; stroke-width: 2; fill-opacity: 1; } .smthumb [class~="rul"] line, .smthumb [class~="rul"] rect { stroke: #9A9580; stroke-width: 1.5; } .smthumb [class~="rul"] text { display: none; }
 .stamp .sk { font: 600 9px var(--font-body); fill: #77735F; letter-spacing: 1.2px; }
@@ -3875,7 +3880,7 @@ function sheetModelThumb(d, id) {   // miniatura real: o mesmo renderizador da f
   sheetModelApply(D, sh, id); const [W, H] = sheetDims(sh);
   return `<svg class="smthumb" viewBox="0 0 ${W} ${H}" aria-hidden="true">${frameSVG(D, sh)}</svg>`; }
 function sheetModelPickerHTML(d, cur) {
-  return `<div class="smgal" role="radiogroup" aria-label="Modelo de folha">${SHEET_MODELS.map(m => `<button type="button" class="smcard${m.id === cur ? ' on' : ''}" role="radio" aria-checked="${m.id === cur}" data-smodel="${m.id}">${sheetModelThumb(d, m.id)}<b>${esc(m.name)}</b><span>${esc(m.desc)}</span></button>`).join('')}</div>`; }
+  return `<div class="smgal" role="radiogroup" aria-label="Modelo de folha">${SHEET_MODELS.map(m => `<button type="button" class="smcard${m.id === cur ? ' on' : ''}" role="radio" aria-checked="${m.id === cur}" data-smodel="${m.id}"><i class="smtop" aria-hidden="true"><em>SELECIONADO</em><u>✓</u></i>${sheetModelThumb(d, m.id)}<b>${esc(m.name)}</b><span>${esc(m.desc)}</span></button>`).join('')}</div>`; }
 function bindSheetModelPicker(onPick) { for (const b of $$('[data-smodel]')) b.addEventListener('click', () => { for (const x of $$('[data-smodel]')) { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); } onPick(b.dataset.smodel); }); }
 function sheetModelDialog() {   // trocar o modelo de uma folha existente (ou de todas); bloqueia se o cartucho novo cobrir itens
   const s = sheetCur(); if (!s) return; if (sim.running) return flash('Pare a simulação para trocar o modelo.');
