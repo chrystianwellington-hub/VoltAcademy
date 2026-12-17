@@ -12,6 +12,16 @@
 - Não marcar testes não executados como aprovados; testes em aparelho real ficam como pendentes de validação no celular do proprietário.
 - Resposta final: versão, arquivos, testes, caminhos/links e bloqueios, sem repetir esta regra.
 
+## Uso de modelos e economia de tokens
+- Usar sempre o modelo mais econômico capaz de resolver a tarefa:
+  - Haiku: tarefas simples, documentação, textos, pequenas alterações, formatação, buscas em arquivos.
+  - Sonnet (padrão do projeto): frontend/backend, APIs, testes, componentes, correção de bugs, funcionalidades.
+  - Opus: arquitetura, problemas complexos, segurança, integrações críticas, falhas que o Sonnet não resolveu. Pedir autorização antes de usar.
+- Informar o modelo recomendado antes de cada atividade; se não der para trocar automaticamente, pedir a troca manual (`/model`).
+- Ler só os arquivos necessários; evitar varrer o repositório sem necessidade e repetir tarefas.
+- Não reescrever código que funciona; reutilizar componentes e funções existentes.
+- Respostas e explicações objetivas.
+
 ## Sincronização com o computador do proprietário
 - Sempre que atualizar o GitHub (https://github.com/chrystianwellington-hub/VoltAcademy.git), atualizar também a pasta local
   `C:\Users\Jabil - Automation\Documents\VoltAcademy` (via Remote Control: `git pull` nessa pasta, sem descartar alterações locais).
